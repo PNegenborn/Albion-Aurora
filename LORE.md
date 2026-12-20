@@ -137,6 +137,16 @@ Because of its picture, the Aurora turned up where you would not expect it:
 | **FD-1** | Disk drive interface for 3" or 3.5" drives | 1985 |
 | **GL-1** | Genlock, to lay the Aurora's picture over a TV picture (for studios) | 1985 |
 | **Aurora Toolkit** | ROM cartridge with what no longer fitted in the BASIC ROM: `RENUM`, `PLAY`, `FILL`, `TRACE` and an assembler | 1985 |
+| **SC-1** | Service cartridge for dealers and engineers: the Albion test card (see below) | 1985 |
+
+### The SC-1 Service Cartridge and the Albion test card
+Tom never forgot his years at the colour television factory. The first thing he asked for when IRIS revision 2 came back from the foundry was a **test card**, drawn in the style of the cards the broadcasters showed before the programmes started: grey cells with white lines, a big circle, colour bars, frequency gratings, a grey scale, and the name in the black box at the top.
+
+It became the **SC-1 Service Cartridge** (1985). Dealers used it to set up the TV next to the Aurora in the shop window; engineers used it to adjust monitors; the regional TV studios with a GL-1 genlock used it to line up their equipment. Plug it in, switch on, and after the Aurora effect the test card appears, with a clock in the bottom box that counts from the moment you switched on. SPACE switches a 1 kHz tone on and off, for setting the sound level. The Caps Lock light stays on while the cartridge runs, so an engineer can see from across the room that it is working.
+
+The whole card fits in IRIS's 16 colours, which was the point: *"If our test card needs more than sixteen colours, our palette is wrong."* Where a broadcast card has six grey steps, the Aurora's has four, because each colour channel has four levels. Engineers called it "the honest card".
+
+Few were made, and the SC-1 is now one of the most sought-after Aurora items.
 
 ---
 
@@ -160,6 +170,7 @@ Things from the story that can come back in the emulator:
 - **The LP-1 light pen** (with the mouse), the **FD-1** and the **GL-1** as add-ons.
 - **Aurora Studio** and **Borealis** as the cassettes in the box.
 - **Solstice**: the lost prototype, as a secret extra machine for later.
+- ~~**The SC-1 test card**~~: in the emulator, as a cartridge for the expansion slot.
 
 ---
 

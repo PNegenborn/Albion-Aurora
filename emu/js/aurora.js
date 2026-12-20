@@ -16,7 +16,8 @@
       this.ram = new Uint8Array(65536);
       this.rom = new Uint8Array(16384).fill(0xff);
       this.rom.set(rom.subarray(0, 16384));
-      this.expRom = null;
+      this.expRom = opts.cartridge ? new Uint8Array(16384).fill(0xff) : null;
+      if (opts.cartridge) this.expRom.set(opts.cartridge.subarray(0, 16384));
       this.iris = new Iris(opts.revision || 2);
       this.ay = new AY();
       this.keyboard = new Keyboard();

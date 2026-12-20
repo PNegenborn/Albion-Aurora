@@ -5,11 +5,14 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const rom = Uint8Array.from(atob(window.AURORA_ROM), (c) => c.charCodeAt(0));
-  const settings = Object.assign({ revision: 2, video: 'rf', sound: true },
+  const CARTS = [[null, 'Slot: empty'], ['testcard', 'Slot: SC-1 test card']];
+  const settings = Object.assign({ revision: 2, video: 'rf', sound: true, cart: null },
     JSON.parse(localStorage.getItem('aurora.settings') || '{}'));
   const save = () => localStorage.setItem('aurora.settings', JSON.stringify(settings));
 
-  let machine = new Aurora(rom, { revision: settings.revision });
+  const cartridge = () => settings.cart && window.AURORA_CARTS && AURORA_CARTS[settings.cart]
+    ? Uint8Array.from(atob(AURORA_CARTS[settings.cart]), (c) => c.charCodeAt(0)) : null;
+  let machine = new Aurora(rom, { revision: settings.revision, cartridge: cartridge() });
 
   // ---- screen ----
   const canvas = $('screen');
@@ -116,7 +119,7 @@
 
   // ---- controls ----
   function power() {
-    machine = new Aurora(rom, { revision: settings.revision });
+    machine = new Aurora(rom, { revision: settings.revision, cartridge: cartridge() });
   }
   const resetBtn = $('reset');
   const pressReset = (e) => { e.preventDefault(); startAudio(); machine.pressReset(); resetBtn.classList.add('down'); };
@@ -151,8 +154,16 @@
     save(); applySound(); e.currentTarget.blur();
   });
 
+  // A cartridge goes in with the power off, as the manual says in bold.
+  function applyCart() { $('cart').textContent = (CARTS.find((c) => c[0] === settings.cart) || CARTS[0])[1]; }
+  $('cart').addEventListener('click', (e) => {
+    const i = CARTS.findIndex((c) => c[0] === settings.cart);
+    settings.cart = CARTS[(i + 1) % CARTS.length][0];
+    save(); applyCart(); startAudio(); power(); e.currentTarget.blur();
+  });
+
   document.addEventListener('click', startAudio, { once: true });
-  applyVideo(); applyRevision(); applySound();
+  applyVideo(); applyRevision(); applySound(); applyCart();
 
   // for testing from the console
   window.aurora = { get machine() { return machine; }, pause(v = true) { paused = v; } };

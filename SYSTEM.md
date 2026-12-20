@@ -212,6 +212,7 @@ At power-on the ROM checks whether anything is in the slot. If so, it switches i
 | **LP-1** light pen | `&88`–`&8B` | tracks the position of the beam itself from HSYNC, VSYNC and the pixel clock; that is why it cost more than the competition's |
 | **GL-1** genlock | `&8C` | supplies a 14 MHz clock locked to the incoming TV signal, and mixes the pictures |
 | **ROM cartridge** | — | just a ROM, with autostart |
+| **SC-1** service cartridge | — | the Albion test card, with autostart (see [LORE.md](LORE.md)) |
 
 ---
 

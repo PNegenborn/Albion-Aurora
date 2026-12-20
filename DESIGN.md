@@ -102,6 +102,27 @@ These are realistic numbers for a 1984 BASIC: the C64 and the BBC were in the sa
 
 **The ROM after phase 2: 13,336 of 16,384 bytes used, 3,048 free.**
 
+## Chapter 5: the SC-1 test card
+
+A request from the user: a test card, like the ones on television before the programmes started. The question was where it would live on a real Aurora.
+
+- **Not in the BASIC ROM.** There are 3 KB left there, and the picture data alone is 6.9 KB. Drawing it with code would be smaller, but circles and gratings in Z80 code would eat ROM that BASIC still needs.
+- **On a cartridge.** SYSTEM.md already described the expansion slot with an autostart signature (`"AU"`, type 1, start at `&C004`), but the ROM did not yet look there. That check is now in the cold start, right after the Aurora effect: 42 bytes. A cartridge without the signature is switched off again, so BASIC starts as usual. The story fits: a service cartridge for dealers and engineers, from a founder who had worked in a colour television factory.
+
+How the card is made:
+
+- **Drawn for the machine, not converted.** `tools/testcard.js` draws the card on a grid of 16-pixel cells, so that most edges fall on tile boundaries. Then it cuts the 256×192 picture into 768 tiles of 8×8 and keeps only the different ones, also recognising tiles that are mirror images of each other (IRIS can mirror a tile for free). **167 unique tiles**, well under the 448 that fit beside the map. Tile data plus map: 6.9 KB of the 16 KB cartridge.
+- **Exactly 16 colours.** Black, white, two greys, the six colour bars at 75% (level 2 of 3 in each channel), and six colours for the side bars. The broadcast card's six grey steps become four, because a channel has four levels. That is a limit of the machine, and showing it honestly is what a test card is for.
+- **The gratings** use the four greys to approximate a sine wave, at periods of 16, 8, 4 and 3 pixels, and finally single-pixel black and white lines.
+- **The clock** in the bottom box is made of 22 reserved tiles (0–9 and the colon, each split into a top and a bottom half so the 7-row glyphs sit in the middle of the 16-pixel box). Once a second the cartridge writes 16 map entries; nothing else in VRAM changes.
+- **No interrupts.** The cartridge runs with interrupts off and simply polls the IRIS status register for the frame flag. Simple, and the ROM's interrupt handler (which expects BASIC's variables) never runs.
+- **The 1 kHz tone**: AY channel A with period 109 (1,750,000 / 16 / 109 = 1003 Hz), switched with SPACE, read straight from row 9 of the keyboard matrix.
+- **The sprite list** is ended in an unseen row of the tile map, so no stray sprites appear.
+
+`tools/test-cart.js` checks that an empty slot and a slot without a signature both start BASIC, that the card sets up IRIS, that the clock counts a minute in 3,050 frames, and that SPACE switches the tone. In the browser the **Slot** button inserts the cartridge and switches the machine off and on.
+
+**The ROM after this chapter: 13,378 bytes used, 3,006 free.**
+
 ---
 
 ## Still to come

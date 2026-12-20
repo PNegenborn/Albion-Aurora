@@ -42,6 +42,10 @@ and go to http://127.0.0.1:8084/.
 | `tools/test-z80.js` | tests for the assembler and the Z80 |
 | `tools/test-basic.js` | tests for Aurora BASIC: types programs in and reads the screen |
 | `tools/test-float.js` | checks the maths library against thousands of random numbers |
+| `tools/test-cart.js` | tests for the expansion slot and the SC-1 test card |
+| `tools/testcard.js` | draws the Albion test card and turns it into IRIS tiles |
+| `rom/carts/testcard.asm` | the SC-1 Service Cartridge: the test card program |
+| `emu/js/carts.js` | the cartridges as base64, made by `tools/build.js` |
 | `tools/fpconst.js` | works out the constants of the maths library (π, powers of ten, series) |
 | `tools/headless.js` | runs the machine without a browser and saves the screen as a PNG |
 
@@ -52,12 +56,14 @@ node tools/build.js
 node tools/test-z80.js
 node tools/test-basic.js
 node tools/test-float.js
+node tools/test-cart.js
 node tools/headless.js 300 screen.png --type "hello\n" --at 250
+node tools/headless.js 250 card.png --cart testcard
 ```
 
 ## Where it stands (version 0.3)
 
-Works: start-up with the RAM test, the Aurora effect, the start-up chime, the text screen, the keyboard (Caps Lock, SHIFT, CTRL, AURORA colour codes, repeat, ESC), the RESET button (short: stop, hold: warm restart), TV or monitor picture, IRIS rev 1 or 2.
+Works: start-up with the RAM test, the Aurora effect, the start-up chime, the text screen, the keyboard (Caps Lock, SHIFT, CTRL, AURORA colour codes, repeat, ESC), the RESET button (short: stop, hold: warm restart), TV or monitor picture, IRIS rev 1 or 2. The expansion slot with autostart: the **Slot** button puts the SC-1 test card in (and switches the Aurora off and on, as you should); SPACE switches its 1 kHz tone on and off.
 
 **Aurora BASIC, phases 1 and 2** (13.3 KB of the 16 KB ROM): whole numbers, numbers with a decimal point (`SIN`, `SQR`, `LOG` and the rest) and strings with all the string functions. Typing programs in, `LIST`, `RUN`, `DELETE`, abbreviations with a full stop, all the loops, `GOSUB`, `IF…THEN…ELSE`, `ON`, arrays, `READ`/`DATA`, `INPUT`, `COLOUR`, `BORDER`, `PALETTE`, `BAND`, `SOUND` with a queue, `NOISE`, `ENVELOPE`, `BEEP`, `WAIT`, `TIME`, `PEEK`/`POKE`, `CALL`/`USR`, `STICK`, `FIRE`, `KEY(n)`, `GET` and the error messages. Anything not there yet answers `Not in this ROM yet`.
 

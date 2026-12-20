@@ -1,5 +1,5 @@
 // Run the Aurora without a browser and save the screen as a PNG.
-// Usage: node tools/headless.js [frames] [out.png] [--type "text"] [--at frame]
+// Usage: node tools/headless.js [frames] [out.png] [--type "text"] [--at frame] [--cart name]
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -8,18 +8,21 @@ const Iris = require('../emu/js/iris.js');
 const Keyboard = require('../emu/js/keyboard.js');
 
 const args = process.argv.slice(2);
-let frames = 300, out = 'screen.png', typeText = null, typeAt = 200;
+let frames = 300, out = 'screen.png', typeText = null, typeAt = 200, cart = null;
 const pos = [];
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--type') typeText = args[++i];
   else if (args[i] === '--at') typeAt = +args[++i];
+  else if (args[i] === '--cart') cart = args[++i];
   else pos.push(args[i]);
 }
 if (pos[0]) frames = +pos[0];
 if (pos[1]) out = pos[1];
 
 const rom = fs.readFileSync(path.join(__dirname, '..', 'rom', 'aurora.rom'));
-const m = new Aurora(new Uint8Array(rom));
+const m = new Aurora(new Uint8Array(rom), {
+  cartridge: cart ? new Uint8Array(fs.readFileSync(path.join(__dirname, '..', 'rom', 'carts', cart + '.rom'))) : null,
+});
 
 // keys to type: each character pressed for 3 frames, released for 3
 const charKey = {};

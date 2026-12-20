@@ -200,8 +200,33 @@ cold_start:
         call basic_new          ; an empty program
         ei
         call aurora_effect
+        call slot_check         ; an autostart cartridge does not come back
         ld hl,banner
         jr start_basic
+; Look in the expansion slot (see SYSTEM.md, chapter 5). A cartridge with
+; "AU" and type 1 at &C000 is started at &C004, with the expansion ROM
+; switched in and interrupts off. Anything else: the slot is switched off
+; again and BASIC starts as usual.
+slot_check:
+        in a,(SYS)
+        bit 6,a
+        ret nz                  ; nothing in the slot
+        ld a,(SHIFTS)
+        and 8
+        rrca
+        or 3                    ; BASIC ROM and expansion ROM
+        out (SYS),a
+        ld hl,(&C000)
+        ld de,&5541            ; "AU" (A = &41, U = &55)
+        or a
+        sbc hl,de
+        jr nz,.none
+        ld a,(&C002)
+        dec a
+        jr nz,.none
+        di
+        jp &C004
+.none:  jp update_leds          ; expansion ROM off again
 warm_start:                     ; the RESET button held: the program stays
         di
         ld sp,STACKTOP
