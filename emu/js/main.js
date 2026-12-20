@@ -1,0 +1,159 @@
+// The web page around the emulated Albion Aurora: screen, sound, keyboard
+// and the controls.
+'use strict';
+
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const rom = Uint8Array.from(atob(window.AURORA_ROM), (c) => c.charCodeAt(0));
+  const settings = Object.assign({ revision: 2, video: 'rf', sound: true },
+    JSON.parse(localStorage.getItem('aurora.settings') || '{}'));
+  const save = () => localStorage.setItem('aurora.settings', JSON.stringify(settings));
+
+  let machine = new Aurora(rom, { revision: settings.revision });
+
+  // ---- screen ----
+  const canvas = $('screen');
+  canvas.width = Iris.WIDTH;
+  canvas.height = Iris.HEIGHT;
+  const ctx = canvas.getContext('2d');
+  const image = ctx.createImageData(Iris.WIDTH, Iris.HEIGHT);
+  const pixels = new Uint8ClampedArray(image.data.buffer);
+  function draw() {
+    pixels.set(new Uint8ClampedArray(machine.iris.frame.buffer));
+    ctx.putImageData(image, 0, 0);
+    $('caps').classList.toggle('on', !!machine.capsLed);
+  }
+
+  // RF noise: a small noise texture, moved about every frame
+  const noise = $('noise');
+  (function makeNoise() {
+    const n = document.createElement('canvas');
+    n.width = n.height = 128;
+    const c = n.getContext('2d'), d = c.createImageData(128, 128);
+    for (let i = 0; i < d.data.length; i += 4) {
+      const v = Math.random() * 255;
+      d.data[i] = d.data[i + 1] = d.data[i + 2] = v;
+      d.data[i + 3] = 255;
+    }
+    c.putImageData(d, 0, 0);
+    noise.style.backgroundImage = `url(${n.toDataURL()})`;
+  })();
+
+  // ---- sound ----
+  const RATE = 44100;
+  let audio = null, nextTime = 0, sampleFrac = 0, dcIn = 0, dcOut = 0;
+  function startAudio() {
+    if (audio || !settings.sound) return;
+    try {
+      audio = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: RATE });
+      nextTime = 0;
+    } catch (e) { audio = null; }
+  }
+  function playFrame() {
+    sampleFrac += RATE / Aurora.FPS;
+    const n = Math.floor(sampleFrac);
+    sampleFrac -= n;
+    const buf = new Float32Array(n);
+    machine.ay.render(buf, n, RATE);
+    if (!audio || !settings.sound || audio.state !== 'running') { if (audio && audio.state === 'suspended') audio.resume(); return; }
+    // remove the DC offset (as the coupling capacitor does)
+    for (let i = 0; i < n; i++) {
+      const x = buf[i];
+      dcOut = x - dcIn + 0.995 * dcOut;
+      dcIn = x;
+      buf[i] = dcOut * 0.6;
+    }
+    const b = audio.createBuffer(1, n, RATE);
+    b.copyToChannel(buf, 0);
+    const src = audio.createBufferSource();
+    src.buffer = b;
+    src.connect(audio.destination);
+    const now = audio.currentTime;
+    if (nextTime < now + 0.02 || nextTime > now + 0.25) nextTime = now + 0.06;
+    src.start(nextTime);
+    nextTime += n / RATE;
+  }
+
+  // ---- main loop: 50.08 frames per second ----
+  const frameMs = 1000 / Aurora.FPS;
+  let last = performance.now(), acc = 0, paused = false;
+  function loop(now) {
+    acc += now - last;
+    last = now;
+    if (acc > 200) acc = frameMs;       // tab was hidden: don't race to catch up
+    let ran = 0;
+    while (acc >= frameMs && ran < 4) {
+      if (!paused) { machine.runFrame(); playFrame(); }
+      acc -= frameMs;
+      ran++;
+    }
+    if (ran) draw();
+    noise.style.backgroundPosition = `${(Math.random() * 128) | 0}px ${(Math.random() * 128) | 0}px`;
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // ---- keyboard ----
+  const isTyping = (e) => e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+  // The ROM only believes a key after two scans (40 ms), so every key stays
+  // down for at least 70 ms, however short the tap.
+  const pressedAt = new Map();
+  window.addEventListener('keydown', (e) => {
+    if (isTyping(e) || e.metaKey) return;
+    startAudio();
+    if (e.repeat) { if (Keyboard.MAP[e.code]) e.preventDefault(); return; }
+    if (machine.keyboard.press(e.code)) { pressedAt.set(e.code, performance.now()); e.preventDefault(); }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (!Keyboard.MAP[e.code]) return;
+    e.preventDefault();
+    const held = performance.now() - (pressedAt.get(e.code) ?? 0);
+    const code = e.code;
+    if (held >= 70) machine.keyboard.release(code);
+    else setTimeout(() => machine.keyboard.release(code), 70 - held);
+  });
+  window.addEventListener('blur', () => machine.keyboard.releaseAll());
+
+  // ---- controls ----
+  function power() {
+    machine = new Aurora(rom, { revision: settings.revision });
+  }
+  const resetBtn = $('reset');
+  const pressReset = (e) => { e.preventDefault(); startAudio(); machine.pressReset(); resetBtn.classList.add('down'); };
+  const releaseReset = () => { machine.releaseReset(); resetBtn.classList.remove('down'); };
+  resetBtn.addEventListener('mousedown', pressReset);
+  resetBtn.addEventListener('touchstart', pressReset);
+  window.addEventListener('mouseup', releaseReset);
+  window.addEventListener('touchend', releaseReset);
+
+  $('power').addEventListener('click', (e) => { startAudio(); power(); e.currentTarget.blur(); });
+
+  function applyVideo() {
+    document.body.dataset.video = settings.video;
+    $('video').textContent = settings.video === 'rf' ? 'TV (RF)' : 'Monitor (RGB)';
+  }
+  $('video').addEventListener('click', (e) => {
+    settings.video = settings.video === 'rf' ? 'rgb' : 'rf';
+    save(); applyVideo(); e.currentTarget.blur();
+  });
+
+  function applyRevision() { $('revision').textContent = 'IRIS rev ' + settings.revision; }
+  $('revision').addEventListener('click', (e) => {
+    settings.revision = settings.revision === 2 ? 1 : 2;
+    machine.iris.revision = settings.revision;
+    save(); applyRevision(); e.currentTarget.blur();
+  });
+
+  function applySound() { $('sound').textContent = settings.sound ? 'Sound on' : 'Sound off'; }
+  $('sound').addEventListener('click', (e) => {
+    settings.sound = !settings.sound;
+    if (settings.sound) startAudio();
+    save(); applySound(); e.currentTarget.blur();
+  });
+
+  document.addEventListener('click', startAudio, { once: true });
+  applyVideo(); applyRevision(); applySound();
+
+  // for testing from the console
+  window.aurora = { get machine() { return machine; }, pause(v = true) { paused = v; } };
+})();

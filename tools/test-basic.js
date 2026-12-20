@@ -1,0 +1,251 @@
+// Tests for Aurora BASIC: type programs into the emulated machine (straight
+// into the keyboard buffer) and compare what ends up on the text screen.
+// Usage: node tools/test-basic.js [name filter]
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const Aurora = require('../emu/js/aurora.js');
+
+const rom = new Uint8Array(fs.readFileSync(path.join(__dirname, '..', 'rom', 'aurora.rom')));
+const KEYBUF = 0x4003, KBHEAD = 0x4013, KBTAIL = 0x4014;
+
+function boot() {
+  const m = new Aurora(rom);
+  for (let f = 0; f < 200; f++) m.runFrame();   // through the Aurora effect
+  return m;
+}
+
+// Type text ('\n' = RETURN, '\x1b' = ESC) and let the machine run.
+function type(m, text, settle = 2) {
+  for (const ch of text.replace(/\n/g, '\r')) {
+    if (ch === '\x1b') { m.ram[0x4036] = 1; m.runFrame(); continue; }
+    let guard = 0;
+    while (((m.ram[KBHEAD] + 1) & 15) === m.ram[KBTAIL]) { m.runFrame(); if (++guard > 2000) throw new Error('keyboard buffer stays full'); }
+    m.ram[KEYBUF + m.ram[KBHEAD]] = ch.charCodeAt(0);
+    m.ram[KBHEAD] = (m.ram[KBHEAD] + 1) & 15;
+    if (ch === '\r') for (let i = 0; i < settle; i++) m.runFrame();
+  }
+  m.runFrame();
+}
+
+function run(m, frames) { for (let f = 0; f < frames; f++) m.runFrame(); }
+
+function screen(m) {
+  const rows = [];
+  for (let r = 0; r < 24; r++) {
+    let l = '';
+    for (let c = 0; c < 40; c++) l += String.fromCharCode(m.iris.vram[0x3800 + (r * 40 + c) * 2]);
+    rows.push(l.trimEnd());
+  }
+  return rows;
+}
+
+// The lines printed after the last command typed (everything after the line
+// that holds `marker`).
+function after(m, marker) {
+  const rows = screen(m);
+  let i = rows.length - 1;
+  while (i >= 0 && rows[i] !== marker) i--;
+  return rows.slice(i + 1).filter((r, k, a) => !(r === '' && a.slice(k).every(x => x === '')));
+}
+
+const tests = [];
+const test = (name, fn) => tests.push({ name, fn });
+
+// Run a program and return its output (up to "Ready").
+function prog(lines, opts = {}) {
+  const m = boot();
+  type(m, 'NEW\n');
+  for (const l of lines) type(m, l + '\n');
+  type(m, 'CLS\n');
+  type(m, 'RUN\n', 1);
+  if (opts.input) for (const s of opts.input) { run(m, 5); type(m, s + '\n'); }
+  // run until "Ready" comes back (or the time is up)
+  const limit = opts.frames || 1500;
+  let out = null;
+  for (let f = 0; f < limit; f++) {
+    m.runFrame();
+    const rows = screen(m);
+    const start = rows.indexOf('RUN');
+    const end = rows.indexOf('Ready', start + 1);
+    if (start >= 0 && end > start) { out = rows.slice(start + 1, end); break; }
+    if (opts.frames && f === limit - 1) out = rows.slice(start + 1).filter(r => r);
+  }
+  if (!out) throw new Error('no Ready after ' + limit + ' frames:\n' + screen(m).join('\n'));
+  return { out, m };
+}
+function direct(cmd, frames = 30) {
+  const m = boot();
+  type(m, 'CLS\n');
+  type(m, cmd + '\n');
+  run(m, frames);
+  const rows = screen(m);
+  const i = rows.indexOf(cmd.slice(0, 40).trimEnd());
+  return rows.slice(i + Math.ceil(cmd.length / 40)).filter(r => r !== 'Ready' && r !== '');
+}
+
+const eq = (a, b) => { const x = JSON.stringify(a), y = JSON.stringify(b); if (x !== y) throw new Error(`expected ${y}\n     got      ${x}`); };
+
+test('print sums', () => eq(direct('PRINT 2+3*4;(2+3)*4;-7 DIV 2;-7 MOD 2;7/2'), ['1420-3-13.5']));
+test('print separators', () => eq(direct('PRINT 1,2;"A";3'), ['1         2A3']));
+test('print tab', () => eq(direct('PRINT "AB";TAB(5);"C"'), ['AB   C']));
+test('comparisons', () => eq(direct('P. 1<2;1>2;2=2;2<>2;1<=1;2>=3;-1<1'), ['-10-10-10-1']));
+test('logic', () => eq(direct('PRINT 12 AND 10;" ";12 OR 3;" ";NOT 0;" ";5 EOR 1'), ['8 15 -1 4']));
+test('hex and range', () => eq(direct('PRINT &FF;" ";&7FFF+1;" ";32767'), ['255 32768 32767']));
+test('too big', () => eq(direct('x%=70000'), ['Number too big']));
+test('div zero', () => eq(direct('PRINT 1/0'), ['Division by zero']));
+test('missing bracket', () => eq(direct('PRINT (1+2'), ['Missing )']));
+test('no such variable', () => eq(direct('PRINT zz'), ['No such variable']));
+test('mistake', () => eq(direct('PRINT 1+'), ['Mistake']));
+test('functions', () => eq(direct('PRINT ABS(-5);SGN(-3);SGN(0);SGN(9);INT(7)'), ['5-101' + '1'.slice(0, 0) + '7'].map(s => '5-1017')));
+test('variables', () => eq(direct('a=5:score%=a*3:PRINT a;" ";score%'), ['5 15']));
+test('peek poke', () => eq(direct('POKE &9000,77:DPOKE &9002,1234:PRINT PEEK(&9000);" ";DPEEK(&9002)'), ['77 1234']));
+test('vpoke vpeek', () => eq(direct('VPOKE &1000,99:PRINT VPEEK(&1000)'), ['99']));
+
+test('for next', () => eq(prog(['10 FOR i=1 TO 5', '20 PRINT i;', '30 NEXT i', '40 PRINT', '50 FOR j=10 TO 1 STEP -3:PRINT j;" ";:NEXT']).out, ['12345', '10 7 4 1']));
+test('nested for', () => eq(prog(['10 FOR a=1 TO 3:FOR b=1 TO a:PRINT b;:NEXT:PRINT:NEXT']).out, ['1', '12', '123']));
+test('for overflow', () => eq(prog(['10 FOR i=32765 TO 32767:PRINT i;" ";:NEXT']).out, ['32765 32766 32767']));
+test('gosub', () => eq(prog(['10 GOSUB 100:GOSUB 100:END', '100 PRINT "SUB"', '110 RETURN']).out, ['SUB', 'SUB']));
+test('return without gosub', () => eq(prog(['10 RETURN']).out, ['RETURN without GOSUB in line 10']));
+test('if then else', () => eq(prog(['10 FOR i=1 TO 3', '20 IF i=2 THEN PRINT "TWO" ELSE PRINT "NOT";i', '30 NEXT']).out, ['NOT1', 'TWO', 'NOT3']));
+test('if line number', () => eq(prog(['10 IF 1 THEN 30', '20 PRINT "NO"', '30 PRINT "YES"']).out, ['YES']));
+test('if false skips line', () => eq(prog(['10 IF 0 THEN PRINT "A":PRINT "B"', '20 PRINT "C"']).out, ['C']));
+test('repeat until', () => eq(prog(['10 n=0', '20 REPEAT:n=n+1:PRINT n;:UNTIL n=4']).out, ['1234']));
+test('while wend', () => eq(prog(['10 n=0', '20 WHILE n<3', '30 n=n+1:PRINT n;', '40 WEND', '50 WHILE 0:PRINT "X":WEND', '60 PRINT "!"']).out, ['123!']));
+test('on goto gosub', () => eq(prog(['10 FOR i=1 TO 3:ON i GOSUB 100,200,300:NEXT:END', '100 PRINT "A";:RETURN', '200 PRINT "B";:RETURN', '300 PRINT "C";:RETURN']).out, ['ABC']));
+test('read data', () => eq(prog(['10 FOR i=1 TO 5:READ x:PRINT x;" ";:NEXT', '20 DATA 1,-2, &10', '30 REM DATA 9', '40 DATA 4,5']).out, ['1 -2 16 4 5']));
+test('restore', () => eq(prog(['10 READ a,b:RESTORE 40:READ c:PRINT a;b;c', '30 DATA 1,2', '40 DATA 3']).out, ['123']));
+test('out of data', () => eq(prog(['10 READ a,b', '20 DATA 1']).out, ['Out of DATA in line 10']));
+test('dim', () => eq(prog(['10 DIM a(5),m%(2,3)', '20 FOR i=0 TO 5:a(i)=i*i:NEXT', '30 m%(2,3)=7:m%(1,1)=5', '40 PRINT a(4);" ";m%(2,3);" ";m%(1,1);" ";m%(0,0)']).out, ['16 7 5 0']));
+test('subscript', () => eq(prog(['10 DIM a(3)', '20 a(4)=1']).out, ['Subscript out of range in line 20']));
+test('bad dim', () => eq(prog(['10 DIM a(3):DIM a(2)']).out, ['Bad DIM in line 10']));
+test('rnd', () => {
+  const r = prog(['10 FOR i=1 TO 200:r=RND(6):IF r<1 OR r>6 THEN PRINT "BAD";r', '20 c=c+(r=6):NEXT:PRINT -c']).out;
+  const n = +r[0]; if (!(r.length === 1 && n > 15 && n < 60)) throw new Error('got ' + r);
+});
+test('input', () => eq(prog(['10 INPUT "AGE";a', '20 PRINT a*2'], { input: ['21'] }).out, ['AGE? 21', '42']));
+test('input retry', () => eq(prog(['10 INPUT a,b', '20 PRINT a+b'], { input: ['x', '3', '4'] }).out, ['? x', 'Number please', '? 3', '? 4', '7']));
+test('stop', () => eq(prog(['10 PRINT 1', '20 STOP', '30 PRINT 2']).out, ['1', 'Stopped in line 20']));
+test('escape', () => {
+  const m = boot();
+  type(m, '10 GOTO 10\nRUN\n'); run(m, 20); type(m, '\x1b'); run(m, 5);
+  eq(screen(m).includes('Escape in line 10'), true);
+});
+test('not yet', () => eq(direct('PLOT 1,2'), ['Not in this ROM yet']));
+
+test('list and abbreviations', () => {
+  const m = boot();
+  type(m, 'NEW\n20 P."HI";:G.20\n10 REM hello PRINT\n15   FOR i=1 TO 2:NEXT\nCLS\nLIST\n');
+  eq(after(m, 'LIST').filter(r => r !== 'Ready'), ['10 REM hello PRINT', '15   FOR i=1 TO 2:NEXT', '20 PRINT"HI";:GOTO20']);
+});
+test('replace and delete lines', () => {
+  const m = boot();
+  type(m, 'NEW\n10 PRINT 1\n20 PRINT 2\n30 PRINT 3\n20 PRINT 22\n10\nDELETE 25,40\nCLS\nLIST\n');
+  eq(after(m, 'LIST').filter(r => r !== 'Ready'), ['20 PRINT 22']);
+});
+test('list range', () => {
+  const m = boot();
+  type(m, 'NEW\n10 A=1\n20 A=2\n30 A=3\n40 A=4\nCLS\nLIST 20,30\n');
+  eq(after(m, 'LIST 20,30').filter(r => r !== 'Ready'), ['20 A=2', '30 A=3']);
+});
+test('keyword inside a string', () => eq(prog(['10 PRINT "GOTO PRINT"']).out, ['GOTO PRINT']));
+test('time and wait', () => eq(prog(['10 TIME=0:WAIT 10:t=TIME:PRINT t>=10 AND t<=11'], {}).out, ['-1']));
+test('colour', () => {
+  const r = prog(['10 COLOUR 14,4:PRINT "X"']);
+  const m = r.m; let at = -1;
+  for (let i = 0; i < 960; i++) if (m.iris.vram[0x3800 + i * 2] === 88) at = i;
+  eq(m.iris.vram[0x3800 + at * 2 + 1], 0x4E);
+});
+test('palette and border', () => {
+  const r = prog(['10 PALETTE 3,1,2,3:BORDER 5']);
+  eq([r.m.iris.regs[16 + 3], r.m.iris.regs[1]], [0x1B, 5]);
+});
+test('sound queue', () => {
+  const r = prog(['10 SOUND 1,300,15,20:SOUND 1,200,12,20'], { frames: 4 });
+  const ay = r.m.ay;
+  const reg = (i) => { for (const [, r, v] of ay.pending) ay.apply(r, v); ay.pending.length = 0; return ay.regs[i]; };
+  eq([reg(2) | (reg(3) << 8), reg(9), reg(7) & 2], [300, 15, 0]);
+  run(r.m, 22);
+  eq([reg(2) | (reg(3) << 8), reg(9)], [200, 12]);
+  run(r.m, 25);
+  eq([reg(9), reg(7) & 2], [0, 2]);
+});
+test('memory', () => eq(prog(['10 DIM a(30000)']).out, ['Out of memory in line 10']));
+test('gosub recursion', () => eq(prog(['10 GOSUB 10']).out, ['Out of memory in line 10']));
+
+// ---- phase 2: numbers with a point ----
+// The printed number (9 digits) must be close to the true one.
+const near = (rows, want, rel = 6e-9) => {
+  const got = Number(rows[0]);
+  const tol = Math.max(Math.abs(want) * rel, 1e-12);
+  if (!(Math.abs(got - want) <= tol)) throw new Error(`expected about ${want}\n     got      ${JSON.stringify(rows)}`);
+};
+test('float divide', () => eq(direct('PRINT 1/3;" ";2/3;" ";-1/8'), ['0.333333333 0.666666667 -0.125']));
+test('float sums', () => eq(direct('PRINT 0.1+0.2;" ";1.5*2;" ";2.5-0.5;" ";.5'), ['0.3 3 2 0.5']));
+test('float formats', () => eq(direct('PRINT 1E10;" ";1.5E-5;" ";0.01;" ";0.001;" ";-2.5'), ['1E10 1.5E-5 0.01 1E-3 -2.5']));
+test('float digits', () => eq(direct('PRINT 123456789;" ";1234567890;" ";100000*100000'), ['123456789 1.23456789E9 1E10']));
+test('float big', () => eq(direct('PRINT 1E38*10'), ['Number too big']));
+test('float small', () => eq(direct('PRINT 1E-30*1E-30'), ['0']));
+test('float compare', () => eq(direct('PRINT 0.5<1;0.5=0.5;2.5>3;-0.5<0'), ['-1-10-1']));
+test('float to whole', () => eq(direct('a%=2.9:b%=-2.9:PRINT a%;" ";b%'), ['2 -2']));
+test('INT ABS SGN', () => eq(direct('PRINT INT(2.7);" ";INT(-2.5);" ";ABS(-2.5);" ";SGN(-0.5);" ";INT(-3)'), ['2 -3 2.5 -1 -3']));
+test('SQR', () => eq(direct('PRINT SQR(16);" ";SQR(2);" ";SQR(0.25)'), ['4 1.41421356 0.5']));
+test('SQR below 0', () => eq(direct('PRINT SQR(-1)'), ['Bad value']));
+test('PI', () => eq(direct('PRINT PI'), ['3.14159265']));
+test('SIN', () => near(direct('PRINT SIN(PI/6)'), 0.5));
+test('SIN 2', () => near(direct('PRINT SIN(2)'), Math.sin(2)));
+test('SIN -10', () => near(direct('PRINT SIN(-10)'), Math.sin(-10)));
+test('COS', () => near(direct('PRINT COS(1)'), Math.cos(1)));
+test('TAN', () => near(direct('PRINT TAN(0.5)'), Math.tan(0.5)));
+test('ATN', () => near(direct('PRINT ATN(1)*4'), Math.PI));
+test('ATN 2', () => near(direct('PRINT ATN(-0.2)'), Math.atan(-0.2)));
+test('ATN 3', () => near(direct('PRINT ATN(7)'), Math.atan(7)));
+test('LOG', () => near(direct('PRINT LOG(10)'), Math.log(10)));
+test('LOG 2', () => near(direct('PRINT LOG(0.3)'), Math.log(0.3)));
+test('LOG 0', () => eq(direct('PRINT LOG(0)'), ['Bad value']));
+test('EXP', () => near(direct('PRINT EXP(1)'), Math.E));
+test('EXP 2', () => near(direct('PRINT EXP(-7.5)'), Math.exp(-7.5)));
+test('EXP 3', () => near(direct('PRINT EXP(50)'), Math.exp(50), 2e-8));
+test('RND 1', () => {
+  const r = prog(['10 FOR i=1 TO 20:x=RND(1):IF x<0 OR x>=1 THEN PRINT "BAD"', '20 NEXT:PRINT "OK"']);
+  eq(r.out, ['OK']);
+});
+test('float FOR', () => eq(prog(['10 FOR x=0 TO 1 STEP 0.25:PRINT x;" ";:NEXT']).out, ['0 0.25 0.5 0.75 1']));
+test('float FOR down', () => eq(prog(['10 FOR x=1 TO 0 STEP -0.5:PRINT x;" ";:NEXT']).out, ['1 0.5 0']));
+test('float vars', () => eq(prog(['10 a=1.5:b=a*a:c%=b:PRINT a;" ";b;" ";c%']).out, ['1.5 2.25 2']));
+test('float array', () => eq(prog(['10 DIM v(3):v(2)=1.25:v(3)=v(2)*2:PRINT v(2);" ";v(3);" ";v(1)']).out, ['1.25 2.5 0']));
+test('whole overflow', () => eq(direct('PRINT 300*300;" ";-200*200;" ";32767+1'), ['90000 -40000 32768']));
+test('minus 32768', () => eq(direct('a%=-32768:PRINT a%;" ";-a%'), ['-32768 32768']));
+
+// ---- phase 2: strings ----
+test('string var', () => eq(direct('a$="HELLO":PRINT a$;LEN(a$)'), ['HELLO5']));
+test('string join', () => eq(direct('a$="AB"+"CD":PRINT a$+"!"'), ['ABCD!']));
+test('LEFT RIGHT MID', () => eq(direct('PRINT LEFT$("ABCDEF",2);RIGHT$("ABCDEF",3);MID$("ABCDEF",2,3);MID$("ABCDEF",5);MID$("AB",3);"."'), ['ABDEFBCDEF.']));
+test('CHR ASC', () => eq(direct('PRINT CHR$(65);ASC("B");ASC("")'), ['A660']));
+test('STR VAL', () => eq(direct('PRINT STR$(3.5)+"x";VAL("12.5")*2;VAL("-&10");VAL("hi")'), ['3.5x25-160']));
+test('HEX', () => eq(direct('PRINT HEX$(255);" ";HEX$(0);" ";HEX$(-1);" ";HEX$(&A00)'), ['FF 0 FFFF A00']));
+test('STRING INSTR UPPER', () => eq(direct('PRINT STRING$(3,"ab");INSTR("HELLO","LL");INSTR("HELLO","X");UPPER$("abc1")'), ['ababab30ABC1']));
+test('string compare', () => eq(direct('PRINT "A"<"B";"ABC"="ABC";"AB"<"ABC";"B">"AB";"X"<>"X"'), ['-1-1-1-10']));
+test('string array', () => eq(prog(['10 DIM n$(3):n$(1)="X":n$(2)="YY":PRINT n$(1)+n$(2);LEN(n$(3))']).out, ['XYY0']));
+test('string grows', () => eq(prog(['10 a$="":FOR i=1 TO 60:a$=a$+"x":NEXT:PRINT LEN(a$);RIGHT$(a$,2)']).out, ['60xx']));
+test('string shared', () => eq(prog(['10 a$="ONE":b$=a$:a$="TWO":PRINT a$;b$']).out, ['TWOONE']));
+test('string nested', () => eq(direct('PRINT LEFT$("ABC"+"DEF",LEN("XX"+"YYY"))+"!"'), ['ABCDE!']));
+test('string self', () => eq(prog(['10 a$="HELLO":a$=MID$(a$,2):a$=a$+a$:PRINT a$']).out, ['ELLOELLO']));
+test('string READ', () => eq(prog(['10 READ a$,b$,c:PRINT a$;"/";b$;"/";c', '20 DATA "hi, there",bye,2.5']).out, ['hi, there/bye/2.5']));
+test('string INPUT', () => eq(prog(['10 INPUT n$:PRINT "HI ";n$'], { input: ['Maggie Doyle'] }).out, ['? Maggie Doyle', 'HI Maggie Doyle']));
+test('string mismatch', () => eq(direct('a$=1'), ['Type mismatch']));
+test('string mismatch 2', () => eq(direct('PRINT "a"+1'), ['Type mismatch']));
+test('string too long', () => eq(direct('PRINT STRING$(200,"ab")'), ['String too long']));
+test('string IF', () => eq(prog(['10 a$="yes":IF a$="yes" THEN PRINT "Y" ELSE PRINT "N"']).out, ['Y']));
+test('INKEY', () => eq(direct('PRINT LEN(INKEY$)'), ['0']));
+test('too complex', () => eq(direct('PRINT ' + '('.repeat(40) + '1' + ')'.repeat(40)), ['Too complex']));
+
+const filter = process.argv[2];
+let pass = 0, fail = 0;
+for (const t of tests) {
+  if (filter && !t.name.includes(filter)) continue;
+  try { t.fn(); pass++; }
+  catch (e) { fail++; console.log(`FAIL ${t.name}: ${e.message}`); }
+}
+console.log(`${pass} passed, ${fail} failed`);
+process.exitCode = fail ? 1 : 0;

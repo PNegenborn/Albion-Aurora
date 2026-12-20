@@ -1,0 +1,323 @@
+# Aurora BASIC 1.0
+
+*Language specification, version 0.1 (draft)*
+
+Aurora BASIC lives in the 16 KB ROM of the Albion Aurora, together with the operating system. Maggie Doyle wrote it on her own in 1983–1984, in Z80 assembler. This document describes the language as the user sees it. The hardware is in [IRIS.md](IRIS.md) and [SYSTEM.md](SYSTEM.md), the story in [LORE.md](LORE.md).
+
+---
+
+## 1. Its character
+
+Aurora BASIC is a **structured BASIC in the style of BBC BASIC**, with a few ideas from Locomotive BASIC (Amstrad) and MSX BASIC, and its own commands for the IRIS chip and the AY.
+
+- **Line numbers** (1–32767), as was usual in 1984.
+- **Type everything out.** The Aurora has a real keyboard, so no keywords under a single key as on the Spectrum. You may abbreviate with a full stop, though: `P.` for `PRINT`, `G.` for `GOTO` (as on the BBC).
+- **Procedures and functions** with parameters and local variables: `DEF PROC`, `DEF FN`, `LOCAL`.
+- **Loops**: `FOR…NEXT`, `REPEAT…UNTIL`, `WHILE…WEND`.
+- **Events**, driven from the frame interrupt: `EVERY`, `AFTER`, `ON SPRITE`, `ON LINE`.
+- **A screen editor**: go to a line with the cursor keys, change something and press RETURN.
+- **Tidy error messages in plain English**, with the line number.
+- **Fast**: keywords are turned into one-byte tokens as you type, and whole numbers (`%`) work in 16 bits instead of floating point.
+
+Maggie's starting point: *"BASIC should feel like the machine is on your side."*
+
+---
+
+## 2. The ROM budget
+
+16 KB is not much for a BASIC like this plus an operating system. This is roughly how the ROM is shared out:
+
+| Part | Size |
+|---|---|
+| Start-up, RAM test, Aurora effect | 0.5 KB |
+| Operating system: keyboard, text screen, editor | 1.5 KB |
+| Cassette routines | 1 KB |
+| Interrupt handling: sound queue, bands, events | 1 KB |
+| Floating point arithmetic (5 bytes per number) | 3 KB |
+| The BASIC interpreter itself | 5.5 KB |
+| Graphics, tile and sprite commands | 1.5 KB |
+| Keyword table | 0.8 KB |
+| Error messages | 0.5 KB |
+| Font (96 characters × 8 bytes) | 0.75 KB |
+| **Together** | **about 16 KB** (11 bytes free) |
+
+### What no longer fitted
+Maggie had to cut things. This list later appeared in the manual of the **Aurora Toolkit**, a ROM cartridge Albion brought out in 1985:
+
+- `RENUM`: renumber lines
+- `PLAY`: music in a string, like `PLAY "CDEFG"`
+- `FILL`: colour in an area
+- `TRACE`: show the line numbers while running
+- a built-in Z80 assembler, as BBC BASIC has
+
+---
+
+## 3. Numbers, variables and strings
+
+| Kind | Example | Range |
+|---|---|---|
+| Floating point | `score`, `x` | ± 1.7 × 10³⁸, 9 digits, 5 bytes |
+| Whole number | `lives%`, `x%` | −32768 to 32767, 2 bytes, much faster |
+| String | `name$` | 0–255 characters |
+
+- **Long names**, every letter counts: `highscore` and `highscore2` are different. A name may not start with a keyword (`total` is not allowed, because of `TO`), as on the BBC.
+- **Arrays** with `DIM`, also with more dimensions: `DIM map%(31,23)`.
+- **Hexadecimal numbers** with `&`: `&C000`. `HEX$(n)` gives the text back.
+- **True and false**: `TRUE` = −1, `FALSE` = 0.
+
+---
+
+## 4. Keywords
+
+### Program and editor
+`NEW` · `RUN` · `LIST [from][,to]` · `DELETE from,to` · `AUTO [start][,step]` · `CONT` · `STOP` · `END` · `CLEAR` · `REM` (or `'`)
+
+### Flow
+`GOTO` · `GOSUB` · `RETURN` · `IF…THEN…ELSE` (on one line) · `ON n GOTO` / `ON n GOSUB` · `FOR…TO…STEP…NEXT` · `REPEAT…UNTIL` · `WHILE…WEND`
+
+### Procedures and functions
+```
+DEF PROC name(param1, param2$)
+  LOCAL i%
+  ...
+ENDPROC
+
+DEF FN name(x) = expression
+```
+You call a procedure with `PROC name(1,"a")`, a function with `FN name(3)`.
+
+### Input and output
+`PRINT` (with `;` and `,`, and `TAB(n)`) · `INPUT` · `GET` (waits for a key) · `INKEY$` (reads without waiting) · `KEY(n)` (is key n down right now?) · `STICK(n)` (joystick 1 or 2: bits for the directions) · `FIRE(n)`
+
+### Data
+`DATA` · `READ` · `RESTORE [line]`
+
+### Strings
+`LEFT$` · `MID$` · `RIGHT$` · `LEN` · `CHR$` · `ASC` · `STR$` · `VAL` · `HEX$` · `STRING$(n,a$)` · `INSTR(a$,b$)` · `UPPER$`
+
+### Arithmetic
+`ABS` · `SGN` · `INT` · `SQR` · `SIN` · `COS` · `TAN` · `ATN` · `LOG` · `EXP` · `PI` · `RND(n)` · `MOD` · `DIV` · `AND` · `OR` · `NOT` · `EOR`
+
+`RND(n)` gives a whole number from 1 to n; `RND(1)` a number between 0 and 1.
+
+### Time
+- `TIME`: counts up 50 times a second; can also be set: `TIME = 0`.
+- `WAIT n`: waits `n` frames (1/50 s). **`WAIT 1` waits for the next frame**: that is how games in BASIC get smooth movement.
+
+### Cassette
+`SAVE "name"` · `LOAD "name"` (or `LOAD ""` for the first one that comes along) · `VERIFY "name"` · `MERGE "name"` · `CAT` (shows the names of everything on the tape) · `SAVE "name" CODE start,length` and `LOAD "name" CODE` for machine code · `SAVE "name" SCREEN` and `LOAD "name" SCREEN` for video RAM · `SPEED 0` / `SPEED 1` (normal or fast). The format is in [CASSETTE.md](CASSETTE.md).
+
+### Keyboard
+`KEY n,"text"` (set function key F1–F5) · `KEY REPEAT delay,rate` (in frames). See [KEYBOARD.md](KEYBOARD.md).
+
+### Memory and machine code
+`PEEK` · `POKE` · `DPEEK` / `DPOKE` (16 bits) · `VPEEK` / `VPOKE` (video RAM) · `IN` / `OUT` · `CALL address` · `USR(address)` · `HIMEM` (the top of BASIC's memory, to make room for machine code)
+
+---
+
+## 5. Screen and colour
+
+### Modes
+`MODE n` picks one of the four IRIS modes and clears the screen:
+
+| `MODE` | What | Does `PRINT` work? |
+|---|---|---|
+| 0 | text, 40 × 24 | yes |
+| 1 | tiles, 32 × 24 | yes, the characters become tiles 32–127 |
+| 2 | bitmap 256 × 192, 4 colours | yes, drawn in pixels |
+| 3 | bitmap 128 × 192, 16 colours | yes, 20 characters to a line |
+
+In `MODE 1` BASIC turns the font into tiles, and **the tile number equals the character code**: `TILE 5,3,ASC("A")` puts an A on the screen. That costs 3 KB of video RAM; more than 300 tiles are left for your own drawings.
+
+### Colour
+- `COLOUR f[,b]`: foreground and background colour for text (palette register 0–15).
+- `BORDER c`: border colour.
+- `PALETTE r,c`: set palette register `r` to colour `c` (0–63).
+- `PALETTE r,red,green,blue`: the same, with each channel 0–3.
+- `CLS`: clear the screen to the background colour.
+
+### Drawing (MODE 2 and 3)
+`PLOT x,y` · `DRAW x,y` (a line from the previous point) · `MOVE x,y` · `CIRCLE x,y,r` · `GCOLOUR c` (drawing colour) · `POINT(x,y)` (what colour is this pixel?)
+
+The origin is **top left**; x runs right, y runs down. That is how IRIS sees it too.
+
+---
+
+## 6. Tiles and sprites
+
+### Drawing a tile: `DEFTILE`
+Every pixel is one hexadecimal digit, 0–F: the colour number. Eight strings of eight digits make an 8 × 8 tile. It is one program line; here it is broken up so you can see the picture:
+
+```
+100 DEFTILE 200,"00033000",
+               "00333300",
+               "03333330",
+               "33133133",
+               "33333333",
+               "03300330",
+               "00300300",
+               "03000030"
+```
+
+Ideal for type-in listings from magazines: you can almost see the drawing in the listing.
+
+### Placing tiles and scrolling (MODE 1)
+- `TILE x,y,n[,flags]`: tile `n` at place `x,y` (0–31) of the tile map. Flags: 1 = mirror horizontally, 2 = mirror vertically, 4 = above the sprites.
+- `TILE(x,y)`: which tile is here?
+- `SCROLL x,y`: shift the picture (0–255), by the pixel.
+
+### Sprites
+A sprite is 16 × 16 pixels and is made of 4 tiles: `n`, `n+1` (top), `n+2`, `n+3` (bottom).
+- `SPRITE s,x,y,n`: put sprite `s` (0–31) at `x,y` with tiles from `n`.
+- `SPRITE s,x,y`: just move it.
+- `SPRITE s OFF` · `SPRITE OFF` (all off)
+- `SPRITE SIZE 2`: all sprites twice as big.
+- `HIT(a,b)`: do sprites `a` and `b` touch? (The ROM compares the rectangles; IRIS only reports *that* something collided.)
+
+If more than 4 sprites come on one line, the fifth disappears. BASIC does nothing about it; that is up to you.
+
+---
+
+## 7. The Aurora effect: `BAND`
+
+The showpiece. With `BAND` you put colour changes in a table, and the **interrupt handler in the ROM** carries them out line by line, in machine code. BASIC itself is far too slow for that, but it does not have to be: you set up the table once, and the ROM does the rest, 50 times a second.
+
+- `BAND line,r,c`: on picture line `line`, set palette register `r` to colour `c`.
+- `BAND CLEAR`: empty the table.
+- `BAND ON` / `BAND OFF`
+- At most **64 bands**, and at most **2 on the same line** (the ROM cannot do more in the blanking). A third gives `Too many bands on line 40`.
+
+A sky running from dark blue to orange, with colour 1 as the sky:
+
+```
+ 10 MODE 0: COLOUR 15,1: CLS
+ 20 FOR i%=0 TO 7
+ 30   READ k%
+ 40   BAND i%*24,1,k%
+ 50 NEXT i%
+ 60 BAND ON
+ 70 PRINT TAB(12);"ALBION AURORA"
+ 80 DATA &01,&02,&03,&13,&17,&27,&26,&39
+```
+
+The colours stay while your program carries on. That is how most BASIC programs made their lovely title screens.
+
+---
+
+## 8. Events
+
+Four kinds, all checked from the frame interrupt. BASIC runs the handler **between two statements**, so not at the exact moment, but reliably.
+
+- `EVERY n GOSUB line`: every `n` frames (as in Locomotive BASIC).
+- `AFTER n GOSUB line`: once, after `n` frames.
+- `ON SPRITE GOSUB line`: when IRIS reports a sprite collision (as in MSX).
+- `ON LINE n GOSUB line`: when the picture reaches line `n`.
+
+About `ON LINE`: because BASIC only reacts after the current statement, it is a few lines late, and a slightly different line each frame. Good enough for **one boundary per frame**, for instance a still score bar above a scrolling playfield (with `SCROLL` in the handler). For colour changes per line, use `BAND`.
+
+Switching off: `EVERY OFF`, `AFTER OFF`, `SPRITE GOSUB OFF`, `LINE GOSUB OFF`.
+
+---
+
+## 9. Sound
+
+The AY has three channels (0, 1, 2) and a noise generator.
+
+- `SOUND channel,tone,volume,duration`: play a tone. `tone` is an AY period (the higher, the lower the note), `volume` 0–15, `duration` in frames. Tones go into a **queue** per channel (at most 4), so your program carries on while the music plays.
+- `SOUND channel,tone,16,duration`: volume 16 = use the envelope.
+- `ENVELOPE shape,speed`: pick one of the AY envelopes (0–15) and the speed.
+- `NOISE channel,pitch,volume,duration`: noise, for explosions and wind.
+- `BEEP`: the familiar beep.
+- `SOUND OFF`: silence, queues emptied.
+
+The pitches of the musical notes are a table in the manual. A `PLAY` with notes in a string no longer fitted in the ROM (see 2).
+
+---
+
+## 10. Error messages
+
+In plain English, with the line number after it. Some examples:
+
+| Message | When |
+|---|---|
+| `Mistake in line 40` | the general syntax error: BASIC does not understand the line |
+| `No such variable in line 40` | a variable is used before it was given a value |
+| `No such line in line 40` | `GOTO` or `GOSUB` to a line that is not there |
+| `Out of memory in line 40` | |
+| `Number too big in line 40` | |
+| `Division by zero in line 40` | |
+| `Subscript out of range in line 40` | an array index outside the `DIM` |
+| `Type mismatch in line 40` | a string where a number belongs, or the other way round |
+| `NEXT without FOR in line 40` | |
+| `Too many bands on line 40` | more than 2 `BAND`s on the same picture line (here 40 is the picture line) |
+| `Escape` | the program was stopped with ESC (or with a short press of the RESET button) |
+| `Block 12 failed. Rewind a little and press PLAY` | not a real error: the Aurora waits for that block (see CASSETTE.md) |
+
+After an error the editor puts the cursor on the faulty line, ready to fix. Hardly any other machine could do that.
+
+---
+
+## 11. An example: a falling star
+
+```
+ 10 REM Falling star - Aurora BASIC
+ 20 MODE 1: BORDER 0: CLS
+ 30 DEFTILE 200,"00000000","00000000","00000000","000000EE","000000EE","00000000","00000000","00000000"
+ 40 DEFTILE 201,"00000000","00000000","00000000","EE000000","EE000000","00000000","00000000","00000000"
+ 50 DEFTILE 202,"00000000","00000000","00000000","00000000","00000000","00000000","00000000","00000000"
+ 60 DEFTILE 203,"00000000","00000000","00000000","00000000","00000000","00000000","00000000","00000000"
+ 70 FOR i%=0 TO 11: BAND i%*16,0,i%+1: NEXT i%: BAND ON
+ 80 x%=RND(140)+100: y%=0
+ 90 REPEAT
+100   SPRITE 0,x%,y%,200
+110   y%=y%+2: x%=x%-1
+120   WAIT 1
+130 UNTIL y%>191
+140 SOUND 0,200,15,10
+150 GOTO 80
+```
+
+*(Colours and tiles are only a sketch; the real examples will be written once the emulator runs them.)*
+
+---
+
+## 12. The reconstruction: what is there so far
+
+The ROM is being rebuilt in phases. **Phase 1** (version 0.2) brought the interpreter with whole numbers. **Phase 2** (version 0.3) adds numbers with a decimal point and strings. Anything not there yet answers `Not in this ROM yet`. How it was built is told in [DESIGN.md](DESIGN.md).
+
+Choices made while building:
+
+- **`PRINT`** puts no spaces before or after numbers: `PRINT "SCORE: ";s` gives `SCORE: 100`. A `,` jumps to the next column of 10.
+- **`/`** always divides with a decimal point: `7/2` is `3.5`. For whole numbers there is `DIV`. `MOD` has the sign of the number being divided, as on the BBC.
+- **`INPUT`** asks for one line per variable. Not a number? Then the Aurora says `Number please` and asks again. For a string (`INPUT n$`) the whole line counts, commas included.
+- **`KEY(n)`** is true while key `n` of the matrix (row × 8 + column, see [KEYBOARD.md](KEYBOARD.md)) is down. `STICK(n)` gives the directions as bits (1 up, 2 down, 4 left, 8 right), `FIRE(n)` true or false.
+- **`DIM`** handles one or two dimensions.
+- **`BAND`** on two lines straight after each other works: the ROM then waits one line itself in the interrupt. One quirk: a band on **line 1** already starts on line 0, because there is no line interrupt before line 0. It is a footnote in the manual, and nobody ever minded.
+- `SOUND` with a full queue waits until there is room (ESC stops it).
+
+### Numbers (phase 2)
+
+- **Three kinds**: `x` is a number with a decimal point (5 bytes, 9 digits, up to ±1.7 × 10³⁸), `x%` a whole number (16 bits), `x$` a string.
+- **Whole numbers stay whole as long as they can.** `2+3` works in 16 bits. If the answer does not fit, the Aurora moves to a decimal point by itself: `300*300` gives `90000` and `32767+1` gives `32768`. A `%` variable that gets too big gives `Number too big`.
+- **A decimal into a `%` variable** is cut off towards 0: `a%=2.9` gives 2, `a%=-2.9` gives −2. `INT` always rounds down: `INT(-2.5)` is −3.
+- **`PRINT`** gives up to 9 digits without trailing zeros: `0.333333333`, `2.5`, `100`. From 1E9 up and below 0.01 with a power of ten: `1.23456789E9`, `1E-3`.
+- **Writing numbers**: a point and an `E` are allowed: `.5`, `1.5E-5`, `&FF`.
+- **`RND(1)`** gives a number from 0 to 1. `RND(n)` still gives a whole number from 1 to n.
+- **How accurate?** Adding, subtracting, multiplying and dividing are correct to half a bit. `SIN`, `COS`, `ATN`, `LOG` and `SQR` are right to a few parts in a billion. `EXP` of large numbers gets 8 of the 9 digits, like the Microsoft BASIC of the time. `LOG` is the natural logarithm.
+- **How fast?** An addition takes about 0.5 ms, a multiplication 1.6 ms, a division 4.6 ms and a `SIN` or `SQR` some 25 ms. If you want speed, use `%` variables. They are ten times faster, and every Aurora manual put that in a box.
+
+### Strings (phase 2)
+
+- A string is 0 to 255 characters. `+` joins strings, and `=`, `<>`, `<`, `>`, `<=` and `>=` compare them by character code.
+- The functions: `LEN`, `LEFT$`, `RIGHT$`, `MID$(a$,start[,n])`, `CHR$`, `ASC` (0 for an empty string), `STR$`, `VAL` (0 if there is no number; `&hex` is allowed), `HEX$` (without leading zeros), `STRING$(n,a$)`, `INSTR(a$,b$)` (0 if it is not in it), `UPPER$` and `INKEY$` (the key being pressed or `""`, without waiting).
+- **`DATA`** may hold strings, with or without quotes: `DATA "hello, world",bye,3`.
+- **No garbage collection.** A string gets room for 8 characters extra. If it grows beyond that room, it gets a new block at the end, and the old block stays until `CLEAR` or `RUN`. The BBC did the same. The upside: the Aurora never pauses in the middle of a game to tidy up. The downside: a program that keeps growing strings forever runs out of memory after a long while. A string that is the last thing in memory does grow in place, so `a$=a$+"x"` in a loop costs nothing extra.
+- **Too deep?** An expression with more than about 25 nested brackets gives `Too complex`, because the machine stack is only 256 bytes.
+
+## 13. Still open
+
+- The token table: which keyword gets which byte value
+- The jump table for machine code (which ROM routines you may use with `CALL`)
+- The exact note table for `SOUND`
+- The layout of `LIST`: indenting loops and procedures (like the BBC with `LISTO`)?
+- Working out the Aurora Toolkit cartridge

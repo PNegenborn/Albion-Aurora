@@ -1,0 +1,64 @@
+# Albion Aurora
+
+An emulator for a British home computer from 1984 that never existed, but could have.
+
+## The documents
+
+| Document | What |
+|---|---|
+| [LORE.md](LORE.md) | the story: Albion Micro, the people, the timeline |
+| [IRIS.md](IRIS.md) | the video chip |
+| [SYSTEM.md](SYSTEM.md) | memory, bank switching, I/O ports |
+| [BASIC.md](BASIC.md) | Aurora BASIC |
+| [KEYBOARD.md](KEYBOARD.md) | the keyboard and its matrix |
+| [CASSETTE.md](CASSETTE.md) | the cassette format |
+| [DESIGN.md](DESIGN.md) | the design diary: how the emulator and the ROM were built, and why |
+
+## The emulator
+
+Open `emu/index.html` in a browser, or start a small web server:
+
+```
+python -m http.server 8084 --directory emu
+```
+
+and go to http://127.0.0.1:8084/.
+
+| Folder / file | What |
+|---|---|
+| `emu/js/z80.js` | the Z80 processor |
+| `emu/js/iris.js` | the IRIS video chip, line by line |
+| `emu/js/ay.js` | the AY-3-8910 |
+| `emu/js/keyboard.js` | the keyboard matrix (with ghosting) |
+| `emu/js/aurora.js` | the machine: memory, ports, the time per line |
+| `emu/js/main.js` | the web page: picture, sound, buttons |
+| `rom/aurora.asm` | the system ROM, in Z80 assembly |
+| `rom/basic.asm` | Aurora BASIC, in Z80 assembly (included in the ROM) |
+| `rom/float.asm` | the maths library: numbers with a decimal point, `SIN`, `LOG` and so on |
+| `rom/fpconst.asm` | its constants, made by `tools/fpconst.js` |
+| `rom/font.txt` | the font, as little drawings |
+| `tools/asm.js` | a Z80 assembler |
+| `tools/build.js` | builds the ROM and `emu/js/rom.js` |
+| `tools/test-z80.js` | tests for the assembler and the Z80 |
+| `tools/test-basic.js` | tests for Aurora BASIC: types programs in and reads the screen |
+| `tools/test-float.js` | checks the maths library against thousands of random numbers |
+| `tools/fpconst.js` | works out the constants of the maths library (π, powers of ten, series) |
+| `tools/headless.js` | runs the machine without a browser and saves the screen as a PNG |
+
+## Building and testing
+
+```
+node tools/build.js
+node tools/test-z80.js
+node tools/test-basic.js
+node tools/test-float.js
+node tools/headless.js 300 screen.png --type "hello\n" --at 250
+```
+
+## Where it stands (version 0.3)
+
+Works: start-up with the RAM test, the Aurora effect, the start-up chime, the text screen, the keyboard (Caps Lock, SHIFT, CTRL, AURORA colour codes, repeat, ESC), the RESET button (short: stop, hold: warm restart), TV or monitor picture, IRIS rev 1 or 2.
+
+**Aurora BASIC, phases 1 and 2** (13.3 KB of the 16 KB ROM): whole numbers, numbers with a decimal point (`SIN`, `SQR`, `LOG` and the rest) and strings with all the string functions. Typing programs in, `LIST`, `RUN`, `DELETE`, abbreviations with a full stop, all the loops, `GOSUB`, `IF…THEN…ELSE`, `ON`, arrays, `READ`/`DATA`, `INPUT`, `COLOUR`, `BORDER`, `PALETTE`, `BAND`, `SOUND` with a queue, `NOISE`, `ENVELOPE`, `BEEP`, `WAIT`, `TIME`, `PEEK`/`POKE`, `CALL`/`USR`, `STICK`, `FIRE`, `KEY(n)`, `GET` and the error messages. Anything not there yet answers `Not in this ROM yet`.
+
+Not yet: procedures, `MODE 1`–`3` with drawing, tiles and sprites, events (`EVERY`, `ON SPRITE`), the cassette, the screen editor, `AUTO` and `CONT`.

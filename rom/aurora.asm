@@ -1,0 +1,1031 @@
+; ===========================================================================
+;  ALBION AURORA - system ROM
+;  (C) 1984 Albion Micro Ltd, Manchester
+;
+;  Version 0.3 of the reconstruction: start-up, the Aurora effect, the text
+;  screen, the keyboard, the line editor and Aurora BASIC (basic.asm).
+;  Build with: node tools/build.js
+; ===========================================================================
+
+; ---- I/O ports (see SYSTEM.md) ----
+SYS     equ &00         ; bit 0 ROM, bit 1 expansion ROM, bit 2 Caps Lock LED
+VDATA   equ &10         ; IRIS: VRAM data
+VCTRL   equ &11         ; IRIS: VRAM address (two writes) / status
+VREG    equ &12         ; IRIS: register select
+VVAL    equ &13         ; IRIS: register value
+KBD     equ &20         ; keyboard: row select / columns
+AYSEL   equ &30         ; AY register select
+AYDAT   equ &31         ; AY data
+TAPE    equ &40
+
+; ---- IRIS registers ----
+R_MODE  equ 0
+R_BORDER equ 1
+R_NAMES equ 2
+R_FONT  equ 3
+R_SPRITES equ 4
+R_LINE  equ 8
+R_PAL   equ 16
+
+; ---- VRAM layout in text mode ----
+FONT_V  equ &3000
+NAMES_V equ &3800
+SPRITES_V equ &3F80
+
+; ---- screen ----
+COLS    equ 40
+ROWS    equ 24
+ATTR_DEFAULT equ &1F    ; background colour 1, foreground colour 15
+BORDER_DEFAULT equ 1
+
+; ---- key codes ----
+K_DEL   equ 8
+K_TAB   equ 9
+K_RET   equ 13
+K_ESC   equ 27
+K_LEFT  equ &1C
+K_RIGHT equ &1D
+K_UP    equ &1E
+K_DOWN  equ &1F
+
+; ---- system variables (&4000-&43FF, see SYSTEM.md) ----
+FRAMES  equ &4000       ; 3 bytes: TIME, counts at 50 Hz
+KEYBUF  equ &4003       ; 16 bytes: keyboard buffer
+KBHEAD  equ &4013       ; write index
+KBTAIL  equ &4014       ; read index
+KEYMAP  equ &4015       ; 10 bytes: debounced key state, 1 = down
+KEYRAW  equ &401F       ; 10 bytes: previous raw scan
+REPKEY  equ &4029       ; matrix position of the key that repeats (&FF none)
+REPCNT  equ &402A
+CURX    equ &402B
+CURY    equ &402C
+ATTR    equ &402D       ; current colours: background << 4 | foreground
+REGSEL  equ &402E       ; copy of the IRIS register select (for the interrupt)
+FXPHASE equ &402F
+FXLINE  equ &4030
+FXON    equ &4031
+SHIFTS  equ &4032       ; bit 0 shift, bit 1 ctrl, bit 2 aurora, bit 3 caps lock
+CURON   equ &4033       ; 1 = cursor currently drawn
+ISTAT   equ &4034       ; IRIS status read by the interrupt
+TMP     equ &4035
+ESCFLAG equ &4036       ; 1 = ESC pressed (or the RESET button tapped)
+MODEREG equ &4037       ; copy of IRIS register 0
+BANDON  equ &4038       ; 1 = the BAND table is in use
+BANDN   equ &4039       ; number of bands
+BANDPTR equ &403A       ; 2 bytes: next band for the line interrupt
+MIXER   equ &403C       ; copy of AY register 7
+ENVSHAPE equ &403D      ; the shape set by ENVELOPE
+RNDSEED equ &403E       ; 2 bytes
+CURLINE equ &4040       ; 2 bytes: the program line being run (0 = direct)
+JUMPED  equ &4042       ; set by statements that move the text pointer
+PROGEND equ &4043       ; 2 bytes: first byte after the program
+VAREND  equ &4045       ; 2 bytes: end of the variables
+CSP     equ &4047       ; 2 bytes: BASIC control stack (grows down from HIMEM)
+HIMEMV  equ &4049       ; 2 bytes: top of BASIC memory (0 = &10000)
+DATAPTR equ &404B       ; 2 bytes: next DATA item (0 = look for a DATA line)
+DATALINE equ &404D      ; 2 bytes: the line to look for DATA in (0 = first)
+NAMELEN equ &404F
+LNUM    equ &4050       ; 2 bytes: scratch for line numbers
+FORVAR  equ &4052       ; 2 bytes: scratch for FOR and LIST
+FORLIM  equ &4054       ; 2 bytes
+FORSTEP equ &4056       ; 2 bytes
+PRFLAG  equ &4058       ; PRINT: 1 = no new line at the end
+RLMAX   equ &4059       ; longest line read_line will take
+SNDDUR  equ &405A       ; 3 bytes: frames left of the note on each channel
+SNDN    equ &405D       ; 3 bytes: notes queued on each channel (incl. playing)
+NAMEBUF equ &4060       ; 32 bytes: variable name being looked up
+MAXNAME equ 30
+PALBASE equ &4080       ; 16 bytes: the palette as set by PALETTE
+SCRBUF  equ &4090       ; 16 bytes: scrolling buffer
+SNDQ    equ &40A0       ; 3 channels x 4 notes x 4 bytes
+; floating point: FA and FB are unpacked, 7 bytes each:
+; [guard][mantissa lo .. hi][exponent][sign in bit 7]
+FA      equ &40D0
+FB      equ &40D7
+MQ      equ &40DE       ; 5 bytes: work space for multiply and divide
+FX      equ &40E3       ; 5 bytes: packed, the x of a polynomial
+FT      equ &40E8       ; 5 bytes: packed, scratch
+FU      equ &40ED       ; 5 bytes: packed, scratch
+VTYPE   equ &40F2       ; type of the value just worked out: 0 int, 1 float, 2 string
+NTYPE   equ &40F3       ; type of the variable name just read
+STRLEN  equ &40F4       ; the string value: its length
+STRPTR  equ &40F5       ; 2 bytes: and where it is
+DEXP    equ &40F7       ; the power of ten of a number being written
+LINEBUF equ &4100       ; the line being typed / the direct command (240 bytes)
+FORLIM5 equ &41F0       ; 5 bytes: the limit of the FOR being set up
+FORSTEP5 equ &41F5      ; 5 bytes: its step
+FORTYPE equ &41FA       ; the type of its variable
+BANDTAB equ &4200       ; 64 bands of 3 bytes (line, register, colour) + &FF
+MAXBANDS equ 64
+INBUF   equ &42C8       ; INPUT buffer, 56 bytes
+STACKTOP equ &4400
+STRBUF  equ &4400       ; 256 bytes: where new strings are made
+BASIC_START equ &4500
+
+; ===========================================================================
+        org &0000
+reset:  di
+        jp cold_start
+
+        org &0008
+        ret                     ; RST 08-30 are reserved for Aurora BASIC
+
+; ---------------------------------------------------------------------------
+;  Interrupt (IM 1): IRIS frame and line interrupts
+; ---------------------------------------------------------------------------
+        org &0038
+interrupt:
+        push af
+        push bc
+        push de
+        push hl
+        in a,(VCTRL)            ; read status: acknowledges the interrupt
+        ld (ISTAT),a
+        bit 6,a
+        call nz,line_irq
+        ld a,(ISTAT)
+        bit 7,a
+        call nz,frame_irq
+        ld a,(REGSEL)           ; give the main program its register back
+        out (VREG),a
+        pop hl
+        pop de
+        pop bc
+        pop af
+        ei
+        reti
+
+; ---------------------------------------------------------------------------
+;  NMI: the RESET button on the side - a warm restart for now
+; ---------------------------------------------------------------------------
+        org &0066
+nmi:    push af
+        push bc
+        ld a,1                  ; a tap: break the program (Escape)
+        ld (ESCFLAG),a
+        ld bc,39000             ; held for half a second: warm restart
+.hold:  in a,(SYS)
+        bit 7,a
+        jr nz,.tap
+        dec bc
+        ld a,b
+        or c
+        jr nz,.hold
+        pop bc
+        pop af
+        jp warm_start
+.tap:   pop bc
+        pop af
+        retn
+
+; ===========================================================================
+;  Cold start
+; ===========================================================================
+cold_start:
+        ld sp,STACKTOP
+        im 1
+        ; clear and test the RAM from &4000 (takes a third of a second)
+        ld hl,&4000
+        ld de,&4001
+        ld bc,&BFFF
+        ld (hl),0
+        ldir
+        ld a,&FF
+        ld (REPKEY),a
+        ld a,8                  ; Caps Lock on, as on all serious machines
+        ld (SHIFTS),a
+        call update_leds
+        call sound_init
+        call iris_init
+        call basic_new          ; an empty program
+        ei
+        call aurora_effect
+        ld hl,banner
+        jr start_basic
+warm_start:                     ; the RESET button held: the program stays
+        di
+        ld sp,STACKTOP
+        im 1
+        ld hl,warm
+start_basic:
+        push hl
+        xor a
+        ld (FXON),a
+        ld (BANDON),a
+        ld (ESCFLAG),a
+        call band_reset
+        call sound_init
+        call iris_init
+        call basic_clear
+        ei
+        pop hl
+        call print_str
+        jp basic_ready
+
+banner: db "ALBION AURORA BASIC 1.0",K_RET
+        db "(C) 1984 Albion Micro Ltd",K_RET
+        db "47872 bytes free",K_RET,K_RET,0
+warm:   db 0
+
+; ===========================================================================
+;  IRIS
+; ===========================================================================
+
+; Set IRIS register A to value C. Keeps the copy in REGSEL up to date.
+set_reg:
+        ld (REGSEL),a
+        out (VREG),a
+        or a
+        jr nz,.out
+        ld a,c
+        ld (MODEREG),a
+.out:   ld a,c
+        out (VVAL),a
+        ret
+
+; Set the VRAM address to HL for writing (vaddr_w) or reading (vaddr_r).
+; Interrupts are held off during the two writes; their state is kept.
+vaddr_w:
+        ld a,h
+        and &3F
+        or &40
+        jr vaddr
+vaddr_r:
+        ld a,h
+        and &3F
+vaddr:  push bc
+        ld b,a
+        ld a,i                  ; P/V = interrupts enabled
+        di
+        ld a,l
+        out (VCTRL),a
+        ld a,b
+        out (VCTRL),a
+        pop bc
+        ret po
+        ei
+        ret
+
+; Initialise IRIS: registers, palette, empty VRAM, font, empty screen.
+iris_init:
+        ld a,R_MODE             ; picture off while we work
+        ld c,0
+        call set_reg
+        ld hl,iris_regs
+.regs:  ld a,(hl)
+        cp &FF
+        jr z,.pal
+        inc hl
+        ld c,(hl)
+        inc hl
+        call set_reg
+        jr .regs
+.pal:   call palette_default
+        ; clear all 16 KB of VRAM
+        ld hl,0
+        call vaddr_w
+        ld de,&4000
+        xor a
+.clr:   out (VDATA),a
+        dec de
+        ld a,d
+        or e
+        ld a,0
+        jr nz,.clr
+        ; font: characters 32-127
+        ld hl,FONT_V+32*8
+        call vaddr_w
+        ld hl,font
+        ld de,96*8
+.font:  ld a,(hl)
+        out (VDATA),a
+        inc hl
+        dec de
+        ld a,d
+        or e
+        jr nz,.font
+        ; end the sprite list
+        ld hl,SPRITES_V
+        call vaddr_w
+        ld a,&D0
+        out (VDATA),a
+        ld a,ATTR_DEFAULT
+        ld (ATTR),a
+        call cls
+        ld a,R_MODE             ; text mode, picture on, frame interrupt on
+        ld c,&24
+        jp set_reg
+
+iris_regs:
+        db R_BORDER,BORDER_DEFAULT
+        db R_NAMES,NAMES_V>>8
+        db R_FONT,FONT_V>>8
+        db R_SPRITES,SPRITES_V>>7
+        db 6,0, 7,0, 8,255, 9,0
+        db &FF
+
+palette_default:
+        ld hl,palette
+        ld de,PALBASE
+        ld bc,16
+        ldir
+; Load the 16 palette registers from PALBASE.
+palette_load:
+        ld hl,PALBASE
+        ld b,16
+        ld a,R_PAL
+.loop:  ld c,(hl)
+        push af
+        call set_reg
+        pop af
+        inc a
+        inc hl
+        djnz .loop
+        ret
+
+palette:
+        db &00,&02,&20,&22,&08,&0A,&24,&2A
+        db &15,&17,&35,&37,&1D,&1F,&3D,&3F
+
+; ===========================================================================
+;  Text screen
+; ===========================================================================
+
+; Clear the screen with the current colours and home the cursor.
+cls:    ld hl,NAMES_V
+        call vaddr_w
+        ld a,(ATTR)
+        ld c,a
+        ld de,COLS*ROWS
+.loop:  ld a,' '
+        out (VDATA),a
+        ld a,c
+        out (VDATA),a
+        dec de
+        ld a,d
+        or e
+        jr nz,.loop
+        xor a
+        ld (CURX),a
+        ld (CURY),a
+        ld (CURON),a
+        ret
+
+; HL = VRAM address of the character at the cursor.
+cell_addr:
+        ld a,(CURY)
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        add hl,hl               ; 8y
+        ld d,h
+        ld e,l
+        add hl,hl
+        add hl,hl               ; 32y
+        add hl,de               ; 40y
+        ld a,(CURX)
+        ld e,a
+        ld d,0
+        add hl,de
+        add hl,hl               ; two bytes per character
+        ld de,NAMES_V
+        add hl,de
+        ret
+
+; Print the zero-terminated string at HL.
+print_str:
+        ld a,(hl)
+        or a
+        ret z
+        push hl
+        call print_char
+        pop hl
+        inc hl
+        jr print_str
+
+; Print the character in A. Handles RETURN, DEL and the colour codes
+; &90-&9F (AURORA + 0-F: change the foreground colour).
+print_char:
+        push af
+        call cursor_off
+        pop af
+        cp K_RET
+        jr z,newline
+        cp K_DEL
+        jr z,.del
+        cp &90
+        jr c,.normal
+        cp &A0
+        jr nc,.normal
+        and 15
+        ld c,a
+        ld a,(ATTR)
+        and &F0
+        or c
+        ld (ATTR),a
+        ret
+.normal:
+        push af
+        call cell_addr
+        call vaddr_w
+        pop af
+        out (VDATA),a
+        ld a,(ATTR)
+        out (VDATA),a
+        ld a,(CURX)
+        inc a
+        ld (CURX),a
+        cp COLS
+        ret c
+        jr newline
+.del:   ld a,(CURX)
+        or a
+        ret z
+        dec a
+        ld (CURX),a
+        call cell_addr
+        call vaddr_w
+        ld a,' '
+        out (VDATA),a
+        ld a,(ATTR)
+        out (VDATA),a
+        ret
+
+newline:
+        xor a
+        ld (CURX),a
+        ld a,(CURY)
+        inc a
+        cp ROWS
+        jr nc,scroll
+        ld (CURY),a
+        ret
+
+; Scroll the text screen up one line; the cursor stays on the last line.
+scroll: ld b,(ROWS-1)*COLS*2/16   ; 16 bytes at a time
+        ld hl,NAMES_V+COLS*2    ; source
+.chunk: push bc
+        push hl
+        call vaddr_r
+        ld hl,SCRBUF
+        ld b,16
+        ld c,VDATA
+        inir
+        pop hl
+        push hl
+        ld de,-COLS*2
+        add hl,de
+        call vaddr_w
+        ld hl,SCRBUF
+        ld b,16
+        ld c,VDATA
+        otir
+        pop hl
+        ld de,16
+        add hl,de
+        pop bc
+        djnz .chunk
+        ; clear the last line
+        ld hl,NAMES_V+(ROWS-1)*COLS*2
+        call vaddr_w
+        ld a,(ATTR)
+        ld c,a
+        ld b,COLS
+.clr:   ld a,' '
+        out (VDATA),a
+        ld a,c
+        out (VDATA),a
+        djnz .clr
+        ld a,ROWS-1
+        ld (CURY),a
+        ret
+
+; The cursor: the colours of the character under it are swapped.
+cursor_toggle:
+        call cell_addr
+        inc hl                  ; the colour byte
+        push hl
+        call vaddr_r
+        in a,(VDATA)
+        rrca
+        rrca
+        rrca
+        rrca
+        pop hl
+        push af
+        call vaddr_w
+        pop af
+        out (VDATA),a
+        ld a,(CURON)
+        xor 1
+        ld (CURON),a
+        ret
+
+cursor_off:
+        ld a,(CURON)
+        or a
+        ret z
+        jr cursor_toggle
+
+; ===========================================================================
+;  Keyboard
+; ===========================================================================
+
+; Wait for a key; the cursor blinks meanwhile. Returns the code in A
+; (K_ESC if ESC was pressed).
+get_key:
+        ld a,(ESCFLAG)
+        or a
+        jr nz,.esc
+        call pop_key
+        jr c,.got
+        ld a,(FRAMES)           ; blink: on for 16 frames, off for 16
+        and 16
+        rrca
+        rrca
+        rrca
+        rrca
+        ld hl,CURON
+        cp (hl)
+        call nz,cursor_toggle
+        halt
+        jr get_key
+.got:   push af
+        call cursor_off
+        pop af
+        ret
+.esc:   call cursor_off
+        ld a,K_ESC
+        ret
+
+; Take a key from the buffer: carry set and A = its code, or no carry.
+pop_key:
+        ld a,(KBTAIL)
+        ld hl,KBHEAD
+        cp (hl)
+        ret z                   ; empty (carry clear)
+        ld e,a
+        ld d,0
+        ld hl,KEYBUF
+        add hl,de
+        inc a
+        and 15
+        ld (KBTAIL),a
+        ld a,(hl)
+        scf
+        ret
+
+; Read a line into the buffer at HL, at most RLMAX characters. Returns
+; its length in B; the line ends with 0. ESC gives an empty line.
+read_line:
+        ld b,0
+.key:   push hl
+        push bc
+        call get_key
+        pop bc
+        pop hl
+        cp K_ESC
+        jr z,.esc
+        cp K_RET
+        jr z,.done
+        cp K_DEL
+        jr z,.del
+        cp &90                  ; colour codes are kept and shown
+        jr c,.plain
+        cp &A0
+        jr c,.store
+        jr .key
+.plain: cp ' '
+        jr c,.key
+        cp &80
+        jr nc,.key
+.store: ld c,a
+        ld a,(RLMAX)
+        dec a
+        cp b
+        jr c,.key               ; the line is full
+        ld (hl),c
+        inc hl
+        inc b
+        ld a,c
+        push hl
+        push bc
+        call print_char
+        pop bc
+        pop hl
+        jr .key
+.del:   ld a,b
+        or a
+        jr z,.key
+        dec hl
+        dec b
+        push hl
+        push bc
+        ld a,K_DEL
+        call print_char
+        pop bc
+        pop hl
+        jr .key
+.esc:   ld e,b                  ; forget the line
+        ld d,0
+        or a
+        sbc hl,de
+        ld b,0
+.done:  ld (hl),0
+        push bc
+        ld a,K_RET
+        call print_char
+        pop bc
+        ret
+
+; Scan the keyboard (called 50 times a second from the frame interrupt).
+; A key counts once it reads the same in two scans running.
+kb_scan:
+        ; modifiers first: row 9, bits 5-7
+        ld a,9
+        out (KBD),a
+        in a,(KBD)
+        cpl
+        rlca
+        rlca
+        rlca
+        and 7                   ; bit 0 shift, 1 ctrl, 2 aurora
+        ld c,a
+        ld a,(SHIFTS)
+        and 8
+        or c
+        ld (SHIFTS),a
+        ld c,0                  ; row
+.row:   ld a,c
+        out (KBD),a
+        in a,(KBD)
+        cpl
+        ld b,a                  ; B = raw state, 1 = down
+        ld hl,KEYRAW
+        ld e,c
+        ld d,0
+        add hl,de
+        ld a,(hl)
+        ld (hl),b
+        cp b
+        jr nz,.next             ; still bouncing
+        ld hl,KEYMAP
+        add hl,de
+        ld a,(hl)
+        cpl
+        and b                   ; newly pressed
+        ld (hl),b
+        jr z,.next
+        ld e,a                  ; E = new keys of this row
+        ld d,0                  ; D = column
+.bit:   srl e
+        jr nc,.nobit
+        push bc
+        push de
+        ld a,c
+        add a,a
+        add a,a
+        add a,a
+        add a,d                 ; matrix position
+        ld (REPKEY),a
+        ld b,a
+        ld a,30                 ; repeat after 0.6 s
+        ld (REPCNT),a
+        ld a,b
+        call key_event
+        pop de
+        pop bc
+.nobit: inc d
+        ld a,e
+        or a
+        jr nz,.bit
+.next:  inc c
+        ld a,c
+        cp 10
+        jr c,.row
+        ; auto-repeat
+        ld a,(REPKEY)
+        cp &FF
+        ret z
+        ld b,a
+        srl a
+        srl a
+        srl a                   ; row
+        ld e,a
+        ld d,0
+        ld hl,KEYMAP
+        add hl,de
+        ld a,b
+        and 7
+        ld c,a                  ; column
+        ld a,(hl)
+.shift: dec c
+        jp m,.test
+        rrca
+        jr .shift
+.test:  and 1
+        jr z,.stop
+        ld hl,REPCNT
+        dec (hl)
+        ret nz
+        ld (hl),4               ; then 12 times a second
+        ld a,b
+        jr key_event
+.stop:  ld a,&FF
+        ld (REPKEY),a
+        ret
+
+; A key at matrix position A was pressed: translate it and buffer it.
+key_event:
+        cp 8*8+6                ; Caps Lock
+        jr nz,.notcaps
+        ld a,&FF                ; Caps Lock does not repeat
+        ld (REPKEY),a
+        ld a,(SHIFTS)
+        xor 8
+        ld (SHIFTS),a
+        jp update_leds
+.notcaps:
+        ld e,a
+        ld d,0
+        ld hl,keytab
+        add hl,de
+        ld c,(hl)               ; unshifted code
+        ld a,c
+        or a
+        ret z                   ; modifier or no code
+        ld a,(SHIFTS)
+        ld b,a
+        ; AURORA + 0-9 / A-F: colour codes &90-&9F
+        bit 2,b
+        jr z,.notaur
+        ld a,c
+        sub '0'
+        cp 10
+        jr c,.colour
+        ld a,c
+        sub 'a'
+        cp 6
+        ret nc
+        add a,10
+.colour:
+        or &90
+        jr .put
+.notaur:
+        ; letters: upper case if Caps Lock XOR Shift
+        ld a,c
+        cp 'a'
+        jr c,.other
+        cp 'z'+1
+        jr nc,.other
+        bit 1,b                 ; CTRL + letter
+        jr z,.noctrl
+        and 31
+        jr .put
+.noctrl:
+        ld a,b
+        rrca
+        rrca
+        rrca                    ; caps lock to bit 0
+        xor b                   ; XOR shift
+        and 1
+        ld a,c
+        jr z,.put
+        sub 32
+        jr .put
+.other: bit 0,b
+        ld a,c
+        jr z,.put
+        ld hl,keytab_shift
+        add hl,de
+        ld a,(hl)
+.put:   cp K_ESC                ; ESC breaks; it is not buffered
+        jr nz,.buf
+        ld a,1
+        ld (ESCFLAG),a
+        ld a,(KBHEAD)
+        ld (KBTAIL),a
+        ret
+.buf:   ld c,a
+        ld a,(KBHEAD)
+        ld e,a
+        inc a
+        and 15
+        ld hl,KBTAIL
+        cp (hl)
+        ret z                   ; buffer full: the key is lost
+        ld (KBHEAD),a
+        ld d,0
+        ld hl,KEYBUF
+        add hl,de
+        ld (hl),c
+        ret
+
+update_leds:
+        ld a,(SHIFTS)
+        and 8
+        rrca                    ; bit 3 -> bit 2
+        or 1                    ; keep the BASIC ROM switched in
+        out (SYS),a
+        ret
+
+; Key codes per matrix position (see KEYBOARD.md). 0 = no code.
+keytab:
+        db "12345678"
+        db "90-=",K_DEL,K_ESC,K_TAB,"["
+        db "qwertyui"
+        db "op]",K_RET,"asdf"
+        db "ghjkl;'#"
+        db "\\zxcvbnm"
+        db ",./",&81,&82,&83,&84,&85
+        db "01234567"
+        db "89.",K_RET,"+-",0,&86
+        db " ",K_UP,K_DOWN,K_LEFT,K_RIGHT,0,0,0
+keytab_shift:
+        db "!\"",&60,"$%^&*"
+        db "()_+",K_DEL,K_ESC,K_TAB,"{"
+        db "QWERTYUI"
+        db "OP}",K_RET,"ASDF"
+        db "GHJKL:@~"
+        db "|ZXCVBNM"
+        db "<>?",&81,&82,&83,&84,&85
+        db "01234567"
+        db "89.",K_RET,"+-",0,&86
+        db " ",K_UP,K_DOWN,K_LEFT,K_RIGHT,0,0,0
+
+; ===========================================================================
+;  Interrupt routines
+; ===========================================================================
+frame_irq:
+        ld hl,(FRAMES)
+        inc hl
+        ld (FRAMES),hl
+        ld a,h
+        or l
+        jr nz,.fx
+        ld hl,FRAMES+2
+        inc (hl)
+.fx:    call sound_tick
+        ld a,(BANDON)
+        or a
+        call nz,band_frame
+        ld a,(FXON)
+        or a
+        jr z,.keys
+        ld hl,FXPHASE
+        inc (hl)
+        ld a,(hl)
+        rrca
+        rrca
+        and 31                  ; band 0 colour
+        call fx_colour
+        ld a,3                  ; next change at the end of line 3
+        ld (FXLINE),a
+        ld a,R_LINE
+        out (VREG),a
+        ld a,3
+        out (VVAL),a
+.keys:  jp kb_scan
+
+; The Aurora effect: every 4 lines a new background colour.
+line_irq:
+        ld a,(BANDON)
+        or a
+        jp nz,band_line
+        ld a,(FXON)
+        or a
+        ret z
+        ld a,(FXLINE)
+        add a,4
+        ld (FXLINE),a
+        rrca
+        rrca
+        and &3F                 ; band number
+        ld c,a
+        ld a,(FXPHASE)
+        rrca
+        rrca
+        and &3F
+        add a,c
+        and 31
+        call fx_colour
+        ld a,R_LINE
+        out (VREG),a
+        ld a,(FXLINE)
+        cp 192
+        jr c,.set
+        ld a,255                ; no more this frame
+.set:   out (VVAL),a
+        ret
+
+; Palette register 1 (the background) = colour A of the aurora table.
+fx_colour:
+        ld e,a
+        ld d,0
+        ld hl,fx_table
+        add hl,de
+        ld a,R_PAL+1
+        out (VREG),a
+        ld a,(hl)
+        out (VVAL),a
+        ret
+
+fx_table:
+        db &01,&05,&04,&08,&09,&0D,&0E,&0A,&0B,&07,&17,&13,&23,&22,&12,&11
+        db &11,&12,&22,&23,&13,&17,&07,&0B,&0A,&0E,&0D,&09,&08,&04,&05,&01
+
+; Show the Aurora logo over the moving colours for 3 seconds (a key skips it).
+aurora_effect:
+        ld a,12
+        ld (CURY),a
+        ld a,7
+        ld (CURX),a
+        ld hl,logo
+        call print_str
+        ld a,14
+        ld (CURY),a
+        ld a,10
+        ld (CURX),a
+        ld hl,logo2
+        call print_str
+        call chime
+        ld a,R_BORDER           ; a black frame around the colours
+        ld c,0
+        call set_reg
+        ld a,1
+        ld (FXON),a
+        ld a,R_MODE             ; line interrupts on as well
+        ld c,&64
+        call set_reg
+        ld b,150                ; frames (the line interrupts also end a HALT)
+.wait:  ld a,(FRAMES)
+        ld c,a
+.frame: halt
+        ld a,(FRAMES)
+        cp c
+        jr z,.frame
+        ld a,(KBTAIL)
+        ld hl,KBHEAD
+        cp (hl)
+        jr nz,.skip
+        djnz .wait
+.done:  xor a
+        ld (FXON),a
+        ld a,R_MODE
+        ld c,&24
+        call set_reg
+        ret
+.skip:  ld a,(KBHEAD)           ; swallow the key
+        ld (KBTAIL),a
+        jr .done
+
+logo:   db &9F,"A L B I O N    A U R O R A",0
+logo2:  db "colour without compromise",0
+
+; ===========================================================================
+;  Sound
+; ===========================================================================
+sound_init:
+        ld a,&3F
+        ld (MIXER),a
+        xor a
+        ld (SNDDUR),a
+        ld (SNDDUR+1),a
+        ld (SNDDUR+2),a
+        ld (SNDN),a
+        ld (SNDN+1),a
+        ld (SNDN+2),a
+        ld hl,ay_silent
+        jr ay_table
+chime:  ld hl,ay_chime
+; Write AY registers from a table of register,value pairs ending with &FF.
+ay_table:
+        ld a,(hl)
+        cp &FF
+        ret z
+        out (AYSEL),a
+        inc hl
+        ld a,(hl)
+        out (AYDAT),a
+        inc hl
+        jr ay_table
+
+ay_silent:
+        db 7,&3F, 8,0, 9,0, 10,0, 13,0, &FF
+ay_chime:                       ; C, E and G, dying away on the envelope
+        db 0,209&255, 1,0
+        db 2,166, 3,0
+        db 4,139, 5,0
+        db 11,&00, 12,&10
+        db 8,&10, 9,&10, 10,&10
+        db 7,&38
+        db 13,0
+        db &FF
+
+        include "basic.asm"
+
+; ===========================================================================
+font:   incbin "font.bin"
+
+        assert $ <= &4000, "ROM is full"

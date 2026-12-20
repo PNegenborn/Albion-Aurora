@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Albion Aurora</title>
+<style>
+/* The Albion Aurora on a desk: a TV or monitor, and the machine below it.
+   Anthracite plastic, one thin band of northern-light colour. */
+:root {
+  color-scheme: dark;
+  --plastic: #2b2d31;
+  --plastic-dark: #1d1e21;
+  --aurora: linear-gradient(90deg, #1fa35a, #18a39a, #1fb4c9, #3a6fd8, #7a4bd6);
+  --label: #b9bcc2;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: radial-gradient(ellipse at 50% 30%, #1a1c22, #0b0c0f 70%);
+  color: var(--label);
+  font: 13px/1.4 "Segoe UI", system-ui, sans-serif;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 18px; padding: 16px; overflow: hidden;
+}
+
+/* the screen */
+.tv {
+  position: relative;
+  padding: clamp(12px, 2.2vw, 26px);
+  background: linear-gradient(#333539, #1f2023);
+  border-radius: 26px;
+  box-shadow: 0 0 0 1px #45474d, 0 30px 80px rgba(0, 0, 0, .7);
+}
+.glass { position: relative; border-radius: 14px; overflow: hidden; background: #000; }
+#screen {
+  display: block;
+  width: min(92vw, calc((100vh - 230px) * 4 / 3));
+  aspect-ratio: 4 / 3; height: auto;
+  image-rendering: pixelated;
+}
+.fx { position: absolute; inset: 0; pointer-events: none; }
+#noise { opacity: 0; mix-blend-mode: screen; }
+.scan {
+  background:
+    repeating-linear-gradient(180deg, transparent 0 2px, rgba(0, 0, 0, .18) 2px 3px),
+    radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, .45));
+}
+/* TV through the aerial socket: soft, a little colour bleed, some snow */
+body[data-video="rf"] #screen { filter: blur(.55px) saturate(1.15) contrast(1.05); image-rendering: auto; }
+body[data-video="rf"] #noise { opacity: .06; }
+body[data-video="rgb"] .scan { opacity: .6; }
+
+/* the machine */
+.case {
+  width: min(92vw, 760px);
+  background: linear-gradient(#34363b, var(--plastic) 30%, var(--plastic-dark));
+  border-radius: 10px 10px 16px 16px;
+  box-shadow: 0 0 0 1px #46484e, 0 18px 40px rgba(0, 0, 0, .6);
+  padding: 14px 18px 12px;
+  position: relative; overflow: hidden;
+}
+.case::before {   /* the band of colour across the top right */
+  content: ""; position: absolute; right: 0; top: 0; width: 46%; height: 5px;
+  background: var(--aurora); opacity: .9;
+}
+.brand { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.logo { font-size: 20px; letter-spacing: .5em; color: #e9eaee; font-weight: 300; }
+.logo small { display: block; font-size: 10px; letter-spacing: .25em; color: #8d9096; margin-top: 2px; }
+.leds { display: flex; gap: 14px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #8d9096; }
+.led { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #3a2a2a; margin-right: 6px; vertical-align: 1px; }
+.led.power { background: #42d77d; box-shadow: 0 0 6px #42d77d; }
+.led.on { background: #ffb347; box-shadow: 0 0 6px #ffb347; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+button {
+  font: inherit; font-size: 12px; color: #dfe1e5; cursor: pointer;
+  background: linear-gradient(#3c3f45, #2a2c31);
+  border: 1px solid #50535a; border-radius: 6px; padding: 6px 12px;
+}
+button:hover { border-color: #6c7079; }
+button.down, button:active { background: #24262a; }
+#reset { border-color: #7a3a3a; }
+.hint { margin-left: auto; align-self: center; font-size: 11px; color: #7d8087; }
+</style>
+</head>
+<body data-video="rf">
+
+<div class="tv">
+  <div class="glass">
+    <canvas id="screen" aria-label="The screen of the Albion Aurora"></canvas>
+    <div id="noise" class="fx"></div>
+    <div class="fx scan"></div>
+  </div>
+</div>
+
+<div class="case">
+  <div class="brand">
+    <div class="logo">AURORA<small>BY ALBION MICRO</small></div>
+    <div class="leds">
+      <span><i class="led power"></i>Power</span>
+      <span><i class="led" id="caps"></i>Caps Lock</span>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="power" title="Switch off and on again">Power</button>
+    <button id="reset" title="Short press: stop the program. Hold: warm restart">RESET</button>
+    <button id="video"></button>
+    <button id="revision" title="Revision 1 has the scroll bug"></button>
+    <button id="sound"></button>
+    <span class="hint">Just type: your keyboard is the Aurora. Alt = AURORA key.</span>
+  </div>
+</div>
+
+<script src="js/z80.js"></script>
+<script src="js/iris.js"></script>
+<script src="js/ay.js"></script>
+<script src="js/keyboard.js"></script>
+<script src="js/aurora.js"></script>
+<script src="js/rom.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
