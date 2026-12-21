@@ -42,7 +42,7 @@ The interpreter, in Z80 assembly, with 16-bit integers only.
 - **Variables** live after the program, found by a linear search. Long names, all letters significant, as on the BBC.
 - **A control stack** for `FOR`, `GOSUB`, `REPEAT` and `WHILE`, apart from the Z80 stack, so that `NEXT` without a `FOR` and similar mistakes can be reported properly.
 - **`BAND` and the consecutive-line bug.** The ROM's line interrupt takes over 170 T-states before it can write the palette, and a line is only 224 T. Two bands on lines straight after each other therefore missed the second line. The fix: when the next band is on the very next line, the interrupt handler waits for it itself instead of returning. We measured that the colours now land exactly on lines 100, 101 and 102. The quirk that a band on line 1 starts on line 0 stays: there is no interrupt before line 0. It became a footnote in the manual.
-- **Long jumps everywhere.** To get the ROM building quickly, every `jr` became `jp` at first. In phase 2 a small script turned 52 of them back into `jr` where they fit. The remaining 336 are genuinely too far: `basic.asm` is large, and its routines are far apart.
+- **Long jumps everywhere.** To get the ROM building quickly, every `jr` became `jp` at first. In phase 2 a small script turned 52 of them back into `jr` where they fit, and concluded that the remaining 336 were too far. That conclusion was wrong; chapter 8 tells why.
 
 48 tests in `tools/test-basic.js` type programs in and compare the screen.
 
@@ -198,8 +198,37 @@ Mode 0 keeps its layout (font at `&3000`, names at `&3800`). Modes 1 to 3 put th
 
 **The ROM after phase 4: 15,473 of 16,384 bytes used, 911 free.**
 
+## Chapter 8: winning bytes back
+
+Before the cassette and the events could go in, the ROM needed room. Two changes gave **422 bytes** back, from 911 free to **1,333**, without touching a single feature. All tests (154 BASIC, 116 Z80, 10 cartridge and the maths test) pass unchanged.
+
+### Short jumps, properly this time (+179 bytes)
+A `jp` takes three bytes, a `jr` two, but a `jr` only reaches 128 bytes either way. In phase 2 a script had changed every `jp` to `jr` and changed them back wherever the assembler complained. It kept only 52, and that turned out to be the assembler's fault, in a way. When one `jr` is out of range, every label after it moves, so the assembler reports a long cascade of errors, most of them false. The script believed them all.
+
+This time the script first read the label addresses from `aurora.sym`, tried `jr` only where the target was within reach (with some margin), and after each build changed back only the errors *before* the first "symbol changed value", the only ones that can be trusted. It took 22 builds. **179 jumps became `jr`**; 206 are really too far.
+
+A `jr` is a little faster when it is not taken (7 T-states against 10) and a little slower when it is (12 against 10). It evens out.
+
+### RST: the six most-called routines (+243 bytes)
+The Z80 has eight one-byte calls, `RST 00` to `RST 38`. `RST 00` is the reset and `RST 38` the interrupt; the six in between were already marked "reserved for Aurora BASIC" in the ROM. Now each holds a jump to one of the six routines BASIC calls most:
+
+| RST | Routine | What it does | Calls |
+|---|---|---|---|
+| `&08` | `skipsp` | skip spaces, look at the next character | 23 |
+| `&10` | `expect` | this character must come next, or `Mistake` | 20 |
+| `&18` | `expr` | work out an expression | 19 |
+| `&20` | `accept` | take this character if it is there | 18 |
+| `&28` | `expr_max` | work out a whole number up to a limit | 17 |
+| `&30` | `fb_load` | load the second float register | 33 |
+
+Each call goes from three bytes to one: 130 calls, 260 bytes, less the 18 bytes of the six jumps. (One byte more came free because the code moved closer together.) The Spectrum ROM did the same with `RST 18` and `RST 20` for its own "get the next character" routines. In the source they are written `rst RST_SKIPSP` and so on, so the code still says what it does.
+
+The cost is one extra `jp` per call, 4 T-states. Measured on a loop of 300 turns with arithmetic and `SQR`: 11.90 s before, 11.92 s after. Nobody would notice.
+
+**The ROM after chapter 8: 15,051 of 16,384 bytes used, 1,333 free.**
+
 ---
 
 ## Still to come
 
-Events (`EVERY`, `AFTER`, `ON SPRITE`, `ON LINE`), the cassette (`SAVE`, `LOAD`, `CAT`), the screen editor, `AUTO` and `CONT`. With 911 bytes left, not all of it will fit. Something will have to go to the Aurora Toolkit cartridge, just as it did for Maggie's team in 1984.
+The cassette (`SAVE`, `LOAD`, `CAT`), events (`EVERY`, `AFTER`, `ON SPRITE`, `ON LINE`), the screen editor, `AUTO` and `CONT`. With 1,333 bytes left the cassette and the events should fit; the rest may have to go to the Aurora Toolkit cartridge, just as it did for Maggie's team in 1984.

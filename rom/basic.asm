@@ -214,7 +214,7 @@ basic_loop:
         ld hl,LINEBUF
         call tokenise
         ld ix,LINEBUF
-        call skipsp
+        rst RST_SKIPSP
         call isdigit
         jr nc,.direct
         call enter_line
@@ -294,7 +294,7 @@ hexval: sub '0'
 
 ; Take the character or token A, or give "Mistake".
 expect: ld b,a
-        call skipsp
+        rst RST_SKIPSP
         cp b
         jp nz,err_mistake
         inc ix
@@ -302,7 +302,7 @@ expect: ld b,a
 
 ; Take ')' or give "Missing )". HL is kept.
 close_bracket:
-        call skipsp
+        rst RST_SKIPSP
         cp ')'
         jp nz,err_bracket
         inc ix
@@ -310,7 +310,7 @@ close_bracket:
 
 ; If the next thing is A, take it and set Z. C, DE and HL are kept.
 accept: ld b,a
-        call skipsp
+        rst RST_SKIPSP
         cp b
         ret nz
         inc ix
@@ -377,7 +377,7 @@ read_hex:
 ;  A number for INPUT, READ and VAL at IX: a sign, then digits or &hex.
 ; Carry if there is none.
 str_to_num:
-        call skipsp
+        rst RST_SKIPSP
         ld c,0
         cp '+'
         jr z,.sign
@@ -385,7 +385,7 @@ str_to_num:
         jr nz,.nosign
         inc c
 .sign:  inc ix
-        call skipsp
+        rst RST_SKIPSP
 .nosign:
         push bc
         cp '&'
@@ -432,24 +432,24 @@ tokenise:
         xor 1
         ld c,a
         ld a,'"'
-        jp .copy
+        jr .copy
 .notq:  bit 0,c
-        jp nz,.copy             ; inside a string
+        jr nz,.copy             ; inside a string
         cp &80
-        jp nc,.drop             ; colour codes only in strings
+        jr nc,.drop             ; colour codes only in strings
         bit 3,c
         jr z,.nothex
         call hexval
         ld a,(hl)
-        jp nc,.copy
+        jr nc,.copy
         res 3,c
 .nothex:
         bit 2,c
         jr z,.notname
         call isletter
-        jp c,.copy
+        jr c,.copy
         call isdigit
-        jp c,.copy
+        jr c,.copy
         res 2,c
 .notname:
         cp '&'
@@ -518,7 +518,7 @@ match_keyword:
         ld bc,0                 ; B = best length, C = best token
 .entry: ld a,(de)
         or a
-        jp z,.end
+        jr z,.end
         push hl
         xor a
         ld (TMP),a              ; characters matched
@@ -534,7 +534,7 @@ match_keyword:
         inc de
         bit 7,a
         jr z,.char
-        jp .cand                ; all of it: DE points at the token
+        jr .cand                ; all of it: DE points at the token
 .miss:  ld a,(hl)
         cp '.'
         jr nz,.skip
@@ -623,7 +623,7 @@ basic_clear:
 
 ; Read a line number (1-32767) at IX into HL.
 get_linenum:
-        call skipsp
+        rst RST_SKIPSP
         call isdigit
         jp nc,err_mistake
         call read_dec
@@ -644,7 +644,7 @@ enter_line:
         jr nz,.text
         inc ix
 .text:  push ix
-        call skipsp
+        rst RST_SKIPSP
         ld (TMP),a              ; 0: nothing after the number, only delete
         pop de                  ; DE = the text
         push de
@@ -798,18 +798,18 @@ interp:
 .stmt:  ld a,(ESCFLAG)
         or a
         jp nz,err_escape
-        call skipsp
+        rst RST_SKIPSP
         or a
-        jp z,.eol
+        jr z,.eol
         cp ':'
-        jp z,.colon
+        jr z,.colon
         xor a
         ld (JUMPED),a
         call statement
         ld a,(JUMPED)
         or a
         jr nz,.stmt
-        call skipsp
+        rst RST_SKIPSP
         or a
         jr z,.eol
         cp ':'
@@ -848,7 +848,7 @@ jumped: ld a,1
 statement:
         ld a,(ix+0)
         cp &80
-        jp c,.notok
+        jr c,.notok
         cp T_LASTSTMT+1
         jp nc,err_mistake
         inc ix
@@ -918,15 +918,15 @@ do_clear:
 ; ---- RUN [line] ----
 do_run: call at_end
         ld hl,BASIC_START
-        jp z,.go
-        call expr
+        jr z,.go
+        rst RST_EXPR
         call need_line
 .go:    push hl
         call basic_clear
         ld hl,(FRAMES)          ; a different game every time
         ld a,h
         or l
-        jp nz,.seed
+        jr nz,.seed
         inc hl
 .seed:  ld (RNDSEED),hl
         pop hl
@@ -942,23 +942,23 @@ do_list:
         ld hl,32767
         ld (FORLIM),hl
         call at_end
-        jp z,.go
+        jr z,.go
         cp ','
-        jp z,.comma
-        call expr
+        jr z,.comma
+        rst RST_EXPR
         ld (FORVAR),hl
         ld (FORLIM),hl
         call at_end
-        jp z,.go
+        jr z,.go
         ld a,','
-        call expect
+        rst RST_EXPECT
         ld hl,32767
         ld (FORLIM),hl
-        jp .to
+        jr .to
 .comma: inc ix
 .to:    call at_end
-        jp z,.go
-        call expr
+        jr z,.go
+        rst RST_EXPR
         ld (FORLIM),hl
 .go:    call cursor_newline
         ld hl,(FORVAR)
@@ -987,7 +987,7 @@ do_list:
         ld e,(hl)
         ld d,0
         add hl,de
-        jp .line
+        jr .line
 
 ; Print the line at HL as it was typed.
 list_line:
@@ -1007,23 +1007,23 @@ list_line:
         ld c,0                  ; bit 0 in a string, bit 1 raw
 .loop:  ld a,(hl)
         or a
-        jp z,.end
+        jr z,.end
         inc hl
         bit 1,c
-        jp nz,.char
+        jr nz,.char
         cp '"'
-        jp nz,.notq
+        jr nz,.notq
         ld a,c
         xor 1
         ld c,a
         ld a,'"'
-        jp .char
+        jr .char
 .notq:  bit 0,c
-        jp nz,.char
+        jr nz,.char
         cp 39
-        jp z,.raw
+        jr z,.raw
         cp &80
-        jp c,.char
+        jr c,.char
         push hl
         push bc
         push af
@@ -1032,15 +1032,15 @@ list_line:
         pop bc
         pop hl
         cp T_REM
-        jp z,.setraw
+        jr z,.setraw
         cp T_DATA
-        jp nz,.loop
+        jr nz,.loop
 .setraw:
         set 1,c
-        jp .loop
+        jr .loop
 .raw:   set 1,c
 .char:  call outc
-        jp .loop
+        jr .loop
 .end:   call cursor_newline
         pop af
         ld (ATTR),a             ; colour codes in strings end with the line
@@ -1051,7 +1051,7 @@ do_delete:
         call get_linenum
         ld (FORVAR),hl
         ld a,','
-        call expect
+        rst RST_EXPECT
         call get_linenum
         ld (FORLIM),hl
 .loop:  ld hl,(FORVAR)
@@ -1072,7 +1072,7 @@ do_delete:
         pop hl
         jp c,basic_clear
         call delete_line
-        jp .loop
+        jr .loop
 
 ; ---- LET, or an assignment without it ----
 do_let: call var_for_write
@@ -1080,7 +1080,7 @@ do_let: call var_for_write
         ld a,(NTYPE)
         push af
         ld a,'='
-        call expect
+        rst RST_EXPECT
         call eval
         pop af
         pop de
@@ -1108,8 +1108,8 @@ store_typed:
 ; ---- TIME = n ----
 do_time:
         ld a,'='
-        call expect
-        call expr
+        rst RST_EXPECT
+        rst RST_EXPR
         di
         ld (FRAMES),hl
         xor a
@@ -1119,13 +1119,13 @@ do_time:
 
 ; ---- GOTO line ----
 do_goto:
-        call expr
+        rst RST_EXPR
         call need_line
         jp goto_line
 
 ; ---- GOSUB line ----
 do_gosub:
-        call expr
+        rst RST_EXPR
         call need_line
 gosub_hl:
         push hl
@@ -1170,36 +1170,36 @@ do_return:
 do_if:  call cond
         ld a,h
         or l
-        jp z,.false
+        jr z,.false
         ld a,T_THEN
-        call accept
+        rst RST_ACCEPT
 .then:  call skipsp
         call isdigit
-        jp c,do_goto
+        jr c,do_goto
         jp jumped               ; on with the statements after THEN
 .false: ld a,(ix+0)
         or a
         ret z                   ; no ELSE: the rest of the line is skipped
         inc ix
         cp '"'
-        jp z,.str
+        jr z,.str
         cp T_ELSE
-        jp z,.then
-        jp .false
+        jr z,.then
+        jr .false
 .str:   ld a,(ix+0)
         or a
         ret z
         inc ix
         cp '"'
-        jp nz,.str
-        jp .false
+        jr nz,.str
+        jr .false
 
 ; ---- ON n GOTO|GOSUB line, line, ... ----
 do_on:  call expr
         push hl
-        call skipsp
+        rst RST_SKIPSP
         cp T_GOTO
-        jp z,.ok
+        jr z,.ok
         cp T_GOSUB
         jp nz,err_mistake
 .ok:    inc ix
@@ -1207,18 +1207,18 @@ do_on:  call expr
         pop bc                  ; BC = n
         ld a,b
         or a
-        jp nz,.skip             ; n < 1 or > 255: on to the next statement
+        jr nz,.skip             ; n < 1 or > 255: on to the next statement
         ld a,c
         or a
-        jp z,.skip
+        jr z,.skip
 .item:  push bc
-        call expr
+        rst RST_EXPR
         pop bc
         dec c
-        jp z,.chosen
+        jr z,.chosen
         ld a,','
-        call accept
-        jp z,.item
+        rst RST_ACCEPT
+        jr z,.item
         ret                     ; n is past the end of the list
 .chosen:
         push hl
@@ -1232,7 +1232,7 @@ do_on:  call expr
 .skip:  call at_end
         ret z
         inc ix
-        jp .skip
+        jr .skip
 
 ; ---- FOR var = start TO limit [STEP step] ----
 do_for: call var_for_write
@@ -1242,13 +1242,13 @@ do_for: call var_for_write
         jp z,err_type
         ld (FORTYPE),a
         ld a,'='
-        call expect
+        rst RST_EXPECT
         call eval
         ld de,(FORVAR)
         ld a,(FORTYPE)
         call store_typed
         ld a,T_TO
-        call expect
+        rst RST_EXPECT
         call eval
         ld de,FORLIM5
         ld a,(FORTYPE)
@@ -1257,7 +1257,7 @@ do_for: call var_for_write
         ld (VTYPE),a
         ld hl,1
         ld a,T_STEP
-        call accept
+        rst RST_ACCEPT
         call z,eval
         ld de,FORSTEP5
         ld a,(FORTYPE)
@@ -1289,7 +1289,7 @@ do_for: call var_for_write
 do_next:
         call at_end
         ld de,0
-        jp z,.find
+        jr z,.find
 .var:   call var_for_write
         ex de,hl
 .find:  call cs_find_for
@@ -1299,7 +1299,7 @@ do_next:
         add hl,de
         ld a,(hl)
         or a
-        jp nz,.float
+        jr nz,.float
         pop hl
         push hl
         ld de,5
@@ -1341,13 +1341,13 @@ do_next:
         bit 7,h
         ld h,b
         ld l,c                  ; HL = the limit
-        jp nz,.down
+        jr nz,.down
         call cmp_signed         ; new > limit: done
-        jp z,.again
-        jp nc,.done
-        jp .again
+        jr z,.again
+        jr nc,.done
+        jr .again
 .down:  call cmp_signed         ; new < limit: done
-        jp c,.done
+        jr c,.done
 .again: pop hl
         jp frame_resume
 .float: pop hl
@@ -1366,7 +1366,7 @@ do_next:
         push de
         ld de,13
         add hl,de
-        call fb_load            ; the step
+        rst RST_FB_LOAD    ; the step
         call fadd
         pop hl
         call fa_store           ; the variable
@@ -1374,7 +1374,7 @@ do_next:
         push hl
         ld de,8
         add hl,de
-        call fb_load            ; the limit
+        rst RST_FB_LOAD    ; the limit
         call fcmp               ; 1 below it, 2 on it, 4 above it
         pop hl
         push hl
@@ -1390,7 +1390,7 @@ do_next:
 .done:  pop hl
         call cs_drop
         ld a,','
-        call accept
+        rst RST_ACCEPT
         jp z,.var
         ret
 
@@ -1418,7 +1418,7 @@ do_while:
         call cond
         ld a,h
         or l
-        jp z,.skip
+        jr z,.skip
         pop hl
         dec hl                  ; WEND comes back to the WHILE itself
         push ix
@@ -1432,35 +1432,35 @@ do_while:
         ld b,1                  ; find the WEND that belongs to it
 .scan:  ld a,(ix+0)
         or a
-        jp z,.eol
+        jr z,.eol
         inc ix
         cp '"'
-        jp z,.str
+        jr z,.str
         cp T_REM
-        jp z,.rem
+        jr z,.rem
         cp T_DATA
-        jp z,.rem
+        jr z,.rem
         cp 39
-        jp z,.rem
+        jr z,.rem
         cp T_WHILE
-        jp nz,.notw
+        jr nz,.notw
         inc b
 .notw:  cp T_WEND
-        jp nz,.scan
+        jr nz,.scan
         djnz .scan
         ret
 .str:   ld a,(ix+0)
         or a
-        jp z,.scan
+        jr z,.scan
         inc ix
         cp '"'
-        jp nz,.str
-        jp .scan
+        jr nz,.str
+        jr .scan
 .rem:   ld a,(ix+0)
         or a
-        jp z,.eol
+        jr z,.eol
         inc ix
-        jp .rem
+        jr .rem
 .eol:   ld hl,(CURLINE)
         ld a,h
         or l
@@ -1477,7 +1477,7 @@ do_while:
         inc hl
         push hl
         pop ix
-        jp .scan
+        jr .scan
 
 ; ---- WEND ----
 do_wend:
@@ -1495,7 +1495,7 @@ do_wend:
 
 ; ---- DEFTILE n,row$,row$,... (8 rows of 8 hex digits, a pixel each) ----
 do_deftile:
-        call expr
+        rst RST_EXPR
         ld a,h
         cp 2
         jp nc,err_badvalue      ; tiles 0-511
@@ -1546,7 +1546,7 @@ do_deftile:
 ; An expression of any kind after a comma.
 comma_expr_any:
         ld a,','
-        call expect
+        rst RST_EXPECT
         jp eval
 
 ; HL = the tile map address of column C, row A.
@@ -1568,7 +1568,7 @@ tile_addr:
 ; Column and row (0-31 each) after the keyword: C = column, A = row.
 tile_xy:
         ld c,31
-        call expr_max
+        rst RST_EXPR_MAX
         push af
         ld c,31
         call comma_max
@@ -1587,11 +1587,11 @@ do_tile:
         jp nc,err_badvalue
         push hl
         ld a,','
-        call accept
+        rst RST_ACCEPT
         ld a,0
         jr nz,.flags
         ld c,127
-        call expr_max
+        rst RST_EXPR_MAX
 .flags: add a,a                 ; flags 1, 2, 4 are bits 9, 10, 11
         pop de
         or d
@@ -1612,7 +1612,7 @@ do_tile:
 fn_tile:
         inc ix
         ld a,'('
-        call expect
+        rst RST_EXPECT
         call tile_xy
         push af
         call close_bracket
@@ -1628,7 +1628,7 @@ fn_tile:
 ; ---- SCROLL x,y ----
 do_scroll:
         ld c,255
-        call expr_max
+        rst RST_EXPR_MAX
         ld c,a
         ld a,6
         call set_reg
@@ -1649,7 +1649,7 @@ spr_addr:
 
 ; ---- SPRITE s,x,y[,n] · SPRITE s OFF · SPRITE OFF · SPRITE SIZE n ----
 do_sprite:
-        call skipsp
+        rst RST_SKIPSP
         cp T_OFF
         jr nz,.size
         inc ix
@@ -1658,7 +1658,7 @@ do_sprite:
         jr nz,.one
         inc ix
         ld c,2
-        call expr_max
+        rst RST_EXPR_MAX
         cp 2
         ld a,(MODEREG)
         res 4,a
@@ -1668,9 +1668,9 @@ do_sprite:
         ld a,R_MODE
         jp set_reg
 .one:   ld c,31
-        call expr_max
+        rst RST_EXPR_MAX
         push af
-        call skipsp
+        rst RST_SKIPSP
         cp T_OFF
         jr nz,.pos
         inc ix
@@ -1686,7 +1686,7 @@ do_sprite:
         push hl                 ; y
         ld hl,-1                ; no tile given
         ld a,','
-        call accept
+        rst RST_ACCEPT
         call z,expr
         ld b,h
         ld c,l
@@ -1717,9 +1717,9 @@ do_sprite:
 
 ; ---- HIT(a,b): do the rectangles of sprites a and b overlap? ----
 fn_hit: ld a,'('
-        call expect
+        rst RST_EXPECT
         ld c,31
-        call expr_max
+        rst RST_EXPR_MAX
         push af
         ld c,31
         call comma_max
@@ -1776,7 +1776,7 @@ spr_yx: call spr_addr
 ; ---- GCOLOUR c ----
 do_gcolour:
         ld c,15
-        call expr_max
+        rst RST_EXPR_MAX
         ld (GCOL),a
         ret
 
@@ -1800,7 +1800,7 @@ set_gxy:
 do_plot:
         call get_xy
         call set_gxy
-        jp pset
+        jr pset
 
 ; Where pixel HL,DE is: HL = its byte, C = the mask of a pixel (3 or 15)
 ; and B = how far it is shifted. Carry if it is off the picture, or this
@@ -1898,7 +1898,7 @@ pset:   call paddr
 ; ---- POINT(x,y): the colour of a pixel, -1 off the picture ----
 fn_point:
         ld a,'('
-        call expect
+        rst RST_EXPECT
         call get_xy
         call close_bracket
         call paddr
@@ -2143,7 +2143,7 @@ do_local:
         pop hl
         call clear_var          ; a LOCAL starts at 0 or ""
         ld a,','
-        call accept
+        rst RST_ACCEPT
         jr z,.next
         ret
 
@@ -2165,7 +2165,7 @@ fn_call:
         ld (CURLINE),hl         ; an error in the FN is in its DEF line
         push de
         ld a,'='
-        call expect
+        rst RST_EXPECT
         call eval
         pop ix
         pop de
@@ -2209,15 +2209,15 @@ find_def:
         inc hl
         push hl
         pop ix
-        call skipsp
+        rst RST_SKIPSP
         cp T_DEF
         jr nz,.next
         inc ix
-        call skipsp
+        rst RST_SKIPSP
         cp c
         jr nz,.next
         inc ix
-        call skipsp
+        rst RST_SKIPSP
         ld hl,NAMEBUF
         ld a,(NAMELEN)
         ld b,a
@@ -2326,7 +2326,7 @@ bind:
         pop bc
         inc c
         ld a,','
-        call accept
+        rst RST_ACCEPT
         jr z,.lend
         call close_bracket
         ex (sp),ix              ; IX = the call, (SP) = the body
@@ -2335,7 +2335,7 @@ bind:
         push bc
         jr .first
 .arg:   ld a,','
-        call accept
+        rst RST_ACCEPT
         jp nz,err_args
 .first: push bc
         call eval
@@ -2350,7 +2350,7 @@ bind:
         dec c
         jr nz,.arg
         ld a,')'
-        call accept
+        rst RST_ACCEPT
         jp nz,err_args
         pop bc
         pop hl
@@ -2497,15 +2497,15 @@ cs_find:
         ld c,a
         ld hl,(CSP)
 .loop:  call cs_at_bottom
-        jp z,.none
+        jr z,.none
         ld a,(hl)
         cp c
         ret z
         call barrier
-        jp z,.none
+        jr z,.none
         call frame_size
         add hl,de
-        jp .loop
+        jr .loop
 .none:  or 1
         ret
 
@@ -2513,12 +2513,12 @@ cs_find:
 cs_find_for:
         ld hl,(CSP)
 .loop:  call cs_at_bottom
-        jp z,.none
+        jr z,.none
         ld a,(hl)
         call barrier
-        jp z,.none
+        jr z,.none
         cp F_FOR
-        jp nz,.next
+        jr nz,.next
         ld a,d
         or e
         ret z                   ; any FOR will do
@@ -2537,7 +2537,7 @@ cs_find_for:
         call frame_size
         add hl,de
         pop de
-        jp .loop
+        jr .loop
 .none:  or 1
         ret
 
@@ -2547,7 +2547,7 @@ cs_at_bottom:
         ld de,(HIMEMV)
         ld a,l
         cp e
-        jp nz,.no
+        jr nz,.no
         ld a,h
         cp d
 .no:    pop de
@@ -2617,16 +2617,16 @@ frame_resume:
 ; Read a name at IX into NAMEBUF, with its % and ( if there.
 ; Carry set if it is an array (the '(' has been taken).
 get_name:
-        call skipsp
+        rst RST_SKIPSP
         call isletter
         jp nc,err_mistake
         ld hl,NAMEBUF
         ld b,0
 .loop:  ld a,(ix+0)
         call isletter
-        jp c,.take
+        jr c,.take
         call isdigit
-        jp nc,.end
+        jr nc,.end
 .take:  ld (hl),a
         inc hl
         inc ix
@@ -2634,7 +2634,7 @@ get_name:
         ld a,b
         cp MAXNAME
         jp nc,err_mistake
-        jp .loop
+        jr .loop
 .end:   ld c,1                  ; a number
         cp '%'
         jr nz,.notpct
@@ -2655,7 +2655,7 @@ get_name:
         ld (NTYPE),a
         pop af
         cp '('
-        jp nz,.plain
+        jr nz,.plain
         ld (hl),a
         inc ix
         inc b
@@ -2676,17 +2676,17 @@ find_var:
         or a
         sbc hl,de
         pop hl
-        jp z,.none
+        jr z,.none
         ld a,(NAMELEN)
         cp (hl)
-        jp nz,.skip
+        jr nz,.skip
         push hl
         inc hl
         ld de,NAMEBUF
         ld b,a
 .cmp:   ld a,(de)
         cp (hl)
-        jp nz,.diff
+        jr nz,.diff
         inc hl
         inc de
         djnz .cmp
@@ -2705,7 +2705,7 @@ find_var:
         ld b,(hl)
         inc hl
         add hl,bc
-        jp .loop
+        jr .loop
 .none:  or 1
         ret
 
@@ -2744,31 +2744,31 @@ new_var:
         push hl
 .zero:  ld a,b
         or c
-        jp z,.done
+        jr z,.done
         ld (hl),0
         inc hl
         dec bc
-        jp .zero
+        jr .zero
 .done:  pop hl
         ret
 
 ; The address of a variable to give a value; a new one is made.
 var_for_write:
         call get_name
-        jp c,array_elem
+        jr c,array_elem
 var_named:
         call find_var
         ret z
         call type_size
         ld c,a
         ld b,0
-        jp new_var
+        jr new_var
 
 ; A variable that is not an array, to give a value. HL = its data.
 simple_var:
         call get_name
         jp c,err_mistake
-        jp var_named
+        jr var_named
 
 ; A = the bytes a value of type NTYPE takes: 2, 5 or 4.
 type_size:
@@ -2786,7 +2786,7 @@ type_size:
 ; The address of a variable to read.
 var_for_read:
         call get_name
-        jp c,array_elem
+        jr c,array_elem
         call find_var
         ret z
         jp err_novar
@@ -2798,7 +2798,7 @@ array_elem:
         call find_var
         jp nz,err_novar
         push hl                 ; the array
-        call expr
+        rst RST_EXPR
         pop de
         push de
         push hl                 ; first subscript
@@ -2817,10 +2817,10 @@ array_elem:
         push hl
         ld a,(de)
         cp 2
-        jp nz,.one
+        jr nz,.one
         ld a,','
-        call expect
-        call expr
+        rst RST_EXPECT
+        rst RST_EXPR
         ex de,hl                ; DE = second subscript
         pop hl
         ex (sp),hl              ; HL = the array, (SP) = first subscript
@@ -2846,7 +2846,7 @@ array_elem:
         call mul16              ; HL = first * second size
         pop de
         add hl,de
-        jp .addr
+        jr .addr
 .one:   pop hl
 .addr:  call close_bracket
         pop de                  ; the array
@@ -2887,8 +2887,8 @@ do_dim: call skipsp
         ld hl,1
         ld c,1
         ld a,','
-        call accept
-        jp nz,.one
+        rst RST_ACCEPT
+        jr nz,.one
         call dim_size
         ld c,2
 .one:   push hl                 ; second size (1 if there is none)
@@ -2953,19 +2953,19 @@ do_dim: call skipsp
         pop de
         ld a,c
         cp 2
-        jp nz,.next
+        jr nz,.next
         ld (hl),e
         inc hl
         ld (hl),d
 .next:  pop hl                  ; where the name was
         ld a,','
-        call accept
+        rst RST_ACCEPT
         jp z,do_dim
         ret
 
 ; A size for DIM: n + 1.
 dim_size:
-        call expr
+        rst RST_EXPR
         bit 7,h
         jp nz,err_baddim
         inc hl
@@ -3210,7 +3210,7 @@ expr_cmp:
         dec hl
 .res:   xor a
         ld (VTYPE),a
-        jp .loop
+        jr .loop
 
 expr_add:
         call expr_mul
@@ -3355,13 +3355,13 @@ expr_mul:
         jp .loop
 
 expr_unary:
-        call skipsp
+        rst RST_SKIPSP
         cp '-'
         jr z,.neg
         cp '+'
         jr z,.plus
         cp T_NOT
-        jp nz,factor
+        jr nz,factor
         inc ix
         call expr_unary
         call to_int
@@ -3414,7 +3414,7 @@ factor: call skipsp
         cp T_FIRSTFN
         jp nc,.fn
         cp T_TIME
-        jp z,.time
+        jr z,.time
         cp T_KEY
         jp z,fn_key
         cp T_FN
@@ -3505,13 +3505,13 @@ fn_table:
 
 ; (a whole number)
 paren:  ld a,'('
-        call expect
-        call expr
+        rst RST_EXPECT
+        rst RST_EXPR
         jp close_bracket
 ; (anything)
 paren_val:
         ld a,'('
-        call expect
+        rst RST_EXPECT
         call eval
         jp close_bracket
 ; (a number) in FA
@@ -3862,7 +3862,7 @@ fn_hexs:
 ; '(' a string ',' : the string is kept on the control stack.
 str_first:
         ld a,'('
-        call expect
+        rst RST_EXPECT
         call eval
         call need_str
         jp str_push
@@ -3921,10 +3921,10 @@ fn_mids:
         jp z,err_badvalue
         push af                 ; start
         ld a,','
-        call accept
+        rst RST_ACCEPT
         ld a,255
         jr nz,.nolen
-        call expr
+        rst RST_EXPR
         call len_hl
 .nolen: push af                 ; n
         call close_bracket
@@ -3954,12 +3954,12 @@ fn_mids:
 ; STRING$(n,a$): a$ n times.
 fn_strings:
         ld a,'('
-        call expect
-        call expr
+        rst RST_EXPECT
+        rst RST_EXPR
         call len_hl
         push af
         ld a,','
-        call expect
+        rst RST_EXPECT
         call eval
         call need_str
         call close_bracket
@@ -4001,7 +4001,7 @@ fn_strings:
 fn_instr:
         call str_first
         ld a,','
-        call expect
+        rst RST_EXPECT
         call eval
         call need_str
         call close_bracket
@@ -4096,12 +4096,12 @@ mul16:  ld hl,0
 .loop:  add hl,hl
         rl e
         rl d
-        jp nc,.next
+        jr nc,.next
         add hl,bc
-        jp nc,.next
+        jr nc,.next
         inc de
 .next:  dec a
-        jp nz,.loop
+        jr nz,.loop
         ret
 
 ; HL = DE / HL and DE = the remainder, signed. The remainder has the
@@ -4120,7 +4120,7 @@ sdiv:   ld a,h
         call div16
         pop af
         bit 7,a
-        jp z,.quot
+        jr z,.quot
         ex de,hl
         call neg_hl
         ex de,hl
@@ -4137,13 +4137,13 @@ div16:  ld a,h
 .loop:  sla c
         rla
         adc hl,hl
-        jp c,.over
+        jr c,.over
         or a
         sbc hl,de
-        jp nc,.set
+        jr nc,.set
         add hl,de
         djnz .loop
-        jp .done
+        jr .done
 .over:  or a
         sbc hl,de
 .set:   inc c
@@ -4156,7 +4156,7 @@ div16:  ld a,h
 ; Print HL as a signed number.
 print_int:
         bit 7,h
-        jp z,print_uint
+        jr z,print_uint
         ld a,'-'
         call outc
         call neg_hl
@@ -4177,13 +4177,13 @@ print_uint:
 .digit: ld c,'0'
 .sub:   or a
         sbc hl,de
-        jp c,.got
+        jr c,.got
         inc c
-        jp .sub
+        jr .sub
 .got:   add hl,de
         ld a,c
         cp '0'
-        jp nz,.print
+        jr nz,.print
         bit 0,b
         ret z
 .print: ld b,1
@@ -4192,7 +4192,7 @@ print_uint:
 ; An expression that must be 0 to C. A = L = its value.
 expr_max:
         push bc
-        call expr
+        rst RST_EXPR
         pop bc
         ld a,h
         or a
@@ -4207,14 +4207,14 @@ expr_max:
 comma_max:
         push bc
         ld a,','
-        call expect
+        rst RST_EXPECT
         pop bc
-        jp expr_max
+        jr expr_max
 
 ; An expression after a comma.
 comma_expr:
         ld a,','
-        call expect
+        rst RST_EXPECT
         jp expr
 
 ; ===========================================================================
@@ -4226,60 +4226,60 @@ do_print:
         xor a
         ld (PRFLAG),a
 .item:  call at_end
-        jp z,.end
+        jr z,.end
         cp ';'
-        jp z,.semi
+        jr z,.semi
         cp ','
-        jp z,.comma
+        jr z,.comma
         cp T_TAB
-        jp z,.tab
+        jr z,.tab
         call eval
         call print_val
 .done:  xor a
         ld (PRFLAG),a
-        jp .item
+        jr .item
 .semi:  inc ix
 .sep:   ld a,1
         ld (PRFLAG),a
-        jp .item
+        jr .item
 .comma: inc ix                  ; on to the next column of 10
 .zone:  ld a,' '
         call outc
         ld a,(CURX)
         or a
-        jp z,.sep
+        jr z,.sep
         cp 10
-        jp z,.sep
+        jr z,.sep
         cp 20
-        jp z,.sep
+        jr z,.sep
         cp 30
-        jp nz,.zone
-        jp .sep
+        jr nz,.zone
+        jr .sep
 .tab:   inc ix
         call paren
         ld a,l
         ld hl,TCOLS
 .mod:   cp (hl)
-        jp c,.col
+        jr c,.col
         sub (hl)
-        jp .mod
+        jr .mod
 .col:   ld c,a
         ld a,(CURX)
         cp c
-        jp z,.done
-        jp c,.sp
+        jr z,.done
+        jr c,.sp
         push bc
         call newline
         pop bc
         ld a,c
         or a
-        jp z,.done
+        jr z,.done
 .sp:    ld a,' '
         call outc
         ld a,(CURX)
         cp c
-        jp nz,.sp
-        jp .done
+        jr nz,.sp
+        jr .done
 .end:   ld a,(PRFLAG)
         or a
         ret nz
@@ -4314,19 +4314,19 @@ print_text:
         cp '"'
         ret z
         call outc
-        jp print_text
+        jr print_text
 
 ; ---- INPUT ["prompt";|,] var[,var...] ----
 do_input:
         ld c,1                  ; 1: ask with "? "
-        call skipsp
+        rst RST_SKIPSP
         cp '"'
-        jp nz,.var
+        jr nz,.var
         inc ix
         call print_text
-        call skipsp
+        rst RST_SKIPSP
         cp ';'
-        jp z,.sep
+        jr z,.sep
         cp ','
         jp nz,err_mistake
         ld c,0
@@ -4374,7 +4374,7 @@ do_input:
         ld ix,INBUF
         call str_to_num
         jr c,.bad
-        call skipsp
+        rst RST_SKIPSP
         or a
         jr nz,.bad
         pop ix
@@ -4385,8 +4385,8 @@ do_input:
         call store_typed
         pop bc
         ld a,','
-        call accept
-        jp z,.var
+        rst RST_ACCEPT
+        jr z,.var
         ret
 .bad:   pop ix
         ld hl,number_please
@@ -4394,7 +4394,7 @@ do_input:
         pop bc
         pop hl
         ld c,1
-        jp .ask
+        jr .ask
 
 number_please: db "Number please",K_RET,0
 
@@ -4441,13 +4441,13 @@ do_read:
         pop de
         call store_typed
         ld a,','
-        call accept
-        jp z,do_read
+        rst RST_ACCEPT
+        jr z,do_read
         ret
 
 ; A string from DATA at IX: up to a comma, or in quotes.
 data_str:
-        call skipsp
+        rst RST_SKIPSP
         cp '"'
         jr z,.quoted
         ld (STRPTR),ix
@@ -4483,7 +4483,7 @@ find_data:
         ld hl,(DATALINE)
         ld a,h
         or l
-        jp nz,.line
+        jr nz,.line
         ld hl,BASIC_START
 .line:  ld a,(hl)
         or a
@@ -4495,30 +4495,30 @@ find_data:
         inc hl
 .scan:  ld a,(hl)
         or a
-        jp z,.notf
+        jr z,.notf
         inc hl
         cp T_DATA
-        jp z,.found
+        jr z,.found
         cp T_REM
-        jp z,.notf
+        jr z,.notf
         cp 39
-        jp z,.notf
+        jr z,.notf
         cp '"'
-        jp nz,.scan
+        jr nz,.scan
 .str:   ld a,(hl)
         or a
-        jp z,.notf
+        jr z,.notf
         inc hl
         cp '"'
-        jp nz,.str
-        jp .scan
+        jr nz,.str
+        jr .scan
 .found: pop de
         ret
 .notf:  pop hl
         ld e,(hl)
         ld d,0
         add hl,de
-        jp .line
+        jr .line
 
 ; ---- RESTORE [line] ----
 do_restore:
@@ -4527,14 +4527,14 @@ do_restore:
         ld (DATALINE),hl
         call at_end
         ret z
-        call expr
+        rst RST_EXPR
         call need_line
         ld (DATALINE),hl
         ret
 
 ; ---- WAIT frames ----
 do_wait:
-        call expr
+        rst RST_EXPR
 .frame: ld a,h
         or l
         ret z
@@ -4546,9 +4546,9 @@ do_wait:
         halt
         ld a,(FRAMES)
         cp c
-        jp z,.halt
+        jr z,.halt
         dec hl
-        jp .frame
+        jr .frame
 
 ; ===========================================================================
 ;  Strings
@@ -4801,7 +4801,7 @@ str_assign:
 
 ; Two expressions: HL = the first, DE = the second.
 two_args:
-        call expr
+        rst RST_EXPR
         push hl
         call comma_expr
         ex de,hl
@@ -4830,7 +4830,7 @@ do_out: call two_args
         out (c),e
         ret
 do_call:
-        call expr
+        rst RST_EXPR
         push ix
         call .go
         pop ix
@@ -4846,23 +4846,23 @@ do_cls: jp cls
 ; ---- MODE n ----
 do_mode:
         ld c,3
-        call expr_max
+        rst RST_EXPR_MAX
         jp set_mode
 
 ; ---- COLOUR fg[,bg] ----
 do_colour:
         ld c,15
-        call expr_max
+        rst RST_EXPR_MAX
         ld c,a
         ld a,(ATTR)
         and &F0
         or c
         ld (ATTR),a
         ld a,','
-        call accept
+        rst RST_ACCEPT
         ret nz
         ld c,15
-        call expr_max
+        rst RST_EXPR_MAX
         rlca
         rlca
         rlca
@@ -4877,7 +4877,7 @@ do_colour:
 ; ---- BORDER k ----
 do_border:
         ld c,15
-        call expr_max
+        rst RST_EXPR_MAX
         ld c,a
         ld a,R_BORDER
         jp set_reg
@@ -4885,13 +4885,13 @@ do_border:
 ; ---- PALETTE r,k  or  PALETTE r,red,green,blue (0-3 each) ----
 do_palette:
         ld c,15
-        call expr_max
+        rst RST_EXPR_MAX
         push af                 ; the register
         ld c,63
         call comma_max
         ld a,','
-        call accept
-        jp nz,.set
+        rst RST_ACCEPT
+        jr nz,.set
         ld a,l                  ; red
         cp 4
         jp nc,err_badvalue
@@ -4899,7 +4899,7 @@ do_palette:
         rlca
         push af
         ld c,3
-        call expr_max           ; green
+        rst RST_EXPR_MAX     ; green
         pop bc
         or b
         rlca
@@ -4935,7 +4935,7 @@ BAND_EARLY equ 2
 BAND_WAIT equ 5                 ; 16 T a turn: with the rest, one line
 
 do_band:
-        call skipsp
+        rst RST_SKIPSP
         cp T_CLEAR
         jp z,.clear
         cp T_ON
@@ -4943,7 +4943,7 @@ do_band:
         cp T_OFF
         jp z,.off
         ld c,191
-        call expr_max
+        rst RST_EXPR_MAX
         ld (LNUM),a
         ld c,15
         call comma_max
@@ -4959,20 +4959,20 @@ do_band:
         ld b,0                  ; bands on this line so far
 .find:  ld a,(hl)
         cp d
-        jp z,.same
-        jp nc,.insert           ; a later line, or the end (&FF)
+        jr z,.same
+        jr nc,.insert           ; a later line, or the end (&FF)
         inc hl
         inc hl
         inc hl
-        jp .find
+        jr .find
 .same:  inc hl
         ld a,(hl)
         cp e
-        jp z,.replace
+        jr z,.replace
         inc b
         inc hl
         inc hl
-        jp .find
+        jr .find
 .replace:
         inc hl
         ld (hl),c
@@ -5071,9 +5071,9 @@ band_frame:
         ld hl,BANDTAB
 .early: ld a,(hl)
         cp BAND_EARLY
-        jp nc,band_next
+        jr nc,band_next
         call band_apply
-        jp .early
+        jr .early
 
 ; Line interrupt: the bands of the line coming up.
 band_line:
@@ -5085,21 +5085,21 @@ band_line:
 .same:  call band_apply
         ld a,(hl)
         cp b
-        jp z,.same
+        jr z,.same
         dec a                   ; the next band on the very next line?
         cp b
-        jp nz,band_next
+        jr nz,band_next
         inc b                   ; then there is no time to ask for it:
         ld a,BAND_WAIT          ; wait here one line (224 T) and set it
 .wait:  dec a
         jr nz,.wait
-        jp .same
+        jr .same
 ; HL = the next band: ask for the line interrupt before it.
 band_next:
         ld (BANDPTR),hl
         ld a,(hl)
         cp &FF
-        jp z,.set
+        jr z,.set
         sub BAND_EARLY
 .set:   ld c,a
         ld a,R_LINE
@@ -5128,10 +5128,10 @@ band_apply:
 ; ---- SOUND ch,period,volume,frames  /  SOUND OFF ----
 do_sound:
         ld a,T_OFF
-        call accept
-        jp z,sound_off
+        rst RST_ACCEPT
+        jr z,sound_off
         ld c,2
-        call expr_max
+        rst RST_EXPR_MAX
         push af                 ; channel
         call comma_expr
         ld a,h
@@ -5149,18 +5149,18 @@ note_rest:
         ld d,a
         pop hl
         pop af
-        jp queue_note
+        jr queue_note
 
 ; ---- NOISE ch,pitch,volume,frames ----
 do_noise:
         ld c,2
-        call expr_max
+        rst RST_EXPR_MAX
         push af
         ld c,31
         call comma_max
         ld h,&80
         push hl
-        jp note_rest
+        jr note_rest
 
 ; ---- BEEP ----
 do_beep:
@@ -5181,9 +5181,9 @@ queue_note:
         ld a,(hl)
         pop hl
         cp 4
-        jp c,.room
+        jr c,.room
         halt
-        jp .wait
+        jr .wait
 .room:  ld b,a
         ld a,c
         add a,a
@@ -5224,7 +5224,7 @@ sound_off:
 ; ---- ENVELOPE shape,speed ----
 do_envelope:
         ld c,15
-        call expr_max
+        rst RST_EXPR_MAX
         push af
         call comma_expr
         pop af
@@ -5249,28 +5249,28 @@ sound_tick:
         add hl,bc
         ld a,(hl)
         or a
-        jp z,.idle
+        jr z,.idle
         dec (hl)
-        jp nz,.next
+        jr nz,.next
         call snd_pop            ; this note is over
         ld b,0
         ld hl,SNDN
         add hl,bc
         ld a,(hl)
         or a
-        jp nz,.start
+        jr nz,.start
         call snd_quiet
-        jp .next
+        jr .next
 .idle:  ld hl,SNDN
         add hl,bc
         ld a,(hl)
         or a
-        jp z,.next
+        jr z,.next
 .start: call snd_start
 .next:  inc c
         ld a,c
         cp 3
-        jp c,.ch
+        jr c,.ch
         ret
 
 ; HL = the queue of channel C.
@@ -5338,14 +5338,14 @@ snd_start:
         rlca
         ld c,a                  ; C = the noise bit
         bit 7,d
-        jp nz,.noise
+        jr nz,.noise
         ld a,b
         cpl
         ld b,a
         ld a,(MIXER)            ; tone on, noise off
         and b
         or c
-        jp .mix
+        jr .mix
 .noise: ld a,6
         out (AYSEL),a
         ld a,e
@@ -5372,7 +5372,7 @@ snd_start:
         ld a,(hl)
         inc hl
         cp 16
-        jp c,.vol
+        jr c,.vol
         ld a,&10                ; the envelope, started again
         out (AYDAT),a
         ld a,13
@@ -5381,7 +5381,7 @@ snd_start:
 .vol:   out (AYDAT),a
         ld a,(hl)
         or a
-        jp nz,.dur
+        jr nz,.dur
         inc a
 .dur:   ld b,0
         ld hl,SNDDUR
@@ -5483,17 +5483,17 @@ error:  ld sp,STACKTOP
         push af
         ld hl,err_msgs
         or a
-        jp z,.got
+        jr z,.got
         ld b,a
 .skip:  ld a,(hl)
         inc hl
         or a
-        jp nz,.skip
+        jr nz,.skip
         djnz .skip
 .got:   call print_str
         pop af
         cp E_BANDS
-        jp nz,.where
+        jr nz,.where
         ld a,(LNUM)             ; the line of the picture
         ld l,a
         ld h,0
@@ -5501,7 +5501,7 @@ error:  ld sp,STACKTOP
 .where: ld hl,(CURLINE)
         ld a,h
         or l
-        jp z,.nl
+        jr z,.nl
         push hl
         ld hl,in_line
         call print_str

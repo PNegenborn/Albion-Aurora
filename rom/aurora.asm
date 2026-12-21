@@ -18,6 +18,14 @@ AYSEL   equ &30         ; AY register select
 AYDAT   equ &31         ; AY data
 TAPE    equ &40
 
+; ---- RST numbers (see &0008) ----
+RST_SKIPSP equ &08
+RST_EXPECT equ &10
+RST_EXPR equ &18
+RST_ACCEPT equ &20
+RST_EXPR_MAX equ &28
+RST_FB_LOAD equ &30
+
 ; ---- IRIS registers ----
 R_MODE  equ 0
 R_BORDER equ 1
@@ -142,8 +150,20 @@ BASIC_START equ &4500
 reset:  di
         jp cold_start
 
+;  RST 08-30: the six routines Aurora BASIC calls most, one byte a call
+;  instead of three (as the Spectrum ROM did with RST 18 and RST 20)
         org &0008
-        ret                     ; RST 08-30 are reserved for Aurora BASIC
+        jp skipsp              ; RST &08
+        org &0010
+        jp expect              ; RST &10
+        org &0018
+        jp expr                ; RST &18
+        org &0020
+        jp accept              ; RST &20
+        org &0028
+        jp expr_max            ; RST &28
+        org &0030
+        jp fb_load             ; RST &30
 
 ; ---------------------------------------------------------------------------
 ;  Interrupt (IM 1): IRIS frame and line interrupts

@@ -18,7 +18,7 @@
 ; FA = the number at HL. Uses AF, BC, DE, HL.
 fa_load:
         ld de,FA
-        jp fp_unpack
+        jr fp_unpack
 ; FB = the number at HL.
 fb_load:
         ld de,FB
@@ -50,7 +50,7 @@ fa_store:
         ld a,(hl)               ; exponent
         ld (de),a
         or a
-        jp z,.zero
+        jr z,.zero
         inc hl
         ld b,(hl)               ; sign
         ex de,hl
@@ -126,14 +126,14 @@ fa_from_int:
 fa_from_uint:
         ld a,h
         or l
-        jp z,fa_zero
+        jr z,fa_zero
         ld (FA+3),hl
         ld hl,0
         ld (FA+1),hl
         xor a
         ld (FA),a
         ld bc,128+16
-        jp fa_fin
+        jr fa_fin
 
 ; FA = DE:HL, unsigned 32 bits, positive.
 fa_from_u32:
@@ -154,7 +154,7 @@ fa_fin: ld hl,FA
         or (hl)
         inc hl
         or (hl)
-        jp z,fa_zero
+        jr z,fa_zero
 .bytes: ld a,(FA+4)
         or a
         jr nz,.bits
@@ -634,7 +634,7 @@ fa_floor:
         or a
         ret z
         ld hl,fp_one            ; below 0 with a fraction: one less
-        call fb_load
+        rst RST_FB_LOAD
         jp fsub
 .small: ld a,(FA+5)             ; between -1 and 1
         or a
@@ -678,7 +678,7 @@ fa_pow10:
         jr nc,.next
         push bc
         push hl
-        call fb_load
+        rst RST_FB_LOAD
         pop hl
         pop bc
         push bc
@@ -914,23 +914,23 @@ fa_to_str:
         add a,8
         call fa_pow10           ; now it is about 1E8 to 1E9
 .hi:    ld hl,fp_1e9
-        call fb_load
+        rst RST_FB_LOAD
         call fcmp
         cp 1
         jr z,.lo
         ld hl,fp_ten
-        call fb_load
+        rst RST_FB_LOAD
         call fdiv
         ld hl,DEXP
         inc (hl)
         jr .hi
 .lo:    ld hl,fp_1e8
-        call fb_load
+        rst RST_FB_LOAD
         call fcmp
         cp 1
         jr nz,.round
         ld hl,fp_ten
-        call fb_load
+        rst RST_FB_LOAD
         call fmul
         ld hl,DEXP
         dec (hl)
@@ -1105,11 +1105,11 @@ poly:   push hl
         push bc
         push hl
         ld hl,FX
-        call fb_load
+        rst RST_FB_LOAD
         call fmul
         pop hl
         push hl
-        call fb_load
+        rst RST_FB_LOAD
         call fadd
         pop hl
         pop bc
@@ -1126,7 +1126,7 @@ poly_odd:
         pop hl
         call poly
         ld hl,FT
-        call fb_load
+        rst RST_FB_LOAD
         jp fmul
 
 ; FA = SQR(FA)
@@ -1150,10 +1150,10 @@ fa_sqr: ld a,(FA+5)
         ld hl,FU
         call fa_load
         ld hl,FT
-        call fb_load
+        rst RST_FB_LOAD
         call fdiv               ; x / y
         ld hl,FT
-        call fb_load
+        rst RST_FB_LOAD
         call fadd               ; + y
         ld hl,FA+5
         dec (hl)                ; / 2
@@ -1163,14 +1163,14 @@ fa_sqr: ld a,(FA+5)
 
 ; FA = SIN(FA), COS(FA), TAN(FA)
 fa_cos: ld hl,fp_pi2
-        call fb_load
+        rst RST_FB_LOAD
         call fadd
 fa_sin: ld a,(FA+6)             ; sin(-x) = -sin(x): that keeps all
         push af                 ; the digits of small numbers
         xor a
         ld (FA+6),a
         ld hl,fp_inv2pi         ; turns
-        call fb_load
+        rst RST_FB_LOAD
         call fmul
         call fa_frac            ; 0 to 1
         pop af
@@ -1180,7 +1180,7 @@ fa_sin: ld a,(FA+6)             ; sin(-x) = -sin(x): that keeps all
         jr nz,.half             ; below a half
         push bc
         ld hl,fp_half
-        call fb_load
+        rst RST_FB_LOAD
         call fsub
         pop bc
         ld a,c
@@ -1192,7 +1192,7 @@ fa_sin: ld a,(FA+6)             ; sin(-x) = -sin(x): that keeps all
         push bc
         call fa_neg
         ld hl,fp_half
-        call fb_load
+        rst RST_FB_LOAD
         call fadd               ; a half - it
         pop bc
 .quart: ld a,(FA+5)
@@ -1219,7 +1219,7 @@ fa_tan: call push_fa
         call pop_fa
         call fa_sin
         ld hl,FU
-        call fb_load
+        rst RST_FB_LOAD
         jp fdiv
 
 ; FA = ATN(FA)
@@ -1230,7 +1230,7 @@ fa_atn: ld a,(FA+6)
         ld c,0                  ; bit 0: 1/x, bit 1: the 15 degree turn
         push bc
         ld hl,fp_one
-        call fb_load
+        rst RST_FB_LOAD
         call fcmp
         pop bc
         cp 4
@@ -1244,7 +1244,7 @@ fa_atn: ld a,(FA+6)
         pop bc
 .small: push bc
         ld hl,fp_tan15
-        call fb_load
+        rst RST_FB_LOAD
         call fcmp
         pop bc
         cp 4
@@ -1254,17 +1254,17 @@ fa_atn: ld a,(FA+6)
         ld hl,FU
         call fa_store           ; t
         ld hl,fp_sqrt3
-        call fb_load
+        rst RST_FB_LOAD
         call fmul
         ld hl,fp_one
-        call fb_load
+        rst RST_FB_LOAD
         call fsub
         ld hl,FT
         call fa_store           ; t root3 - 1
         ld hl,FU
         call fa_load
         ld hl,fp_sqrt3
-        call fb_load
+        rst RST_FB_LOAD
         call fadd
         call fb_from_fa
         ld hl,FT
@@ -1280,14 +1280,14 @@ fa_atn: ld a,(FA+6)
         jr z,.nturn
         push bc
         ld hl,fp_pi6
-        call fb_load
+        rst RST_FB_LOAD
         call fadd
         pop bc
 .nturn: bit 0,c
         jr z,.sign
         call fa_neg
         ld hl,fp_pi2
-        call fb_load
+        rst RST_FB_LOAD
         call fadd
 .sign:  pop af
         ld b,a
@@ -1310,7 +1310,7 @@ fa_log: ld a,(FA+5)
         ld (FA+5),a             ; m: a half to 1
         push bc
         ld hl,fp_rhalf
-        call fb_load
+        rst RST_FB_LOAD
         call fcmp
         pop bc
         cp 1
@@ -1322,14 +1322,14 @@ fa_log: ld a,(FA+5)
         ld hl,FU
         call fa_store           ; m
         ld hl,fp_one
-        call fb_load
+        rst RST_FB_LOAD
         call fsub
         ld hl,FT
         call fa_store           ; m - 1
         ld hl,FU
         call fa_load
         ld hl,fp_one
-        call fb_load
+        rst RST_FB_LOAD
         call fadd
         call fb_from_fa
         ld hl,FT
@@ -1347,15 +1347,15 @@ fa_log: ld a,(FA+5)
         ld h,a
         call fa_from_int
         ld hl,fp_ln2
-        call fb_load
+        rst RST_FB_LOAD
         call fmul
         ld hl,FU
-        call fb_load
+        rst RST_FB_LOAD
         jp fadd
 
 ; FA = EXP(FA)
 fa_exp: ld hl,fp_log2e
-        call fb_load
+        rst RST_FB_LOAD
         call fmul               ; y: the power of two
         ld a,(FA+5)
         cp 136
@@ -1367,7 +1367,7 @@ fa_exp: ld hl,fp_log2e
 .ok:    ld hl,FU
         call fa_store
         ld hl,fp_half
-        call fb_load
+        rst RST_FB_LOAD
         call fadd
         call fa_floor
         call push_fa
@@ -1379,7 +1379,7 @@ fa_exp: ld hl,fp_log2e
         call fa_load
         call fsub               ; f = y - n
         ld hl,fp_ln2
-        call fb_load
+        rst RST_FB_LOAD
         call fmul
         ld hl,exp_coef
         call poly
