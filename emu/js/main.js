@@ -6,13 +6,19 @@
   const $ = (id) => document.getElementById(id);
   const rom = Uint8Array.from(atob(window.AURORA_ROM), (c) => c.charCodeAt(0));
   const CARTS = [[null, 'Slot: empty'], ['testcard', 'Slot: SC-1 test card']];
-  const settings = Object.assign({ revision: 2, video: 'rf', sound: true, cart: null },
+  const settings = Object.assign({ revision: 2, video: 'rf', sound: true, cart: null, fastTape: false, keys: 'pc' },
     JSON.parse(localStorage.getItem('aurora.settings') || '{}'));
   const save = () => localStorage.setItem('aurora.settings', JSON.stringify(settings));
 
   const cartridge = () => settings.cart && window.AURORA_CARTS && AURORA_CARTS[settings.cart]
     ? Uint8Array.from(atob(AURORA_CARTS[settings.cart]), (c) => c.charCodeAt(0)) : null;
-  let machine = new Aurora(rom, { revision: settings.revision, cartridge: cartridge() });
+  // the cassette stays in the recorder between visits
+  const tape = new Tape();
+  try {
+    const saved = localStorage.getItem('aurora.tape');
+    if (saved) tape.loadATB(Uint8Array.from(atob(saved), (c) => c.charCodeAt(0)));
+  } catch (e) { /* a spoilt tape: start with an empty one */ }
+  let machine = new Aurora(rom, { revision: settings.revision, cartridge: cartridge(), tape });
 
   // ---- screen ----
   const canvas = $('screen');
@@ -58,6 +64,7 @@
     sampleFrac -= n;
     const buf = new Float32Array(n);
     machine.ay.render(buf, n, RATE);
+    tapeSound(buf, n);
     if (!audio || !settings.sound || audio.state !== 'running') { if (audio && audio.state === 'suspended') audio.resume(); return; }
     // remove the DC offset (as the coupling capacitor does)
     for (let i = 0; i < n; i++) {
@@ -77,6 +84,20 @@
     nextTime += n / RATE;
   }
 
+  // The recorder's own little speaker: the tape is heard while it moves.
+  let tapeLevel = 0;
+  function tapeSound(buf, n) {
+    const edges = tape.edges;
+    if (!tape.running && !edges.length) return;
+    const start = machine.clock() - Aurora.T_FRAME;
+    let k = 0;
+    for (let i = 0; i < n; i++) {
+      const t = start + i * Aurora.T_FRAME / n;
+      while (k < edges.length && edges[k][0] <= t) tapeLevel = edges[k++][1];
+      buf[i] += tapeLevel ? 0.12 : -0.12;
+    }
+  }
+
   // ---- main loop: 50.08 frames per second ----
   const frameMs = 1000 / Aurora.FPS;
   let last = performance.now(), acc = 0, paused = false;
@@ -90,6 +111,13 @@
       acc -= frameMs;
       ran++;
     }
+    // fast tape: while the tape moves, run up to 25 frames at a time, silently
+    if (settings.fastTape && !paused && tape.running) {
+      for (let i = 0; i < 25 && tape.running; i++) machine.runFrame();
+      nextTime = 0;
+      ran++;
+    }
+    if (ran) showTape();
     if (ran) draw();
     noise.style.backgroundPosition = `${(Math.random() * 128) | 0}px ${(Math.random() * 128) | 0}px`;
     requestAnimationFrame(loop);
@@ -104,11 +132,15 @@
   window.addEventListener('keydown', (e) => {
     if (isTyping(e) || e.metaKey) return;
     startAudio();
-    if (e.repeat) { if (Keyboard.MAP[e.code]) e.preventDefault(); return; }
-    if (machine.keyboard.press(e.code)) { pressedAt.set(e.code, performance.now()); e.preventDefault(); }
+    if (e.repeat) { if (Keyboard.MAP[e.code] || machine.keyboard.down.has(e.code)) e.preventDefault(); return; }
+    // PC layout: the character on the PC key, typed on the Aurora with or
+    // without SHIFT as it needs. Not with CTRL or AURORA (Alt): those go by place.
+    const pc = settings.keys === 'pc' && !e.ctrlKey && !e.altKey ? Keyboard.charFor(e) : null;
+    const ok = pc ? machine.keyboard.pressAt(e.code, pc[0], pc[1], pc[2]) : machine.keyboard.press(e.code);
+    if (ok) { pressedAt.set(e.code, performance.now()); e.preventDefault(); }
   });
   window.addEventListener('keyup', (e) => {
-    if (!Keyboard.MAP[e.code]) return;
+    if (!machine.keyboard.down.has(e.code)) return;
     e.preventDefault();
     const held = performance.now() - (pressedAt.get(e.code) ?? 0);
     const code = e.code;
@@ -119,7 +151,7 @@
 
   // ---- controls ----
   function power() {
-    machine = new Aurora(rom, { revision: settings.revision, cartridge: cartridge() });
+    machine = new Aurora(rom, { revision: settings.revision, cartridge: cartridge(), tape });
   }
   const resetBtn = $('reset');
   const pressReset = (e) => { e.preventDefault(); startAudio(); machine.pressReset(); resetBtn.classList.add('down'); };
@@ -147,6 +179,17 @@
     save(); applyRevision(); e.currentTarget.blur();
   });
 
+  function applyKeys() {
+    $('keys').textContent = settings.keys === 'pc' ? 'Keys: PC' : 'Keys: Aurora';
+    $('keys').title = settings.keys === 'pc'
+      ? 'PC layout: every key types what is printed on it (` gives £). Click for the Aurora\'s own British layout.'
+      : 'Aurora layout: every key sits where it is on the Aurora (SHIFT+2 is ", SHIFT+3 is £). Click for the PC layout.';
+  }
+  $('keys').addEventListener('click', () => {
+    settings.keys = settings.keys === 'pc' ? 'aurora' : 'pc';
+    machine.keyboard.releaseAll(); applyKeys(); save();
+  });
+  applyKeys();
   function applySound() { $('sound').textContent = settings.sound ? 'Sound on' : 'Sound off'; }
   $('sound').addEventListener('click', (e) => {
     settings.sound = !settings.sound;
@@ -162,9 +205,64 @@
     save(); applyCart(); startAudio(); power(); e.currentTarget.blur();
   });
 
+  // ---- the cassette recorder ----
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  let shown = '';
+  function showTape() {
+    const total = tape.seconds(tape.pulses.length);
+    const what = tape.state === 'record' ? 'REC ' : tape.state === 'play' ? 'PLAY' : 'STOP';
+    const wait = tape.state !== 'stop' && !tape.motor ? ' (motor off)' : '';
+    const text = tape.pulses.length || tape.state === 'record'
+      ? `${what} ${mmss(tape.seconds())} / ${mmss(total)}${wait}` : `empty${tape.state !== 'stop' ? ' ' + what : ''}`;
+    if (text !== shown) { $('t-window').textContent = shown = text; }
+    if (!tape.running) keepTape();   // a SAVE has just finished
+    $('t-play').classList.toggle('on', tape.state !== 'stop');
+    $('t-rec').classList.toggle('on', tape.state === 'record');
+  }
+  function keepTape() {
+    if (!tape.changed) return;
+    tape.changed = false;
+    try {
+      const atb = tape.toATB();
+      let bin = '';
+      for (let i = 0; i < atb.length; i++) bin += String.fromCharCode(atb[i]);
+      localStorage.setItem('aurora.tape', btoa(bin));
+    } catch (e) { /* too big for the browser's storage: it stays until the page closes */ }
+  }
+  const deckButton = (id, fn) => $(id).addEventListener('click', (e) => { startAudio(); fn(); showTape(); e.currentTarget.blur(); });
+  deckButton('t-play', () => tape.play());
+  deckButton('t-rec', () => tape.record());
+  deckButton('t-stop', () => { tape.stop(); keepTape(); });
+  deckButton('t-rew', () => { tape.rewind(); keepTape(); });
+  deckButton('t-eject', () => { tape.eject(); localStorage.removeItem('aurora.tape'); });
+  deckButton('t-insert', () => $('t-file').click());
+  function applyFast() { $('t-fast').textContent = settings.fastTape ? 'Fast loading' : 'Real speed'; }
+  deckButton('t-fast', () => { settings.fastTape = !settings.fastTape; save(); applyFast(); });
+  $('t-file').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    const data = new Uint8Array(await f.arrayBuffer());
+    try {
+      if (/\.wav$/i.test(f.name)) tape.loadWAV(data); else tape.loadATB(data);
+      tape.changed = true;
+      keepTape();
+    } catch (err) { alert('That tape will not play: ' + err.message); }
+    showTape();
+  });
+  function download(data, name, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([data], { type }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  deckButton('t-save', () => { tape.stop(); download(tape.toATB(), 'aurora-tape.atb', 'application/octet-stream'); });
+  deckButton('t-wav', () => { tape.stop(); download(tape.toWAV(), 'aurora-tape.wav', 'audio/wav'); });
+
   document.addEventListener('click', startAudio, { once: true });
-  applyVideo(); applyRevision(); applySound(); applyCart();
+  applyVideo(); applyRevision(); applySound(); applyCart(); applyFast(); showTape();
 
   // for testing from the console
-  window.aurora = { get machine() { return machine; }, pause(v = true) { paused = v; } };
+  window.aurora = { get machine() { return machine; }, tape, pause(v = true) { paused = v; } };
 })();

@@ -2,7 +2,7 @@
 ;  ALBION AURORA - system ROM
 ;  (C) 1984 Albion Micro Ltd, Manchester
 ;
-;  Version 0.5 of the reconstruction: start-up, the Aurora effect, the text
+;  Version 0.6 of the reconstruction: start-up, the Aurora effect, the text
 ;  screen, the keyboard, the line editor and Aurora BASIC (basic.asm).
 ;  Build with: node tools/build.js
 ; ===========================================================================
@@ -138,6 +138,8 @@ FORSTEP5 equ &41F5      ; 5 bytes: its step
 FORTYPE equ &41FA       ; the type of its variable
 LSX     equ &41FB       ; DRAW: the steps, +1 or -1
 LSY     equ &41FC
+TSPEED  equ &41FD       ; SPEED: 0 or 1
+BORDERV equ &41FE       ; the border colour, put back after the tape
 BANDTAB equ &4200       ; 64 bands of 3 bytes (line, register, colour) + &FF
 MAXBANDS equ 64
 INBUF   equ &42C8       ; INPUT buffer, 56 bytes
@@ -149,17 +151,32 @@ BASIC_START equ &4500
         org &0000
 reset:  di
         jp cold_start
+expect_fail:                    ; (four bytes free here: a way out of RST &10)
+        jp err_mistake
 
 ;  RST 08-30: the six routines Aurora BASIC calls most, one byte a call
 ;  instead of three (as the Spectrum ROM did with RST 18 and RST 20)
         org &0008
         jp skipsp              ; RST &08
         org &0010
-        jp expect              ; RST &10
+; RST &10: take the character or token A, or give "Mistake". Eight bytes,
+; exactly the room there is.
+expect: ld b,a
+        rst RST_SKIPSP
+        cp b
+        jr nz,expect_fail
+        inc ix
+        ret
         org &0018
         jp expr                ; RST &18
         org &0020
-        jp accept              ; RST &20
+; RST &20: if the next thing is A, take it and set Z. C, DE and HL are kept.
+accept: ld b,a
+        rst RST_SKIPSP
+        cp b
+        ret nz
+        inc ix
+        ret
         org &0028
         jp expr_max            ; RST &28
         org &0030
@@ -190,6 +207,18 @@ interrupt:
         ei
         reti
 
+; HL = the A'th of the zero-terminated strings at HL (error messages, tape
+; words). Eleven bytes, in the twelve left before the NMI.
+tpick:  or a
+        ret z
+        ld b,a
+.s:     ld a,(hl)
+        inc hl
+        or a
+        jr nz,.s
+        djnz .s
+        ret
+
 ; ---------------------------------------------------------------------------
 ;  NMI: the RESET button on the side - a warm restart for now
 ; ---------------------------------------------------------------------------
@@ -208,7 +237,7 @@ nmi:    push af
         jr nz,.hold
         pop bc
         pop af
-        jp warm_start
+        jr warm_start
 .tap:   pop bc
         pop af
         retn
@@ -343,11 +372,13 @@ iris_init:
 .pal:   call palette_default
         ld a,ATTR_DEFAULT
         ld (ATTR),a
+        ld a,BORDER_DEFAULT
+        ld (BORDERV),a
         ld a,R_MODE             ; picture still off, frame interrupt on
         ld c,&20
         call set_reg
         xor a                   ; text mode: font, empty screen, picture on
-        jp set_mode
+        jr set_mode
 
 iris_regs:
         db R_BORDER,BORDER_DEFAULT
@@ -499,7 +530,7 @@ set_mode:
         ld c,a
         ld a,R_MODE
         call set_reg
-        jp cls
+        jr cls
 
 ; HL = the sprite table of this mode.
 sprtab: ld hl,SPRITES_V
@@ -1092,7 +1123,7 @@ key_event:
         ld a,(SHIFTS)
         xor 8
         ld (SHIFTS),a
-        jp update_leds
+        jr update_leds
 .notcaps:
         ld e,a
         ld d,0

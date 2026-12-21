@@ -31,6 +31,7 @@ and go to http://127.0.0.1:8084/.
 | `emu/js/ay.js` | the AY-3-8910 |
 | `emu/js/keyboard.js` | the keyboard matrix (with ghosting) |
 | `emu/js/aurora.js` | the machine: memory, ports, the time per line |
+| `emu/js/tape.js` | the cassette recorder, `.ATB` and `.WAV` |
 | `emu/js/main.js` | the web page: picture, sound, buttons |
 | `rom/aurora.asm` | the system ROM, in Z80 assembly |
 | `rom/basic.asm` | Aurora BASIC, in Z80 assembly (included in the ROM) |
@@ -43,11 +44,15 @@ and go to http://127.0.0.1:8084/.
 | `tools/test-basic.js` | tests for Aurora BASIC: types programs in and reads the screen |
 | `tools/test-float.js` | checks the maths library against thousands of random numbers |
 | `tools/test-cart.js` | tests for the expansion slot and the SC-1 test card |
+| `tools/test-tape.js` | tests for the cassette: saves and loads through the emulated recorder |
 | `tools/testcard.js` | draws the Albion test card and turns it into IRIS tiles |
 | `rom/carts/testcard.asm` | the SC-1 Service Cartridge: the test card program |
 | `emu/js/carts.js` | the cartridges as base64, made by `tools/build.js` |
 | `tools/fpconst.js` | works out the constants of the maths library (π, powers of ten, series) |
 | `tools/headless.js` | runs the machine without a browser and saves the screen as a PNG |
+| `tools/make-tape.js` | puts a BASIC program on tape: types it into an emulated Aurora and `SAVE`s it |
+| `tools/test-keys.js` | tests for the PC keyboard layout |
+| `tapes/demo.bas` | the demonstration tape, as a listing; `demo.atb` and `demo.wav` are the tape |
 
 ## Building and testing
 
@@ -57,15 +62,26 @@ node tools/test-z80.js
 node tools/test-basic.js
 node tools/test-float.js
 node tools/test-cart.js
+node tools/test-tape.js
+node tools/test-keys.js
+node tools/make-tape.js tapes/demo.bas "AURORA DEMO" --check 150,1100,1800,2700
 node tools/headless.js 300 screen.png --type "hello\n" --at 250
 node tools/headless.js 250 card.png --cart testcard
 node tools/headless.js 900 m3.png --keys "MODE 3:CIRCLE 64,96,40\n" --at 250
 ```
 
-## Where it stands (version 0.5)
+## The demonstration tape
+
+`tapes/demo.atb` is a tape with one program on it, `AURORA DEMO`: a title in the colours of the northern lights with a little tune, a colour wheel that turns through the palette, two saucers bouncing over a scrolling star field, and a page of sums (π, sines, the towers of Hanoi). It loops; a key skips to the next part.
+
+In the emulator: **Insert…**, pick `tapes/demo.atb`, press **Play**, type `LOAD ""` and then `RUN`. With **Fast loading** it is in at once; at real speed it takes 23 seconds.
+
+## Where it stands (version 0.6)
 
 Works: start-up with the RAM test, the Aurora effect, the start-up chime, the text screen, the keyboard (Caps Lock, SHIFT, CTRL, AURORA colour codes, repeat, ESC), the RESET button (short: stop, hold: warm restart), TV or monitor picture, IRIS rev 1 or 2. The expansion slot with autostart: the **Slot** button puts the SC-1 test card in (and switches the Aurora off and on, as you should); SPACE switches its 1 kHz tone on and off.
 
-**Aurora BASIC, phases 1 to 4** (14.7 KB of the 16 KB ROM): whole numbers, numbers with a decimal point (`SIN`, `SQR`, `LOG` and the rest) and strings with all the string functions, procedures and functions with parameters and `LOCAL` (`DEF PROC`, `PROC`, `ENDPROC`, `DEF FN`, `FN`), all four screen modes with text in each, tiles (`DEFTILE`, `TILE`, `SCROLL`), sprites (`SPRITE`, `HIT`) and drawing (`PLOT`, `DRAW`, `CIRCLE`, `POINT`). Typing programs in, `LIST`, `RUN`, `DELETE`, abbreviations with a full stop, all the loops, `GOSUB`, `IF…THEN…ELSE`, `ON`, arrays, `READ`/`DATA`, `INPUT`, `COLOUR`, `BORDER`, `PALETTE`, `BAND`, `SOUND` with a queue, `NOISE`, `ENVELOPE`, `BEEP`, `WAIT`, `TIME`, `PEEK`/`POKE`, `CALL`/`USR`, `STICK`, `FIRE`, `KEY(n)`, `GET` and the error messages. Anything not there yet answers `Not in this ROM yet`.
+**Aurora BASIC, phases 1 to 5** (the 16 KB ROM is full, but for 41 bytes): whole numbers, numbers with a decimal point (`SIN`, `SQR`, `LOG` and the rest) and strings with all the string functions, procedures and functions with parameters and `LOCAL` (`DEF PROC`, `PROC`, `ENDPROC`, `DEF FN`, `FN`), all four screen modes with text in each, tiles (`DEFTILE`, `TILE`, `SCROLL`), sprites (`SPRITE`, `HIT`) and drawing (`PLOT`, `DRAW`, `CIRCLE`, `POINT`). Typing programs in, `LIST`, `RUN`, `DELETE`, abbreviations with a full stop, all the loops, `GOSUB`, `IF…THEN…ELSE`, `ON`, arrays, `READ`/`DATA`, `INPUT`, `COLOUR`, `BORDER`, `PALETTE`, `BAND`, `SOUND` with a queue, `NOISE`, `ENVELOPE`, `BEEP`, `WAIT`, `TIME`, `PEEK`/`POKE`, `CALL`/`USR`, `STICK`, `FIRE`, `KEY(n)`, `GET` and the error messages. Anything not there yet answers `Not in this ROM yet`.
 
-Not yet: events (`EVERY`, `ON SPRITE`), the cassette, the screen editor, `AUTO` and `CONT`.
+The cassette: `SAVE`, `LOAD`, `VERIFY`, `CAT` and `SPEED`, for programs, bytes (`CODE`) and the screen (`SCREEN`), with the cassette recorder under the computer.
+
+Not yet: events (`EVERY`, `ON SPRITE`), the screen editor, `AUTO` and `CONT`.

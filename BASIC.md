@@ -105,7 +105,7 @@ You call a procedure with `PROC name(1,"a")`, a function with `FN name(3)`.
 - `WAIT n`: waits `n` frames (1/50 s). **`WAIT 1` waits for the next frame**: that is how games in BASIC get smooth movement.
 
 ### Cassette
-`SAVE "name"` · `LOAD "name"` (or `LOAD ""` for the first one that comes along) · `VERIFY "name"` · `MERGE "name"` · `CAT` (shows the names of everything on the tape) · `SAVE "name" CODE start,length` and `LOAD "name" CODE` for machine code · `SAVE "name" SCREEN` and `LOAD "name" SCREEN` for video RAM · `SPEED 0` / `SPEED 1` (normal or fast). The format is in [CASSETTE.md](CASSETTE.md).
+`SAVE "name"` · `LOAD "name"` (or `LOAD ""` for the first one that comes along) · `VERIFY "name"` · `CAT` (shows the names of everything on the tape, until ESC) · `SAVE "name" CODE start,length` and `LOAD "name" CODE [address]` for machine code · `SAVE "name" SCREEN` and `LOAD "name" SCREEN` for video RAM · `SPEED 0` / `SPEED 1` (normal or fast). `MERGE` did not fit; it is on the Aurora Toolkit. The format is in [CASSETTE.md](CASSETTE.md).
 
 ### Keyboard
 `KEY n,"text"` (set function key F1–F5) · `KEY REPEAT delay,rate` (in frames). See [KEYBOARD.md](KEYBOARD.md).
@@ -283,7 +283,7 @@ After an error the editor puts the cursor on the faulty line, ready to fix. Hard
 
 ## 12. The reconstruction: what is there so far
 
-The ROM is being rebuilt in phases. **Phase 1** (version 0.2) brought the interpreter with whole numbers. **Phase 2** (version 0.3) adds numbers with a decimal point and strings. **Phase 3** (version 0.4) adds procedures and functions. **Phase 4** (version 0.5) adds the four screen modes, tiles, sprites and drawing. Anything not there yet answers `Not in this ROM yet`. How it was built is told in [DESIGN.md](DESIGN.md).
+The ROM is being rebuilt in phases. **Phase 1** (version 0.2) brought the interpreter with whole numbers. **Phase 2** (version 0.3) adds numbers with a decimal point and strings. **Phase 3** (version 0.4) adds procedures and functions. **Phase 4** (version 0.5) adds the four screen modes, tiles, sprites and drawing. **Phase 5** (version 0.6) adds the cassette. Anything not there yet answers `Not in this ROM yet`. How it was built is told in [DESIGN.md](DESIGN.md).
 
 Choices made while building:
 
@@ -339,6 +339,23 @@ Choices made while building:
 - **`HIT(a,b)`** compares the two 16 × 16 squares (32 × 32 after `SPRITE SIZE 2`); a sprite that is off never hits.
 - **Drawing** in `MODE 2` and `MODE 3`: `PLOT`, `MOVE`, `DRAW` (Bresenham), `CIRCLE`, `GCOLOUR` and `POINT(x,y)`. Anything off the picture is left out, so lines and circles may stick out over the edges. `POINT` gives −1 off the picture, and −1 in `MODE 0` and `MODE 1`, where these commands do nothing. In `MODE 3` the pixels are twice as wide, so `CIRCLE` halves its sideways distances, and a circle stays round.
 - **Speed** (measured): a `PLOT` takes about 2 ms, most of it working out the two numbers. Inside `DRAW` a pixel costs some 0.45 ms, so a line across the `MODE 3` screen takes 55 ms. A `CIRCLE` with a radius of 50 takes about 110 ms.
+
+### Two things to know when typing in listings
+
+- There is no `^` for powers: write `x*x`, or `EXP(n*LOG(x))`.
+- `REPEAT` is a statement of its own: `REPEAT:UNTIL TIME>t` waits, `REPEAT UNTIL TIME>t` is a `Mistake`.
+
+### The cassette (phase 5)
+
+- **`SAVE "name"`** saves the program; names are up to 12 characters (longer ones are cut). `SAVE "name" CODE start,length` saves bytes from memory, `SAVE "name" SCREEN` all 16 KB of video RAM. After `Press REC and PLAY, then any key`, ESC instead of a key stops it.
+- **`LOAD "name"`** looks for a BASIC program of that name and skips the rest (`Skipping CODE "MUSIC"`); `LOAD ""` takes the first BASIC program. `LOAD "name" CODE` loads bytes where they came from, `LOAD "name" CODE address` somewhere else, and `LOAD "name" SCREEN` into video RAM. The type has to match: `LOAD ""` skips a `CODE` file.
+- **After loading a program** the variables are cleared and the Aurora says `Ready`, also when the `LOAD` was in a program. After `LOAD … CODE` and `LOAD … SCREEN` a program carries on, so a game can load its own loading screen and code.
+- **A program that does not fit** gives `Out of memory` as soon as its header is found, before anything is overwritten.
+- **`VERIFY "name"`** compares; `Verify failed` if anything differs.
+- **`CAT`** shows the headers on the tape until ESC, which then says `Escape`.
+- **`SPEED 1`** saves the blocks twice as fast; the header always goes at speed 0 and says which speed follows, so `LOAD` needs no `SPEED`.
+- **ESC** (or a tap on RESET) stops the tape at any time.
+- While the tape runs, the interrupts are off: `TIME` stands still, the sound queue waits, and `BAND` does not work.
 
 ## 13. Still open
 

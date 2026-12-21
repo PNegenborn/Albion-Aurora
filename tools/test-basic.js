@@ -131,7 +131,7 @@ test('escape', () => {
   type(m, '10 GOTO 10\nRUN\n'); run(m, 20); type(m, '\x1b'); run(m, 5);
   eq(screen(m).includes('Escape in line 10'), true);
 });
-test('not yet', () => eq(direct('CAT'), ['Not in this ROM yet']));
+test('not yet', () => eq(direct('MERGE "x"'), ['Not in this ROM yet']));
 
 test('list and abbreviations', () => {
   const m = boot();

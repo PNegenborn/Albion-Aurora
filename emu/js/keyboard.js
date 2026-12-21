@@ -24,26 +24,63 @@
   MAP.Backquote = [5, 0];      // '\' on keyboards without the ISO key
   MAP.Delete = [1, 4];
 
+  // What every position types, without and with SHIFT (the ROM's key tables;
+  // the Aurora's pound sign is SHIFT+3). Used by the PC layout below.
+  const PLAIN = ['12345678', '90-=\0\0\0[', 'qwertyui', 'op]\0asdf', "ghjkl;'#", '\\zxcvbnm', ',./'];
+  const SHIFTED = ['!"£$%^&*', '()_+\0\0\0{', 'QWERTYUI', 'OP}\0ASDF', 'GHJKL:@~', '|ZXCVBNM', '<>?'];
+  const CHARS = {};
+  [[PLAIN, false], [SHIFTED, true]].forEach(([tab, shift]) => tab.forEach((r, row) =>
+    [...r].forEach((ch, col) => { if (ch !== '\0') CHARS[ch] = [row, col, shift]; })));
+  CHARS['`'] = CHARS['£'];     // no pound key on most PC keyboards: ` types it
+  // Keys that are "dead" on international layouts (they wait for a letter):
+  // what they are on a plain US keyboard, without and with SHIFT.
+  const DEAD = { Quote: ["'", '"'], Backquote: ['`', '~'], Digit6: ['6', '^'] };
+
+  // The PC layout: the character the PC key makes, as [row, col, shift] on
+  // the Aurora. shift is true or false when the Aurora needs SHIFT down or up
+  // for it, undefined when the real SHIFT key decides (letters). null: not a
+  // character, so the key goes to its own place in the matrix.
+  function charFor(e) {
+    if (/^Numpad|^Space$/.test(e.code)) return null;
+    let ch = e.key;
+    if (ch === 'Dead' && DEAD[e.code]) ch = DEAD[e.code][e.shiftKey ? 1 : 0];
+    if (!ch || ch.length !== 1) return null;
+    if (/[a-z]/i.test(ch)) { const k = CHARS[ch.toLowerCase()]; return [k[0], k[1], undefined]; }
+    return CHARS[ch] || null;
+  }
+
   class Keyboard {
-    constructor() { this.rows = new Uint8Array(10); this.down = new Set(); }
+    constructor() { this.rows = new Uint8Array(10); this.down = new Map(); }
+    // A key on the PC keyboard goes down at its own place in the matrix.
     press(code) {
       const k = MAP[code];
       if (!k) return false;
-      this.down.add(code);
-      this.rows[k[0]] |= 1 << k[1];
+      return this.pressAt(code, k[0], k[1]);
+    }
+    // ... or anywhere: PC key `code` holds down matrix position row/col,
+    // and while it is the latest key down, SHIFT is held as `shift` says.
+    pressAt(code, row, col, shift) {
+      this.down.delete(code);
+      this.down.set(code, { row, col, shift });
+      this.update();
       return true;
     }
     release(code) {
-      const k = MAP[code];
-      if (!k) return false;
-      this.down.delete(code);
-      // recompute this position (parallel keys may still be held)
-      let held = false;
-      for (const c of this.down) { const m = MAP[c]; if (m[0] === k[0] && m[1] === k[1]) held = true; }
-      if (!held) this.rows[k[0]] &= ~(1 << k[1]);
+      if (!this.down.delete(code)) return false;
+      this.update();
       return true;
     }
-    releaseAll() { this.rows.fill(0); this.down.clear(); }
+    releaseAll() { this.down.clear(); this.update(); }
+    update() {
+      this.rows.fill(0);
+      let force;
+      for (const k of this.down.values()) {
+        this.rows[k.row] |= 1 << k.col;
+        if (k.shift !== undefined) force = k.shift;
+      }
+      if (force === true) this.rows[9] |= 1 << 5;
+      if (force === false) this.rows[9] &= ~(1 << 5);
+    }
     // Read row r (0..9); pressed keys read as 0. No diodes: ghosting.
     read(r) {
       if (r > 9) return 0xff;
@@ -52,6 +89,7 @@
       return (~cols) & 0xff;
     }
   }
+  Keyboard.charFor = charFor;
   Keyboard.MAP = MAP;
 
   if (typeof module !== 'undefined' && module.exports) module.exports = Keyboard;

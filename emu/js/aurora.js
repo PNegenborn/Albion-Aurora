@@ -8,6 +8,7 @@
   const Iris = isNode ? require('./iris.js') : root.Iris;
   const AY = isNode ? require('./ay.js') : root.AY;
   const Keyboard = isNode ? require('./keyboard.js') : root.Keyboard;
+  const Tape = isNode ? require('./tape.js') : root.Tape;
 
   const T_LINE = 224, T_ACTIVE = 128, T_FRAME = T_LINE * 312;
 
@@ -23,7 +24,10 @@
       this.keyboard = new Keyboard();
       this.cpu = new Z80(this);
       this.frameCount = 0;
-      this.tape = { level: 0, out: 0, motor: 0 };
+      // the cassette recorder is not part of the machine: it survives a power cycle
+      this.tape = opts.tape || new Tape();
+      this.tape.now = 0;
+      this.tape.motor = 0;
       this.printer = [];
       this.capsLed = 0;
       this.resetButton = false;
@@ -55,7 +59,7 @@
       if (p >= 0x10 && p <= 0x13) return this.iris.read(p);
       if (p === 0x20) return this.keyboard.read(this.kbRow ?? 15);
       if (p === 0x31) return this.ay.readData();
-      if (p === 0x40) return 0x7f | (this.tape.level ? 0x80 : 0);
+      if (p === 0x40) { this.tape.sync(this.clock()); return 0x7f | (this.tape.level ? 0x80 : 0); }
       if (p === 0x50) return 0xfe;  // printer never busy
       return 0xff;
     }
@@ -67,12 +71,14 @@
       if (p === 0x20) { this.kbRow = v & 15; return; }
       if (p === 0x30) { this.ay.select(v); return; }
       if (p === 0x31) { this.ay.writeData(v, this.t / T_FRAME); return; }
-      if (p === 0x40) { this.tape.out = v & 1; this.tape.motor = (v >> 1) & 1; return; }
+      if (p === 0x40) { this.tape.out(this.clock(), v & 1, (v >> 1) & 1); return; }
       if (p === 0x50) { this.printerData = v; return; }
       if (p === 0x51) { this.printer.push(this.printerData); return; }
     }
 
     // ---- timing ----
+    clock() { return this.frameCount * T_FRAME + this.t; }   // T-states since power on
+
     runUntil(t) {
       const cpu = this.cpu, iris = this.iris;
       while (this.t < t) {
@@ -85,6 +91,7 @@
     // interrupt comes at the start of line 192.
     runFrame() {
       const iris = this.iris;
+      this.tape.edges.length = 0;   // the edges of this frame, for the sound
       for (let line = 0; line < 312; line++) {
         const t0 = line * T_LINE;
         if (line === 192) iris.frameInterrupt();
@@ -93,6 +100,7 @@
         if (line < 192) iris.lineEnd(line);
         this.runUntil(t0 + T_LINE);
       }
+      this.tape.sync(this.clock());
       this.t -= T_FRAME;   // carry over the overshoot of the last instruction
       this.frameCount++;
     }

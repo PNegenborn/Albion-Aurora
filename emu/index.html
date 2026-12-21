@@ -82,6 +82,21 @@ button:hover { border-color: #6c7079; }
 button.down, button:active { background: #24262a; }
 #reset { border-color: #7a3a3a; }
 .hint { margin-left: auto; align-self: center; font-size: 11px; color: #7d8087; }
+
+/* the cassette recorder: a separate box beside the computer */
+.deck {
+  width: min(92vw, 720px); margin: 14px auto 0; padding: 10px 14px;
+  background: linear-gradient(#2a2b2e, #1e1f22); border: 1px solid #3a3c41; border-radius: 10px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.deck .label { font-size: 10px; letter-spacing: .25em; color: #8d9096; margin-right: 4px; }
+.deck .window {
+  font-family: "Courier New", monospace; font-size: 13px; color: #ffcf7a; background: #121315;
+  border: 1px solid #44464c; border-radius: 4px; padding: 4px 10px; min-width: 17em;
+}
+.deck button.on { background: #24262a; border-color: #8a8d94; }
+#t-rec.on { border-color: #c04545; color: #ff8a8a; }
+.deck .spacer { flex: 1; }
 </style>
 </head>
 <body data-video="rf">
@@ -108,15 +123,33 @@ button.down, button:active { background: #24262a; }
     <button id="video"></button>
     <button id="revision" title="Revision 1 has the scroll bug"></button>
     <button id="sound"></button>
+    <button id="keys"></button>
     <button id="cart" title="What is in the expansion slot. Changing it switches the Aurora off and on."></button>
-    <span class="hint">Just type: your keyboard is the Aurora. Alt = AURORA key.</span>
+    <span class="hint">Just type: your keyboard is the Aurora. Alt = AURORA key, ` = £.</span>
   </div>
+</div>
+
+<div class="deck" aria-label="Cassette recorder">
+  <span class="label">CASSETTE</span>
+  <span class="window" id="t-window">empty</span>
+  <button id="t-rew" title="Rewind to the start">&#9664;&#9664; Rew</button>
+  <button id="t-play" title="Play">&#9654; Play</button>
+  <button id="t-rec" title="Record (with Play)">&#9679; Rec</button>
+  <button id="t-stop" title="Stop">&#9632; Stop</button>
+  <button id="t-fast" title="Let the Aurora run fast while the tape moves"></button>
+  <span class="spacer"></span>
+  <button id="t-insert" title="Put an .ATB or .WAV tape in">Insert&hellip;</button>
+  <button id="t-save" title="Take the tape out as an .ATB file">Save .ATB</button>
+  <button id="t-wav" title="Take the tape out as sound">.WAV</button>
+  <button id="t-eject" title="A new, empty tape">New tape</button>
+  <input type="file" id="t-file" accept=".atb,.wav" hidden>
 </div>
 
 <script src="js/z80.js"></script>
 <script src="js/iris.js"></script>
 <script src="js/ay.js"></script>
 <script src="js/keyboard.js"></script>
+<script src="js/tape.js"></script>
 <script src="js/aurora.js"></script>
 <script src="js/rom.js"></script>
 <script src="js/carts.js"></script>

@@ -186,6 +186,7 @@ E_NOTYET equ 22
 E_NOPROC equ 23
 E_NODEF equ 24
 E_ARGS  equ 25
+E_VERIFY equ 26
 
 INBUF_LEN equ 55            ; the longest answer to INPUT
 STACKLOW equ &4340          ; below this the machine stack is too full
@@ -292,27 +293,11 @@ hexval: sub '0'
         add a,10
         ret
 
-; Take the character or token A, or give "Mistake".
-expect: ld b,a
-        rst RST_SKIPSP
-        cp b
-        jp nz,err_mistake
-        inc ix
-        ret
-
 ; Take ')' or give "Missing )". HL is kept.
 close_bracket:
         rst RST_SKIPSP
         cp ')'
         jp nz,err_bracket
-        inc ix
-        ret
-
-; If the next thing is A, take it and set Z. C, DE and HL are kept.
-accept: ld b,a
-        rst RST_SKIPSP
-        cp b
-        ret nz
         inc ix
         ret
 
@@ -876,20 +861,20 @@ stmt_table:
         dw do_if, err_mistake, do_rem, do_for           ; 84 THEN ELSE
         dw err_mistake, err_mistake, do_next, do_repeat ; 88 TO STEP
         dw do_until, do_while, do_wend, do_let          ; 8C
-        dw do_dim, do_rem, do_end, do_stop              ; 90
-        dw do_new, do_run, do_list, do_clear            ; 94
+        dw do_dim, do_rem, basic_ready, err_stopped     ; 90 ... END STOP
+        dw do_new, do_run, do_list, basic_clear         ; 94 ... CLEAR
         dw not_yet, not_yet, do_delete, do_rem          ; 98 CONT AUTO
         dw do_read, do_restore, do_input, do_on         ; 9C
         dw do_rem, do_proc, do_endproc, do_local        ; A0
-        dw err_mistake, do_cls, do_mode, do_colour      ; A4 OFF
+        dw err_mistake, cls, do_mode, do_colour         ; A4 OFF CLS
         dw do_gcolour, do_border, do_palette, do_plot   ; A8
         dw do_draw, do_move, do_circle, do_deftile      ; AC
         dw do_tile, do_scroll, do_sprite, err_mistake   ; B0 SIZE
         dw do_band, not_yet, not_yet, not_yet           ; B4 EVERY AFTER LINE
         dw do_sound, do_envelope, do_noise, do_beep     ; B8
         dw do_wait, do_poke, do_dpoke, do_vpoke         ; BC
-        dw do_out, do_call, not_yet, not_yet            ; C0 SAVE LOAD
-        dw not_yet, not_yet, not_yet, not_yet           ; C4 VERIFY MERGE CAT SPEED
+        dw do_out, do_call, do_save, do_load            ; C0 OUT CALL SAVE LOAD
+        dw do_verify, not_yet, do_cat, do_speed         ; C4 VERIFY MERGE CAT SPEED
         dw not_yet, err_mistake, err_mistake, not_yet   ; C8 KEY CODE SCREEN HIMEM
         dw do_time, err_mistake                         ; CC TIME FN
 
@@ -900,20 +885,9 @@ do_rem: ld a,(ix+0)
         inc ix
         jr do_rem
 
-; ---- END ----
-do_end: jp basic_ready
-
-; ---- STOP ----
-do_stop:
-        jp err_stopped
-
 ; ---- NEW ----
 do_new: call basic_new
         jp basic_ready
-
-; ---- CLEAR ----
-do_clear:
-        jp basic_clear
 
 ; ---- RUN [line] ----
 do_run: call at_end
@@ -2083,6 +2057,602 @@ do_circle:
         ex de,hl
 .same:  djnz .pt
         ret
+
+; ===========================================================================
+;  The cassette (CASSETTE.md)
+; ===========================================================================
+; One bit out and one bit in, on port &40: bit 0 is the signal, bit 1 the
+; motor relay, bit 7 what comes back from the recorder. While the tape runs
+; the interrupts are off: every bit is timed by counting T-states, as Neil
+; Barraclough wrote it. A record is a pilot tone, a sync, then the bytes,
+; one full wave per bit; its last byte makes the XOR of all of them 0.
+
+HDR     equ INBUF               ; 24 bytes: the header written or read
+WANT    equ INBUF+24            ; 12 bytes: the name asked for
+TXOR    equ INBUF+36            ; the checksum so far
+TTHR    equ INBUF+37            ; reading: a bit of more steps than this is a 1
+TSHORT  equ INBUF+38            ; writing: the delay count of a 0 half wave
+TBLK    equ INBUF+39            ; the block to load or save next
+TNUM    equ INBUF+40            ; the number of the block just read
+TOP     equ INBUF+41            ; 0 LOAD, 1 VERIFY, 2 CAT
+TDEST   equ INBUF+42            ; 2 bytes: where the next block goes or comes from
+TLEFT   equ INBUF+44            ; 2 bytes: bytes still to go
+TSP     equ INBUF+46            ; 2 bytes: the stack for a spoilt record
+TTYPE   equ INBUF+48            ; the type asked for
+
+; ---- SAVE "name" [CODE start,length | SCREEN] ----
+do_save:
+        call tname
+        ld hl,(PROGEND)
+        ld de,BASIC_START
+        or a
+        sbc hl,de               ; BASIC: from BASIC_START to the end
+        ld a,(TTYPE)
+        or a
+        jr z,.go
+        cp 3
+        jr z,.scr
+        rst RST_EXPR            ; CODE start,length
+        push hl
+        call comma_expr
+        pop de
+        jr .go
+.scr:   ld de,0                 ; SCREEN: all of the video RAM
+        ld hl,16384
+.go:    ld (HDR+14),hl
+        ld (TLEFT),hl
+        ld (HDR+16),de
+        ld (TDEST),de
+        ld de,255
+        add hl,de
+        ld a,h
+        ld (HDR+19),a           ; blocks of 256
+        ld hl,0
+        ld (HDR+20),hl
+        ld (HDR+22),hl
+        ld a,(TSPEED)
+        ld (HDR+18),a
+        ld a,&A5
+        ld (HDR),a
+        ld hl,msg_rec
+        call print_str
+        call get_key
+        cp K_ESC
+        jp z,err_escape
+        call tstart
+        ld a,63                 ; the header always at speed 0
+        ld (TSHORT),a
+        ld hl,10000             ; 4 seconds of pilot tone
+        call pilot
+        ld iy,HDR
+        ld h,23
+        call wbytes
+        ld a,(TSPEED)
+        or a
+        ld a,63
+        jr z,.sp
+        ld a,29
+.sp:    ld (TSHORT),a
+        xor a
+        ld (TBLK),a
+.blk:   ld a,(TBLK)
+        ld hl,HDR+19
+        cp (hl)
+        jp z,tend
+        ld a,2
+        call tprog              ; "Saving block 3 of 31"
+        call tcount             ; (the last block ends in whatever was there)
+        ex de,hl
+        ld a,(TTYPE)
+        cp 3
+        jr z,.vram
+        ld de,STRBUF
+        ldir
+        jr .write
+.vram:  call vaddr_r
+        ld hl,STRBUF
+.vl:    in a,(VDATA)
+        ld (hl),a
+        cpi
+        jp pe,.vl
+.write: ld hl,625               ; a quarter of a second of pilot tone
+        call pilot
+        ld a,&5A
+        call wbyte
+        ld a,(TBLK)
+        call wbyte
+        ld iy,STRBUF
+        ld h,0
+        call wbytes
+        ld hl,TBLK
+        inc (hl)
+        jr .blk
+
+; ---- LOAD "name" [CODE [address] | SCREEN], VERIFY and CAT ----
+do_verify:
+        ld a,1
+        db &FE                  ; CP n: skips the XOR A
+do_load:
+        xor a
+        ld (TOP),a
+        call tname
+        ld hl,HDR+2
+        ld de,WANT
+        ld bc,12
+        ldir
+        ld hl,-1                ; no address of our own
+        ld (TDEST),hl
+        dec a                   ; (A is still the type)
+        jr nz,tfind
+        call at_end
+        jr z,tfind
+        rst RST_EXPR            ; LOAD "x" CODE address
+        ld (TDEST),hl
+        jr tfind
+do_cat: ld a,2
+        ld (TOP),a
+tfind:  ld hl,msg_play
+        call print_str
+        call tstart
+.find:  ld a,57                 ; (the steps of a bit: CASSETTE.md)
+        ld (TTHR),a
+        call rrec
+        jr nc,.find
+        cp &A5
+        jr nz,.find             ; a block: we want a header
+        ld a,(TOP)
+        cp 2
+        jr nz,.match
+        call thdr               ; CAT: show it and go on
+        jr .find
+.match: ld a,(HDR+1)
+        ld hl,TTYPE
+        cp (hl)
+        jr nz,.skip
+        ld a,(WANT)
+        cp ' '
+        jr z,.found             ; LOAD "": the first one that comes
+        ld hl,WANT
+        ld de,HDR+2
+        ld b,12
+.cmp:   ld a,(de)
+        cp (hl)
+        jr nz,.skip
+        inc hl
+        inc de
+        djnz .cmp
+.found: ld hl,msg_found
+        call print_str
+        call thdr
+        ld hl,(HDR+14)
+        ld (TLEFT),hl
+        ld a,(TTYPE)
+        or a
+        jr nz,.addr
+        ld de,BASIC_START       ; BASIC: will it fit?
+        ld (TDEST),de
+        add hl,de
+        jr c,.big
+        inc h                   ; and 256 bytes to spare
+        jr z,.big
+        ld de,(HIMEMV)
+        ld a,d
+        or e
+        jr z,.blocks
+        sbc hl,de
+        jr c,.blocks
+.big:   call toff
+        jp err_memory
+.skip:  ld hl,msg_skip
+        call print_str
+        call thdr
+        jr .find
+.addr:  ld hl,(TDEST)
+        inc hl
+        ld a,h
+        or l
+        jr nz,.blocks
+        ld hl,(HDR+16)          ; where it was saved from
+        ld (TDEST),hl
+.blocks:
+        ld a,(HDR+18)
+        or a
+        ld a,57
+        jr z,.thr
+        ld a,26
+.thr:   ld (TTHR),a
+        xor a
+        ld (TBLK),a
+.next:  ld a,(TBLK)
+        ld hl,HDR+19
+        cp (hl)
+        jr z,.done
+        ld a,(TOP)
+        call tprog              ; "Loading block 3 of 31"
+.again: call rrec
+        jr nc,.bad
+        cp &5A
+        jr nz,.again
+        ld a,(TNUM)
+        ld hl,TBLK
+        cp (hl)
+        jr nz,.again            ; one we have already, or after a spoilt one
+        call tput
+        ld hl,TBLK
+        inc (hl)
+        jr .next
+.bad:   call newline
+        ld hl,msg_block
+        call print_str
+        ld a,(TBLK)
+        inc a
+        call tnum
+        ld hl,msg_failed
+        call print_str
+        jr .again               ; and wait for that block to come round
+.done:  call tend
+        ld a,(TOP)
+        ld hl,TTYPE
+        or (hl)
+        ret nz                  ; VERIFY, CODE and SCREEN: the program goes on
+        ld hl,(HDR+14)
+        ld de,BASIC_START
+        add hl,de
+        ld (PROGEND),hl
+        call basic_clear
+        jp basic_ready
+
+; ---- SPEED 0 / SPEED 1 ----
+do_speed:
+        ld c,1
+        rst RST_EXPR_MAX
+        ld (TSPEED),a
+        ret
+
+; Read "name" [CODE | SCREEN]: the name at HDR+2, padded with spaces; the
+; type (0 BASIC, 1 CODE, 3 SCREEN) in A, HDR+1 and TTYPE.
+tname:  ld hl,HDR+2
+        ld b,12
+.sp:    ld (hl),' '
+        inc hl
+        djnz .sp
+        call eval
+        call need_str
+        ld a,(STRLEN)
+        cp 13
+        jr c,.len
+        ld a,12
+.len:   ld hl,(STRPTR)
+        ld de,HDR+2
+        or a
+        jr z,.type
+        ld c,a
+        ld b,0
+        ldir
+.type:  ld c,0
+        ld a,T_CODE
+        rst RST_ACCEPT
+        jr nz,.scr
+        inc c
+.scr:   ld a,T_SCREEN
+        rst RST_ACCEPT
+        jr nz,.set
+        ld c,3
+.set:   ld a,c
+        ld (HDR+1),a
+        ld (TTYPE),a
+        ret
+
+; Show a header: BASIC "NAME" (and for CAT the length), then a new line.
+thdr:   ld a,(HDR+1)
+        ld hl,ttypes
+        call tpick
+        call print_str
+        ld a,'"'
+        call print_char
+        ld hl,HDR+13            ; the name without the spaces after it
+        ld b,12
+.end:   ld a,(hl)
+        cp ' '
+        jr nz,.name
+        dec hl
+        djnz .end
+.name:  ld hl,HDR+2
+        inc b
+        jr .go
+.c:     ld a,(hl)
+        call outc
+        inc hl
+.go:    djnz .c
+        ld a,'"'
+        call print_char
+        ld a,(TOP)
+        cp 2
+        jp nz,newline
+        ld a,' '
+        call print_char
+        ld hl,(HDR+14)
+        call print_uint
+        jp newline
+
+; "Loading 3 of 31", printed over itself at the start of the line: short
+; enough for the 21 characters of MODE 3. Not for a SCREEN, which would
+; get the words in its picture. A: 0 Loading, 1 Verifying, 2 Saving.
+tprog:  ld hl,TTYPE
+        bit 1,(hl)
+        ret nz
+        ld hl,twords
+        call tpick
+        xor a
+        ld (CURX),a
+        call print_str
+        ld a,' '
+        call outc
+        ld a,(TBLK)
+        inc a
+        call tnum
+        ld hl,msg_of
+        call print_str
+        ld a,(HDR+19)
+tnum:   ld l,a
+        ld h,0
+        jp print_uint
+
+; BC = the bytes of this block (256, or what is left), DE = where they go
+; or come from. Moves TDEST and TLEFT on.
+tcount: ld hl,(TLEFT)
+        ld bc,256
+        or a
+        sbc hl,bc
+        jr nc,.full
+        add hl,bc
+        ld b,h
+        ld c,l
+        ld hl,0
+.full:  ld (TLEFT),hl
+        ld de,(TDEST)
+        ld hl,256
+        add hl,de
+        ld (TDEST),hl
+        ret
+
+; A block has come in at STRBUF: store it, or (VERIFY) compare it.
+tput:   call tcount
+        ld hl,STRBUF
+        ld a,(TTYPE)
+        cp 3
+        jr z,.vram
+        ld a,(TOP)
+        or a
+        jr nz,.cmp
+        ldir
+        ret
+.cmp:   ld a,(de)
+        cp (hl)
+        jr nz,tdiff
+        inc de
+        cpi
+        jp pe,.cmp
+        ret
+.vram:  ld a,(TOP)
+        or a
+        ret nz                  ; VERIFY of a SCREEN: the checksums only
+        ex de,hl
+        call vaddr_w
+        ex de,hl
+.vw:    ld a,(hl)
+        out (VDATA),a
+        cpi
+        jp pe,.vw
+        ret
+tdiff:  call toff
+        ld a,E_VERIFY
+        jp error
+
+; The motor on, the interrupts off.
+tstart: di
+        ld a,2
+        out (TAPE),a
+        ret
+
+; The end: a new line, then toff.
+tend:   call newline
+; The motor off, the border as it was, the interrupts on again.
+toff:   xor a
+        out (TAPE),a
+        ld a,(BORDERV)
+        ld c,a
+        ld a,R_BORDER
+        call set_reg
+        ei
+        ret
+
+; ESC (the key, or a tap on RESET) stops the tape. CAT ends that way.
+tesc:   ld a,1
+        out (KBD),a
+        in a,(KBD)
+        bit 5,a
+        jr z,.stop
+        ld a,(ESCFLAG)
+        or a
+        ret z
+.stop:  call toff
+        jp err_escape
+
+; ---- writing ----
+; Flip the signal and wait: 59 + 13 x B T-states in all. E is the value for
+; port &40 (motor on); the border shows it.
+half:   ld a,e
+        xor 1
+        ld e,a
+        out (TAPE),a
+        out (VVAL),a
+.w:     djnz .w
+        ret
+
+; HL half waves of pilot tone (1440 T each), the sync, and the checksum
+; started again.
+pilot:  ld a,R_BORDER
+        out (VREG),a
+        ld e,&0A                ; border colours 10 and 11 while saving
+        xor a
+        ld (TXOR),a
+.p:     ld b,104
+        call half
+        dec hl
+        ld a,h
+        or l
+        jr nz,.p
+        ld b,26                 ; sync: 400 T, then 600 T
+        call half
+        ld b,42
+        jr half
+
+; Write H bytes (0 = 256) from IY, then the checksum, then one more edge:
+; without it the last half wave would last until whatever comes next.
+wbytes: ld a,(iy+0)
+        inc iy
+        call wbyte
+        dec h
+        jr nz,wbytes
+        ld a,(TXOR)
+        call wbyte
+        ld b,63
+        jr half
+; Write the byte A, highest bit first: a short full wave for 0, a long one
+; for 1. Keeps the checksum.
+wbyte:  ld d,a
+        ld a,(TXOR)
+        xor d
+        ld (TXOR),a
+        ld l,8
+.bit:   ld a,(TSHORT)
+        sla d
+        jr nc,.z
+        add a,a
+.z:     ld c,a
+        ld b,a
+        call half
+        ld b,c
+        call half
+        dec l
+        jr nz,.bit
+        ret
+
+; ---- reading ----
+; Wait for the signal to change: B counts on, a step every 45 T-states.
+; Carry set when it changed (the border shows it), no carry when B ran out.
+edge:   inc b
+        ret z
+        in a,(TAPE)
+        and &80
+        cp c
+        jr z,edge
+        ld c,a
+        ld a,e
+        xor d
+        ld e,a
+        out (VVAL),a
+        scf
+        ret
+
+; Wait for a pilot tone (256 half waves of about 29 steps) and its sync.
+; Silence: look again, and see whether ESC is down.
+rsync:  ld a,R_BORDER
+        out (VREG),a
+        ld de,&0704             ; pilot: green and violet
+        ld h,0
+.p:     ld b,0
+        call edge
+        jr nc,.quiet
+        ld a,b
+        sub 22
+        cp 18
+        jr nc,rsync
+        inc h
+        jr nz,.p
+.s:     ld b,0
+        call edge               ; the sync: a half wave of about 8 steps
+        jr nc,.quiet
+        ld a,b
+        cp 16
+        jr nc,.s
+        ld b,0
+        call edge               ; and its second half
+        ld de,&0405             ; the data: turquoise and blue
+        ret
+.quiet: call tesc
+        jr rsync
+
+; Read a record: a header into HDR (A = &A5), or a block into STRBUF
+; (A = &5A, its number in TNUM). No carry if it was spoilt.
+rrec:   ld (TSP),sp
+        call rsync
+        xor a
+        ld (TXOR),a
+        call rbyte
+        ld iy,HDR+1
+        ld l,23
+        cp &A5
+        jr z,.hdr
+        cp &5A
+        jr nz,tfail
+        call rbyte
+        ld (TNUM),a
+        ld iy,STRBUF
+        ld l,0
+        call rbytes
+        call rbyte              ; the checksum
+        ld a,&5A
+        jr .check
+.hdr:   ld (HDR),a
+        call rbytes
+        ld a,&A5
+.check: ld hl,TXOR
+        inc (hl)
+        dec (hl)
+        jr nz,tfail
+        scf
+        ret
+
+; Read L bytes (0 = 256) to IY.
+rbytes: call rbyte
+        ld (iy+0),a
+        inc iy
+        dec l
+        jr nz,rbytes
+        ret
+
+; Read a byte into A, and keep the checksum.
+rbyte:  ld h,1
+.bit:   ld b,0
+        call edge
+        jr nc,tfail
+        call edge
+        jr nc,tfail
+        ld a,(TTHR)
+        cp b                    ; carry: a long wave, a 1
+        rl h
+        jr nc,.bit
+        ld a,(TXOR)
+        xor h
+        ld (TXOR),a
+        ld a,h
+        ret
+; A spoilt record: back to whoever called rrec, with no carry.
+tfail:  ld sp,(TSP)
+        or a
+        ret
+
+msg_rec:   db "Press REC and PLAY, then any key",K_RET,0
+msg_play:  db "Press PLAY on tape",K_RET,0
+msg_found: db "Found ",0
+msg_skip:  db "Skipping ",0
+msg_block: db "Block ",0
+msg_failed: db " failed. Rewind and PLAY",K_RET,0
+msg_of:    db " of ",0
+twords:    db "Loading",0,"Verifying",0,"Saving",0
+ttypes:    db "BASIC ",0,"CODE ",0,0,"SCREEN ",0
 
 ; ===========================================================================
 ;  Procedures and functions (phase 3)
@@ -4841,7 +5411,6 @@ do_call:
 ;  Screen and colour
 ; ===========================================================================
 
-do_cls: jp cls
 
 ; ---- MODE n ----
 do_mode:
@@ -4878,6 +5447,7 @@ do_colour:
 do_border:
         ld c,15
         rst RST_EXPR_MAX
+        ld (BORDERV),a          ; kept for after the tape
         ld c,a
         ld a,R_BORDER
         jp set_reg
@@ -4937,7 +5507,7 @@ BAND_WAIT equ 5                 ; 16 T a turn: with the rest, one line
 do_band:
         rst RST_SKIPSP
         cp T_CLEAR
-        jp z,.clear
+        jr z,.clear
         cp T_ON
         jp z,.on
         cp T_OFF
@@ -5482,15 +6052,8 @@ error:  ld sp,STACKTOP
         pop af
         push af
         ld hl,err_msgs
-        or a
-        jr z,.got
-        ld b,a
-.skip:  ld a,(hl)
-        inc hl
-        or a
-        jr nz,.skip
-        djnz .skip
-.got:   call print_str
+        call tpick
+        call print_str
         pop af
         cp E_BANDS
         jr nz,.where
@@ -5546,6 +6109,7 @@ err_msgs:
         db "Not in a PROC",0
         db "No such PROC or FN",0
         db "Wrong arguments",0
+        db "Verify failed",0
 in_line: db " in line ",0
 
 ; ===========================================================================

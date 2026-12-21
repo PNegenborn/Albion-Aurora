@@ -227,8 +227,46 @@ The cost is one extra `jp` per call, 4 T-states. Measured on a loop of 300 turns
 
 **The ROM after chapter 8: 15,051 of 16,384 bytes used, 1,333 free.**
 
+## Chapter 9: phase 5, the cassette
+
+Version 0.6 brings `SAVE`, `LOAD`, `VERIFY`, `CAT` and `SPEED`, for programs, bytes (`CODE`) and the whole video RAM (`SCREEN`), and a cassette recorder in the emulator.
+
+### Counting edges, as in 1984
+The hardware is one bit out and one bit in, so everything is software, as on the Spectrum and the BBC. While the tape runs the interrupts are off, and every bit is timed:
+
+- **Writing**: `half` flips the output and waits in a `DJNZ` loop: 59 + 13 × B T-states. A 0 is two short half waves, a 1 two long ones (twice the count). The border shows the signal in pink and rose, because the value written to port `&40` doubles as the border colour: bits 0 and 1 are the signal and the motor, and with `&0A`/`&0B` the border is colour 10 or 11. Two outputs, one register, no extra code.
+- **Reading**: `edge` counts in a loop of 45 T-states until the signal changes, and swaps the border colour when it does: green and violet during the pilot tone, turquoise and blue during the data. A bit is the steps of two half waves together; above the threshold it is a 1.
+- **A spoilt record** (a timeout in the middle, or a checksum that is not 0) jumps straight out of however deep the reading is: `rrec` keeps the stack pointer, `tfail` puts it back and returns with no carry. The loader then says `Block 3 failed. Rewind and PLAY` and simply waits for block 3 to come round again.
+
+### The recorder in the emulator
+`tape.js` keeps a tape as a list of half waves in T-states. The machine tells it the time (T-states since power on) whenever port `&40` is read or written and at the end of every frame; it only moves while Play or Rec is down and the motor relay is on. `.ATB` files hold the records as bytes; going in they become half waves with the exact timings of the specification, going out they are read back by the same rules as the ROM. `.WAV` goes both ways. With **Fast loading** the page runs up to 25 frames per screen refresh while the tape moves: a small program loads in a third of a second.
+
+### Bugs found by the tests (twelve of them, in `tools/test-tape.js`)
+- **The last bit of every record.** A half wave ends at the next edge, and after the last bit there was none: its length depended on whatever the ROM did next. Every header's checksum came out one bit wrong. Now every record ends with one more edge.
+- **A block overwrote the header.** `rrec` stored the first byte of every record at the start of the header buffer, also when it was a block, so the loader forgot what it was loading. The byte now goes there only for a header.
+- **The emulator lost the last edge of a tape.** At the end of the last half wave it stopped the tape *before* flipping the signal. A tape recorded in the emulator ends in silence, so nobody noticed until a tape came back in through `.WAV`, without that silence.
+- **The progress line wrapped in `MODE 3`.** "Saving block 64 of 64" is 21 characters: exactly a line in `MODE 3`. Printed over itself for every block, it wrapped every time, the screen scrolled (a third of a second in a bitmap mode), and the reader missed the start of the next block. Now it says `Loading 7 of 31`, and nothing at all for a `SCREEN`, whose picture would get the words in it.
+- **Too little room between a 0 and a 1.** Measured while loading, a 0 at speed 1 is 15 to 21 steps and a 1 is 32 to 39; the threshold was 23. It is now in the middle: 57 at speed 0, 26 at speed 1.
+
+### The bytes, honestly
+The cassette code came to about 1.3 KB, and the first build was 76 bytes over. Worse, the count of free bytes had been wrong all along: the build added up every byte not used, including the gaps between the `RST` entries and before the NMI at `&0066`, 46 bytes in pieces of four and five that ordinary code cannot use. (The "1,333 free" of chapter 8 was really 1,287 at the end of the ROM.) The build now reports both: free at the end, and free in small gaps.
+
+What made it fit:
+- **Routines inside the gaps.** `expect` (`RST &10`) is exactly eight bytes when its "Mistake" exit is a jump in the four free bytes after `RESET`; `accept` (`RST &20`) is seven. They now live in their `RST` slots instead of behind a jump. `tpick` (find the n-th string, used by the error messages and the tape) is eleven bytes, in the twelve before the NMI. The Spectrum ROM does the same.
+- **Four statements that were only a jump** (`END`, `STOP`, `CLEAR`, `CLS`) now point straight at their routine in the statement table.
+- **Smaller things**: the last block is padded with whatever is in the buffer, not zeros; `VERIFY` of a `SCREEN` checks only the checksums; `CAT` ends with `Escape`, as on the BBC Micro; shorter messages.
+- `MERGE` and arrays on tape (`DATA`) did not fit at all: they go to the Aurora Toolkit cartridge.
+
+**The ROM after phase 5: 41 bytes free at the end, 23 in small gaps.** Maggie Doyle's famous eleven free bytes are getting close.
+
 ---
+
+## Chapter 10: a tape to play, and a PC keyboard
+
+**The demonstration tape.** `tools/make-tape.js` makes a tape the way it was done in 1984: it types the listing into an emulated Aurora a line at a time (and stops at the first `Mistake`), types `SAVE`, presses REC and PLAY, and writes the recording as `.atb` and `.wav`. With `--check` it loads the tape into a second, fresh Aurora, compares the program byte for byte, types `RUN` and saves pictures along the way. So the tape on disk has really been through the ROM twice. Writing the demo turned up two things the ROM does not do: `REPEAT UNTIL x` on one line needs a colon (`REPEAT:UNTIL x`), and there is no `^` for powers. Both are now noted for the manual.
+
+**The PC keyboard.** The emulator used to put every PC key at the same place in the Aurora's matrix. On a British machine that means SHIFT+2 gives `"` and SHIFT+' gives `@`: authentic, but maddening on a PC keyboard. The PC layout looks at the character the PC key makes (the browser's `key`, not its `code`), finds which Aurora key makes that character and with or without SHIFT, and presses that. The trick is in the matrix: while such a key is down, the emulator holds the Aurora's SHIFT position down or up as the character needs, whatever the real SHIFT does. When the key comes up, the real SHIFT counts again. The ROM never knows: it simply sees an Aurora keyboard on which someone pressed the right keys.
 
 ## Still to come
 
-The cassette (`SAVE`, `LOAD`, `CAT`), events (`EVERY`, `AFTER`, `ON SPRITE`, `ON LINE`), the screen editor, `AUTO` and `CONT`. With 1,333 bytes left the cassette and the events should fit; the rest may have to go to the Aurora Toolkit cartridge, just as it did for Maggie's team in 1984.
+Events (`EVERY`, `AFTER`, `ON SPRITE`, `ON LINE`), the screen editor, `AUTO` and `CONT`. With 41 bytes left at the end of the ROM, none of them fits as things stand: either more bytes are won back, or they go to the Aurora Toolkit cartridge.
