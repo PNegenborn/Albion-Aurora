@@ -2,7 +2,7 @@
 
 *Language specification, version 0.1 (draft)*
 
-Aurora BASIC lives in the 16 KB ROM of the Albion Aurora, together with the operating system. Maggie Doyle wrote it on her own in 1983–1984, in Z80 assembler. This document describes the language as the user sees it. The hardware is in [IRIS.md](IRIS.md) and [SYSTEM.md](SYSTEM.md), the story in [LORE.md](LORE.md).
+Aurora BASIC lives in the 16 KB ROM of the Albion Aurora, together with the operating system. It was written in 1983–1984, in Z80 assembler, by a team of three led by Maggie Doyle: Maggie did the language and the interpreter, Jude Ansell the floating-point arithmetic, and Neil Barraclough everything that talks to the hardware (see [LORE.md](LORE.md)). This document describes the language as the user sees it. The hardware is in [IRIS.md](IRIS.md) and [SYSTEM.md](SYSTEM.md), the story in [LORE.md](LORE.md).
 
 ---
 
@@ -42,7 +42,7 @@ Maggie's starting point: *"BASIC should feel like the machine is on your side."*
 | **Together** | **about 16 KB** (11 bytes free) |
 
 ### What no longer fitted
-Maggie had to cut things. This list later appeared in the manual of the **Aurora Toolkit**, a ROM cartridge Albion brought out in 1985:
+Maggie's team had to cut things. This list later appeared in the manual of the **Aurora Toolkit**, a ROM cartridge Albion brought out in 1985:
 
 - `RENUM`: renumber lines
 - `PLAY`: music in a string, like `PLAY "CDEFG"`
@@ -283,7 +283,7 @@ After an error the editor puts the cursor on the faulty line, ready to fix. Hard
 
 ## 12. The reconstruction: what is there so far
 
-The ROM is being rebuilt in phases. **Phase 1** (version 0.2) brought the interpreter with whole numbers. **Phase 2** (version 0.3) adds numbers with a decimal point and strings. Anything not there yet answers `Not in this ROM yet`. How it was built is told in [DESIGN.md](DESIGN.md).
+The ROM is being rebuilt in phases. **Phase 1** (version 0.2) brought the interpreter with whole numbers. **Phase 2** (version 0.3) adds numbers with a decimal point and strings. **Phase 3** (version 0.4) adds procedures and functions. Anything not there yet answers `Not in this ROM yet`. How it was built is told in [DESIGN.md](DESIGN.md).
 
 Choices made while building:
 
@@ -313,6 +313,18 @@ Choices made while building:
 - **`DATA`** may hold strings, with or without quotes: `DATA "hello, world",bye,3`.
 - **No garbage collection.** A string gets room for 8 characters extra. If it grows beyond that room, it gets a new block at the end, and the old block stays until `CLEAR` or `RUN`. The BBC did the same. The upside: the Aurora never pauses in the middle of a game to tidy up. The downside: a program that keeps growing strings forever runs out of memory after a long while. A string that is the last thing in memory does grow in place, so `a$=a$+"x"` in a loop costs nothing extra.
 - **Too deep?** An expression with more than about 25 nested brackets gives `Too complex`, because the machine stack is only 256 bytes.
+
+### Procedures and functions (phase 3)
+
+- **`PROC name(…)`** calls `DEF PROC name(…)`; the procedure runs until `ENDPROC`. The body is on the lines after the `DEF` (or after a `:` on the same line). A program usually ends with `END` before its procedures, because a `DEF` line met in the normal run is skipped, but the lines after it are not.
+- **`FN name(…)`** works out `DEF FN name(…) = expression`, on one line. An `FN` can give a number or a string (`DEF FN twice$(s$)=s$+s$`).
+- **Parameters** are ordinary variables of any kind: `x`, `n%`, `t$`. Arrays cannot be passed. The number of arguments must match, or the Aurora says `Wrong arguments`.
+- **How it works, and why it matters.** As on the BBC, the variables stay global: a parameter or `LOCAL` lends out the old value of its variable and gets it back at `ENDPROC` or at the end of the `FN`. All the arguments are worked out before any parameter changes, so `PROC draw(n-1,n*2)` sees the old `n` twice, and recursion works: `PROC hanoi(6,1,3,2)` makes its 63 moves.
+- **`LOCAL a,b$`** may only be used inside a procedure (`Not in a PROC` otherwise). A `LOCAL` starts at 0 or `""`. Put `LOCAL` at the start of a procedure, not inside a loop.
+- **Names**: a name after `PROC` and `FN` is kept as typed, so keywords inside it are no problem (`PROC printscore`). Write it without a space before the bracket: `PROC move(1,2)`.
+- **Errors**: `No such PROC or FN`, `Wrong arguments`, `Not in a PROC` (an `ENDPROC` or `LOCAL` outside a procedure). An error inside an `FN` gives the line of its `DEF`.
+- **Speed.** The first call goes through the program for the `DEF`; after that the Aurora remembers where it is (among the variables, as the BBC did), until `RUN`, `CLEAR` or a change to the program. A `PROC` without parameters is a little faster than a `GOSUB`; each parameter costs about 2 ms.
+- **`GOSUB` inside a procedure** is fine. A `RETURN` cannot jump out of a procedure, and a `NEXT` cannot reach a `FOR` outside it.
 
 ## 13. Still open
 

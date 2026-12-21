@@ -10,7 +10,7 @@ The other documents describe the machine as if it were real. This one is the wor
 
 1. **Everything must have been possible in 1984.** Every feature is checked against the chips, clock cycles and memory bandwidth of the time. If the sums do not work, the feature goes, or it becomes a story (a limit, a quirk, something "saved for Solstice").
 2. **The documents lead, the emulator follows.** If the emulator and a specification disagree, the emulator is wrong.
-3. **The ROM is real Z80 code.** BASIC is not written in JavaScript and faked: it is Z80 assembly that runs on the emulated CPU, in 16 KB, as Maggie Doyle would have had to write it. That keeps us honest about speed and size.
+3. **The ROM is real Z80 code.** BASIC is not written in JavaScript and faked: it is Z80 assembly that runs on the emulated CPU, in 16 KB, as Maggie Doyle's team would have had to write it. That keeps us honest about speed and size.
 4. **Test by typing.** The best proof that BASIC works is to type a program in, the way a user would, and read what appears on the screen.
 
 ---
@@ -123,8 +123,48 @@ How the card is made:
 
 **The ROM after this chapter: 13,378 bytes used, 3,006 free.**
 
+## Chapter 6: phase 3, procedures and functions
+
+Version 0.4 brings `DEF PROC`, `PROC`, `ENDPROC`, `LOCAL`, `DEF FN` and `FN`. In the story this is the part of Aurora BASIC that made it a "structured" BASIC; the lore now gives the BASIC a team of three (Maggie Doyle, Jude Ansell, Neil Barraclough) and a placement student, Kevin Ostler.
+
+### Lending out values
+The simplest scheme that a 1984 ROM could afford is the BBC's: **variables stay global, and a procedure borrows them.** A parameter or a `LOCAL` puts the old value of its variable in a 9-byte `F_LOCAL` frame on the control stack: the variable's address, its type, and up to 5 bytes of value. `ENDPROC`, or the end of an `FN`, walks down the control stack and copies every kept value back. No new kind of variable, no second symbol table, and recursion comes for free.
+
+- **Arguments are worked out first.** Binding happens in three steps: every parameter lends out its value; then all the arguments are worked out in the caller's world, each kept on the control stack (a number as a float, a string as a copy); then they are popped in reverse and given to the parameters. Doing it in one pass would be smaller but wrong: in `PROC draw(n-1,n*2)` the second argument would already see the new `n`. Recursion depends on it, so the extra bytes were worth it.
+- **Strings need one extra step.** Before a string parameter gets its value, its descriptor is cleared. Otherwise the string routine might grow the new text into the old block, and the value kept for later would be overwritten. A test (`PROC restores`) checks that the old string comes back intact.
+- **Barriers.** A `PROC` frame stops searches on the control stack just like a `GOSUB` frame does, so `RETURN`, `NEXT`, `UNTIL` and `WEND` cannot reach outside a procedure. That was one small routine (`barrier`) replacing two comparisons.
+- **`FN` runs inside an expression.** It saves the control stack pointer and the current line on the Z80 stack, binds its parameters, works out the expression after `=` in the `DEF` line, and gives the values back. The routine that gives them back keeps HL, the float accumulator and the string pointer, so the result survives.
+- **`DEF` met in the normal run is skipped** like a `REM`. That costs nothing.
+
+### Finding the DEF
+The first version went through the whole program on every call. Measured: a `PROC` whose `DEF` was 100 lines further down cost **6.9 ms** a call, against 1.2 ms when it was near. Games put their procedures at the end, so that was the wrong way round.
+
+The fix is the BBC's trick: **remember the DEF among the variables.** After the first search the ROM makes a variable whose name is the `PROC` or `FN` token followed by the name (no real variable can start with a token byte), holding the line and the position after the name. The next call finds it with the ordinary variable lookup. `RUN`, `CLEAR` and editing a line already throw all variables away, so the cache can never point at a line that has moved. 106 bytes, and the far `PROC` went from 6.9 ms to **1.16 ms**.
+
+### Timings
+Measured with 500 calls in a loop, minus the empty loop:
+
+| Call | Time |
+|---|---|
+| `GOSUB` / `RETURN` | 1.40 ms |
+| `PROC p` / `ENDPROC` | 1.16 ms |
+| `PROC p` with `LOCAL i` | 2.20 ms |
+| `PROC p(k)` | 3.27 ms |
+| `PROC p(k,"a")` | 5.03 ms |
+| `a=FN f(k)` (one parameter) | 4.59 ms |
+
+A parameter costs about 2 ms: the argument is worked out, turned into a float, kept, taken back and stored, and the parameter's name is looked up among the variables. Fast enough for a game that calls a few procedures a frame; the manual's advice stays the same: `%` variables, and not too many parameters in the inner loop.
+
+### How it was tested
+- `tools/test-basic.js`: **27 new tests, 129 in all**: simple calls, all three kinds of parameter, values coming back after the call, recursion (and 200 levels deep), arguments that swap (`PROC sw(y,x)`), `LOCAL`, `GOSUB` inside a procedure, `PROC` after `ELSE`, `PROC` typed as a direct command, `FN` with strings, nested `FN`s, no-argument `FN`, every error message, and the line an error inside an `FN` reports.
+- **The bug the tests found**: the argument counter lived in register B, and the routine that takes a comma (`accept`) uses B. Every call with arguments said `Wrong arguments`. Moved the counter to C.
+- **A second one, found by the cache**: the routine that takes the token off the name again used HL, which still held the variable just found. The second call of every procedure went to a nonsense address. One `push hl` / `pop hl`.
+- **In the browser**: a demo with a coloured banner (`PROC` with `LOCAL`), `FN stars$(i)`, `FN sq`, `FN hyp(5,12)` = 13 and `PROC hanoi(6,1,3,2)` = 63 moves ran without errors.
+
+**The ROM after phase 3: 14,042 of 16,384 bytes used, 2,342 free.**
+
 ---
 
 ## Still to come
 
-Procedures and functions (`DEF PROC`, `DEF FN`, `LOCAL`), `MODE 1`–`3` with drawing, tiles and sprites, events, the cassette, and the screen editor. With 3 KB left, the ROM budget is going to be the story of the next phases, just as it was for Maggie.
+`MODE 1`–`3` with drawing, tiles and sprites, events, the cassette, and the screen editor. With 2.3 KB left, the ROM budget is going to be the story of the next phases, just as it was for Maggie's team.

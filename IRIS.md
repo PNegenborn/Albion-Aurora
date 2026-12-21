@@ -278,7 +278,7 @@ After a reset: mode 0, picture off, interrupts off, the default palette, all oth
 
 ## 10. The chip itself
 
-- Design: Tom Ashcroft, 1983–1984
+- Design: Tom Ashcroft, 1983–1984; hand-wired prototype in 74-series logic and the board around it by Ray Holden
 - Made as: a CMOS gate array, 40-pin DIP
 - Size: around **3,500 gates**; large for a 1984 gate array, and one of the reasons the Aurora came half a year later than planned
 - Marking: `ALBION IRIS` with `AM8401` (rev 1) or `AM8401A` (rev 2) beneath it

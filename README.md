@@ -61,10 +61,10 @@ node tools/headless.js 300 screen.png --type "hello\n" --at 250
 node tools/headless.js 250 card.png --cart testcard
 ```
 
-## Where it stands (version 0.3)
+## Where it stands (version 0.4)
 
 Works: start-up with the RAM test, the Aurora effect, the start-up chime, the text screen, the keyboard (Caps Lock, SHIFT, CTRL, AURORA colour codes, repeat, ESC), the RESET button (short: stop, hold: warm restart), TV or monitor picture, IRIS rev 1 or 2. The expansion slot with autostart: the **Slot** button puts the SC-1 test card in (and switches the Aurora off and on, as you should); SPACE switches its 1 kHz tone on and off.
 
-**Aurora BASIC, phases 1 and 2** (13.3 KB of the 16 KB ROM): whole numbers, numbers with a decimal point (`SIN`, `SQR`, `LOG` and the rest) and strings with all the string functions. Typing programs in, `LIST`, `RUN`, `DELETE`, abbreviations with a full stop, all the loops, `GOSUB`, `IF…THEN…ELSE`, `ON`, arrays, `READ`/`DATA`, `INPUT`, `COLOUR`, `BORDER`, `PALETTE`, `BAND`, `SOUND` with a queue, `NOISE`, `ENVELOPE`, `BEEP`, `WAIT`, `TIME`, `PEEK`/`POKE`, `CALL`/`USR`, `STICK`, `FIRE`, `KEY(n)`, `GET` and the error messages. Anything not there yet answers `Not in this ROM yet`.
+**Aurora BASIC, phases 1 to 3** (14.0 KB of the 16 KB ROM): whole numbers, numbers with a decimal point (`SIN`, `SQR`, `LOG` and the rest) and strings with all the string functions, procedures and functions with parameters and `LOCAL` (`DEF PROC`, `PROC`, `ENDPROC`, `DEF FN`, `FN`). Typing programs in, `LIST`, `RUN`, `DELETE`, abbreviations with a full stop, all the loops, `GOSUB`, `IF…THEN…ELSE`, `ON`, arrays, `READ`/`DATA`, `INPUT`, `COLOUR`, `BORDER`, `PALETTE`, `BAND`, `SOUND` with a queue, `NOISE`, `ENVELOPE`, `BEEP`, `WAIT`, `TIME`, `PEEK`/`POKE`, `CALL`/`USR`, `STICK`, `FIRE`, `KEY(n)`, `GET` and the error messages. Anything not there yet answers `Not in this ROM yet`.
 
-Not yet: procedures, `MODE 1`–`3` with drawing, tiles and sprites, events (`EVERY`, `ON SPRITE`), the cassette, the screen editor, `AUTO` and `CONT`.
+Not yet: `MODE 1`–`3` with drawing, tiles and sprites, events (`EVERY`, `ON SPRITE`), the cassette, the screen editor, `AUTO` and `CONT`.

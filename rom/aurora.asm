@@ -2,7 +2,7 @@
 ;  ALBION AURORA - system ROM
 ;  (C) 1984 Albion Micro Ltd, Manchester
 ;
-;  Version 0.3 of the reconstruction: start-up, the Aurora effect, the text
+;  Version 0.4 of the reconstruction: start-up, the Aurora effect, the text
 ;  screen, the keyboard, the line editor and Aurora BASIC (basic.asm).
 ;  Build with: node tools/build.js
 ; ===========================================================================

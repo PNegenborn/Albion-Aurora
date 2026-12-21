@@ -240,6 +240,35 @@ test('string IF', () => eq(prog(['10 a$="yes":IF a$="yes" THEN PRINT "Y" ELSE PR
 test('INKEY', () => eq(direct('PRINT LEN(INKEY$)'), ['0']));
 test('too complex', () => eq(direct('PRINT ' + '('.repeat(40) + '1' + ')'.repeat(40)), ['Too complex']));
 
+// ---- phase 3: procedures and functions ----
+test('PROC simple', () => eq(prog(['10 PROC hello:PROC hello:END', '20 DEF PROC hello', '30 PRINT "HI";', '40 ENDPROC']).out, ['HIHI']));
+test('PROC args', () => eq(prog(['10 PROC show(3,"ab",2.5):END', '20 DEF PROC show(n%,t$,x)', '30 PRINT n%;t$;x', '40 ENDPROC']).out, ['3ab2.5']));
+test('PROC restores', () => eq(prog(['10 n=7:t$="old":PROC p(1,"new"):PRINT n;t$:END', '20 DEF PROC p(n,t$):PRINT n;t$:ENDPROC']).out, ['1new', '7old']));
+test('PROC recursion', () => eq(prog(['10 PROC count(4):END', '20 DEF PROC count(n)', '30 IF n=0 THEN ENDPROC', '40 PROC count(n-1):PRINT n;', '50 ENDPROC']).out, ['1234']));
+test('PROC args first', () => eq(prog(['10 x=1:y=2:PROC sw(y,x):END', '20 DEF PROC sw(x,y):PRINT x;y:ENDPROC']).out, ['21']));
+test('LOCAL', () => eq(prog(['10 i=5:a$="keep":PROC p:PRINT i;a$:END', '20 DEF PROC p:LOCAL i,a$:PRINT i;"[";a$;"]";', '30 FOR i=1 TO 3:NEXT:a$="x":ENDPROC']).out, ['0[]5keep']));
+test('PROC in loop', () => eq(prog(['10 FOR k=1 TO 3:PROC sq(k):NEXT:END', '20 DEF PROC sq(v):PRINT v*v;" ";:ENDPROC']).out, ['1 4 9']));
+test('PROC GOSUB inside', () => eq(prog(['10 PROC p:PRINT "B":END', '20 DEF PROC p:GOSUB 40:ENDPROC', '40 PRINT "A";:RETURN']).out, ['AB']));
+test('PROC ELSE', () => eq(prog(['10 IF 0 THEN PRINT "no" ELSE PROC p:PRINT "!"', '15 END', '20 DEF PROC p:PRINT "yes";:ENDPROC']).out, ['yes!']));
+test('PROC direct', () => { const m = prog(['10 END', '20 DEF PROC hi(a):PRINT a*2:ENDPROC']).m; type(m, 'CLS\n'); type(m, 'PROC hi(21)\n', 5); eq(after(m, 'PROC hi(21)').filter(r => r !== 'Ready'), ['42']); });
+test('FN simple', () => eq(prog(['10 PRINT FN sq(7);" ";FN sq(1.5)', '20 DEF FN sq(x)=x*x']).out, ['49 2.25']));
+test('FN string', () => eq(prog(['10 PRINT FN twice$("ab")+"!"', '20 DEF FN twice$(s$)=s$+s$']).out, ['abab!']));
+test('FN nested', () => eq(prog(['10 x=10:PRINT FN f(FN f(2));" ";x', '20 DEF FN f(x)=x+1']).out, ['4 10']));
+test('FN two args', () => eq(prog(['10 PRINT FN hyp(3,4)', '20 DEF FN hyp(a,b)=SQR(a*a+b*b)']).out, ['5']));
+test('FN no args', () => eq(prog(['10 r=3:PRINT FN area', '20 DEF FN area=PI*r*r']).out, ['28.2743339']));
+test('FN in expression', () => eq(prog(['10 PRINT 1+FN d(5)*2', '20 DEF FN d(n%)=n% DIV 2']).out, ['5']));
+test('DEF skipped', () => eq(prog(['10 DEF FN a(x)=x', '20 PRINT "ran"']).out, ['ran']));
+test('no such PROC', () => eq(prog(['10 PROC nothere']).out, ['No such PROC or FN in line 10']));
+test('no such FN', () => eq(prog(['10 PRINT FN nope(1)', '20 DEF FN nope2(x)=x']).out, ['No such PROC or FN in line 10']));
+test('wrong arguments', () => eq(prog(['10 PROC p(1,2)', '20 DEF PROC p(a):ENDPROC']).out, ['Wrong arguments in line 10']));
+test('too few arguments', () => eq(prog(['10 PROC p(1)', '20 DEF PROC p(a,b):ENDPROC']).out, ['Wrong arguments in line 10']));
+test('ENDPROC outside', () => eq(direct('ENDPROC'), ['Not in a PROC']));
+test('LOCAL outside', () => eq(direct('LOCAL a'), ['Not in a PROC']));
+test('PROC type mismatch', () => eq(prog(['10 PROC p("x")', '20 DEF PROC p(a):ENDPROC']).out, ['Type mismatch in line 10']));
+test('FN error line', () => eq(prog(['10 PRINT FN bad(0)', '20 DEF FN bad(x)=1/x']).out, ['Division by zero in line 20']));
+test('PROC LIST', () => { const m = boot(); type(m, 'NEW\n'); type(m, '10 DEF PROC draw(x%,n$):LOCAL i\n'); type(m, 'CLS\n'); type(m, 'LIST\n', 5); eq(after(m, 'LIST').filter(r => r !== 'Ready'), ['10 DEF PROC draw(x%,n$):LOCAL i']); });
+test('deep recursion', () => eq(prog(['10 PROC r(200):PRINT "done"', '15 END', '20 DEF PROC r(n):IF n>0 THEN PROC r(n-1)', '30 ENDPROC'], { frames: 3000 }).out, ['done']));
+
 const filter = process.argv[2];
 let pass = 0, fail = 0;
 for (const t of tests) {

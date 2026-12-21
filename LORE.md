@@ -67,16 +67,57 @@ Because of its picture, the Aurora turned up where you would not expect it:
 ## The people
 
 ### Tom Ashcroft, founder and hardware designer
-- Born in 1946 in Salford.
+- Born in 1946 in Salford, the son of Frank Ashcroft, who kept a small radio and television shop on the Eccles New Road. Tom learned to solder behind its counter.
 - Worked on colour televisions first, then for years at Ferranti on gate arrays.
 - A perfectionist with a feeling for design. He could talk beautifully about his machine, could not say no to an improvement, and was bad with money.
 - Designed most of the IRIS video chip himself.
+- Never designed alone if he could help it: almost everything he built, he built with Ray Holden.
 - Died in 2017. In his loft was a box that later turned out to matter (see *After Albion*).
 
-### Maggie Doyle, software
-- Programmer; wrote **Aurora BASIC** in the 16 KB ROM on her own.
-- She is why the BASIC is so tidy: procedures, clear error messages in plain English, and its own commands for colour, sprites and sound.
+### Ray Holden, Tom's friend and the man who made it work
+- Born in 1947 in Bolton. Met Tom in 1967 at the colour television factory in Lancashire, where they were both young engineers on the test benches.
+- The two of them built electronics together for twenty years: in Ray's garage at weekends, and later at work. In the seventies they made their own **colour test-pattern generator** for TV repair shops and sold a few hundred of them. Its pattern lives on in the Aurora's SC-1 test card.
+- Where Tom drew the beautiful idea, Ray made it buildable: the circuit board, the power supply, the RF modulator, the cassette interface, the keyboard matrix and the expansion slot were his. He also built the test rigs in the warehouse and the first hand-wired prototype of IRIS, in 74-series logic, that ran a year before the gate array existed.
+- Down to earth, careful with money and the only one who could tell Tom "no" and be heard. People at Albion said: *"Tom dreams it. Ray makes it work."*
+- He did not go along with every dream. When Tom started on Solstice in 1986, Ray thought the company could not afford it, and said so. They stayed friends.
+- After Albion he ran a repair business in Bolton for twenty years, and repaired a fair number of Auroras.
+- In 2019 he was the one who could explain Tom's notebooks to the fans (see *After Albion*).
+
+### Harold Whitlam, sales and campaigns
+- Born in 1921 in Oldham. After the war he spent thirty-five years selling radios, radiograms and televisions: first as a commercial traveller with a sample case and a Ford Anglia, later as national sales manager for a large wireless and TV maker. He knew every radio dealer in the North by name.
+- One of those dealers was **Frank Ashcroft**, Tom's father. Harold sold him sets for twenty years and remembered the boy with the soldering iron behind the counter.
+- He retired in 1983, heard what Frank's son was building, and turned up at the warehouse unannounced in a three-piece suit: *"You've built a lovely thing, lad. Now someone has to sell it."* He became sales director for a salary Pennine Ventures thought far too low and Tom thought far too high.
+- He believed in demonstrations, dealers and the man of the house: put the machine in a good shop window, switch on the Aurora effect, and let the father see it. That had sold colour televisions in 1969, and he was sure it would sell computers in 1984.
+- The British computer press was his great problem. In the summer of 1984 there were over forty computer magazines, many of them for one machine only, and most readers were boys with £129 to spend, not fathers with £349. Harold bought pages in the serious magazines and the big general ones, and kept out of the Spectrum and Commodore titles. The ads were admired. The orders did not follow.
+- He and Pennine Ventures never agreed. They wanted the Aurora sold as a games machine to teenagers; he said a £349 machine would never win that fight. Both were partly right.
+- He stayed until the liquidation, and wrote a personal letter to every dealer to thank them. He died in 1998.
+
+### The BASIC team
+Aurora BASIC was not the work of one person. It was written by a small team of three, in a corner of the warehouse that everyone called "the back office", with a placement student who came in when college allowed.
+
+**Maggie Doyle, team lead.**
+- Programmer from Stockport, came from a firm that wrote business software for minicomputers. The first person Tom hired.
+- Designed the language and wrote its core: the tokeniser, the editor, the interpreter loop, the error messages and everything to do with memory.
+- She is why the BASIC is so tidy: procedures, clear error messages in plain English, and its own commands for colour, sprites and sound. She kept the ROM map on a sheet of graph paper on the wall, and nobody added a byte without asking her.
 - After Albion she went into the games industry.
+
+**Jude Ansell, numbers.**
+- A mathematics graduate from UMIST who had never written a line of assembler before Albion, and learned the Z80 in a month.
+- Wrote the floating-point package: the five-byte numbers, the arithmetic, and `SIN`, `LOG`, `EXP` and `SQR`. Quiet, exact and stubborn about accuracy: she would rather lose a week than a last digit.
+- Her rule, pinned above her desk: *"Round once, round right."*
+- After Albion she went to work on flight simulators.
+
+**Neil Barraclough, the machine underneath.**
+- A self-taught programmer from Huddersfield who had written games for the ZX81 in his bedroom. The youngest of the three.
+- Wrote everything that talks to the hardware: the interrupt code, the keyboard scan, the sound queue and envelopes, `BAND`, and the cassette loader with its blocks.
+- The fastest coder in the building, and the untidiest; Maggie went through his code with a red pen. He knew every T-state of IRIS's timing, because Ray let him sit next to the prototype with an oscilloscope.
+- After Albion he went into game programming and wrote several hits for other machines.
+
+**Kevin Ostler, the placement student.**
+- A student at Manchester Polytechnic who spent his sandwich year at Albion in 1984, coming in a few days a week.
+- Did what nobody else had time for: he typed in hundreds of programs from magazines to test the BASIC, wrote the table of abbreviations (`P.`, `G.` and the rest) and drew a good part of the character set.
+- In the autumn of 1984 he wrote **Borealis**, the game in the box, in his evenings. Tom liked it so much that he paid him for it and put it on the cassette.
+- The team's joke was that "Kev found the bugs and Neil wrote them".
 
 ### Pennine Ventures, investor
 - A group of businessmen from Leeds who saw the home computer craze and wanted to get rich quick.
@@ -89,17 +130,42 @@ Because of its picture, the Aurora turned up where you would not expect it:
 
 | When | What |
 |---|---|
-| **1982** | Tom Ashcroft leaves Ferranti and founds **Albion Micro Ltd** in an old textile warehouse in Manchester. Maggie Doyle and two colleagues join him. |
-| **1983** | Pennine Ventures comes in. The design runs late, because Tom keeps wanting something better (above all in the video chip). A second round of investment is needed. |
-| **June 1984** | Shown at a computer fair in London. The Aurora effect on a big RGB monitor draws queues. The hit of the show. |
-| **October 1984** | Launched at **£349**. The press raves about the picture, the keyboard and the build quality. |
+| **1982** | Tom Ashcroft leaves Ferranti and founds **Albion Micro Ltd** in an old textile warehouse in Manchester, together with his old friend **Ray Holden**. Maggie Doyle joins them as the first employee. |
+| **1983** | Jude Ansell and Neil Barraclough join Maggie, and the BASIC team is complete. Ray's hand-wired IRIS prototype shows its first picture in the spring. Pennine Ventures comes in. The design runs late, because Tom keeps wanting something better (above all in the video chip). A second round of investment is needed. Harold Whitlam joins as sales director, at 62, and starts building a network of dealers. |
+| **1984** | Kevin Ostler starts his placement year in the back office. |
+| **June 1984** | Shown at the **Earls Court Computer Fair** in London (14–17 June). The Aurora effect on a big RGB monitor draws queues: the hit of the show. Tom talks about IRIS, Maggie demonstrates BASIC, and every journalist asks which games there are. |
+| **September 1984** | The first ad, in *Personal Computer World*: **"No Waiting. Ever."**, a page about the architecture for readers who understand why separate video RAM matters. Shown again at the Personal Computer World Show. |
+| **October 1984** | Launched at **£349**, with a colour page in *Your Computer*: **"Your telly has never looked this good."** The press raves about the picture, the keyboard and the build quality. One review asks: *"A magnificent machine. But who, exactly, is going to buy it?"* |
 | **November 1984** | The first batch turns out to have a **bug in the IRIS chip**: in one mode smooth scrolling sometimes goes wrong (the "scroll bug"). **IRIS revision 2** follows quickly. Revision 1 machines later become collectors' items. |
 | **Christmas 1984** | Sales disappoint. In the shops the Aurora stands next to a Spectrum at £129 and the new Amstrad CPC with its monitor. |
-| **1985** | The price drops to £249. The **LP-1 light pen** and the **FD-1 disk drive interface** appear. A handful of good games, mostly from small British studios. |
+| **1985** | The price drops to £249 (**"The Aurora. Now £249."**). The **LP-1 light pen** and the **FD-1 disk drive interface** appear. A handful of good games, mostly from small British studios. |
 | **1986** | Tom works in secret on a successor, code name **Solstice**: more colours, more memory, a faster video chip. Pennine Ventures pulls the plug. **November 1986: Albion Micro goes into liquidation.** |
 | **1987** | A mail-order firm buys up the remaining stock and sells the last Auroras for £99. |
 
 **Sold in all: about 35,000.**
+
+---
+
+## Selling the Aurora
+
+Harold Whitlam's campaigns tell a small tragedy without villains: first confidence, then the search for an audience, then the price war, and finally a dealer clearing his stock. The ads had four faces:
+
+| Year | Tone | Headline |
+|---|---|---|
+| **1984** | Ambition: big photographs, lots of white space, glossy paper | *YOUR TELLY HAS NEVER LOOKED THIS GOOD.* |
+| **1985** | Persuading: more specifications, bundles, demonstrations, the lower price | *THE AURORA. NOW £249.* |
+| **1986** | Defending: smaller ads for add-ons and software | *STILL A BEAUTIFUL MACHINE.* |
+| **1987** | Clearing: the mail-order firm, stock and price only | *ALBION AURORA CLEARANCE. COMPLETE COMPUTER £99.* |
+
+Why it was so hard:
+- **The press was split into pieces.** A page in a Spectrum magazine reached many readers, but hardly any buyers for a £349 machine. The serious magazines reached the right readers, but not many of them.
+- **Magazines live on software.** A magazine does not only sell ad space; it keeps a machine visible through reviews, type-in listings, tips and readers' letters. The Aurora had few games, so after the launch there was less to write about each month, so fewer people saw it, so fewer software houses wanted to make games for it. A downward spiral, while the hardware did not get one bit worse.
+- **The buyers Albion did reach** were the serious hobbyist, the well-off enthusiast, the art college and the small TV or presentation studio. Lovely customers, but not a mass market.
+- **The buyers Albion did not reach** were the teenagers. For them the question was not who had the most beautiful pixels, but whether there would be a computer at home at all, and whether their friends had the same one to swap tapes with. That was a selling point Albion could not put on a specification sheet.
+
+Harold's own verdict, in a letter in 1987: *"We sold it to the fathers. The sons had already chosen."*
+
+The extended dossier on the ads, the target groups and the British computer press of 1984 is in [Albion_Aurora_Advertenties_Doelgroep_Uitgebreid.docx](Albion_Aurora_Advertenties_Doelgroep_Uitgebreid.docx) (in Dutch).
 
 ---
 
@@ -140,7 +206,7 @@ Because of its picture, the Aurora turned up where you would not expect it:
 | **SC-1** | Service cartridge for dealers and engineers: the Albion test card (see below) | 1985 |
 
 ### The SC-1 Service Cartridge and the Albion test card
-Tom never forgot his years at the colour television factory. The first thing he asked for when IRIS revision 2 came back from the foundry was a **test card**, drawn in the style of the cards the broadcasters showed before the programmes started: grey cells with white lines, a big circle, colour bars, frequency gratings, a grey scale, and the name in the black box at the top.
+Tom never forgot his years at the colour television factory. The first thing he asked for when IRIS revision 2 came back from the foundry was a **test card**, drawn in the style of the cards the broadcasters showed before the programmes started: grey cells with white lines, a big circle, colour bars, frequency gratings, a grey scale, and the name in the black box at the top. Ray dug out the drawings of the test-pattern generator the two of them had built in the seventies, and the card was laid out from those.
 
 It became the **SC-1 Service Cartridge** (1985). Dealers used it to set up the TV next to the Aurora in the shop window; engineers used it to adjust monitors; the regional TV studios with a GL-1 genlock used it to line up their equipment. Plug it in, switch on, and after the Aurora effect the test card appears, with a clock in the bottom box that counts from the moment you switched on. SPACE switches a 1 kHz tone on and off, for setting the sound level. The Caps Lock light stays on while the cartridge runs, so an engineer can see from across the room that it is working.
 
@@ -156,7 +222,7 @@ Few were made, and the SC-1 is now one of the most sought-after Aurora items.
 |---|---|
 | **1987–1995** | A small, loyal users' club (the **Aurora User Group**) keeps publishing a fanzine, *The Northern Light*, and writes its own software. |
 | **2000s** | Collectors discover the machine. Good boxed examples get expensive, revision 1 machines with the scroll bug even more so. |
-| **2019** | In a box in Tom Ashcroft's loft, **EPROMs, circuit diagrams and notebooks** for the successor Solstice are found. The fans start on a reconstruction... |
+| **2019** | In a box in Tom Ashcroft's loft, **EPROMs, circuit diagrams and notebooks** for the successor Solstice are found. Ray Holden, by then in his seventies, helps the fans read Tom's handwriting and his shorthand. The fans start on a reconstruction... |
 | **Now** | We build the emulator. |
 
 ---

@@ -156,6 +156,8 @@ F_REPEAT equ 3
 F_WHILE equ 4               ; its text points at the WHILE itself
 F_NUM   equ 5               ; [5][a number]: 6 bytes, kept in an expression
 F_STR   equ 6               ; [6][length][text]: a string kept in one
+F_PROC  equ 7               ; like GOSUB: where to carry on after ENDPROC
+F_LOCAL equ 8               ; [8][variable][type][its old value]: 9 bytes
 
 ; ---- errors, in the order of err_msgs ----
 E_MISTAKE equ 0
@@ -181,6 +183,9 @@ E_BADDIM equ 19
 E_STRLONG equ 20
 E_COMPLEX equ 21
 E_NOTYET equ 22
+E_NOPROC equ 23
+E_NODEF equ 24
+E_ARGS  equ 25
 
 INBUF_LEN equ 55            ; the longest answer to INPUT
 STACKLOW equ &4340          ; below this the machine stack is too full
@@ -875,7 +880,7 @@ stmt_table:
         dw do_new, do_run, do_list, do_clear            ; 94
         dw not_yet, not_yet, do_delete, do_rem          ; 98 CONT AUTO
         dw do_read, do_restore, do_input, do_on         ; 9C
-        dw not_yet, not_yet, not_yet, not_yet           ; A0 DEF PROC ENDPROC LOCAL
+        dw do_rem, do_proc, do_endproc, do_local        ; A0
         dw err_mistake, do_cls, do_mode, do_colour      ; A4 OFF
         dw not_yet, do_border, do_palette, not_yet      ; A8 GCOLOUR PLOT
         dw not_yet, not_yet, not_yet, not_yet           ; AC DRAW MOVE CIRCLE DEFTILE
@@ -1482,6 +1487,392 @@ do_wend:
         call frame_resume
         jp cs_drop
 
+
+; ===========================================================================
+;  Procedures and functions (phase 3)
+;
+;  A parameter or a LOCAL keeps the old value of its variable on the
+;  control stack, in an F_LOCAL frame, and ENDPROC or the end of the FN puts
+;  it back: the variables are global, but their values are lent out.
+;  The first call of a PROC or FN goes through the program for its DEF and
+;  keeps where it is among the variables, under the token and the name (a
+;  name no variable can have). RUN, CLEAR and editing forget it again.
+; ===========================================================================
+
+; ---- PROC name[(arguments)] ----
+do_proc:
+        call get_name
+        ld a,F_PROC
+        call push_frame         ; where to come back: put right below
+        push hl
+        ld c,T_PROC
+        push ix
+        call find_def           ; HL = the DEF line, IX = after its name
+        pop de
+        push hl
+        call bind               ; IX = the body, DE = after the arguments
+        pop hl
+        ex (sp),hl              ; HL = the frame, (SP) = the DEF line
+        inc hl
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        pop hl
+        ld (CURLINE),hl
+        jp jumped
+
+; ---- ENDPROC ----
+do_endproc:
+        ld a,F_PROC
+        call cs_find
+        jp nz,err_noproc
+        ex de,hl
+        push de
+        call restore_to         ; the parameters and LOCALs get their values back
+        pop hl
+        call frame_resume
+        jp cs_drop
+
+; ---- LOCAL name[,name...] ----
+do_local:
+        ld a,F_PROC
+        call cs_find
+        jp nz,err_noproc
+.next:  call simple_var
+        ld a,(NTYPE)
+        push hl
+        push af
+        call make_local
+        pop af
+        pop hl
+        call clear_var          ; a LOCAL starts at 0 or ""
+        ld a,','
+        call accept
+        jr z,.next
+        ret
+
+; ---- FN name[(arguments)], in an expression ----
+fn_call:
+        inc ix
+        call get_name
+        ld hl,(CURLINE)
+        push hl
+        ld hl,(CSP)
+        push hl                 ; the control stack as it was
+        ld c,T_FN
+        push ix
+        call find_def
+        pop de
+        push hl
+        call bind
+        pop hl
+        ld (CURLINE),hl         ; an error in the FN is in its DEF line
+        push de
+        ld a,'='
+        call expect
+        call eval
+        pop ix
+        pop de
+        push hl
+        call restore_to
+        pop hl
+        pop de
+        ld (CURLINE),de
+        ret
+
+; Find DEF PROC or DEF FN (token C) with the name in NAMEBUF.
+; HL = its line and IX = just after the name.
+find_def:
+        call def_name
+        push bc
+        call find_var
+        pop bc
+        push hl
+        call def_back
+        pop hl
+        jr nz,.scan
+        ld e,(hl)               ; found before: [line][after the name]
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        push hl
+        pop ix
+        ex de,hl
+        ret
+.scan:  ld hl,BASIC_START
+.line:  ld a,(hl)
+        or a
+        jp z,err_nodef
+        push hl
+        inc hl
+        inc hl
+        inc hl
+        push hl
+        pop ix
+        call skipsp
+        cp T_DEF
+        jr nz,.next
+        inc ix
+        call skipsp
+        cp c
+        jr nz,.next
+        inc ix
+        call skipsp
+        ld hl,NAMEBUF
+        ld a,(NAMELEN)
+        ld b,a
+.cmp:   ld a,(ix+0)
+        cp (hl)
+        jr nz,.next
+        inc ix
+        inc hl
+        djnz .cmp
+        dec hl
+        ld a,(hl)
+        cp '('
+        jr z,.found
+        ld a,(ix+0)             ; the name must end here
+        call isletter
+        jr c,.next
+        call isdigit
+        jr c,.next
+        cp '$'
+        jr z,.next
+        cp '%'
+        jr z,.next
+        cp '('
+        jr z,.next
+.found: pop hl
+        push hl                 ; keep it among the variables
+        push ix
+        call def_name
+        ld bc,4
+        call new_var
+        pop de
+        pop bc
+        ld (hl),c
+        inc hl
+        ld (hl),b
+        inc hl
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        push de
+        push bc
+        call def_back
+        pop hl
+        pop ix
+        ret
+.next:  pop hl
+        ld e,(hl)
+        ld d,0
+        add hl,de
+        jr .line
+
+; Put the token C in front of the name in NAMEBUF, and take it off again.
+def_name:
+        push bc
+        ld a,(NAMELEN)
+        ld c,a
+        ld b,0
+        inc a
+        ld (NAMELEN),a
+        ld hl,NAMEBUF-1
+        add hl,bc
+        ld d,h
+        ld e,l
+        inc de
+        lddr
+        pop bc
+        ld a,c
+        ld (NAMEBUF),a
+        ret
+def_back:
+        push af
+        push bc
+        ld a,(NAMELEN)
+        dec a
+        ld (NAMELEN),a
+        ld c,a
+        ld b,0
+        ld hl,NAMEBUF+1
+        ld de,NAMEBUF
+        ldir
+        pop bc
+        pop af
+        ret
+
+; Give the parameters of a DEF their values. IX = the DEF just after the
+; name, DE = the call just after the name (both past the '(' if there is
+; one). Gives IX = the DEF after its ')' and DE = the call after its ')'.
+; First every parameter lends out its value, then all the arguments are
+; worked out (so PROC a(n-1) sees the old n), then they are given out.
+bind:
+        ld hl,NAMEBUF-1
+        ld a,(NAMELEN)
+        add a,l
+        ld l,a
+        jr nc,.nc
+        inc h
+.nc:    ld a,(hl)
+        cp '('
+        ret nz                  ; no arguments
+        push de
+        ld c,0                  ; C counts (accept uses B)
+.lend:  push bc
+        call simple_var
+        ld a,(NTYPE)
+        call make_local
+        pop bc
+        inc c
+        ld a,','
+        call accept
+        jr z,.lend
+        call close_bracket
+        ex (sp),ix              ; IX = the call, (SP) = the body
+        ld hl,(CSP)
+        push hl                 ; the frame of the last parameter
+        push bc
+        jr .first
+.arg:   ld a,','
+        call accept
+        jp nz,err_args
+.first: push bc
+        call eval
+        ld a,(VTYPE)
+        cp 2
+        jr z,.str
+        call to_float
+        call push_fa
+        jr .kept
+.str:   call str_push
+.kept:  pop bc
+        dec c
+        jr nz,.arg
+        ld a,')'
+        call accept
+        jp nz,err_args
+        pop bc
+        pop hl
+.give:  push bc
+        push hl
+        ld hl,(CSP)
+        ld a,(hl)
+        cp F_STR
+        jr z,.pops
+        call pop_fa
+        ld a,1
+        ld (VTYPE),a
+        jr .popped
+.pops:  call str_pop
+.popped:
+        pop hl
+        push hl
+        inc hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld a,(hl)               ; DE = the variable, A = its type
+        push af
+        push de
+        ex de,hl
+        call clear_var          ; a string must not grow into its old text
+        pop de
+        pop af
+        call store_typed
+        pop hl
+        ld de,9                 ; the parameter before it
+        add hl,de
+        pop bc
+        dec c
+        jr nz,.give
+        push ix
+        pop de
+        pop ix
+        ret
+
+; Lend out the variable at HL of type A: keep its value in an F_LOCAL frame.
+make_local:
+        push hl
+        push af
+        ld bc,9
+        call cs_alloc
+        pop af
+        pop de
+        ld (hl),F_LOCAL
+        inc hl
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        inc hl
+        ld (hl),a
+        inc hl
+        ex de,hl
+        ld bc,5
+        ldir
+        ret
+
+; Clear the variable at HL of type A: 0, or an empty string.
+clear_var:
+        call tsize
+.clr:   ld (hl),0
+        inc hl
+        djnz .clr
+        ret
+
+; B = the bytes a value of type A takes.
+tsize:  ld b,2
+        or a
+        ret z
+        ld b,4
+        cp 2
+        ret z
+        ld b,5
+        ret
+
+; Give back the lent values in the frames from the top of the control stack
+; down to the frame at DE, which stays. HL, FA and the strings are kept.
+restore_to:
+        push hl
+        ld hl,(CSP)
+.loop:  ld a,l
+        cp e
+        jr nz,.go
+        ld a,h
+        cp d
+        jr z,.done
+.go:    ld a,(hl)
+        cp F_LOCAL
+        jr nz,.skip
+        push de
+        push hl
+        inc hl
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld a,(hl)
+        inc hl
+        call tsize
+        ld c,b
+        ld b,0
+        ldir
+        pop hl
+        pop de
+.skip:  push de
+        call frame_size
+        add hl,de
+        pop de
+        jr .loop
+.done:  ld (CSP),hl
+        pop hl
+        ret
+
 ; ===========================================================================
 ;  The control stack
 ; ===========================================================================
@@ -1514,7 +1905,7 @@ cs_find:
         ld a,(hl)
         cp c
         ret z
-        cp F_GOSUB
+        call barrier
         jp z,.none
         call frame_size
         add hl,de
@@ -1528,7 +1919,7 @@ cs_find_for:
 .loop:  call cs_at_bottom
         jp z,.none
         ld a,(hl)
-        cp F_GOSUB
+        call barrier
         jp z,.none
         cp F_FOR
         jp nz,.next
@@ -1566,11 +1957,21 @@ cs_at_bottom:
 .no:    pop de
         ret
 
+; Z if a frame of type A ends a search: a GOSUB or a PROC.
+barrier:
+        cp F_GOSUB
+        ret z
+        cp F_PROC
+        ret
+
 ; DE = the size of the frame at HL.
 frame_size:
         ld a,(hl)
         ld de,18
         cp F_FOR
+        ret z
+        ld de,9
+        cp F_LOCAL
         ret z
         ld de,6
         cp F_NUM
@@ -1759,12 +2160,19 @@ new_var:
 var_for_write:
         call get_name
         jp c,array_elem
+var_named:
         call find_var
         ret z
         call type_size
         ld c,a
         ld b,0
         jp new_var
+
+; A variable that is not an array, to give a value. HL = its data.
+simple_var:
+        call get_name
+        jp c,err_mistake
+        jp var_named
 
 ; A = the bytes a value of type NTYPE takes: 2, 5 or 4.
 type_size:
@@ -2414,7 +2822,7 @@ factor: call skipsp
         cp T_KEY
         jp z,fn_key
         cp T_FN
-        jp z,not_yet
+        jp z,fn_call
         call isletter
         jp nc,err_mistake
         call var_for_read
@@ -4465,6 +4873,12 @@ err_strlong:    ld a,E_STRLONG
 err_complex:    ld a,E_COMPLEX
                 db &01
 not_yet:        ld a,E_NOTYET
+                db &01
+err_noproc:     ld a,E_NOPROC
+                db &01
+err_nodef:      ld a,E_NODEF
+                db &01
+err_args:       ld a,E_ARGS
 error:  ld sp,STACKTOP
         push af
         call cursor_newline
@@ -4532,6 +4946,9 @@ err_msgs:
         db "String too long",0
         db "Too complex",0
         db "Not in this ROM yet",0
+        db "Not in a PROC",0
+        db "No such PROC or FN",0
+        db "Wrong arguments",0
 in_line: db " in line ",0
 
 ; ===========================================================================
