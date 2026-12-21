@@ -125,7 +125,7 @@ You call a procedure with `PROC name(1,"a")`, a function with `FN name(3)`.
 | 0 | text, 40 × 24 | yes |
 | 1 | tiles, 32 × 24 | yes, the characters become tiles 32–127 |
 | 2 | bitmap 256 × 192, 4 colours | yes, drawn in pixels |
-| 3 | bitmap 128 × 192, 16 colours | yes, 20 characters to a line |
+| 3 | bitmap 128 × 192, 16 colours | yes, 21 characters to a line |
 
 In `MODE 1` BASIC turns the font into tiles, and **the tile number equals the character code**: `TILE 5,3,ASC("A")` puts an A on the screen. That costs 3 KB of video RAM; more than 300 tiles are left for your own drawings.
 
@@ -283,7 +283,7 @@ After an error the editor puts the cursor on the faulty line, ready to fix. Hard
 
 ## 12. The reconstruction: what is there so far
 
-The ROM is being rebuilt in phases. **Phase 1** (version 0.2) brought the interpreter with whole numbers. **Phase 2** (version 0.3) adds numbers with a decimal point and strings. **Phase 3** (version 0.4) adds procedures and functions. Anything not there yet answers `Not in this ROM yet`. How it was built is told in [DESIGN.md](DESIGN.md).
+The ROM is being rebuilt in phases. **Phase 1** (version 0.2) brought the interpreter with whole numbers. **Phase 2** (version 0.3) adds numbers with a decimal point and strings. **Phase 3** (version 0.4) adds procedures and functions. **Phase 4** (version 0.5) adds the four screen modes, tiles, sprites and drawing. Anything not there yet answers `Not in this ROM yet`. How it was built is told in [DESIGN.md](DESIGN.md).
 
 Choices made while building:
 
@@ -325,6 +325,20 @@ Choices made while building:
 - **Errors**: `No such PROC or FN`, `Wrong arguments`, `Not in a PROC` (an `ENDPROC` or `LOCAL` outside a procedure). An error inside an `FN` gives the line of its `DEF`.
 - **Speed.** The first call goes through the program for the `DEF`; after that the Aurora remembers where it is (among the variables, as the BBC did), until `RUN`, `CLEAR` or a change to the program. A `PROC` without parameters is a little faster than a `GOSUB`; each parameter costs about 2 ms.
 - **`GOSUB` inside a procedure** is fine. A `RETURN` cannot jump out of a procedure, and a `NEXT` cannot reach a `FOR` outside it.
+
+### Screen modes, tiles, sprites and drawing (phase 4)
+
+- **`MODE n`** clears all of the video RAM, puts every sprite away, resets `SCROLL`, `SPRITE SIZE` and the drawing colour (15), and clears the screen. `BAND` and the palette stay.
+- **Text in every mode.** `PRINT`, `INPUT` and the editor work in all four modes, 24 lines each: 40 characters in `MODE 0`, 32 in `MODE 1` and `MODE 2`, 21 in `MODE 3`.
+  - In **`MODE 1`** the characters are tiles 32–127, drawn in the `COLOUR` that was set *before* the `MODE`. A later `COLOUR` does not change them: set the colours first, then the mode. The cursor in `MODE 1` is the character under it standing on its head.
+  - In **`MODE 2` and `MODE 3`** the ROM draws the characters into the bitmap, in the current `COLOUR`. There is no cursor in the bitmap modes. Scrolling moves 11.5 KB through IRIS and takes about a third of a second (in `MODE 0` about 65 ms), which is why programs in these modes keep their text short.
+  - In **`MODE 2`** a colour number is taken `AND 3`: the four colours are palette registers 0–3 (set them with `PALETTE`).
+- **`DEFTILE n,a$,b$,…`**: eight strings of up to eight hex digits; missing digits are 0. Works in every mode, because sprites are made of tiles too. In the bitmap modes the free tiles for sprites are 384–443.
+- **`TILE x,y,n[,flags]`**: flags 1 mirror sideways, 2 mirror up and down, 4 above the sprites, and 8–64 are free for the program (bits 12–15 of the map word: "wall", "water"). **`TILE(x,y)`** gives the whole map word: `TILE(x,y) AND 511` is the tile, `TILE(x,y) DIV 512` the flags.
+- **`SPRITE s,x,y,n`**: `y` is the top line of the sprite (the ROM writes `y-1`, as IRIS wants). `SPRITE s,x,y` only moves it. A sprite that is "off" is parked below the picture, at line 192.
+- **`HIT(a,b)`** compares the two 16 × 16 squares (32 × 32 after `SPRITE SIZE 2`); a sprite that is off never hits.
+- **Drawing** in `MODE 2` and `MODE 3`: `PLOT`, `MOVE`, `DRAW` (Bresenham), `CIRCLE`, `GCOLOUR` and `POINT(x,y)`. Anything off the picture is left out, so lines and circles may stick out over the edges. `POINT` gives −1 off the picture, and −1 in `MODE 0` and `MODE 1`, where these commands do nothing. In `MODE 3` the pixels are twice as wide, so `CIRCLE` halves its sideways distances, and a circle stays round.
+- **Speed** (measured): a `PLOT` takes about 2 ms, most of it working out the two numbers. Inside `DRAW` a pixel costs some 0.45 ms, so a line across the `MODE 3` screen takes 55 ms. A `CIRCLE` with a radius of 50 takes about 110 ms.
 
 ## 13. Still open
 

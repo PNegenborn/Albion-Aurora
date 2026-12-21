@@ -1,5 +1,7 @@
 // Run the Aurora without a browser and save the screen as a PNG.
-// Usage: node tools/headless.js [frames] [out.png] [--type "text"] [--at frame] [--cart name]
+// Usage: node tools/headless.js [frames] [out.png] [--type "text"] [--keys "text"] [--at frame] [--cart name]
+// --type presses keys on the matrix (letters, digits and a few signs);
+// --keys puts any text straight into the keyboard buffer (\n = RETURN).
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -8,10 +10,11 @@ const Iris = require('../emu/js/iris.js');
 const Keyboard = require('../emu/js/keyboard.js');
 
 const args = process.argv.slice(2);
-let frames = 300, out = 'screen.png', typeText = null, typeAt = 200, cart = null;
+let frames = 300, out = 'screen.png', typeText = null, keysText = null, typeAt = 200, cart = null;
 const pos = [];
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--type') typeText = args[++i];
+  else if (args[i] === '--keys') keysText = args[++i].replace(/\\n/g, '\r');
   else if (args[i] === '--at') typeAt = +args[++i];
   else if (args[i] === '--cart') cart = args[++i];
   else pos.push(args[i]);
@@ -42,6 +45,13 @@ if (typeText) {
 const t0 = Date.now();
 for (let f = 0; f < frames; f++) {
   for (const [at, what, keys] of script) if (at === f) keys.forEach(k => what === 'down' ? m.keyboard.press(k) : m.keyboard.release(k));
+  if (keysText && f >= typeAt) {
+    while (keysText.length && ((m.ram[0x4013] + 1) & 15) !== m.ram[0x4014]) {
+      m.ram[0x4003 + m.ram[0x4013]] = keysText.charCodeAt(0);
+      m.ram[0x4013] = (m.ram[0x4013] + 1) & 15;
+      keysText = keysText.slice(1);
+    }
+  }
   m.runFrame();
 }
 const ms = Date.now() - t0;

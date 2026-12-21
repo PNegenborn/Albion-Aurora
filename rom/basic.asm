@@ -882,9 +882,9 @@ stmt_table:
         dw do_read, do_restore, do_input, do_on         ; 9C
         dw do_rem, do_proc, do_endproc, do_local        ; A0
         dw err_mistake, do_cls, do_mode, do_colour      ; A4 OFF
-        dw not_yet, do_border, do_palette, not_yet      ; A8 GCOLOUR PLOT
-        dw not_yet, not_yet, not_yet, not_yet           ; AC DRAW MOVE CIRCLE DEFTILE
-        dw not_yet, not_yet, not_yet, err_mistake       ; B0 TILE SCROLL SPRITE SIZE
+        dw do_gcolour, do_border, do_palette, do_plot   ; A8
+        dw do_draw, do_move, do_circle, do_deftile      ; AC
+        dw do_tile, do_scroll, do_sprite, err_mistake   ; B0 SIZE
         dw do_band, not_yet, not_yet, not_yet           ; B4 EVERY AFTER LINE
         dw do_sound, do_envelope, do_noise, do_beep     ; B8
         dw do_wait, do_poke, do_dpoke, do_vpoke         ; BC
@@ -1487,6 +1487,602 @@ do_wend:
         call frame_resume
         jp cs_drop
 
+
+
+; ===========================================================================
+;  Tiles, sprites and drawing
+; ===========================================================================
+
+; ---- DEFTILE n,row$,row$,... (8 rows of 8 hex digits, a pixel each) ----
+do_deftile:
+        call expr
+        ld a,h
+        cp 2
+        jp nc,err_badvalue      ; tiles 0-511
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl               ; x 32
+        ld b,8
+.row:   push bc
+        push hl
+        call comma_expr_any
+        call need_str
+        pop hl
+        push hl
+        call vaddr_w
+        ld hl,(STRPTR)
+        ld a,(STRLEN)
+        ld c,a
+        ld b,4
+.byte:  call .nib
+        rlca
+        rlca
+        rlca
+        rlca
+        ld d,a
+        call .nib
+        or d
+        out (VDATA),a
+        djnz .byte
+        pop hl
+        ld de,4
+        add hl,de
+        pop bc
+        djnz .row
+        ret
+.nib:   ld a,c                  ; the next digit; 0 if there is none
+        or a
+        ret z
+        dec c
+        ld a,(hl)
+        inc hl
+        call hexval
+        ret nc
+        xor a
+        ret
+
+; An expression of any kind after a comma.
+comma_expr_any:
+        ld a,','
+        call expect
+        jp eval
+
+; HL = the tile map address of column C, row A.
+tile_addr:
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld b,0
+        add hl,bc
+        add hl,hl
+        ld bc,NAMES_V
+        add hl,bc
+        ret
+
+; Column and row (0-31 each) after the keyword: C = column, A = row.
+tile_xy:
+        ld c,31
+        call expr_max
+        push af
+        ld c,31
+        call comma_max
+        pop bc
+        ld c,b
+        ret
+
+; ---- TILE x,y,n[,flags] ----
+do_tile:
+        call tile_xy
+        push af
+        push bc
+        call comma_expr
+        ld a,h
+        cp 2
+        jp nc,err_badvalue
+        push hl
+        ld a,','
+        call accept
+        ld a,0
+        jr nz,.flags
+        ld c,127
+        call expr_max
+.flags: add a,a                 ; flags 1, 2, 4 are bits 9, 10, 11
+        pop de
+        or d
+        ld d,a                  ; DE = the map word
+        pop bc
+        pop af
+        push de
+        call tile_addr
+        call vaddr_w
+        pop de
+        ld a,e
+        out (VDATA),a
+        ld a,d
+        out (VDATA),a
+        ret
+
+; ---- TILE(x,y): the map word there ----
+fn_tile:
+        inc ix
+        ld a,'('
+        call expect
+        call tile_xy
+        push af
+        call close_bracket
+        pop af
+        call tile_addr
+        call vaddr_r
+        in a,(VDATA)
+        ld l,a
+        in a,(VDATA)
+        ld h,a
+        ret
+
+; ---- SCROLL x,y ----
+do_scroll:
+        ld c,255
+        call expr_max
+        ld c,a
+        ld a,6
+        call set_reg
+        ld c,255
+        call comma_max
+        ld c,a
+        ld a,7
+        jp set_reg
+
+; HL = the entry of sprite A in the sprite table.
+spr_addr:
+        add a,a
+        add a,a
+        push af
+        call sprtab
+        pop af
+        jp add_hla
+
+; ---- SPRITE s,x,y[,n] · SPRITE s OFF · SPRITE OFF · SPRITE SIZE n ----
+do_sprite:
+        call skipsp
+        cp T_OFF
+        jr nz,.size
+        inc ix
+        jp sprites_off
+.size:  cp T_SIZE
+        jr nz,.one
+        inc ix
+        ld c,2
+        call expr_max
+        cp 2
+        ld a,(MODEREG)
+        res 4,a
+        jr nz,.small
+        set 4,a                 ; every sprite pixel 2 x 2
+.small: ld c,a
+        ld a,R_MODE
+        jp set_reg
+.one:   ld c,31
+        call expr_max
+        push af
+        call skipsp
+        cp T_OFF
+        jr nz,.pos
+        inc ix
+        pop af
+        call spr_addr
+        call vaddr_w
+        ld a,SPR_OFF
+        out (VDATA),a
+        ret
+.pos:   call comma_expr
+        push hl                 ; x
+        call comma_expr
+        push hl                 ; y
+        ld hl,-1                ; no tile given
+        ld a,','
+        call accept
+        call z,expr
+        ld b,h
+        ld c,l
+        pop de
+        pop hl
+        pop af
+        push bc
+        push hl
+        push de
+        call spr_addr
+        call vaddr_w
+        pop de
+        ld a,e                  ; IRIS wants the line above the top
+        dec a
+        out (VDATA),a
+        pop hl
+        ld a,l
+        out (VDATA),a
+        pop bc
+        bit 7,b
+        ret nz
+        ld a,c
+        out (VDATA),a
+        ld a,b
+        and 1
+        out (VDATA),a
+        ret
+
+; ---- HIT(a,b): do the rectangles of sprites a and b overlap? ----
+fn_hit: ld a,'('
+        call expect
+        ld c,31
+        call expr_max
+        push af
+        ld c,31
+        call comma_max
+        push af
+        call close_bracket
+        pop af
+        call spr_yx
+        ex de,hl                ; H, L = b's y and x
+        pop af
+        push hl
+        call spr_yx             ; D, E = a's
+        pop hl
+        ld a,d
+        call .off
+        jr c,.no
+        ld a,h
+        call .off
+        jr c,.no
+        ld a,(MODEREG)
+        and &10
+        add a,16
+        ld c,a                  ; the size: 16 or 32
+        ld a,d
+        sub h
+        jr nc,.dy
+        neg
+.dy:    cp c
+        jr nc,.no
+        ld a,e
+        sub l
+        jr nc,.dx
+        neg
+.dx:    cp c
+        jr nc,.no
+        ld hl,-1
+        ret
+.no:    ld hl,0
+        ret
+.off:   cp &C0                  ; carry if the sprite is below the picture
+        ccf
+        ret nc
+        cp &E0
+        ret
+
+; D = the Y and E = the X of sprite A.
+spr_yx: call spr_addr
+        call vaddr_r
+        in a,(VDATA)
+        ld d,a
+        in a,(VDATA)
+        ld e,a
+        ret
+
+; ---- GCOLOUR c ----
+do_gcolour:
+        ld c,15
+        call expr_max
+        ld (GCOL),a
+        ret
+
+; x,y after the keyword: HL = x, DE = y.
+get_xy: call expr
+        push hl
+        call comma_expr
+        ex de,hl
+        pop hl
+        ret
+
+; ---- MOVE x,y ----
+do_move:
+        call get_xy
+set_gxy:
+        ld (GX),hl
+        ld (GY),de
+        ret
+
+; ---- PLOT x,y ----
+do_plot:
+        call get_xy
+        call set_gxy
+        jp pset
+
+; Where pixel HL,DE is: HL = its byte, C = the mask of a pixel (3 or 15)
+; and B = how far it is shifted. Carry if it is off the picture, or this
+; is not a bitmap mode.
+paddr:  ld a,(SMODE)
+        cp 2
+        ret c
+        ld a,d
+        or h
+        jr nz,.out
+        ld a,e
+        cp 192
+        jr nc,.out
+        ld a,(SMODE)
+        cp 3
+        jr nz,.in
+        ld a,l
+        cp 128
+        jr nc,.out
+.in:    push hl
+        ld l,e
+        ld h,0
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl               ; y x 64
+        pop de                  ; E = x
+        ld a,(SMODE)
+        cp 3
+        ld a,e
+        jr z,.m3
+        rrca
+        rrca
+        and 63
+        call add_hla
+        ld a,e                  ; mode 2: 4 pixels a byte, the left one high
+        cpl
+        and 3
+        add a,a
+        ld b,a
+        ld c,3
+        or a
+        ret
+.m3:    rrca
+        and 127
+        call add_hla
+        ld a,e                  ; mode 3: 2 pixels a byte, the left one high
+        and 1
+        xor 1
+        add a,a
+        add a,a
+        ld b,a
+        ld c,15
+        or a
+        ret
+.out:   scf
+        ret
+
+; A = A shifted left B times.
+shl_b:  inc b
+.loop:  dec b
+        ret z
+        add a,a
+        jr .loop
+
+; Set pixel HL,DE to the drawing colour (nothing if it is off the picture).
+pset:   call paddr
+        ret c
+        push hl
+        push bc
+        call vaddr_r
+        in a,(VDATA)
+        ld e,a
+        pop bc
+        push bc
+        ld a,c
+        call shl_b
+        cpl
+        and e
+        ld e,a                  ; the old pixel gone
+        pop bc
+        ld a,(GCOL)
+        and c
+        call shl_b
+        or e
+        pop hl
+        push af
+        call vaddr_w
+        pop af
+        out (VDATA),a
+        ret
+
+; ---- POINT(x,y): the colour of a pixel, -1 off the picture ----
+fn_point:
+        ld a,'('
+        call expect
+        call get_xy
+        call close_bracket
+        call paddr
+        jr nc,.on
+        ld hl,-1
+        ret
+.on:    push bc
+        call vaddr_r
+        in a,(VDATA)
+        pop bc
+        inc b
+.shr:   dec b
+        jr z,.got
+        rrca
+        jr .shr
+.got:   and c
+        ld l,a
+        ld h,0
+        ret
+
+; ---- DRAW x,y: a line from the graphics position (Bresenham) ----
+do_draw:
+        call get_xy
+        ld (LX1),hl
+        ld (LY1),de
+        ld bc,(GX)
+        or a
+        sbc hl,bc               ; x1 - x0
+        ld a,1
+        bit 7,h
+        jr z,.dxp
+        call neg_hl
+        ld a,-1
+.dxp:   ld (LDX),hl             ; |dx|
+        ld (LSX),a
+        ex de,hl
+        ld bc,(GY)
+        or a
+        sbc hl,bc               ; y1 - y0
+        ld a,-1
+        bit 7,h
+        jr nz,.dyn
+        call neg_hl
+        ld a,1
+.dyn:   ld (LDY),hl             ; -|dy|
+        ld (LSY),a
+        ld de,(LDX)
+        add hl,de
+        ld (LERR),hl
+.loop:  ld hl,(GX)
+        ld de,(GY)
+        call pset
+        ld hl,(GX)
+        ld de,(LX1)
+        or a
+        sbc hl,de
+        jr nz,.step
+        ld hl,(GY)
+        ld de,(LY1)
+        or a
+        sbc hl,de
+        ret z
+.step:  ld hl,(LERR)
+        add hl,hl               ; e2
+        push hl
+        ld de,(LDY)
+        or a
+        sbc hl,de
+        bit 7,h
+        jr nz,.noy              ; e2 < dy
+        ld hl,(LERR)
+        add hl,de
+        ld (LERR),hl
+        ld hl,(GX)
+        ld a,(LSX)
+        call .add
+        ld (GX),hl
+.noy:   pop de                  ; e2
+        ld hl,(LDX)
+        or a
+        sbc hl,de
+        bit 7,h
+        jr nz,.loop             ; e2 > dx
+        ld hl,(LERR)
+        ld de,(LDX)
+        add hl,de
+        ld (LERR),hl
+        ld hl,(GY)
+        ld a,(LSY)
+        call .add
+        ld (GY),hl
+        jr .loop
+.add:   ld e,a                  ; HL = HL + A (-1 or 1)
+        rla
+        sbc a,a
+        ld d,a
+        add hl,de
+        ret
+
+; ---- CIRCLE x,y,r (in MODE 3 the pixels are twice as wide, so the
+; sideways distances are halved to keep it round) ----
+do_circle:
+        call get_xy
+        push hl
+        push de
+        call comma_expr
+        bit 7,h
+        jp nz,err_badvalue
+        pop de
+        ld (LY1),de
+        pop de
+        ld (LX1),de
+        ld (LDX),hl             ; x = r
+        ex de,hl
+        ld hl,1
+        or a
+        sbc hl,de
+        ld (LERR),hl            ; 1 - r
+        ld hl,0
+        ld (LDY),hl             ; y = 0
+.loop:  ld hl,(LDX)
+        ld de,(LDY)
+        or a
+        sbc hl,de
+        bit 7,h
+        ret nz                  ; until y > x
+        ld hl,(LDX)
+        ld de,(LDY)
+        call .four
+        ld hl,(LDY)
+        ld de,(LDX)
+        call .four
+        ld hl,(LDY)
+        inc hl
+        ld (LDY),hl
+        ld de,(LERR)
+        bit 7,d
+        jr z,.in
+        add hl,hl               ; err += 2y + 1
+        inc hl
+        add hl,de
+        ld (LERR),hl
+        jr .loop
+.in:    ld hl,(LDX)             ; x - 1; err += 2(y - x) + 1
+        dec hl
+        ld (LDX),hl
+        ex de,hl
+        ld hl,(LDY)
+        or a
+        sbc hl,de
+        add hl,hl
+        inc hl
+        ld de,(LERR)
+        add hl,de
+        ld (LERR),hl
+        jr .loop
+; The four points at HL sideways and DE up or down from the centre.
+.four:  ld a,(SMODE)
+        cp 3
+        jr nz,.full
+        sra h
+        rr l
+.full:  ld b,4
+.pt:    push bc
+        push hl
+        push de
+        ld bc,(LX1)
+        add hl,bc
+        ex de,hl
+        ld bc,(LY1)
+        add hl,bc
+        ex de,hl
+        call pset
+        pop de
+        pop hl
+        pop bc
+        call neg_hl
+        bit 0,b
+        jr z,.same
+        ex de,hl
+        call neg_hl
+        ex de,hl
+.same:  djnz .pt
+        ret
 
 ; ===========================================================================
 ;  Procedures and functions (phase 3)
@@ -2816,13 +3412,15 @@ factor: call skipsp
         ld (VTYPE),a
         ld a,b
         cp T_FIRSTFN
-        jr nc,.fn
+        jp nc,.fn
         cp T_TIME
-        jr z,.time
+        jp z,.time
         cp T_KEY
         jp z,fn_key
         cp T_FN
         jp z,fn_call
+        cp T_TILE
+        jp z,fn_tile
         call isletter
         jp nc,err_mistake
         call var_for_read
@@ -2901,7 +3499,7 @@ fn_table:
         dw fn_chrs, fn_strs, fn_hexs, fn_lefts          ; E4
         dw fn_mids, fn_rights, fn_strings, fn_instr     ; E8
         dw fn_uppers, fn_inkeys, fn_get, fn_stick       ; EC
-        dw fn_fire, not_yet, not_yet, err_mistake       ; F0 FIRE HIT POINT TAB
+        dw fn_fire, fn_hit, fn_point, err_mistake       ; F0 TAB
         dw err_mistake, err_mistake, err_mistake, err_mistake ; F4 NOT AND OR EOR
         dw err_mistake, err_mistake, fn_true, fn_false  ; F8 MOD DIV TRUE FALSE
 
@@ -3660,9 +4258,10 @@ do_print:
 .tab:   inc ix
         call paren
         ld a,l
-.mod:   cp COLS
+        ld hl,TCOLS
+.mod:   cp (hl)
         jp c,.col
-        sub COLS
+        sub (hl)
         jp .mod
 .col:   ld c,a
         ld a,(CURX)
@@ -4244,13 +4843,11 @@ do_call:
 
 do_cls: jp cls
 
-; ---- MODE n: only the text mode in this version ----
+; ---- MODE n ----
 do_mode:
         ld c,3
         call expr_max
-        or a
-        jp nz,not_yet
-        jp cls
+        jp set_mode
 
 ; ---- COLOUR fg[,bg] ----
 do_colour:

@@ -131,7 +131,7 @@ test('escape', () => {
   type(m, '10 GOTO 10\nRUN\n'); run(m, 20); type(m, '\x1b'); run(m, 5);
   eq(screen(m).includes('Escape in line 10'), true);
 });
-test('not yet', () => eq(direct('PLOT 1,2'), ['Not in this ROM yet']));
+test('not yet', () => eq(direct('CAT'), ['Not in this ROM yet']));
 
 test('list and abbreviations', () => {
   const m = boot();
@@ -268,6 +268,44 @@ test('PROC type mismatch', () => eq(prog(['10 PROC p("x")', '20 DEF PROC p(a):EN
 test('FN error line', () => eq(prog(['10 PRINT FN bad(0)', '20 DEF FN bad(x)=1/x']).out, ['Division by zero in line 20']));
 test('PROC LIST', () => { const m = boot(); type(m, 'NEW\n'); type(m, '10 DEF PROC draw(x%,n$):LOCAL i\n'); type(m, 'CLS\n'); type(m, 'LIST\n', 5); eq(after(m, 'LIST').filter(r => r !== 'Ready'), ['10 DEF PROC draw(x%,n$):LOCAL i']); });
 test('deep recursion', () => eq(prog(['10 PROC r(200):PRINT "done"', '15 END', '20 DEF PROC r(n):IF n>0 THEN PROC r(n-1)', '30 ENDPROC'], { frames: 3000 }).out, ['done']));
+
+// ---- graphics and sprites: run a program, then look in the video RAM ----
+function gfx(lines, frames = 400) {
+  const m = boot();
+  type(m, 'NEW\n');
+  for (const l of lines) type(m, l + '\n');
+  type(m, 'RUN\n', 1);
+  run(m, frames);
+  return m;
+}
+const vr = (m, a) => m.iris.vram[a & 0x3fff];
+const word = (m, a) => vr(m, a) | (vr(m, a + 1) << 8);
+// the number PRINTed last on the text screen of mode 0
+test('MODE 1 regs', () => { const m = gfx(['10 MODE 1:END']); eq([m.iris.regs[0] & 7, m.iris.regs[4], m.ram[0x40F9]], [5, 0x3780 >> 7, 32]); });
+test('MODE 1 font tiles', () => { const m = gfx(['10 MODE 1:END']); const a = [...Array(32)].map((_, i) => vr(m, 65 * 32 + i)); eq([vr(m, 32 * 32), vr(m, 32 * 32 + 31), a.some(b => (b & 15) === 15 || (b >> 4) === 15), a.every(b => [0x11, 0x1f, 0xf1, 0xff].includes(b))], [0x11, 0x11, true, true]); });
+test('MODE 1 PRINT', () => { const m = gfx(['10 MODE 1:PRINT "QZ";:END']); eq([word(m, 0x3800), word(m, 0x3802)], [81, 90]); });
+test('TILE', () => { const m = gfx(['10 MODE 1:TILE 3,2,300,5:t=TILE(3,2):MODE 0:PRINT t;" ";t AND 511']); eq(after(m, 'RUN')[0], '2860 300'); });
+test('TILE map word', () => { const m = gfx(['10 MODE 1:TILE 31,31,511,127:END']); eq(word(m, 0x3800 + (31 * 32 + 31) * 2), 511 | (127 << 9)); });
+test('DEFTILE', () => { const m = gfx(['10 DEFTILE 300,"0123456789ABCDEF","fedcba98","1"']); eq([...Array(12)].map((_, i) => vr(m, 300 * 32 + i)), [0x01, 0x23, 0x45, 0x67, 0xfe, 0xdc, 0xba, 0x98, 0x10, 0, 0, 0]); });
+test('SPRITE', () => { const m = gfx(['10 MODE 1:SPRITE 3,100,50,384:END']); eq([0, 1, 2, 3].map(i => vr(m, 0x3780 + 12 + i)), [49, 100, 128, 1]); });
+test('SPRITE move', () => { const m = gfx(['10 MODE 1:SPRITE 3,100,50,7:SPRITE 3,20,30:END']); eq([0, 1, 2, 3].map(i => vr(m, 0x3780 + 12 + i)), [29, 20, 7, 0]); });
+test('SPRITE OFF', () => { const m = gfx(['10 MODE 1:SPRITE 0,1,1,0:SPRITE 1,2,2,0:SPRITE 0 OFF:END']); eq([vr(m, 0x3780), vr(m, 0x3784)], [0xC0, 1]); });
+test('SPRITE all OFF', () => { const m = gfx(['10 MODE 1:SPRITE 0,1,1,0:SPRITE 31,2,2,0:SPRITE OFF:END']); eq([vr(m, 0x3780), vr(m, 0x3780 + 124)], [0xC0, 0xC0]); });
+test('SPRITE SIZE', () => { const m = gfx(['10 MODE 1:SPRITE SIZE 2:END']); eq(m.iris.regs[0] & 0x10, 0x10); });
+test('HIT', () => { const m = gfx(['10 MODE 1:SPRITE 0,10,10,0:SPRITE 1,20,20,0:a=HIT(0,1):SPRITE 1,30,10:b=HIT(0,1):SPRITE SIZE 2:c=HIT(0,1):SPRITE 1 OFF:d=HIT(0,1)', '20 MODE 0:PRINT a;b;c;d']); eq(after(m, 'RUN')[0], '-10-10'); });
+test('SCROLL', () => { const m = gfx(['10 MODE 1:SCROLL 5,7:END']); eq([m.iris.regs[6], m.iris.regs[7]], [5, 7]); });
+test('PLOT mode 3', () => { const m = gfx(['10 MODE 3:GCOLOUR 5:PLOT 10,20:PLOT 13,20:a=POINT(10,20):b=POINT(11,20):c=POINT(200,0):d=POINT(13,20)', '20 MODE 0:PRINT a;b;c;d']); eq(after(m, 'RUN')[0], '51-15'); });
+test('PLOT mode 3 bytes', () => { const m = gfx(['10 MODE 3:GCOLOUR 5:PLOT 10,20:PLOT 13,20:END']); eq([vr(m, 20 * 64 + 5), vr(m, 20 * 64 + 6)], [0x51, 0x15]); });
+test('PLOT mode 2', () => { const m = gfx(['10 MODE 2:GCOLOUR 2:PLOT 5,100:END']); eq(vr(m, 100 * 64 + 1), 0x65); });
+test('POINT mode 2', () => { const m = gfx(['10 MODE 2:GCOLOUR 2:PLOT 5,0:a=POINT(5,0):b=POINT(4,0)', '20 MODE 0:PRINT a;b']); eq(after(m, 'RUN')[0], '21'); });
+test('PLOT text mode', () => { const m = gfx(['10 PLOT 5,5:PRINT POINT(5,5)']); eq(after(m, 'RUN')[0], '-1'); });
+test('DRAW', () => { const m = gfx(['10 MODE 3:MOVE 0,0:DRAW 9,0:a=POINT(9,0):b=POINT(10,0):MOVE 0,10:DRAW 5,15:c=POINT(3,13):DRAW 0,20:d=POINT(2,18)', '20 MODE 0:PRINT a;b;c;d']); eq(after(m, 'RUN')[0], '1511515'); });
+test('DRAW clipped', () => { const m = gfx(['10 MODE 2:MOVE -50,-50:DRAW 300,300:END']); eq([vr(m, 10 * 64 + 2), vr(m, 191 * 64 + 47), [...m.iris.vram.slice(0x3000, 0x3780)].every(b => b === 0)], [0x5D, 0x57, true]); });
+test('CIRCLE mode 2', () => { const m = gfx(['10 MODE 2:CIRCLE 100,100,20:a=POINT(120,100):b=POINT(100,80):c=POINT(80,100):d=POINT(100,100)', '20 MODE 0:PRINT a;b;c;d']); eq(after(m, 'RUN')[0], '3331'); });
+test('CIRCLE mode 3', () => { const m = gfx(['10 MODE 3:CIRCLE 64,96,20:a=POINT(74,96):b=POINT(64,76):c=POINT(84,96)', '20 MODE 0:PRINT a;b;c']); eq(after(m, 'RUN')[0], '15151'); });
+test('MODE 3 then 0', () => { const m = gfx(['10 MODE 3:MODE 0:PRINT "back"']); eq(after(m, 'RUN')[0], 'back'); });
+test('MODE 3 scroll', () => { const m = gfx(['10 MODE 3:FOR i=1 TO 30:PRINT i:NEXT:END'], 900); eq([m.ram[0x402C], m.ram[0x402B]], [23, 0]); });
+test('MODE bad', () => eq(direct('MODE 4'), ['Bad value']));
 
 const filter = process.argv[2];
 let pass = 0, fail = 0;

@@ -163,8 +163,43 @@ A parameter costs about 2 ms: the argument is worked out, turned into a float, k
 
 **The ROM after phase 3: 14,042 of 16,384 bytes used, 2,342 free.**
 
+## Chapter 7: phase 4, screen modes, tiles, sprites and drawing
+
+Version 0.5 brings `MODE 0`–`3`, `DEFTILE`, `TILE`, `TILE(x,y)`, `SCROLL`, `SPRITE` (with `OFF` and `SIZE`), `HIT`, `GCOLOUR`, `PLOT`, `MOVE`, `DRAW`, `CIRCLE` and `POINT`. This is the phase where the ROM budget started to pinch: there were 2,342 bytes free at the start and 911 at the end.
+
+### One text screen for four modes
+The text code (clear, print a character, delete, new line, scroll, cursor) used to know only the 40-column text mode. Rather than four copies, it now reads a **table of four rows**: where the text starts in video RAM, how many bytes from one text line to the next (80, 64, 512 or 512), how many characters to a line (40, 32, 32, 21) and how many bytes a character takes across (2, 2, 2, 3). Working out a character's address is a few additions in a loop, cheap enough for 24 lines and 40 columns.
+
+- **Modes 0 and 1** write a word per character into the name table or tile map: the code, then the colours (mode 0) or no flags (mode 1).
+- **Modes 2 and 3** draw the character into the bitmap. One routine, `glyph`, does that for all three non-text modes: it shifts the 6 font pixels of each row out one by one, picks the foreground or background colour, and packs them 2 to a byte (4 bits a pixel) or 4 to a byte (2 bits a pixel). In mode 3 a character is 6 pixels = exactly 3 bytes, so 21 to a line. In mode 2, 6 pixels would be 1.5 bytes, so the character is padded to 8 pixels (2 bytes) and there are 32 to a line.
+- **`MODE 1` turns the font into tiles** by calling the same `glyph` 96 times, with rows 4 bytes apart instead of 64. That is why the tile number equals the character code, as the manual promised, and why the colours are those of the moment of `MODE`.
+- **Scrolling** copies the text area up through IRIS in 16-byte pieces, now for any size: 1.8 KB in mode 0, 1.5 KB in mode 1, 11.5 KB in the bitmap modes. The last line is cleared by printing spaces with the ordinary routine; slower than a fill, but no extra code.
+- **The cursor** swaps the colours in mode 0. In mode 1 there is no colour byte to swap, so it sets the "mirror vertically" flag of the tile: the character under the cursor stands on its head. That cost four bytes and looks exactly like something a 1984 programmer would have done. The bitmap modes have no cursor at all.
+
+### The video RAM in each mode
+Mode 0 keeps its layout (font at `&3000`, names at `&3800`). Modes 1 to 3 put the sprite table at **`&3780`**, just below the tile map at `&3800`. In mode 1 that leaves tiles 0–443 free (the "some 440 tiles" of IRIS.md), with the font in tiles 32–127. In the bitmap modes the bitmap takes `&0000`–`&2FFF`, and tiles 384–443 are left for sprites. `MODE` clears all 16 KB first, so nothing of the previous mode shows through, and switches the picture off while it works.
+
+### Sprites and tiles
+- **Sprites "off" are parked at Y = 192**, below the picture, not ended with `&D0`. Ending the list would switch off every sprite after it as well, and `SPRITE 5,…` must work whether or not sprites 0–4 are in use.
+- **`HIT`** compares rectangles from the sprite table, as IRIS.md said the ROM would: IRIS only reports *that* two sprites touched.
+- **`TILE`** takes flags 0–127 and puts them in bits 9–15 of the map word, so the four bits IRIS leaves free (12–15) are usable from BASIC. `TILE(x,y)` gives the whole word back.
+
+### Drawing
+- **`paddr`** works out a pixel's byte, mask and shift for both bitmap modes and says (with carry) when the pixel is off the picture. `PLOT`, `DRAW`, `CIRCLE` and `POINT` all go through it, so clipping is in one place: a line from (−50,−50) to (300,300) draws only what is visible and never writes past the bitmap into the sprite area (a test checks exactly that).
+- **`DRAW`** is Bresenham's algorithm with 16-bit signed numbers. **`CIRCLE`** is the midpoint algorithm, plotting four points at a time, twice per step. In mode 3, where a pixel is twice as wide as it is high, the sideways distances are halved: four instructions for a round circle.
+- DRAW and CIRCLE need 12 bytes of scratch memory. They borrow the float scratch registers `FT` and `FU`, which are free once the arguments have been worked out. For `CIRCLE` that means the radius must be worked out before the centre is stored, so a radius like `SQR(50)` cannot overwrite it.
+
+### How it was tested
+- **26 new tests, 154 in all.** The graphics tests run a program and then look straight into the video RAM and the IRIS registers: the map word of `TILE`, the 32 bytes of a `DEFTILE`, the four bytes of a sprite, single pixels in both bitmap modes, a clipped line, and circles in modes 2 and 3. Values are carried back to the text screen by ending the program with `MODE 0:PRINT`.
+- **Bugs found**: `POINT` loaded −1 into HL *before* testing whether the pixel was on the picture, so it always gave 0. `TILE(x,y)` lost its row in `close_bracket`, which uses A. And two of my own tests were wrong: the `Ready` after `END` is printed over the top of a bitmap, so a pixel tested in row 0 had been overwritten by the letter R.
+- **`tools/headless.js --keys`** now types any text straight into the keyboard buffer (the matrix typing could not do `:`), which made it easy to run whole programs and look at the result.
+- **Measured**: `PLOT` about 2 ms, a pixel inside `DRAW` 0.45 ms, `CIRCLE` with radius 50 about 110 ms, one line of scrolling 65 ms in mode 0 and 0.32 s in the bitmap modes. Slow by today's standards; fast enough for a 1984 BASIC that draws a picture once and then leaves it.
+- **Two demos**: in `MODE 1` a star field with `DEFTILE` stars and bricks, scrolling sideways with `SCROLL`, with two flying saucers made of four tiles each; in `MODE 3` fifteen circles in fifteen colours with lines fanning out. Both were checked as pictures, and the `MODE 1` one ran in the browser.
+
+**The ROM after phase 4: 15,473 of 16,384 bytes used, 911 free.**
+
 ---
 
 ## Still to come
 
-`MODE 1`–`3` with drawing, tiles and sprites, events, the cassette, and the screen editor. With 2.3 KB left, the ROM budget is going to be the story of the next phases, just as it was for Maggie's team.
+Events (`EVERY`, `AFTER`, `ON SPRITE`, `ON LINE`), the cassette (`SAVE`, `LOAD`, `CAT`), the screen editor, `AUTO` and `CONT`. With 911 bytes left, not all of it will fit. Something will have to go to the Aurora Toolkit cartridge, just as it did for Maggie's team in 1984.

@@ -2,7 +2,7 @@
 ;  ALBION AURORA - system ROM
 ;  (C) 1984 Albion Micro Ltd, Manchester
 ;
-;  Version 0.4 of the reconstruction: start-up, the Aurora effect, the text
+;  Version 0.5 of the reconstruction: start-up, the Aurora effect, the text
 ;  screen, the keyboard, the line editor and Aurora BASIC (basic.asm).
 ;  Build with: node tools/build.js
 ; ===========================================================================
@@ -27,10 +27,12 @@ R_SPRITES equ 4
 R_LINE  equ 8
 R_PAL   equ 16
 
-; ---- VRAM layout in text mode ----
-FONT_V  equ &3000
-NAMES_V equ &3800
-SPRITES_V equ &3F80
+; ---- VRAM layout ----
+FONT_V  equ &3000       ; text mode: the font
+NAMES_V equ &3800       ; text mode: the names; tile mode: the tile map
+SPRITES_V equ &3F80     ; text mode: (an unused) sprite table
+SPRTAB_V equ &3780      ; modes 1-3: the sprite table
+SPR_OFF equ &C0         ; a Y position below the picture
 
 ; ---- screen ----
 COLS    equ 40
@@ -111,10 +113,23 @@ NTYPE   equ &40F3       ; type of the variable name just read
 STRLEN  equ &40F4       ; the string value: its length
 STRPTR  equ &40F5       ; 2 bytes: and where it is
 DEXP    equ &40F7       ; the power of ten of a number being written
+SMODE   equ &40F8       ; the screen mode, 0-3
+TCOLS   equ &40F9       ; characters to a line in this mode
+GCOL    equ &40FA       ; the drawing colour
+GX      equ &40FB       ; 2 bytes: the graphics position
+GY      equ &40FD       ; 2 bytes
+; DRAW and CIRCLE borrow the float scratch FT and FU:
+LX1     equ &40E8       ; 2 bytes: the end of the line (CIRCLE: the centre x)
+LY1     equ &40EA       ; 2 bytes                      (CIRCLE: the centre y)
+LDX     equ &40EC       ; 2 bytes                      (CIRCLE: x)
+LDY     equ &40EE       ; 2 bytes                      (CIRCLE: y)
+LERR    equ &40F0       ; 2 bytes: the error term
 LINEBUF equ &4100       ; the line being typed / the direct command (240 bytes)
 FORLIM5 equ &41F0       ; 5 bytes: the limit of the FOR being set up
 FORSTEP5 equ &41F5      ; 5 bytes: its step
 FORTYPE equ &41FA       ; the type of its variable
+LSX     equ &41FB       ; DRAW: the steps, +1 or -1
+LSY     equ &41FC
 BANDTAB equ &4200       ; 64 bands of 3 bytes (line, register, colour) + &FF
 MAXBANDS equ 64
 INBUF   equ &42C8       ; INPUT buffer, 56 bytes
@@ -306,40 +321,13 @@ iris_init:
         call set_reg
         jr .regs
 .pal:   call palette_default
-        ; clear all 16 KB of VRAM
-        ld hl,0
-        call vaddr_w
-        ld de,&4000
-        xor a
-.clr:   out (VDATA),a
-        dec de
-        ld a,d
-        or e
-        ld a,0
-        jr nz,.clr
-        ; font: characters 32-127
-        ld hl,FONT_V+32*8
-        call vaddr_w
-        ld hl,font
-        ld de,96*8
-.font:  ld a,(hl)
-        out (VDATA),a
-        inc hl
-        dec de
-        ld a,d
-        or e
-        jr nz,.font
-        ; end the sprite list
-        ld hl,SPRITES_V
-        call vaddr_w
-        ld a,&D0
-        out (VDATA),a
         ld a,ATTR_DEFAULT
         ld (ATTR),a
-        call cls
-        ld a,R_MODE             ; text mode, picture on, frame interrupt on
-        ld c,&24
-        jp set_reg
+        ld a,R_MODE             ; picture still off, frame interrupt on
+        ld c,&20
+        call set_reg
+        xor a                   ; text mode: font, empty screen, picture on
+        jp set_mode
 
 iris_regs:
         db R_BORDER,BORDER_DEFAULT
@@ -376,12 +364,155 @@ palette:
 ;  Text screen
 ; ===========================================================================
 
-; Clear the screen with the current colours and home the cursor.
-cls:    ld hl,NAMES_V
+; ---------------------------------------------------------------------------
+;  Screen modes. Every mode has a text screen of 24 lines:
+;    0  text: names at NAMES_V, a word per character (code, colours)
+;    1  tiles: the font becomes tiles 32-127, the map at NAMES_V
+;    2  bitmap 256 x 192, 4 colours: characters of 8 x 8 pixels drawn in
+;    3  bitmap 128 x 192, 16 colours: characters of 6 x 8
+; ---------------------------------------------------------------------------
+; base, bytes from one text line to the next, characters to a line,
+; bytes per character
+modetab:
+        dw NAMES_V, 80
+        db 40, 2
+        dw NAMES_V, 64
+        db 32, 2
+        dw 0, 512
+        db 32, 2
+        dw 0, 512
+        db 21, 3
+
+; HL = the entry of the current mode in modetab.
+mtab:   ld a,(SMODE)
+        ld l,a
+        add a,a
+        add a,l
+        add a,a
+        ld l,a
+        ld h,0
+        ld de,modetab
+        add hl,de
+        ret
+
+; HL = HL + A.
+add_hla:
+        add a,l
+        ld l,a
+        ret nc
+        inc h
+        ret
+
+; MODE A: clear the video RAM and set up the mode. All sprites go off.
+set_mode:
+        ld (SMODE),a
+        ld a,(MODEREG)          ; picture off; the interrupts stay as they are
+        and &60
+        ld c,a
+        ld a,R_MODE
+        call set_reg
+        ld hl,0                 ; all 16 KB of video RAM to 0
         call vaddr_w
+        ld de,&4000
+.clr:   xor a
+        out (VDATA),a
+        dec de
+        ld a,d
+        or e
+        jr nz,.clr
+        call sprtab
+        ld a,h
+        add hl,hl
+        ld c,h                  ; the table address in steps of 128 bytes
+        ld a,R_SPRITES
+        call set_reg
+        call sprites_off
+        call mtab
+        ld de,4
+        add hl,de
+        ld a,(hl)
+        ld (TCOLS),a
+        ld a,15
+        ld (GCOL),a
+        ld hl,0
+        ld (GX),hl
+        ld (GY),hl
+        ld a,(SMODE)
+        or a
+        jr nz,.notext
+        ld hl,FONT_V+32*8       ; text: the font into video RAM
+        call vaddr_w
+        ld hl,font
+        ld de,96*8
+.font:  ld a,(hl)
+        out (VDATA),a
+        inc hl
+        dec de
+        ld a,d
+        or e
+        jr nz,.font
+        jr .on
+.notext:
+        dec a
+        jr nz,.on
+        ld a,32                 ; tiles: characters 32-127 become tiles
+.tile:  push af
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld de,4
+        call glyph
+        pop af
+        inc a
+        cp 128
+        jr c,.tile
+.on:    ld a,(MODEREG)
+        and &60
+        or 4
+        ld c,a
+        ld a,(SMODE)
+        or c
+        ld c,a
+        ld a,R_MODE
+        call set_reg
+        jp cls
+
+; HL = the sprite table of this mode.
+sprtab: ld hl,SPRITES_V
+        ld a,(SMODE)
+        or a
+        ret z
+        ld hl,SPRTAB_V
+        ret
+
+; Put every sprite below the picture.
+sprites_off:
+        call sprtab
+        call vaddr_w
+        ld b,128
+        ld a,SPR_OFF
+.loop:  out (VDATA),a
+        djnz .loop
+        ret
+
+; Clear the screen with the current colours and home the cursor.
+cls:    ld a,(SMODE)
+        cp 2
+        jr nc,.bitmap
+        ld hl,NAMES_V
+        call vaddr_w
+        ld de,COLS*ROWS
         ld a,(ATTR)
         ld c,a
-        ld de,COLS*ROWS
+        ld a,(SMODE)
+        or a
+        jr z,.loop
+        ld de,32*32             ; tiles: the whole map, the space tile
+        ld c,0
 .loop:  ld a,' '
         out (VDATA),a
         ld a,c
@@ -390,33 +521,79 @@ cls:    ld hl,NAMES_V
         ld a,d
         or e
         jr nz,.loop
-        xor a
+        jr .home
+.bitmap:
+        ld hl,0
+        call vaddr_w
+        call bg_byte
+        ld c,a
+        ld de,&3000
+.fill:  ld a,c
+        out (VDATA),a
+        dec de
+        ld a,d
+        or e
+        jr nz,.fill
+.home:  xor a
         ld (CURX),a
         ld (CURY),a
         ld (CURON),a
         ret
 
-; HL = VRAM address of the character at the cursor.
+; A = a byte of bitmap pixels all in the text background colour.
+bg_byte:
+        ld a,(ATTR)
+        rrca
+        rrca
+        rrca
+        rrca
+        and 15
+        ld c,a
+        ld a,(SMODE)
+        cp 3
+        ld a,c
+        jr z,.four
+        and 3
+        ld c,a
+        add a,a
+        add a,a
+        or c
+        ld c,a
+.four:  rlca
+        rlca
+        rlca
+        rlca
+        or c
+        ret
+
+; HL = the video RAM address of the character at the cursor.
 cell_addr:
-        ld a,(CURY)
-        ld l,a
-        ld h,0
-        add hl,hl
-        add hl,hl
-        add hl,hl               ; 8y
-        ld d,h
-        ld e,l
-        add hl,hl
-        add hl,hl               ; 32y
-        add hl,de               ; 40y
-        ld a,(CURX)
+        call mtab
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld c,(hl)
+        inc hl
+        ld b,(hl)               ; BC = bytes from line to line
+        inc hl
+        inc hl
+        ld a,(hl)               ; bytes per character
+        ex de,hl
         ld e,a
         ld d,0
+        ld a,(CURY)
+.y:     or a
+        jr z,.x
+        add hl,bc
+        dec a
+        jr .y
+.x:     ld a,(CURX)
+.xl:    or a
+        ret z
         add hl,de
-        add hl,hl               ; two bytes per character
-        ld de,NAMES_V
-        add hl,de
-        ret
+        dec a
+        jr .xl
 
 ; Print the zero-terminated string at HL.
 print_str:
@@ -436,7 +613,7 @@ print_char:
         call cursor_off
         pop af
         cp K_RET
-        jr z,newline
+        jp z,newline
         cp K_DEL
         jr z,.del
         cp &90
@@ -451,30 +628,116 @@ print_char:
         ld (ATTR),a
         ret
 .normal:
-        push af
-        call cell_addr
-        call vaddr_w
-        pop af
-        out (VDATA),a
-        ld a,(ATTR)
-        out (VDATA),a
+        call put_char
         ld a,(CURX)
         inc a
         ld (CURX),a
-        cp COLS
+        ld hl,TCOLS
+        cp (hl)
         ret c
-        jr newline
+        jp newline
 .del:   ld a,(CURX)
         or a
         ret z
         dec a
         ld (CURX),a
-        call cell_addr
-        call vaddr_w
         ld a,' '
+; Put character A at the cursor; the cursor stays.
+put_char:
+        push af
+        call cell_addr
+        ld a,(SMODE)
+        cp 2
+        jr nc,.bitmap
+        call vaddr_w
+        pop af
         out (VDATA),a
+        ld a,(SMODE)
+        or a
         ld a,(ATTR)
+        jr z,.attr
+        xor a                   ; tiles: no flags
+.attr:  out (VDATA),a
+        ret
+.bitmap:
+        pop af
+        ld de,64
+; Draw character A at video RAM HL, its rows DE bytes apart, in the text
+; colours: 8 pixels a row in modes 1 and 2, 6 in mode 3.
+glyph:  push iy
+        push de
+        sub 32
+        cp 96
+        jr c,.inset
+        xor a                   ; not in the font: a space
+.inset: push hl
+        ld l,a
+        ld h,0
+        add hl,hl
+        add hl,hl
+        add hl,hl
+        ld de,font
+        add hl,de
+        push hl
+        pop iy
+        pop hl
+        ld b,8
+.row:   push bc
+        push hl
+        call vaddr_w
+        ld e,(iy+0)
+        inc iy
+        ld a,(SMODE)
+        cp 3
+        ld b,8
+        jr nz,.pix
+        ld b,6
+.pix:   sla e
+        ld a,(ATTR)
+        jr c,.fg
+        rrca
+        rrca
+        rrca
+        rrca
+.fg:    and 15
+        ld c,a
+        ld a,(SMODE)
+        cp 2
+        jr z,.two
+        ld a,d                  ; 4 bits a pixel: 2 to a byte
+        add a,a
+        add a,a
+        add a,a
+        add a,a
+        or c
+        ld d,a
+        ld a,b
+        dec a
+        and 1
+        jr .out
+.two:   ld a,c                  ; 2 bits a pixel: 4 to a byte
+        and 3
+        ld c,a
+        ld a,d
+        add a,a
+        add a,a
+        or c
+        ld d,a
+        ld a,b
+        dec a
+        and 3
+.out:   jr nz,.next             ; a byte is full after every 2nd or 4th pixel
+        ld a,d
         out (VDATA),a
+.next:  djnz .pix
+        pop hl
+        pop bc
+        pop de
+        push de
+        add hl,de
+        djnz .row
+        pop de
+        pop iy
         ret
 
 newline:
@@ -487,10 +750,31 @@ newline:
         ld (CURY),a
         ret
 
-; Scroll the text screen up one line; the cursor stays on the last line.
-scroll: ld b,(ROWS-1)*COLS*2/16   ; 16 bytes at a time
-        ld hl,NAMES_V+COLS*2    ; source
-.chunk: push bc
+; Scroll the text screen up one line; the cursor goes to the last line.
+scroll: call mtab
+        ld e,(hl)
+        inc hl
+        ld d,(hl)               ; DE = the top line
+        inc hl
+        ld c,(hl)
+        inc hl
+        ld b,(hl)               ; BC = bytes from line to line
+        ld hl,0
+        ld a,ROWS-1
+.size:  add hl,bc
+        dec a
+        jr nz,.size
+        ld a,4                  ; in pieces of 16 bytes
+.div:   srl h
+        rr l
+        dec a
+        jr nz,.div
+        push hl
+        ex de,hl                ; HL = the destination
+        add hl,bc               ; the source
+        pop de                  ; DE = the pieces
+.chunk: push de
+        push bc
         push hl
         call vaddr_r
         ld hl,SCRBUF
@@ -498,9 +782,11 @@ scroll: ld b,(ROWS-1)*COLS*2/16   ; 16 bytes at a time
         ld c,VDATA
         inir
         pop hl
+        pop bc
+        push bc
         push hl
-        ld de,-COLS*2
-        add hl,de
+        or a
+        sbc hl,bc
         call vaddr_w
         ld hl,SCRBUF
         ld b,16
@@ -510,39 +796,55 @@ scroll: ld b,(ROWS-1)*COLS*2/16   ; 16 bytes at a time
         ld de,16
         add hl,de
         pop bc
-        djnz .chunk
-        ; clear the last line
-        ld hl,NAMES_V+(ROWS-1)*COLS*2
-        call vaddr_w
-        ld a,(ATTR)
-        ld c,a
-        ld b,COLS
-.clr:   ld a,' '
-        out (VDATA),a
-        ld a,c
-        out (VDATA),a
-        djnz .clr
-        ld a,ROWS-1
+        pop de
+        dec de
+        ld a,d
+        or e
+        jr nz,.chunk
+        ld a,ROWS-1             ; clear the last line
         ld (CURY),a
+        xor a
+.clr:   ld (CURX),a
+        ld a,' '
+        call put_char
+        ld a,(CURX)
+        inc a
+        ld hl,TCOLS
+        cp (hl)
+        jr c,.clr
+        xor a
+        ld (CURX),a
         ret
 
-; The cursor: the colours of the character under it are swapped.
+; The cursor: in text mode the colours of the character under it are
+; swapped; in tile mode the character stands on its head. The bitmap modes
+; have no cursor.
 cursor_toggle:
+        ld a,(SMODE)
+        cp 2
+        jr nc,.flip
         call cell_addr
         inc hl                  ; the colour byte
         push hl
         call vaddr_r
         in a,(VDATA)
+        ld c,a
+        ld a,(SMODE)
+        or a
+        ld a,c
+        jr nz,.tile
         rrca
         rrca
         rrca
         rrca
-        pop hl
+        jr .put
+.tile:  xor 4                   ; mirror vertically
+.put:   pop hl
         push af
         call vaddr_w
         pop af
         out (VDATA),a
-        ld a,(CURON)
+.flip:  ld a,(CURON)
         xor 1
         ld (CURON),a
         ret
