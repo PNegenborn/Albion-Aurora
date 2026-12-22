@@ -239,6 +239,12 @@ Their rule came from Stanley: *"One trick at a time, but do it properly."* Every
 
 **Hop It!** was the best seller: some 6,000 copies, or one Aurora in six. The orange buses are Denise's old employer, and she always said that they kept to the timetable. Everybody remembers the tune, because it does not go away and does not stay the same either: every frog that gets home makes Winifred's band play it in another way. Neil Barraclough took the tape apart in one evening and wrote her a letter that began: *"Dear Miss Hargreaves, I have been doing it the hard way."*
 
+**Chip Shop Panic** is Denise's own Friday nights: she had worked in Tattersall's on the Wellington Road since she was sixteen, and swore that everything in it had happened, the gull included. IRIS shows four sprites on a line, so a hatch has room for the cook and a queue of three, and not for one more; *"which is also how it was at Tattersall's"*. When a day is done, sixteen customers dance, and those are all thirty-two sprites there are.
+
+The band was sent home for this one. Winifred had played the piano in a pub in Hyde on Friday nights during the war, and had not told anybody. The boogie came back in one afternoon: *"It is only twelve bars, love. The trick is to be late on purpose."*
+
+You could tell their games across a shop. Every title page is the same stage: red curtains, light bulbs that run round the sign, the name on playing cards, and Stanley's hat on the boards with the wand against it. Whoever is in the game comes out of the hat. Martin drew it once, and never let anybody change it.
+
 When Albion went under, Manchester Magic stopped too. Denise went back to the buses, as head of planning. The shop closed in 1994; the users' club has the sign.
 
 ### The SC-1 Service Cartridge and the Albion test card

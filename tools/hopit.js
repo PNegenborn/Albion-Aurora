@@ -115,54 +115,32 @@ const lanes = LEVELS.map((lv, n) => lv.map(([p, s], i) => {
 
 // ---- logo and little tiles ----
 const L = Object.assign({ H: ['##...##', '##...##', '##...##', '#######', '##...##', '##...##', '##...##'], O: ['.#####.', '##...##', '##...##', '##...##', '##...##', '##...##', '.#####.'], I: ['.#####.', '...#...', '...#...', '...#...', '...#...', '...#...', '.#####.'].map((r) => r.replace('...#...', '..###..')) }, K.BIG);
-const NAME = 'HOP IT!', logoTiles = [], logoMap = [], lSeen = new Map();
-{
-  const on = (x, y) => { if (x < 0 || y < 0 || y > 20) return false; const c = Math.floor(x / 24), k = L[NAME[c]]; return !!k && k[Math.floor(y / 3)][Math.floor((x - c * 24) / 3)] === '#'; };
-  const at = (x, y) => (on(x, y) ? (!on(x, y - 1) || !on(x - 1, y) ? 1 : y < 11 ? 2 : 3) : on(x - 2, y - 2) || on(x - 1, y - 1) ? 4 : 0);
-  for (let y = 0; y < 24; y += 8) for (let x = 0; x < NAME.length * 24; x += 8) { const t = tileOf((i, j) => at(x + i, y + j)), k = t.join(); if (!lSeen.has(k)) { lSeen.set(k, logoTiles.length); logoTiles.push(t); } logoMap.push(lSeen.get(k)); }
-}
+const NAME = 'HOP IT!';
+const { stage } = require('./magic.js');
+const STAGE = stage({ W: 1, K: 13, R: 5, M: 15, O: 6, y: 2, n: 7, b: 8 }, [{ text: 'HOP IT!', row: 3, col: 5, tw: 3, th: 4, sx: 3, sy: 4, wave: true }]);
+// the frog's act: out of the hat, down on the boards, and off behind the curtain. 64 x [y][x][picture]
+const ACT = Array.from({ length: 64 }, (_, i) => {
+  const hop = (a, b, x0, x1, y0, y1, h) => { const t = (i - a) / (b - a); return [Math.round(y0 + (y1 - y0) * t - 4 * h * t * (1 - t)), Math.round(x0 + (x1 - x0) * t), 3]; };
+  if (i < 6) return [0, 0, 0]; if (i < 26) return hop(6, 26, 120, 170, 146, 152, 30); if (i < 32) return [152, 170, 2]; if (i < 40) return hop(32, 40, 170, 200, 152, 152, 10); if (i < 45) return [152, 200, 2]; if (i < 54) return hop(45, 54, 200, 238, 152, 152, 10); return [0, 0, 0];
+});
 const bar = (w, c) => tileOf((x, y) => (y > 0 && y < 7 ? (x < w ? c : 10) : 0));
 const LIFE = ['g......g', '.g.gg.g.', '..gggg..', '..gyyg..', '..gyyg..', '.gggggg.', 'gg.GG.gg', 'g......g'];
 const misc = [tileOf(() => 0), tileOf((x, y) => INK.indexOf(LIFE[y][x])), ...[0, 2, 4, 6, 8].map((w) => bar(w, 3)), ...[0, 2, 4, 6, 8].map((w) => bar(w, 5))];
-const T_BAR = 2, T_WHITE = misc.length, T_COLOUR = T_WHITE + 58, T_META = T_COLOUR + 58, T_LOGO = T_META + META.length * 4, T_SPR = T_LOGO + logoTiles.length, TOTAL = T_SPR + PICS.length * 4;
-if (TOTAL > 448 || T_LOGO + logoTiles.length > 256 + 60) throw new Error('too many tiles: ' + TOTAL);
+const T_BAR = 2, T_WHITE = misc.length, T_COLOUR = T_WHITE + 58, T_META = T_COLOUR + 58, T_STAGE = T_META + META.length * 4, T_SPR = T_STAGE + STAGE.tiles.length, TOTAL = T_SPR + PICS.length * 4;
+if (TOTAL > 448 || T_STAGE > 256) throw new Error('too many tiles: ' + TOTAL);
 
 // ---------------------------------------------------------------------------
 //  The music: a tune of our own, in 4-bar patterns of 32 steps. Every step has
 //  a lead note, a chord (played as a fast arpeggio), a bass note and a drum.
 // ---------------------------------------------------------------------------
-const NN = (s) => noteNo(s) - 2, bars = (...b) => b.join(' ').split(' ').map((t) => (t === '-' ? 'hold' : t === '.' ? 'rest' : NN(t)));
+const { bars, makeBand } = require('./band.js');
 const THEME = {
   A: [bars('E5 . G5 . C6 B5 A5 G5', 'A5 . F5 . A5 C6 A5 .', 'G5 . E5 . G5 C6 G5 E5', 'D5 E5 F5 D5 G5 - . .'), 'C F C G'],
   A2: [bars('E5 . G5 . C6 B5 A5 G5', 'A5 . C6 . D6 C6 A5 .', 'G5 . B5 . D6 C6 B5 D6', 'C6 - G5 . C6 - . .'), 'C F G C'],
   B: [bars('E6 . C6 A5 C6 . E6 .', 'D6 . B5 G5 B5 . D6 .', 'C6 . A5 F5 A5 . C6 .', 'B5 C6 D6 B5 G5 . . .'), 'Am G F G'],
   B2: [bars('E6 . C6 A5 C6 . E6 .', 'F#6 . D6 A5 D6 . F#6 .', 'G6 - D6 . B5 C6 D6 E6', 'F6 D6 B5 F6 D6 B5 G5 .'), 'Am D G G'],
 };
-const ROOT = { C: 0, D: 2, E: 4, F: 5, G: 7, Ab: 8, A: 9, Bb: 10 };
-const chordOf = (s) => { const m = /^([A-G]b?)(m?)$/.exec(s); return { root: ROOT[m[1]], minor: !!m[2] }; };
-const chordTable = [], chordNo = new Map();
-const chordId = (root, minor) => { root = ((root % 12) + 12) % 12; const k = root + (minor ? 'm' : ''); if (!chordNo.has(k)) { chordNo.set(k, chordTable.length); chordTable.push([0, minor ? 3 : 4, 7].map((i) => { let n = 36 + root + i; while (n > 48) n -= 12; return n; }).sort((a, b) => a - b)); } return chordNo.get(k); };
-const patterns = [], patNo = new Map();
-// style: up = semitones, minor, echo = rests become the last note an octave lower, run = holds and rests become chord notes, beat = the drums
-function pattern(name, st) {
-  const key = name + JSON.stringify(st); if (patNo.has(key)) return patNo.get(key);
-  let [lead, ch] = typeof THEME[name] === 'function' ? THEME[name]() : THEME[name]; ch = ch.split(' ').map(chordOf);
-  const out = { lead: [], chord: [], bass: [], drum: [] }; let last = null;
-  lead.forEach((n, i) => {
-    let c = ch[i >> 3]; const beat = i & 7; let root = c.root, minor = c.minor;
-    if (st.minor) { if (root === 0 || root === 5) minor = true; else if (root === 9) { root = 8; minor = false; } }
-    if (typeof n === 'number' && st.minor && root !== 2) { const q = n % 12; if (q === 4 || q === 9) n -= 1; else if (q === 11 && root === 8) n -= 1; }
-    if (n === 'rest' && st.echo && last !== null) n = last - 12; else if (n === 'rest' && st.run) { const t = [0, minor ? 3 : 4, 7, 12][i & 3] + root + 60 - 12; n = t; } else if (typeof n === 'number') last = n;
-    const up = (v) => (v === 'hold' ? 0 : v === 'rest' ? 1 : Math.min(71, v + st.up) + 2);
-    out.lead.push(up(n));
-    out.chord.push(st.beat === 'soft' ? (beat % 4 === 0 ? chordId(root + st.up, minor) + 2 : 0) : beat & 1 ? 0 : beat % 4 === 2 || st.beat === 'fast' ? chordId(root + st.up, minor) + 2 : 0);
-    let r = 12 + ((root + st.up) % 12); if (r > 21) r -= 12; const walk = [r, null, r + 12, null, r + 7, null, r + 12, null], pump = [r, r + 12, r, r + 12, r + 7, r + 19, r + 7, r + 12];
-    const b = st.beat === 'fast' || st.run ? pump[beat] : i >= 28 ? [r, null, r + 4 - (minor ? 1 : 0), null, r + 7, null, r + 11, null][beat] : walk[beat]; out.bass.push(b === null ? 0 : b + 2);
-    const D = { march: [1, 0, 3, 0, 2, 0, 3, 3], soft: [1, 0, 0, 3, 2, 0, 3, 0], fast: [1, 3, 2, 3, 1, 3, 2, 3] }[st.beat]; out.drum.push(i >= 28 && st.beat !== 'soft' ? [2, 0, 2, 2][i & 3] : D[beat]);
-  });
-  if (out.lead.length !== 32) throw new Error('pattern ' + name + ' ' + out.lead.length);
-  patNo.set(key, patterns.length); patterns.push([...out.lead, ...out.chord, ...out.bass, ...out.drum]); return patNo.get(key);
-}
+const { pattern, patterns, chordTable } = makeBand(THEME);
 Object.assign(THEME, {
   HOME: [bars('G5 C6 E6 G6 - - E6 .', 'F6 E6 D6 C6 D6 - . .', 'C6 E6 G6 E6 F6 D6 B5 D6', 'C6 - G5 E5 C5 - . .'), 'C F G C'],
   WON: [bars('C6 . C6 C6 E6 . G6 .', 'F6 . D6 . A5 . D6 .', 'B5 D6 G6 F6 E6 D6 C6 B5', 'C6 G5 E5 G5 C6 - - -'), 'C F G C'],
@@ -189,13 +167,13 @@ const SFX = {
 // ---- the include file ----
 const equ = (n, v) => `${n.padEnd(8)} equ ${v}\n`;
 let inc = '; Made by tools/hopit.js. Change the drawings, the lanes and the music there.\n';
-inc += equ('T_BAR', T_BAR) + equ('T_WHITE', T_WHITE) + equ('T_COLOUR', T_COLOUR) + equ('T_META', T_META) + equ('T_LOGO', T_LOGO) + equ('T_SPR', T_SPR) + equ('N_MISC', misc.length) + equ('N_META', META.length * 4) + equ('N_LOGO', logoTiles.length) + equ('N_SPR', PICS.length * 4) + equ('N_LEVEL', LEVELS.length);
+inc += equ('T_BAR', T_BAR) + equ('T_WHITE', T_WHITE) + equ('T_COLOUR', T_COLOUR) + equ('T_META', T_META) + equ('T_STAGE', T_STAGE) + equ('T_SPR', T_SPR) + equ('N_MISC', misc.length) + equ('N_META', META.length * 4) + equ('N_SPR', PICS.length * 4) + equ('N_LEVEL', LEVELS.length);
 for (const [n, v] of Object.entries(AT)) inc += equ('P_' + n, v);
 for (const [n, v] of Object.entries(M)) inc += equ('M_' + n, v);
 songNames.forEach((n, i) => { inc += equ('S_' + n, i); });
 const sect = (n, a, w) => `${n}:\n${dbs(a, w)}\n`;
-inc += sect('g_misc', misc.flat()) + sect('g_meta', META.flatMap(cut).flat()) + sect('g_logo', logoTiles.flat()) + sect('g_spr', PICS.flatMap(cut).flat()) + sect('g_turtle', TURTLES.flatMap(cut).flat());
-inc += sect('g_font', Array.from({ length: 58 }, (_, i) => glyph(String.fromCharCode(33 + i))).flat()) + sect('g_word', logoMap, 21);
+inc += sect('g_misc', misc.flat()) + sect('g_meta', META.flatMap(cut).flat()) + STAGE.inc + sect('g_act', ACT.flat(), 24) + sect('g_spr', PICS.flatMap(cut).flat()) + sect('g_turtle', TURTLES.flatMap(cut).flat());
+inc += sect('g_font', Array.from({ length: 58 }, (_, i) => glyph(String.fromCharCode(33 + i))).flat());
 inc += '; eight levels, eight lanes: speed (2 bytes), 16 places\n' + sect('g_lanes', lanes.flat(2), 18);
 for (const [n, fr] of Object.entries(SFX)) inc += sect('x_' + n.toLowerCase(), fr.flatMap(([p, v]) => [p & 255, p >> 8, v]).concat([0, 0, 255]), 18);
 inc += 'songs:\n' + songNames.map((n) => `        dw s_${n.toLowerCase()}`).join('\n') + '\n' + songNames.map((n) => sect('s_' + n.toLowerCase(), SONGS[n])).join('');

@@ -77,6 +77,8 @@ if (part('tape')) {
 if (part('play')) for (const revision of [2, 1]) {
   const G = start(1, revision), { m, v } = G, R = ' (rev ' + revision + ')'; frames(m, 120); if (revision === 2) picture(m, 'title');
   G.start(); if (revision === 2) picture(m, 'begin'); ok(v('level') === 1 && v('lives') === 4 && G.score() === 0, 'four frogs, no points' + R);
+  // the border: every line the same colour in every frame, however busy the game is
+  { const W = Iris.WIDTH, first = [], odd = new Set(); for (let f = 0; f < 400; f++) { m.keyboard[f % 24 < 4 ? 'press' : 'release'](f % 48 < 24 ? 'ArrowLeft' : 'ArrowRight'); frames(m, 1); if (v('state') === 0) for (let y = 0; y < Iris.HEIGHT; y++) { const c = m.iris.frame[y * W]; if (first[y] === undefined) first[y] = c; else if (first[y] !== c) odd.add(y); } } m.keyboard.releaseAll(); ok(odd.size === 0, 'the border does not flicker' + R, [...odd]); until(m, () => v('hop') === 0, 40, 'he sits'); G.put(10, 120); frames(m, 2); }
   // hops: 16 pixels in 8 frames, one for every press
   G.quiet(); G.press('ArrowLeft', 30); ok(v('frogx') === 104, 'one hop to the left, however long you press' + R, v('frogx'));
   G.press('ArrowRight', 2); G.press('ArrowRight', 1); frames(m, 1); G.press('ArrowRight', 2); frames(m, 20); ok(v('frogx') === 136, 'a press during a hop is kept' + R, v('frogx'));

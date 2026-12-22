@@ -138,6 +138,7 @@
   window.addEventListener('mousedown', seeCaps);
   window.addEventListener('keyup', seeCaps);
   window.addEventListener('keydown', (e) => {
+    if ($('shelf').open) return;   // the keys are for the list
     if (e.code === 'CapsLock') return;
     seeCaps(e);
     if (isTyping(e) || e.metaKey) return;
@@ -260,6 +261,51 @@
     } catch (err) { alert('That tape will not play: ' + err.message); }
     showTape();
   });
+
+  // ---- the shelf: the tapes in the folder tapes/ beside the emulator ----
+  const TAPES = '../tapes/';
+  const get = async (name) => {
+    const r = await fetch(TAPES + name);
+    if (!r.ok) throw new Error(`${name}: ${r.status}`);
+    return r;
+  };
+  async function openShelf() {
+    const list = $('shelf-list');
+    list.textContent = 'One moment...';
+    $('shelf').showModal();
+    try {
+      const tapes = await (await get('tapes.json')).json();
+      list.textContent = '';
+      for (const t of tapes) {
+        const b = document.createElement('button');
+        const add = (tag, text, cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; b.append(e); };
+        add('b', t.name); add('small', `${t.by}, ${t.year}`); add('small', t.text, 'text');
+        if (t.by === 'Manchester Magic') b.className = 'magic';
+        b.addEventListener('click', () => fromShelf(t));
+        list.append(b);
+      }
+    } catch (e) {
+      list.textContent = location.protocol === 'file:'
+        ? 'The shelf only works when this page comes from a web server. Use Insert... for a tape on your disk.'
+        : 'There are no tapes to be found on this web server (tapes/tapes.json).';
+    }
+  }
+  // Into the recorder and Play down: LOAD "" does the rest. A web server that
+  // does not know .atb gives the .wav.
+  async function fromShelf(t) {
+    try {
+      const bytes = async (ext) => new Uint8Array(await (await get(t.file + ext)).arrayBuffer());
+      try { tape.loadATB(await bytes('.atb')); } catch (e) { tape.loadWAV(await bytes('.wav')); }
+      tape.changed = true;
+      keepTape();
+      tape.play();
+      $('shelf').close();
+    } catch (e) { $('shelf-list').textContent = `"${t.name}" will not come off the shelf: ${e.message}`; }
+    showTape();
+  }
+  deckButton('t-shelf', openShelf);
+  $('shelf-close').addEventListener('click', () => $('shelf').close());
+
   function download(data, name, type) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([data], { type }));

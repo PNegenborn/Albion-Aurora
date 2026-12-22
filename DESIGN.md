@@ -445,6 +445,26 @@ A Frogger-type game, with cheerful, full music that varies, by a software house 
 
 **Checked:** `tools/test-hopit.js` loads the tape for real and tests 95 things, on both revisions of IRIS. It follows the tune note for note. Its robot thinks ahead: it knows the speed of every lane and works out a way across, and it brought five frogs home in all eight levels without losing one. So every level can be done. The game never missed a frame.
 
+## Chapter 20: Chip Shop Panic, and a house style
+
+The second game of Manchester Magic. One cook, four pans on the left, four queues on the right. There is no button for anything: walking up to a pan puts food in, takes a portion out, scrapes a burnt pan or chases a gull; walking up to the counter serves. Fire is for the free scraps, which make everybody patient again.
+
+**The limit is the design.** A person is two sprites, one above the other. IRIS shows four sprites on a line: the cook and three customers. So the screen is four hatches of 40 lines, and nobody ever flickers. All 32 sprites are on the screen at once on one page only, when sixteen customers dance at the end of the day; then there is no room left in the table for the end mark, and `put_sprites` must leave it out.
+
+**The pans are tiles.** What is in a pan is a picture of eight tiles, and only the pictures of now are in video RAM. Every four frames one pan gets its turn: 256 bytes, so it bubbles for next to nothing.
+
+**The first version was far too easy.** The robot in the test cooked through the whole week, and nobody was ever left with less than two thirds of his patience. The days now have more people, closer together, with less patience. The same robot still loses no star, but on Friday it gets down to an eighth and needs the scraps. A person is not a robot, so Monday stays quiet.
+
+**The stage.** The title pages of Hop It!, Space Attack! and Albyman looked alike, although Hop It! comes from another company. Manchester Magic now has a stage of its own (`tools/magic.js` and `tapes/magic/stage.asm`), used by both games. The curtains, the boards and the hat are tiles with the priority bit, so sprites go behind them: that is all it takes to come out of a hat. The bulbs run because two tiles change places. The stage and the shop take turns in the same place in video RAM.
+
+**The flicker in Hop It!** The border has the colour of the lane, and now and then a colour came one line too low: measured, in about one frame in twenty at every change. The interrupt came at the end of the line and had 96 T-states until the next one began, and it used all of them; a long instruction or a moment with the interrupts off made it late. Now it comes one line early, gets everything ready, and waits for the line itself by looking at the IRIS status. That costs twelve lines of time in a frame, and the borders stand still. `tools/test-hopit.js` watches every border line now.
+
+**A boogie, not a march.** The first music for this game came straight out of the band of Hop It!: the same key, nearly the same chords, the same drums, the same bass and the same sound. The user heard it at once. Now it is a twelve-bar blues with three chords, a boogie bass with a note on every step, and chords just after the beat. Three small things in the player do most of the work: the steps are long and short by turns (tempo + 2, tempo - 2), so it swings; the piano stops ringing sooner; and every note comes in a semitone low for two frames, like a pianist who hits two keys. Every day has its own version: Tuesday answers itself, Wednesday is slow, Thursday is in minor because of the gull, and Friday runs.
+
+**The shelf.** The button **Tapes…** reads `tapes/tapes.json` from the web server and puts the chosen tape in the recorder. A server that does not want to send an unknown `.atb` file gives the `.wav` instead: the same tape, only longer on its way.
+
+The music tool of Hop It! moved to `tools/band.js`, so both games use it. The tape of Hop It! was byte for byte the same afterwards.
+
 ## Still to come
 
 The screen editor. The ROM is full, so it goes to the Aurora Toolkit cartridge.

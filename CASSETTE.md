@@ -152,6 +152,7 @@ Under the computer stands a **cassette recorder**: a window with what it is doin
 - **Real speed / Fast loading.** With fast loading on, the emulator runs up to 25 frames at a time while the tape moves, without sound. A program of a few seconds is in at once.
 - **The sound.** The recorder's own little speaker: the tape is heard while it moves, in and out.
 - **The tape stays in** between visits (kept in the browser as `.ATB`), and survives the Power button.
+- **Tapes…** shows the tapes in the folder `tapes/` on the web server; the one you click goes in, with Play down.
 - **Insert…** takes an `.ATB` or a `.WAV`; **Save .ATB** and **.WAV** take the tape out as a file; **New tape** gives an empty one.
 
 Two kinds of tape file:

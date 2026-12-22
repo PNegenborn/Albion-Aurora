@@ -106,6 +106,17 @@ button.down, button:active { background: #24262a; }
 #t-rec.on { border-color: #c04545; color: #ff8a8a; }
 .deck .spacer { flex: 1; }
 
+/* the shelf: tapes that are on the web server */
+#shelf { width: min(92vw, 560px); max-height: 80vh; padding: 16px; color: var(--label); background: #1e1f22; border: 1px solid #44464c; border-radius: 12px; }
+#shelf::backdrop { background: rgba(0, 0, 0, .6); }
+#shelf h2 { margin: 0 0 10px; font-size: 13px; font-weight: 400; letter-spacing: .25em; color: #8d9096; }
+#shelf .tapes { display: grid; gap: 6px; margin-bottom: 12px; }
+#shelf .tapes button { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; text-align: left; border-left: 5px solid #42d77d; }
+#shelf .tapes button.magic { border-left-color: #d03a3a; }
+#shelf b { font-size: 14px; font-weight: 600; }
+#shelf small { color: #8d9096; font-size: 11px; }
+#shelf small.text { grid-column: 1 / -1; }
+
 /* a low, wide window: the buttons in one row each, so the screen can be bigger */
 @media (max-height: 820px) and (min-width: 1100px) {
   body { gap: 12px; padding: 10px; }
@@ -154,12 +165,19 @@ button.down, button:active { background: #24262a; }
   <button id="t-stop" title="Stop">&#9632; Stop</button>
   <button id="t-fast" title="Let the Aurora run fast while the tape moves"></button>
   <span class="spacer"></span>
+  <button id="t-shelf" title="Choose one of the tapes on the web server">Tapes&hellip;</button>
   <button id="t-insert" title="Put an .ATB or .WAV tape in">Insert&hellip;</button>
   <button id="t-save" title="Take the tape out as an .ATB file">Save .ATB</button>
   <button id="t-wav" title="Take the tape out as sound">.WAV</button>
   <button id="t-eject" title="A new, empty tape">New tape</button>
   <input type="file" id="t-file" accept=".atb,.wav" hidden>
 </div>
+
+<dialog id="shelf" aria-label="The tapes on the web server">
+  <h2>TAPES</h2>
+  <div class="tapes" id="shelf-list"></div>
+  <button id="shelf-close">Close</button>
+</dialog>
 
 <script src="js/z80.js"></script>
 <script src="js/iris.js"></script>

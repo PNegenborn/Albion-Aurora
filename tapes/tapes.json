@@ -1,0 +1,51 @@
+[
+ {
+  "file": "borealis",
+  "name": "Borealis",
+  "by": "Albion Micro",
+  "year": 1984,
+  "text": "Catch the falling stars. The game in the box"
+ },
+ {
+  "file": "spaceattack",
+  "name": "Space Attack!",
+  "by": "Albion Micro",
+  "year": 1984,
+  "text": "Fifty-five of them, and they are in a hurry"
+ },
+ {
+  "file": "albyman",
+  "name": "Albyman",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "Every dot in the maze, and four who mind"
+ },
+ {
+  "file": "hopit",
+  "name": "Hop It!",
+  "by": "Manchester Magic",
+  "year": 1985,
+  "text": "Five frogs, a busy road and a river"
+ },
+ {
+  "file": "chipshop",
+  "name": "Chip Shop Panic",
+  "by": "Manchester Magic",
+  "year": 1985,
+  "text": "Friday night, one fryer and a queue out of the door"
+ },
+ {
+  "file": "demo",
+  "name": "Aurora Demo",
+  "by": "Albion Micro",
+  "year": 1984,
+  "text": "What the machine can do, in BASIC"
+ },
+ {
+  "file": "kaleido",
+  "name": "Kaleidoscope",
+  "by": "Albion Micro",
+  "year": 1984,
+  "text": "Colours for a quiet evening, in BASIC"
+ }
+]

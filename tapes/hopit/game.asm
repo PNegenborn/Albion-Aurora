@@ -31,6 +31,7 @@ C_HEDGE equ 4
 C_WATER equ 8
 C_ROAD  equ 10
 C_PAVE  equ 11
+C_CURTAIN equ 15
 
         org &8000
 
@@ -91,40 +92,53 @@ quit:   di
 ; ===========================================================================
 ;  Interrupt: at the end of every lane, and once a frame
 ; ===========================================================================
-; The scroll register is chosen beforehand and its value is ready, so it is
-; out 54 T-states after the line ends; the border colour follows.
+; It comes one line early and then waits for the line itself. A program that
+; is busy with a long instruction, or has the interrupts off for a moment,
+; makes it late by up to 60 T-states, and the 96 between two lines are not
+; enough for that: now and then a colour would come one line too low.
 interrupt:
         push af
-        ld a,(nextscr)
-        out (VVAL),a
-        ld a,1
-        out (VREG),a
-        ld a,(nextcol)
-        out (VVAL),a
         push hl
         in a,(VCTRL)
         rlca
-        jr nc,.line
-        ld hl,(clock)
+        jr c,.frame
+        push bc
+        ld hl,(lineptr)
+        ld a,R_LINE             ; now wait for the line itself
+        out (VREG),a
+        ld a,(hl)
+        out (VVAL),a
+        inc hl
+        ld b,(hl)               ; the scroll
+        inc hl
+        ld c,(hl)               ; the border
+        inc hl
+        ld (lineptr),hl
+        ld a,R_SCROLL
+        out (VREG),a
+.wait:  in a,(VCTRL)
+        and &40
+        jr z,.wait
+        ld a,b
+        out (VVAL),a
+        ld a,1
+        out (VREG),a
+        ld a,c
+        out (VVAL),a
+        pop bc
+        jr .next
+.frame: ld hl,(clock)
         inc hl
         ld (clock),hl
         ld a,1
         ld (newframe),a
         ld hl,lines             ; from the top again
         ld (lineptr),hl
-.line:  ld hl,(lineptr)
-        ld a,R_LINE             ; the next line, and what must come after it
+.next:  ld a,R_LINE
         out (VREG),a
         ld a,(hl)
+        dec a                   ; one line early
         out (VVAL),a
-        inc hl
-        ld a,(hl)
-        ld (nextscr),a
-        inc hl
-        ld a,(hl)
-        ld (nextcol),a
-        inc hl
-        ld (lineptr),hl
         ld a,R_SCROLL
         out (VREG),a
         pop hl
@@ -230,8 +244,8 @@ video_init:
         ld hl,g_meta
         ld bc,N_META*32
         call copy
-        ld hl,g_logo
-        ld bc,N_LOGO*32
+        ld hl,g_stage
+        ld bc,N_STAGE*32
         call copy
         ld hl,g_spr
         ld bc,N_SPR*32
@@ -1283,75 +1297,34 @@ bassenv: db 13,13,13,13,12,12,12,12,11,11,11,10,10,10,9,9,9,8,8,8,7,7,7,6
 ;  The title page. Carry set: ESC, back to BASIC.
 ; ===========================================================================
 title:  call no_sprites
-        xor a
-        ld (level),a
-        inc a
+        ld a,1
         ld (level),a
         call load_level
         call frame
-        call wipe
         call light
-        ld hl,lines+2           ; no hedge and no river here
-        ld b,6
+        ld hl,lanes             ; nothing moves up there
+        ld b,8*5
+.still: ld (hl),0
+        inc hl
+        djnz .still
+        ld hl,lines+2           ; the curtain goes on across the television
+        ld b,12
         ld de,3
-.b:     ld (hl),C_BLACK
+.b:     ld (hl),C_CURTAIN
         add hl,de
         djnz .b
-        ld a,C_BLACK
-        ld (lines+10*3+2),a
-        ld hl,lanes+1           ; and no scroll up there
-        ld b,4
-.s:     push bc
-        ld (hl),0
-        inc hl
-        ld (hl),0
-        inc hl
-        ld (hl),0
-        inc hl
-        inc hl
-        inc hl
-        pop bc
-        djnz .s
-        ld hl,g_word            ; the logo
-        ld bc,&0105
-        ld d,3
-.row:   push hl
-        call place
-        call setw
-        pop hl
-        push bc
-        ld b,21
-.t:     ld a,(hl)
-        inc hl
-        push hl
-        ld l,a
-        ld h,0
-        push de
-        ld de,T_LOGO
-        add hl,de
-        pop de
-        ld a,l
-        out (VDATA),a
-        ld a,h
-        nop
-        out (VDATA),a
-        pop hl
-        djnz .t
-        pop bc
-        inc b
-        dec d
-        jr nz,.row
+        call draw_stage
         ld hl,titletext
 .text:  ld b,(hl)               ; [row][column][text]0 ... 255
         inc hl
         ld a,b
         cp 255
-        jr z,.traffic
+        jr z,.best
         ld c,(hl)
         inc hl
         ex de,hl
         ld a,b
-        cp 5
+        cp 1
         push af
         call z,printa
         pop af
@@ -1359,29 +1332,19 @@ title:  call no_sprites
         ex de,hl
         inc hl                  ; past the 0
         jr .text
-.traffic:
-        ld a,6
-.tr:    push af
-        call draw_lane
-        pop af
-        inc a
-        cp 10
-        jr c,.tr
-        ld bc,&1512
+.best:  ld bc,&1611
         ld hl,best
         call number
         ld a,S_TITLE
         call song
         ld a,255
         ld (ctrl),a             ; a key still down does not count
-        xor a
-        ld (demohop),a
 .up:    call frame
         call escape
         jr z,.up
 .loop:  call frame
-        call move_lanes
-        call .frog
+        call bulbs
+        call .act
         ld a,(clock)
         and 63
         ld de,t_press
@@ -1389,7 +1352,7 @@ title:  call no_sprites
         cp 44
         ld de,t_nopress
         jr nz,.key
-.put:   ld bc,&0B06
+.put:   ld bc,&0E06
         call printa
 .key:   call random
         call controls
@@ -1404,50 +1367,35 @@ title:  call no_sprites
 .esc:   call no_sound
         scf
         ret
-; A frog crosses while you look: a hop every second, through cars and all.
-.frog:  ld a,(clock)
-        and 7
-        ld b,a
+; Out of the hat, and off: to the right, and the next time to the left.
+.act:   ld iy,sprites
         ld a,(clock)
-        and 56
-        ld a,(demohop)
-        jr nz,.sit
-        ld a,b
-        or a
-        ld a,(demohop)
-        jr nz,.mid
-        inc a
-        cp 11
-        jr c,.dh
-        xor a
-.dh:    ld (demohop),a
-.mid:   ld c,a                  ; in the air: 16 pixels in 8 frames
-        ld a,7
-        sub b
-        add a,a
-        ld b,P_FROG+1
-        jr .at
-.sit:   ld c,a
-        xor a
-        ld b,P_FROG
-.at:    ld d,a                  ; y = 184 - 16 x hop + the rest of it
-        ld a,c
-        add a,a
-        add a,a
-        add a,a
-        add a,a
+        ld c,a
+        and 126
         ld e,a
-        ld a,184
-        sub e
-        add a,d
-        ld iy,sprites
-        cp 104                  ; only on the road and the bank
-        jp c,nospr
-        cp 176
-        jp nc,nospr
+        srl a
+        add a,e                 ; x 3
+        ld e,a
+        ld d,0
+        ld hl,g_act
+        add hl,de
+        ld a,(hl)
+        or a
+        jp z,nospr
         ld d,a
-        ld e,120
+        inc hl
+        ld e,(hl)
+        inc hl
+        ld a,(hl)
+        add a,P_FROG
+        ld b,a
+        bit 7,c
         ld c,0
+        jp z,spr
+        ld a,240
+        sub e
+        ld e,a
+        ld c,2                  ; mirrored
         jp spr
 
 ; ===========================================================================
@@ -2393,12 +2341,12 @@ show_lives:                     ; those that wait
         ret
 
 titletext:
-        db 5,7,"BY MANCHESTER MAGIC",0
-        db 7,3,"ONE LANE FURTHER     10",0
-        db 8,3,"A FROG HOME          50",0
-        db 9,3,"A FLY, OR A LADY    200",0
-        db 21,13,"BEST",0
-        db 22,3,"(C) 1985 MANCHESTER MAGIC",0
+        db 1,3,"MANCHESTER MAGIC PRESENTS",0
+        db 10,5,"ONE LANE FURTHER    10",0
+        db 11,5,"A FROG HOME         50",0
+        db 12,5,"A FLY, OR A LADY   200",0
+        db 22,12,"BEST",0
+        db 23,3,"(C) 1985 MANCHESTER MAGIC",0
         db 255
 t_press:   db "PRESS FIRE TO START",0
 t_nopress: db "                   ",0
@@ -2406,6 +2354,7 @@ t_top:     db "SCORE        BEST       LEVEL",0
 t_time:    db "TIME",0
 t_over:    db "GAME  OVER",0
 
+        include "../magic/stage.asm"
         include "gfx.inc"
 
 ; ===========================================================================
@@ -2415,8 +2364,6 @@ V       equ &F400
 oldsp   equ V
 oldi    equ V+2
 best    equ V+8                 ; 3 bytes, tens of points in BCD
-nextscr equ V+11
-nextcol equ V+12
 lineptr equ V+13
 clock   equ V+15                ; 2
 newframe equ V+17
@@ -2428,7 +2375,6 @@ press   equ V+23
 thelane equ V+24
 divetime equ V+25
 under   equ V+26
-demohop equ V+27
 lines   equ V+32                ; 13 x 3: for the interrupt
 ; the tune
 playing equ V+80

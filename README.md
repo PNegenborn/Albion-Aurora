@@ -19,10 +19,12 @@ An emulator for a British home computer from 1984 that never existed, but could 
 Open `emu/index.html` in a browser, or start a small web server:
 
 ```
-python -m http.server 8084 --directory emu
+python -m http.server 8084
 ```
 
-and go to http://127.0.0.1:8084/.
+in this folder and go to http://127.0.0.1:8084/ (it goes on to `emu/`).
+
+**On a web server:** put `index.html`, `emu/` and `tapes/` there, side by side (of `tapes/` only `tapes.json` and the `.atb` and `.wav` files are needed). The button **Tapes…** then shows what is on the shelf; a click puts the tape in and presses Play. For a new tape, add a line to `tapes/tapes.json`.
 
 | Folder / file | What |
 |---|---|
@@ -66,6 +68,13 @@ and go to http://127.0.0.1:8084/.
 | `tapes/hopit/` | its source: `game.asm`, `loader.bas`, and `gfx.inc` (made by the tool) |
 | `tools/hopit.js` | makes its pictures, lanes, music and loading screen, assembles it and builds the tape |
 | `tools/test-hopit.js` | loads that tape for real and tests the game, with a robot that works out a way across every level |
+| `tapes/chipshop.atb`, `.wav` | **Chip Shop Panic** by Manchester Magic: four pans, four queues and one cook, in machine code with a loading screen: `LOAD ""`, then `RUN` |
+| `tapes/chipshop/` | its source: `game.asm`, `loader.bas`, and `gfx.inc` (made by the tool) |
+| `tools/chipshop.js` | makes its people, pans, days, music and loading screen, assembles it and builds the tape |
+| `tools/test-chipshop.js` | loads that tape for real and tests the game, with a robot that cooks its way through the week |
+| `tools/magic.js`, `tapes/magic/stage.asm` | the house style of Manchester Magic: the stage on every title page |
+| `tools/band.js` | Winifred's band: works a tune out into patterns, in any key and style |
+| `tapes/tapes.json` | the list behind the **Tapes…** button |
 | `tapes/borealis.asm` | Borealis's machine code, which moves the sprites; the `DATA` lines from 7010 hold the same bytes |
 | `tapes/kaleido.bas` | a kaleidoscope: rectangles in random colours, growing from the middle (`.atb`, `.wav`) |
 
@@ -85,6 +94,8 @@ node tools/albyman.js
 node tools/test-albyman.js
 node tools/hopit.js
 node tools/test-hopit.js
+node tools/chipshop.js
+node tools/test-chipshop.js
 node tools/make-tape.js tapes/demo.bas "AURORA DEMO" --check 150,1100,1800,2700
 node tools/headless.js 300 screen.png --type "hello\n" --at 250
 node tools/headless.js 250 card.png --cart testcard
@@ -97,7 +108,7 @@ node tools/headless.js 900 m3.png --keys "MODE 3:CIRCLE 64,96,40\n" --at 250
 
 `tapes/kaleido.atb` holds `KALEIDOSCOPE`: rectangles in `MODE 3` that grow out of the middle, each set with its own steps, in the 16 colours; now and then a long spell of black wipes them out again. Any key stops it.
 
-In the emulator: **Insert…**, pick `tapes/demo.atb`, press **Play**, type `LOAD ""` and then `RUN`. With **Fast loading** it is in at once; at real speed it takes 23 seconds.
+In the emulator: **Tapes…** and pick it (or **Insert…**, `tapes/demo.atb`, and **Play**), type `LOAD ""` and then `RUN`. With **Fast loading** it is in at once; at real speed it takes 23 seconds.
 
 ## Where it stands (version 0.7)
 
