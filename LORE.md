@@ -116,7 +116,7 @@ Aurora BASIC was not the work of one person. It was written by a small team of t
 **Kevin Ostler, the placement student.**
 - A student at Manchester Polytechnic who spent his sandwich year at Albion in 1984, coming in a few days a week.
 - Did what nobody else had time for: he typed in hundreds of programs from magazines to test the BASIC, wrote the table of abbreviations (`P.`, `G.` and the rest) and drew a good part of the character set.
-- In the autumn of 1984 he wrote **Borealis**, the game in the box, in his evenings. Tom liked it so much that he paid him for it and put it on the cassette.
+- In the autumn of 1984 he wrote **Borealis**, the game in the box, in his evenings: a little fox runs through the snow under a dark sky, and every falling star it catches lights another stripe of the northern lights. It is in BASIC, except for 174 bytes of machine code that move the sprites; Neil helped him with those in a lunch hour. Tom liked it so much that he paid him for it and put it on the cassette.
 - The team's joke was that "Kev found the bugs and Neil wrote them".
 
 ### Pennine Ventures, investor

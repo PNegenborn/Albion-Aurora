@@ -303,6 +303,8 @@ Choices made while building:
 - **`KEY(n)`** is true while key `n` of the matrix (row × 8 + column, see [KEYBOARD.md](KEYBOARD.md)) is down. `STICK(n)` gives the directions as bits (1 up, 2 down, 4 left, 8 right), `FIRE(n)` true or false.
 - **`DIM`** handles one or two dimensions.
 - **`BAND`** on two lines straight after each other works: the ROM then waits one line itself in the interrupt. One quirk: a band on **line 1** already starts on line 0, because there is no line interrupt before line 0. It is a footnote in the manual, and nobody ever minded.
+- **`HIMEM address`** keeps BASIC below that address and does a `CLEAR`, so it belongs at the start of a program. `HIMEM &FE00` leaves the top 512 bytes for machine code; `HIMEM 0` gives everything back.
+- **Busy variables first.** The ROM looks variables up in the order in which they were made. In a program with forty of them, giving the busiest ones a value on the first line can make it more than twice as fast.
 - **`BAND`** on every *second* line is too fast for the ROM: after two or three of them the interrupts have fallen behind, and once a line has been missed the bands after it are gone until the next frame. Either straight after each other or three lines apart is safe.
 - `SOUND` with a full queue waits until there is room (ESC stops it).
 

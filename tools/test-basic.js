@@ -376,6 +376,13 @@ test('LINE GOSUB OFF keeps the bands', () => {
   eq(screen(m).includes('-1-1'), true); eq(Array.from(m.ram.slice(0x4200, 0x4207)), [10, 1, 5, 60, 2, 7, 255]); eq(m.ram[0x4039], 2);
 });
 
+// ---- HIMEM ----
+test('HIMEM keeps BASIC below it', () => {
+  eq(prog(['10 HIMEM &FE00:FOR i%=0 TO 99:POKE &FE00+i%,i%:NEXT', '20 GOSUB 100:s%=0:FOR i%=0 TO 99:s%=s%+PEEK(&FE00+i%):NEXT:PRINT s%:END', '100 a$=STRING$(200,"x"):DIM b(200):RETURN']).out, ['4950']);
+  eq(prog(['10 HIMEM &100']).out, ['Bad value in line 10']);
+  eq(prog(['10 HIMEM &5000:HIMEM 0:DIM a(2000):PRINT 1:END']).out, ['1']);
+});
+
 // An argument picks the tests with that text in their name; "--part 2/4" runs
 // the second quarter, so that four can run at the same time.
 const part = process.argv[2] === '--part' ? process.argv[3].split('/').map(Number) : null;

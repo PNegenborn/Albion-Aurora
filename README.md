@@ -53,6 +53,8 @@ and go to http://127.0.0.1:8084/.
 | `tools/make-tape.js` | puts a BASIC program on tape: types it into an emulated Aurora and `SAVE`s it |
 | `tools/test-keys.js` | tests for the PC keyboard layout |
 | `tapes/demo.bas` | the demonstration tape, as a listing; `demo.atb` and `demo.wav` are the tape |
+| `tapes/borealis.bas` | **Borealis**, the game in the box: catch the falling stars and light the northern lights (`.atb`, `.wav`) |
+| `tapes/borealis.asm` | its machine code, which moves the sprites; the `DATA` lines from 7010 hold the same bytes |
 | `tapes/kaleido.bas` | a kaleidoscope: rectangles in random colours, growing from the middle (`.atb`, `.wav`) |
 
 ## Building and testing
@@ -83,7 +85,7 @@ In the emulator: **Insert…**, pick `tapes/demo.atb`, press **Play**, type `LOA
 
 Works: start-up with the RAM test, the Aurora effect, the start-up chime, the text screen, the keyboard (Caps Lock, SHIFT, CTRL, AURORA colour codes, repeat, ESC), the RESET button (short: stop, hold: warm restart), TV or monitor picture, IRIS rev 1 or 2. The expansion slot with autostart: the **Slot** button puts the SC-1 test card in (and switches the Aurora off and on, as you should); SPACE switches its 1 kHz tone on and off.
 
-**Aurora BASIC, phases 1 to 6** (the 16 KB ROM has 62 bytes free): whole numbers, numbers with a decimal point (`SIN`, `SQR`, `LOG` and the rest) and strings with all the string functions, procedures and functions with parameters and `LOCAL` (`DEF PROC`, `PROC`, `ENDPROC`, `DEF FN`, `FN`), all four screen modes with text in each, tiles (`DEFTILE`, `TILE`, `SCROLL`), sprites (`SPRITE`, `HIT`) and drawing (`PLOT`, `DRAW`, `CIRCLE`, `POINT`). Typing programs in, `LIST`, `RUN`, `DELETE`, abbreviations with a full stop, all the loops, `GOSUB`, `IF…THEN…ELSE`, `ON`, arrays, `READ`/`DATA`, `INPUT`, `COLOUR`, `BORDER`, `PALETTE`, `BAND`, `SOUND` with a queue, `NOISE`, `ENVELOPE`, `BEEP`, `WAIT`, `TIME`, `PEEK`/`POKE`, `CALL`/`USR`, `STICK`, `FIRE`, `KEY(n)`, `GET` and the error messages. Anything not there yet answers `Not in this ROM yet`.
+**Aurora BASIC, phases 1 to 6** (the 16 KB ROM has 37 bytes free): whole numbers, numbers with a decimal point (`SIN`, `SQR`, `LOG` and the rest) and strings with all the string functions, procedures and functions with parameters and `LOCAL` (`DEF PROC`, `PROC`, `ENDPROC`, `DEF FN`, `FN`), all four screen modes with text in each, tiles (`DEFTILE`, `TILE`, `SCROLL`), sprites (`SPRITE`, `HIT`) and drawing (`PLOT`, `DRAW`, `CIRCLE`, `POINT`). Typing programs in, `LIST`, `RUN`, `DELETE`, abbreviations with a full stop, all the loops, `GOSUB`, `IF…THEN…ELSE`, `ON`, arrays, `READ`/`DATA`, `INPUT`, `COLOUR`, `BORDER`, `PALETTE`, `BAND`, `SOUND` with a queue, `NOISE`, `ENVELOPE`, `BEEP`, `WAIT`, `TIME`, `PEEK`/`POKE`, `CALL`/`USR`, `STICK`, `FIRE`, `KEY(n)`, `GET` and the error messages. Anything not there yet answers `Not in this ROM yet`.
 
 The cassette: `SAVE`, `LOAD`, `VERIFY`, `CAT` and `SPEED`, for programs, bytes (`CODE`) and the screen (`SCREEN`), with the cassette recorder under the computer.
 

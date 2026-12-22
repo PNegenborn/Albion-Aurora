@@ -886,7 +886,7 @@ stmt_table:                     ; by token, from &80
         dw do_wait, do_poke, do_dpoke, do_vpoke    ; BC WAIT POKE DPOKE VPOKE
         dw do_out, do_call, do_save, do_local      ; C0 OUT CALL SAVE LOCAL
         dw do_verify, not_yet, do_cat, do_speed    ; C4 VERIFY MERGE CAT SPEED
-        dw not_yet, err_mistake, err_mistake, not_yet ; C8 KEY CODE SCREEN HIMEM
+        dw not_yet, err_mistake, err_mistake, do_himem ; C8 KEY CODE SCREEN HIMEM
         dw do_time, err_mistake                    ; CC TIME FN
 
 ; ---- REM, DATA and ELSE: skip the rest of the line ----
@@ -3503,13 +3503,11 @@ get_name:
 ; Look up the name in NAMEBUF. HL = its data and Z, or NZ.
 find_var:
         ld hl,(PROGEND)
-.loop:  ld de,(VAREND)
-        push hl
-        or a
-        sbc hl,de
-        pop hl
-        jr z,.none
-        ld a,(NAMELEN)
+        ld de,(VAREND)
+.loop:  ld a,l                  ; (every variable passes here: keep it fast)
+        cp e
+        jr z,.end
+.go:    ld a,(NAMELEN)
         cp (hl)
         jr nz,.skip
         push hl
@@ -3527,7 +3525,13 @@ find_var:
         inc hl
         xor a                   ; Z
         ret
+.end:   ld a,h
+        cp d
+        jr nz,.go
+        or 1
+        ret
 .diff:  pop hl
+        ld de,(VAREND)
 .skip:  ld c,(hl)
         ld b,0
         add hl,bc
@@ -3538,8 +3542,6 @@ find_var:
         inc hl
         add hl,bc
         jr .loop
-.none:  or 1
-        ret
 
 ; Make the variable named in NAMEBUF with BC bytes of data, all 0.
 ; HL = the data.
@@ -5654,6 +5656,19 @@ do_out: call two_args
         ld c,l
         out (c),e
         ret
+; ---- HIMEM address: BASIC keeps below it (0: all memory). Clears. ----
+do_himem:
+        rst RST_EXPR
+        dec hl
+        ld de,(PROGEND)
+        or a
+        sbc hl,de
+        jps c,err_badvalue      ; that is in the program
+        add hl,de
+        inc hl
+        ld (HIMEMV),hl
+        jps basic_clear
+
 do_call:
         rst RST_EXPR
 call_hl:                        ; machine code at HL; IX is kept

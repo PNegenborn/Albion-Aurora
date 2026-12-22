@@ -352,6 +352,22 @@ The event variables did not fit in the system variables, so they have 48 bytes o
 
 **Checked:** 15 new tests, 172 in all. `tools/test-basic.js --part 1/4` runs a quarter, so four can run side by side. **The ROM: 62 bytes free at the end** (and 23 in small gaps).
 
+## Chapter 15: Borealis
+
+The first real game, and the one the lore promised: `tapes/borealis.bas`. A fox runs through the snow and catches falling stars; every star lights a stripe of the northern lights (12 `BAND`s on palette register 0), a star that is missed puts one out, and ice costs a life. A star caught in a leap counts double. The colours are not decoration here: the sky is the score.
+
+**The first version was all BASIC, and did not work.** One step of the game (three things falling and the fox) took 175 ms, and it was asked for every 40. The events for collisions never got a turn. Three things were learned:
+
+- *Variables are looked up in order*, and the game had some forty. Making the busy ones first brought the step to 65 ms.
+- *The lookup loop in the ROM* subtracted two 16-bit addresses for every variable it passed. Comparing the low bytes first is faster, for 5 bytes.
+- *A number in an expression costs about 1 ms*, whatever you do. Three objects need some twenty of them in a step. That cannot be done 50 times a second.
+
+So Borealis does what games did in 1984: **174 bytes of machine code** in `DATA` lines (`tapes/borealis.asm`), called with `EVERY 1`. It adds speeds to positions, lets the fox fall, sees what has landed and writes the sprite table, in about 1.5 ms with the `GOSUB` round it. BASIC only sets speeds and keeps the rules: some twenty times a second it reads the keys, looks for catches and moves one stripe of the aurora on. `ON SPRITE` just sets a flag, because a long handler would hold up the movement.
+
+It needed memory that BASIC leaves alone, so **`HIMEM`** from the specification is now there (20 bytes).
+
+**Tested** with a robot that plays. The first version was too easy: in four games of nearly five minutes it never lost. So things now fall faster (and gain more speed each level), there is more ice (30% in level 1, up to 60%), and from level 2 they drift sideways, always towards the middle so nothing leaves the screen. In the same four games the robot now loses three times, in level 5 or 6. A player who just runs to and fro does not get past level 1. The tape was loaded and played in the browser. **The ROM: 37 bytes free at the end** (and 23 in small gaps).
+
 ## Still to come
 
-The screen editor, `AUTO` and `CONT`. There are 62 bytes left, so these go to the Aurora Toolkit cartridge, unless another round over the ROM finds room.
+The screen editor, `AUTO` and `CONT`. There are 37 bytes left, so these go to the Aurora Toolkit cartridge, unless another round over the ROM finds room.
