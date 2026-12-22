@@ -110,16 +110,19 @@ button.down, button:active { background: #24262a; }
 .drive .window { min-width: 0; flex: 1 0 160px; }
 .drive button { padding-left: 9px; padding-right: 9px; }
 #d-led.on { background: #ff4a3d; box-shadow: 0 0 8px #ff4a3d; }
-/* the shelf: tapes that are on the web server */
-#shelf { width: min(92vw, 560px); max-height: 80vh; padding: 16px; color: var(--label); background: #1e1f22; border: 1px solid #44464c; border-radius: 12px; }
-#shelf::backdrop { background: rgba(0, 0, 0, .6); }
-#shelf h2 { margin: 0 0 10px; font-size: 13px; font-weight: 400; letter-spacing: .25em; color: #8d9096; }
-#shelf .tapes { display: grid; gap: 6px; margin-bottom: 12px; }
-#shelf .tapes button { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; text-align: left; border-left: 5px solid #42d77d; }
-#shelf .tapes button.magic { border-left-color: #d03a3a; }
-#shelf b { font-size: 14px; font-weight: 600; }
-#shelf small { color: #8d9096; font-size: 11px; }
-#shelf small.text { grid-column: 1 / -1; }
+/* the lists: the shelf on the web server, and the slot */
+dialog { width: min(92vw, 560px); max-height: 80vh; padding: 16px; color: var(--label); background: #1e1f22; border: 1px solid #44464c; border-radius: 12px; }
+dialog::backdrop { background: rgba(0, 0, 0, .6); }
+dialog h2 { margin: 0 0 10px; font-size: 13px; font-weight: 400; letter-spacing: .25em; color: #8d9096; }
+dialog .tapes { display: grid; gap: 6px; margin-bottom: 12px; }
+dialog .tapes button { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; text-align: left; border-left: 5px solid #42d77d; }
+dialog .tapes button.magic { border-left-color: #d03a3a; }
+dialog b { font-size: 14px; font-weight: 600; }
+dialog small { color: #8d9096; font-size: 11px; }
+dialog small.text { grid-column: 1 / -1; }
+#slot-list button { border-left-color: #50535a; }
+#slot-list button.now { border-left-color: #42d77d; }
+#slot .note { display: block; margin-bottom: 12px; }
 
 /* a low, wide window: the buttons in one row each, so the screen can be bigger */
 @media (max-height: 820px) and (min-width: 1100px) {
@@ -155,7 +158,7 @@ button.down, button:active { background: #24262a; }
     <button id="revision" title="Revision 1 has the scroll bug"></button>
     <button id="sound"></button>
     <button id="keys"></button>
-    <button id="cart" title="What is in the expansion slot. Changing it switches the Aurora off and on."></button>
+    <button id="cart" title="Choose what is in the expansion slot" aria-haspopup="dialog"></button>
     <span class="hint">Just type: your keyboard is the Aurora. Alt = AURORA key, ` = £.</span>
   </div>
 </div>
@@ -190,6 +193,13 @@ button.down, button:active { background: #24262a; }
   <input type="file" id="d-file" accept=".afd" hidden>
 </div>
 
+<dialog id="slot" aria-labelledby="slot-title">
+  <h2 id="slot-title">EXPANSION SLOT</h2>
+  <div class="tapes" id="slot-list"></div>
+  <small class="note">Changing it switches the Aurora off and on: SAVE your program first.</small>
+  <button id="slot-close">Cancel</button>
+</dialog>
+
 <dialog id="shelf" aria-label="The shelf on the web server">
   <h2 id="shelf-title">TAPES</h2>
   <div class="tapes" id="shelf-list"></div>
@@ -205,6 +215,6 @@ button.down, button:active { background: #24262a; }
 <script src="js/aurora.js?v=2068cc99"></script>
 <script src="js/rom.js?v=63903da5"></script>
 <script src="js/carts.js?v=a7708044"></script>
-<script src="js/main.js?v=2717a4ee"></script>
+<script src="js/main.js?v=b352edbd"></script>
 </body>
 </html>

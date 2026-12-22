@@ -1,6 +1,6 @@
 # The FD-1 disc drive
 
-The **FD-1** (1985) is a box for the expansion slot, with a 5.25 inch drive, a WD1770 controller and a 16 KB ROM of its own. In the emulator: click **Slot** until it says *FD-1 disc drive*.
+The **FD-1** (1985) is a box for the expansion slot, with a 5.25 inch drive, a WD1770 controller and a 16 KB ROM of its own. In the emulator: click **Slot** and choose *FD-1 disc drive*.
 
 An 80-track, double-sided 5.25 inch drive was what a serious home user could just about afford in 1985. A 3.5 inch drive also fits the connector: the disc format is the same.
 

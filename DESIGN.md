@@ -499,6 +499,8 @@ The user asked whether a floppy drive would be much trouble, and chose 5.25 inch
 
 **An old script.** In the browser the drive did not work, while all tests passed. The page had the new disc code, and an old `aurora.js` without the ports, out of the browser's own store. `tools/build.js` now puts a stamp behind the name of every script that changes when the script does.
 
+**A menu for the slot.** The **Slot** button used to go round: empty, disc drive, test card, and every step switched the Aurora off and on. With three things to choose from that is one restart too many, and a program in memory was gone before you were where you wanted to be. Now it opens a list, in the style of the shelf. Choosing what is already in the slot leaves the power on.
+
 ## Still to come
 
 The screen editor. The ROM is full, so it goes to the Aurora Toolkit cartridge.

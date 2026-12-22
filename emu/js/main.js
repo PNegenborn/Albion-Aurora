@@ -5,7 +5,11 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const rom = Uint8Array.from(atob(window.AURORA_ROM), (c) => c.charCodeAt(0));
-  const CARTS = [[null, 'Slot: empty'], ['fd1', 'Slot: FD-1 disc drive'], ['testcard', 'Slot: SC-1 test card']];
+  const CARTS = [
+    [null, 'Empty', 'Nothing in it: the Aurora as it came out of the box, with the cassette recorder'],
+    ['fd1', 'FD-1 disc drive', 'A 5.25 inch drive, 720 KB on a disc. SAVE, LOAD and CAT then go to the disc'],
+    ['testcard', 'SC-1 test card', 'The service cartridge for the shop: a test card with a clock. SPACE switches a tone on and off'],
+  ];
   const settings = Object.assign({ revision: 2, video: 'rf', sound: true, cart: null, fastTape: false, keys: 'pc' },
     JSON.parse(localStorage.getItem('aurora.settings') || '{}'));
   const save = () => localStorage.setItem('aurora.settings', JSON.stringify(settings));
@@ -169,7 +173,7 @@
   window.addEventListener('mousedown', seeCaps);
   window.addEventListener('keyup', seeCaps);
   window.addEventListener('keydown', (e) => {
-    if ($('shelf').open) return;   // the keys are for the list
+    if (document.querySelector('dialog[open]')) return;   // the keys are for the list
     if (e.code === 'CapsLock') return;
     seeCaps(e);
     if (isTyping(e) || e.metaKey) return;
@@ -240,11 +244,35 @@
   });
 
   // A cartridge goes in with the power off, as the manual says in bold.
-  function applyCart() { $('cart').textContent = (CARTS.find((c) => c[0] === settings.cart) || CARTS[0])[1]; }
-  $('cart').addEventListener('click', (e) => {
-    const i = CARTS.findIndex((c) => c[0] === settings.cart);
-    settings.cart = CARTS[(i + 1) % CARTS.length][0];
-    save(); applyCart(); applyDrive(); startAudio(); power(); e.currentTarget.blur();
+  function applyCart() { $('cart').textContent = `Slot: ${inSlot()[1]} \u25be`; }
+  const inSlot = () => CARTS.find((c) => c[0] === settings.cart) || CARTS[0];
+  $('cart').addEventListener('click', () => {
+    const list = $('slot-list');
+    list.textContent = '';
+    for (const c of CARTS) {
+      const b = document.createElement('button'), now = c === inSlot();
+      for (const [tag, cls, text] of [['b', '', c[1]], ['small', '', now ? 'in the slot now' : ''], ['small', 'text', c[2]]]) {
+        const el = document.createElement(tag); el.className = cls; el.textContent = text; b.append(el);
+      }
+      if (now) { b.className = 'now'; b.autofocus = true; b.setAttribute('aria-current', 'true'); }
+      b.addEventListener('click', () => {
+        $('slot').close();
+        if (now) return;   // nothing changes, so the power stays on
+        settings.cart = c[0];
+        save(); applyCart(); applyDrive(); startAudio(); power();
+      });
+      list.append(b);
+    }
+    $('slot').showModal();
+  });
+  $('slot-close').addEventListener('click', () => $('slot').close());
+  $('slot').addEventListener('click', (e) => { if (e.target === $('slot')) $('slot').close(); });
+  $('slot').addEventListener('close', () => $('cart').blur());   // or SPACE would open it again
+  $('slot').addEventListener('keydown', (e) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key], all = [...$('slot-list').children];
+    if (!step) return;
+    e.preventDefault();
+    all[(all.indexOf(document.activeElement) + step + all.length) % all.length].focus();
   });
 
   // ---- the cassette recorder ----
