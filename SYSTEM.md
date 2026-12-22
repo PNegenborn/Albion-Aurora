@@ -197,19 +197,23 @@ At the back there is a 50-way edge connector. On it are:
 - +5 V, +12 V and ground
 
 ### Starting add-ons
-At power-on the ROM checks whether anything is in the slot. If so, it switches in the expansion ROM and reads the first bytes at `&C000`:
+At power-on the ROM switches in the expansion ROM and reads the first bytes at `&C000`. An empty slot shows the RAM below, which has just been cleared:
 
 | Address | Contents |
 |---|---|
 | `&C000`–`&C001` | `"AU"`: the signature |
-| `&C002` | type: `&01` = **autostart** (a game: the ROM jumps straight to `&C004`) · `&02` = **extension** (adds BASIC commands, like the FD-1) |
+| `&C002` | type: `&01` = **autostart** (a game: it does not come back) · `&02` = **extension** (adds BASIC commands, like the FD-1) |
 | `&C003` | version |
-| `&C004` | start address or initialisation routine |
+| `&C004` | start address or initialisation routine; it is called with interrupts off |
+
+An extension puts seven bytes at `HOOK` (`&42C1`): `LD A,3 : OUT (0),A : JP &C007`. Without one there is a `RET`. The BASIC ROM calls `HOOK` in three places: when it has read the name for `SAVE`, `LOAD` or `VERIFY`, at the start of `CAT`, and before the error `Mistake`, so that an extension can have words of its own. The FD-1 also calls routines in the BASIC ROM at fixed addresses, so it belongs to this version of it.
+
+The 16 KB of RAM under the BASIC ROM is the work space of the FD-1.
 
 ### What existed
 | Add-on | Ports | How |
 |---|---|---|
-| **FD-1** disk drive interface | `&80`–`&87` | a disk controller chip (like the WD1770) and a 16 KB ROM with DOS commands |
+| **FD-1** disk drive interface | `&80`–`&87` | a WD1770 and a 16 KB ROM with the disc commands: see [DISC.md](DISC.md) |
 | **LP-1** light pen | `&88`–`&8B` | tracks the position of the beam itself from HSYNC, VSYNC and the pixel clock; that is why it cost more than the competition's |
 | **GL-1** genlock | `&8C` | supplies a 14 MHz clock locked to the incoming TV signal, and mixes the pictures |
 | **ROM cartridge** | — | just a ROM, with autostart |

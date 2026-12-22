@@ -200,7 +200,7 @@ The extended dossier on the ads, the target groups and the British computer pres
 | Name | What | Year |
 |---|---|---|
 | **LP-1** | Light pen, to draw straight on the screen | 1985 |
-| **FD-1** | Disk drive interface for 3" or 3.5" drives | 1985 |
+| **FD-1** | Disc drive interface with a 5.25" drive, 720 KB on a disc; 3.5" drives fit too, for those who can pay for them | 1985 |
 | **GL-1** | Genlock, to lay the Aurora's picture over a TV picture (for studios) | 1985 |
 | **Aurora Toolkit** | ROM cartridge with what no longer fitted in the BASIC ROM: `RENUM`, `PLAY`, `FILL`, `TRACE` and an assembler | 1985 |
 | **SC-1** | Service cartridge for dealers and engineers: the Albion test card (see below) | 1985 |
@@ -233,6 +233,7 @@ Their rule came from Stanley: *"One trick at a time, but do it properly."* Every
 |---|---|---|
 | **Hop It!** | spring 1985 | A frog must cross a busy road and a river. Every lane moves by itself, across the whole width of the television |
 | **Chip Shop Panic** | summer 1985 | Friday night, one fryer and a queue out of the door. Thirty-two sprites, and none of them patient |
+| **Bandstand** | autumn 1985 | A music program: draw notes on a piano roll, make your own sounds, and Winifred plays along |
 | **The Vanishing Rabbit** | autumn 1985 | Twenty rooms of a theatre. The way out is there all the time, in a colour that only the right light shows |
 | **Ship Canal** | Christmas 1985 | Bring a steamer from the Mersey to Manchester, through five locks. The water really rises |
 | **Abracadabra** | 1986 | Two magicians and two joysticks. The last game they finished |
@@ -243,9 +244,18 @@ Their rule came from Stanley: *"One trick at a time, but do it properly."* Every
 
 The band was sent home for this one. Winifred had played the piano in a pub in Hyde on Friday nights during the war, and had not told anybody. The boogie came back in one afternoon: *"It is only twelve bars, love. The trick is to be late on purpose."*
 
+**Bandstand** was never meant for the shops. Winifred wrote on music paper, and Denise typed it in as numbers, one evening for every tune. Halfway through the boogie she had had enough, and wrote a program so that her aunt could do it herself. Winifred, who had never touched a computer, asked for a piano at the bottom, *"because then I know where I am"*, and a button to throw away the last mistake. The five bands under the keys 5 to 9 are hers: she wrote down what her left hand does without being asked. Stanley saw a customer play with it for an hour and forget the card tricks he had come for, and said that it ought to be in a box. It sold some 900 copies, many of them to schools, and the tune that is in it when you start is Hop It!.
+
 You could tell their games across a shop. Every title page is the same stage: red curtains, light bulbs that run round the sign, the name on playing cards, and Stanley's hat on the boards with the wand against it. Whoever is in the game comes out of the hat. Martin drew it once, and never let anybody change it.
 
 When Albion went under, Manchester Magic stopped too. Denise went back to the buses, as head of planning. The shop closed in 1994; the users' club has the sign.
+
+### The FD-1
+The first disc drive came to Manchester in a taxi, with an invoice that made Tom sit down. Ray wanted the new 3.5 inch drives, *"because you can put them in your shirt pocket"*. Harold asked what one disc cost, looked at the answer, and said: *"At that price they'll keep it in the bank, not in their pocket."* So the FD-1 got a 5.25 inch drive, with a connector for the other kind. It cost £229, almost as much as the Aurora itself by then.
+
+There was no room for a disc system in the BASIC ROM, and hardly for a way in. Mark found seven bytes in the system memory that nobody used, between the bands and the `INPUT` buffer. Neil needed exactly seven to switch on the ROM in the box. He wrote *"it is meant to be"* on the listing, and Mark crossed that out with the red pen and wrote *"luck"*.
+
+Neil was proudest of what you do not see: the Aurora still says `47824 bytes free`. The DOS works in the 16 KB under the BASIC ROM. *"It was there all the time. We just had to look under the carpet."* About 1,100 were sold.
 
 ### The SC-1 Service Cartridge and the Albion test card
 Tom never forgot his years at the colour television factory. The first thing he asked for when IRIS revision 2 came back from the foundry was a **test card**, drawn in the style of the cards the broadcasters showed before the programmes started: grey cells with white lines, a big circle, colour bars, frequency gratings, a grey scale, and the name in the black box at the top. Ray dug out the drawings of the test-pattern generator the two of them had built in the seventies, and the card was laid out from those.

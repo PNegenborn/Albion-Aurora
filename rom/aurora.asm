@@ -141,6 +141,8 @@ TSPEED  equ &41FD       ; SPEED: 0 or 1
 BORDERV equ &41FE       ; the border colour, put back after the tape
 BANDTAB equ &4200       ; 64 bands of 3 bytes (line, register, colour) + &FF
 MAXBANDS equ 64
+HOOK    equ &42C1       ; 7 bytes: RET, or with a box like the FD-1 in the slot
+                        ; LD A,3:OUT (SYS),A:JP &C007 (see SYSTEM.md, 5)
 INBUF   equ &42C8       ; INPUT buffer, 56 bytes
 STACKTOP equ &4400
 STRBUF  equ &4400       ; 256 bytes: where new strings are made
@@ -279,6 +281,8 @@ cold_start:
         ldir
         ld a,&FF
         ld (REPKEY),a
+        ld a,&C9                ; nothing in the slot wants to know
+        ld (HOOK),a
         ld a,8                  ; Caps Lock on, as on all serious machines
         ld (SHIFTS),a
         call update_leds
@@ -291,13 +295,10 @@ cold_start:
         ld hl,banner
         jr start_basic
 ; Look in the expansion slot (see SYSTEM.md, chapter 5). A cartridge with
-; "AU" and type 1 at &C000 is started at &C004, with the expansion ROM
-; switched in and interrupts off. Anything else: the slot is switched off
-; again and BASIC starts as usual.
+; "AU" at &C000 is started at &C004, with the expansion ROM switched in and
+; interrupts off. A game stays there; a box that adds commands to BASIC sets
+; HOOK and comes back. An empty slot reads as the RAM below it: no "AU".
 slot_check:
-        in a,(SYS)
-        bit 6,a
-        ret nz                  ; nothing in the slot
         ld a,(SHIFTS)
         and 8
         rrca
@@ -305,15 +306,11 @@ slot_check:
         out (SYS),a
         ld hl,(&C000)
         ld de,&5541            ; "AU" (A = &41, U = &55)
-        or a
-        sbc hl,de
-        jr nz,.none
-        ld a,(&C002)
-        dec a
-        jr nz,.none
+        sbc hl,de               ; (no carry: from the OR)
         di
-        jp &C004
-.none:  jps update_leds          ; expansion ROM off again
+        call z,&C004
+        ei
+        jps update_leds          ; expansion ROM off again
 warm_start:                     ; the RESET button held: the program stays
         di
         ld sp,STACKTOP

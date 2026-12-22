@@ -28,6 +28,9 @@
       this.tape = opts.tape || new Tape();
       this.tape.now = 0;
       this.tape.motor = 0;
+      // the box in the expansion slot (the FD-1): its disc survives as well
+      this.device = opts.device || null;
+      if (this.device) this.device.powerOn();
       this.printer = [];
       this.capsLed = 0;
       this.resetButton = false;
@@ -61,6 +64,7 @@
       if (p === 0x31) return this.ay.readData();
       if (p === 0x40) { this.tape.sync(this.clock()); return 0x7f | (this.tape.level ? 0x80 : 0); }
       if (p === 0x50) return 0xfe;  // printer never busy
+      if (p >= 0x80 && this.device) return this.device.input(p, this.clock());
       return 0xff;
     }
 
@@ -74,6 +78,7 @@
       if (p === 0x40) { this.tape.out(this.clock(), v & 1, (v >> 1) & 1); return; }
       if (p === 0x50) { this.printerData = v; return; }
       if (p === 0x51) { this.printer.push(this.printerData); return; }
+      if (p >= 0x80 && this.device) this.device.output(p, v, this.clock());
     }
 
     // ---- timing ----
@@ -101,6 +106,7 @@
         this.runUntil(t0 + T_LINE);
       }
       this.tape.sync(this.clock());
+      if (this.device) this.device.sync(this.clock());
       this.t -= T_FRAME;   // carry over the overshoot of the last instruction
       this.frameCount++;
     }

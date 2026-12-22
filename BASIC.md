@@ -39,7 +39,7 @@ Mark's starting point: *"BASIC should feel like the machine is on your side."*
 | Keyword table | 0.8 KB |
 | Error messages | 0.5 KB |
 | Font (96 characters × 8 bytes) | 0.75 KB |
-| **Together** | **about 16 KB** (11 bytes free) |
+| **Together** | **about 16 KB** (4 bytes free at the end, 11 in small gaps) |
 
 ### What no longer fitted
 Mark's team had to cut things. This list later appeared in the manual of the **Aurora Toolkit**, a ROM cartridge Albion brought out in 1985:
@@ -106,6 +106,8 @@ You call a procedure with `PROC name(1,"a")`, a function with `FN name(3)`.
 
 ### Cassette
 `SAVE "name"` · `LOAD "name"` (or `LOAD ""` for the first one that comes along) · `VERIFY "name"` · `CAT` (shows the names of everything on the tape, until ESC) · `SAVE "name" CODE start,length` and `LOAD "name" CODE [address]` for machine code · `SAVE "name" SCREEN` and `LOAD "name" SCREEN` for video RAM · `SPEED 0` / `SPEED 1` (normal or fast). `MERGE` did not fit; it is on the Aurora Toolkit. The format is in [CASSETTE.md](CASSETTE.md).
+
+With the FD-1 disc drive in the slot these commands work on the disc, and `DISC`, `TAPE`, `ERASE`, `RENAME` and `FORMAT` come with it: see [DISC.md](DISC.md).
 
 ### Keyboard
 `KEY n,"text"` (set function key F1–F5) · `KEY REPEAT delay,rate` (in frames). See [KEYBOARD.md](KEYBOARD.md).
@@ -293,7 +295,7 @@ After an error the editor puts the cursor on the faulty line, ready to fix. Hard
 
 ## 12. The reconstruction: what is there so far
 
-The ROM is being rebuilt in phases. **Phase 1** (version 0.2) brought the interpreter with whole numbers. **Phase 2** (version 0.3) adds numbers with a decimal point and strings. **Phase 3** (version 0.4) adds procedures and functions. **Phase 4** (version 0.5) adds the four screen modes, tiles, sprites and drawing. **Phase 5** (version 0.6) adds the cassette. **Phase 6** (version 0.7) adds the events. Anything not there yet answers `Not in this ROM yet`. How it was built is told in [DESIGN.md](DESIGN.md).
+The ROM is being rebuilt in phases. **Phase 1** (version 0.2) brought the interpreter with whole numbers. **Phase 2** (version 0.3) adds numbers with a decimal point and strings. **Phase 3** (version 0.4) adds procedures and functions. **Phase 4** (version 0.5) adds the four screen modes, tiles, sprites and drawing. **Phase 5** (version 0.6) adds the cassette. **Phase 6** (version 0.7) adds the events. Anything not there yet answers `Not in this ROM`. How it was built is told in [DESIGN.md](DESIGN.md).
 
 Choices made while building:
 

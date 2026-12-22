@@ -73,6 +73,16 @@ in this folder and go to http://127.0.0.1:8084/ (it goes on to `emu/`).
 | `tools/chipshop.js` | makes its people, pans, days, music and loading screen, assembles it and builds the tape |
 | `tools/test-chipshop.js` | loads that tape for real and tests the game, with a robot that cooks its way through the week |
 | `tools/magic.js`, `tapes/magic/stage.asm` | the house style of Manchester Magic: the stage on every title page |
+| `tapes/bandstand.atb`, `.wav` | **Bandstand** by Manchester Magic: a music program with a piano roll, sixteen sounds of your own and everything the sound chip can do: `LOAD ""`, then `RUN`. Press F1 for the keys |
+| `tapes/bandstand/bandstand.asm`, `player.asm` | the editor and the player in Z80 assembly; the player goes on tape with every tune |
+| `tools/bandstand.js` | makes its pictures, sounds and first song (Hop It!), assembles it and builds the tape |
+| `tools/test-bandstand.js` | compares the music with the game frame by frame, presses every key, and saves, loads and plays a tune from BASIC |
+| `DISC.md` | the FD-1 disc drive: commands, speed, hardware and disc format |
+| `emu/js/disc.js` | the drive: a WD1770, a disc that turns, and `.AFD` files |
+| `rom/carts/fd1.asm` | the FD-1's own ROM: the disc system in Z80 assembly |
+| `discs/games.afd`, `music.afd` | the games on one disc, and Bandstand with room for your tunes. Set the slot to FD-1, take one with **Discs...**, then `CAT` or `LOAD ""` |
+| `tools/make-discs.js` | makes those discs from the tapes |
+| `tools/test-disc.js` | formats, saves, loads and spoils discs at the real speed |
 | `tools/band.js` | Winifred's band: works a tune out into patterns, in any key and style |
 | `tapes/tapes.json` | the list behind the **Tapes…** button |
 | `tapes/borealis.asm` | Borealis's machine code, which moves the sprites; the `DATA` lines from 7010 hold the same bytes |
@@ -96,6 +106,10 @@ node tools/hopit.js
 node tools/test-hopit.js
 node tools/chipshop.js
 node tools/test-chipshop.js
+node tools/bandstand.js
+node tools/test-bandstand.js
+node tools/make-discs.js
+node tools/test-disc.js
 node tools/make-tape.js tapes/demo.bas "AURORA DEMO" --check 150,1100,1800,2700
 node tools/headless.js 300 screen.png --type "hello\n" --at 250
 node tools/headless.js 250 card.png --cart testcard
@@ -114,7 +128,7 @@ In the emulator: **Tapes…** and pick it (or **Insert…**, `tapes/demo.atb`, a
 
 Works: start-up with the RAM test, the Aurora effect, the start-up chime, the text screen, the keyboard (Caps Lock, SHIFT, CTRL, AURORA colour codes, repeat, ESC), the RESET button (short: stop, hold: warm restart), TV or monitor picture, IRIS rev 1 or 2. The expansion slot with autostart: the **Slot** button puts the SC-1 test card in (and switches the Aurora off and on, as you should); SPACE switches its 1 kHz tone on and off.
 
-**Aurora BASIC, phases 1 to 6** (the 16 KB ROM is full: 0 bytes free at the end, 11 in small gaps): whole numbers, numbers with a decimal point (`SIN`, `SQR`, `LOG` and the rest) and strings with all the string functions, procedures and functions with parameters and `LOCAL` (`DEF PROC`, `PROC`, `ENDPROC`, `DEF FN`, `FN`), all four screen modes with text in each, tiles (`DEFTILE`, `TILE`, `SCROLL`), sprites (`SPRITE`, `HIT`) and drawing (`PLOT`, `DRAW`, `CIRCLE`, `POINT`). Typing programs in, `LIST`, `RUN`, `DELETE`, abbreviations with a full stop, all the loops, `GOSUB`, `IF…THEN…ELSE`, `ON`, arrays, `READ`/`DATA`, `INPUT`, `COLOUR`, `BORDER`, `PALETTE`, `BAND`, `SOUND` with a queue, `NOISE`, `ENVELOPE`, `BEEP`, `WAIT`, `TIME`, `PEEK`/`POKE`, `CALL`/`USR`, `STICK`, `FIRE`, `KEY(n)`, `GET` and the error messages. Anything not there yet answers `Not in this ROM yet`.
+**Aurora BASIC, phases 1 to 6** (the 16 KB ROM is full: 4 bytes free at the end, 11 in small gaps): whole numbers, numbers with a decimal point (`SIN`, `SQR`, `LOG` and the rest) and strings with all the string functions, procedures and functions with parameters and `LOCAL` (`DEF PROC`, `PROC`, `ENDPROC`, `DEF FN`, `FN`), all four screen modes with text in each, tiles (`DEFTILE`, `TILE`, `SCROLL`), sprites (`SPRITE`, `HIT`) and drawing (`PLOT`, `DRAW`, `CIRCLE`, `POINT`). Typing programs in, `LIST`, `RUN`, `DELETE`, abbreviations with a full stop, all the loops, `GOSUB`, `IF…THEN…ELSE`, `ON`, arrays, `READ`/`DATA`, `INPUT`, `COLOUR`, `BORDER`, `PALETTE`, `BAND`, `SOUND` with a queue, `NOISE`, `ENVELOPE`, `BEEP`, `WAIT`, `TIME`, `PEEK`/`POKE`, `CALL`/`USR`, `STICK`, `FIRE`, `KEY(n)`, `GET` and the error messages. Anything not there yet answers `Not in this ROM`.
 
 The cassette: `SAVE`, `LOAD`, `VERIFY`, `CAT` and `SPEED`, for programs, bytes (`CODE`) and the screen (`SCREEN`), with the cassette recorder under the computer.
 

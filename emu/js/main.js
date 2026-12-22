@@ -5,7 +5,7 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const rom = Uint8Array.from(atob(window.AURORA_ROM), (c) => c.charCodeAt(0));
-  const CARTS = [[null, 'Slot: empty'], ['testcard', 'Slot: SC-1 test card']];
+  const CARTS = [[null, 'Slot: empty'], ['fd1', 'Slot: FD-1 disc drive'], ['testcard', 'Slot: SC-1 test card']];
   const settings = Object.assign({ revision: 2, video: 'rf', sound: true, cart: null, fastTape: false, keys: 'pc' },
     JSON.parse(localStorage.getItem('aurora.settings') || '{}'));
   const save = () => localStorage.setItem('aurora.settings', JSON.stringify(settings));
@@ -18,7 +18,16 @@
     const saved = localStorage.getItem('aurora.tape');
     if (saved) tape.loadATB(Uint8Array.from(atob(saved), (c) => c.charCodeAt(0)));
   } catch (e) { /* a spoilt tape: start with an empty one */ }
-  let machine = new Aurora(rom, { revision: settings.revision, cartridge: cartridge(), tape });
+  // and so does the disc in the drive
+  const b64 = (a) => { let s = ''; for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode(...a.subarray(i, i + 8192)); return btoa(s); };
+  const drive = new FD1();
+  try {
+    const saved = localStorage.getItem('aurora.disc');
+    if (saved) drive.insert(FD1.Disc.fromAFD(Uint8Array.from(atob(saved), (c) => c.charCodeAt(0))));
+    drive.touched = !!saved && localStorage.getItem('aurora.disc.own') === '1';
+  } catch (e) { /* a spoilt disc: the drive is empty */ }
+  const device = () => settings.cart === 'fd1' ? drive : null;
+  let machine = new Aurora(rom, { revision: settings.revision, cartridge: cartridge(), device: device(), tape });
 
   // ---- screen ----
   const canvas = $('screen');
@@ -65,6 +74,7 @@
     const buf = new Float32Array(n);
     machine.ay.render(buf, n, RATE);
     tapeSound(buf, n);
+    driveSound(buf, n);
     if (!audio || !settings.sound || audio.state !== 'running') { if (audio && audio.state === 'suspended') audio.resume(); return; }
     // remove the DC offset (as the coupling capacitor does)
     for (let i = 0; i < n; i++) {
@@ -98,6 +108,21 @@
     }
   }
 
+  // The drive: a hum while it turns, a tick at every index hole and a knock
+  // for each step of the head.
+  let steps = 0, knock = 0, hum = 0, hiss = 0;
+  function driveSound(buf, n) {
+    if (!machine.device) return;
+    if (drive.steps !== steps) { knock = 1; steps = drive.steps; }
+    if (!drive.motor && knock < 0.001) return;
+    for (let i = 0; i < n; i++) {
+      hum += 100 * 2 * Math.PI / RATE;
+      hiss += (Math.random() * 2 - 1 - hiss) * 0.08;
+      if (drive.motor) buf[i] += Math.sin(hum) * 0.008 + hiss * (drive.disc ? 0.05 : 0.02);
+      if (knock > 0.001) { buf[i] += knock * Math.sin((1 - knock) * 90) * 0.13; knock *= 0.9965; }
+    }
+  }
+
   const caps = new Keyboard.CapsFollower();
 
   // ---- main loop: 50.08 frames per second ----
@@ -119,7 +144,13 @@
       nextTime = 0;
       ran++;
     }
+    // "Fast loading" helps FORMAT too: that takes a minute
+    if (settings.fastTape && !paused && machine.device && drive.formatting) {
+      for (let i = 0; i < 25 && drive.formatting; i++) machine.runFrame();
+      ran++;
+    }
     if (ran) showTape();
+    if (ran) showDrive();
     if (ran) draw();
     noise.style.backgroundPosition = `${(Math.random() * 128) | 0}px ${(Math.random() * 128) | 0}px`;
     requestAnimationFrame(loop);
@@ -162,7 +193,7 @@
 
   // ---- controls ----
   function power() {
-    machine = new Aurora(rom, { revision: settings.revision, cartridge: cartridge(), tape });
+    machine = new Aurora(rom, { revision: settings.revision, cartridge: cartridge(), device: device(), tape });
   }
   const resetBtn = $('reset');
   const pressReset = (e) => { e.preventDefault(); startAudio(); machine.pressReset(); resetBtn.classList.add('down'); };
@@ -213,7 +244,7 @@
   $('cart').addEventListener('click', (e) => {
     const i = CARTS.findIndex((c) => c[0] === settings.cart);
     settings.cart = CARTS[(i + 1) % CARTS.length][0];
-    save(); applyCart(); startAudio(); power(); e.currentTarget.blur();
+    save(); applyCart(); applyDrive(); startAudio(); power(); e.currentTarget.blur();
   });
 
   // ---- the cassette recorder ----
@@ -262,39 +293,86 @@
     showTape();
   });
 
-  // ---- the shelf: the tapes in the folder tapes/ beside the emulator ----
-  const TAPES = '../tapes/';
+  // ---- the disk drive ----
+  let discShown = '', keepTimer = 0;
+  function showDrive() {
+    const text = !drive.disc ? 'no disc' : `${labelOf(drive.disc)}, track ${String(drive.head).padStart(2, '0')}`;
+    if (text !== discShown) $('d-window').textContent = discShown = text;
+    $('d-led').classList.toggle('on', drive.motor && !!machine.device);
+    if (drive.disc && drive.disc.changed && !drive.motor) keepDisc();
+  }
+  function labelOf(d) {
+    const t = d.tracks[0];
+    if (!t || String.fromCharCode(...t.subarray(0, 4)) !== 'AUFD') return 'not formatted';
+    return String.fromCharCode(...t.subarray(8, 20)).trim();
+  }
+  function keepDisc() {
+    clearTimeout(keepTimer);
+    if (!drive.disc) { localStorage.removeItem('aurora.disc'); return; }
+    drive.disc.changed = false;
+    localStorage.setItem('aurora.disc.own', drive.touched ? '1' : '0');
+    try { localStorage.setItem('aurora.disc', b64(drive.disc.toAFD())); $('d-window').title = ''; } catch (e) {
+      $('d-window').title = 'This disc is too full for the browser to remember. Use Save .AFD to keep it.';
+      $('d-window').textContent = discShown = 'Save .AFD to keep it!';
+    }
+  }
+  function applyDrive() {
+    $('drive').hidden = settings.cart !== 'fd1';
+    $('d-protect').textContent = drive.disc && drive.disc.protect ? 'Protected' : 'Can write';
+    $('d-protect').disabled = $('d-eject').disabled = $('d-save').disabled = !drive.disc;
+  }
+  function putIn(disc) { drive.insert(disc); keepDisc(); applyDrive(); showDrive(); }
+  const driveButton = (id, fn) => $(id).addEventListener('click', (e) => { startAudio(); fn(); applyDrive(); showDrive(); e.currentTarget.blur(); });
+  driveButton('d-insert', () => $('d-file').click());
+  driveButton('d-new', () => { if (sure('A new disc goes in')) putIn(new FD1.Disc()); });
+  driveButton('d-eject', () => { if (sure('The disc comes out')) { drive.eject(); keepDisc(); } });
+  driveButton('d-protect', () => { drive.disc.protect = !drive.disc.protect; keepDisc(); });
+  driveButton('d-save', () => {
+    const n = labelOf(drive.disc).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'aurora-disc';
+    download(drive.disc.toAFD(), n + '.afd', 'application/octet-stream'); drive.touched = false;
+  });
+  // Work of your own on the disc? Then ask first: it is nowhere else.
+  function sure(what) { const ok = !drive.touched || confirm(what + ', and what you saved on this disc is gone. Save .AFD keeps a copy. Go on?'); if (ok) drive.touched = false; return ok; }
+  $('d-file').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try { const d = FD1.Disc.fromAFD(new Uint8Array(await f.arrayBuffer())); if (sure('Another disc goes in')) putIn(d); } catch (err) { alert('That disc cannot be read: ' + err.message); }
+  });
+
+  // ---- the shelf: the tapes and discs in the folders beside the emulator ----
   const get = async (name) => {
-    const r = await fetch(TAPES + name);
+    const r = await fetch('../' + name);
     if (!r.ok) throw new Error(`${name}: ${r.status}`);
     return r;
   };
-  async function openShelf() {
+  async function openShelf(what) {
+    $('shelf-title').textContent = what.toUpperCase();
     const list = $('shelf-list');
     list.textContent = 'One moment...';
     $('shelf').showModal();
     try {
-      const tapes = await (await get('tapes.json')).json();
+      const tapes = await (await get(`${what}/${what}.json`)).json();
       list.textContent = '';
       for (const t of tapes) {
         const b = document.createElement('button');
         const add = (tag, text, cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; b.append(e); };
         add('b', t.name); add('small', `${t.by}, ${t.year}`); add('small', t.text, 'text');
         if (t.by === 'Manchester Magic') b.className = 'magic';
-        b.addEventListener('click', () => fromShelf(t));
+        b.addEventListener('click', () => (what === 'discs' ? discFromShelf : fromShelf)(t));
         list.append(b);
       }
     } catch (e) {
       list.textContent = location.protocol === 'file:'
-        ? 'The shelf only works when this page comes from a web server. Use Insert... for a tape on your disk.'
-        : 'There are no tapes to be found on this web server (tapes/tapes.json).';
+        ? 'The shelf only works when this page comes from a web server. Use Insert... for a file of your own.'
+        : 'There is nothing to be found on this web server (' + what + '/' + what + '.json).';
     }
   }
   // Into the recorder and Play down: LOAD "" does the rest. A web server that
   // does not know .atb gives the .wav.
   async function fromShelf(t) {
     try {
-      const bytes = async (ext) => new Uint8Array(await (await get(t.file + ext)).arrayBuffer());
+      const bytes = async (ext) => new Uint8Array(await (await get('tapes/' + t.file + ext)).arrayBuffer());
       try { tape.loadATB(await bytes('.atb')); } catch (e) { tape.loadWAV(await bytes('.wav')); }
       tape.changed = true;
       keepTape();
@@ -303,7 +381,16 @@
     } catch (e) { $('shelf-list').textContent = `"${t.name}" will not come off the shelf: ${e.message}`; }
     showTape();
   }
-  deckButton('t-shelf', openShelf);
+  async function discFromShelf(t) {
+    try {
+      const d = FD1.Disc.fromAFD(new Uint8Array(await (await get(`discs/${t.file}.afd`)).arrayBuffer()));
+      if (!sure('Another disc goes in')) return;
+      putIn(d);
+      $('shelf').close();
+    } catch (e) { $('shelf-list').textContent = `"${t.name}" will not come off the shelf: ${e.message}`; }
+  }
+  deckButton('t-shelf', () => openShelf('tapes'));
+  driveButton('d-shelf', () => openShelf('discs'));
   $('shelf-close').addEventListener('click', () => $('shelf').close());
 
   function download(data, name, type) {
@@ -317,8 +404,8 @@
   deckButton('t-wav', () => { tape.stop(); download(tape.toWAV(), 'aurora-tape.wav', 'audio/wav'); });
 
   document.addEventListener('click', startAudio, { once: true });
-  applyVideo(); applyRevision(); applySound(); applyCart(); applyFast(); showTape();
+  applyVideo(); applyRevision(); applySound(); applyCart(); applyFast(); showTape(); applyDrive(); showDrive();
 
   // for testing from the console
-  window.aurora = { get machine() { return machine; }, tape, pause(v = true) { paused = v; } };
+  window.aurora = { get machine() { return machine; }, tape, drive, pause(v = true) { paused = v; } };
 })();

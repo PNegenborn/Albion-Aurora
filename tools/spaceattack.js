@@ -288,6 +288,7 @@ function writeTape(out, dir, name, vram, code) {
     while (((m.ram[0x4013] + 1) & 15) === m.ram[0x4014]) m.runFrame();
     m.ram[0x4003 + m.ram[0x4013]] = ch.charCodeAt(0); m.ram[0x4013] = (m.ram[0x4013] + 1) & 15; if (ch === '\r') for (let i = 0; i < 4; i++) m.runFrame();
   }
+  for (let i = 0; i < 40; i++) m.runFrame(); // the last line needs its time too
   const progEnd = m.ram[0x4043] | m.ram[0x4044] << 8;
   const recs = [...tapeFile(0, name, m.ram.slice(0x4530, progEnd), 0x4530, 0), ...tapeFile(3, 'PICTURE', vram, 0, 1), ...tapeFile(1, 'GAME', code, 0x8000, 1)];
   const tape = new Tape(); tape.pulses = Tape.encode(recs);

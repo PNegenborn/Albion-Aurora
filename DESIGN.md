@@ -465,6 +465,40 @@ The second game of Manchester Magic. One cook, four pans on the left, four queue
 
 The music tool of Hop It! moved to `tools/band.js`, so both games use it. The tape of Hop It! was byte for byte the same afterwards.
 
+## Chapter 21: Bandstand, a music program
+
+The user wanted to see how the music of Hop It! works, on the Aurora itself, with every effect of the sound chip and with pictures. Bandstand is an editor of 12 KB and a player of 1.3 KB.
+
+**A sound is 48 bytes.** Sixteen of them, with a drawn volume curve of up to 32 steps, tone, noise with its own slide, a slide in pitch (every step twice as fast, so ten steps go from a bend to a laser), a tremble that comes after a while, the crushed note of Chip Shop Panic, and the chip's own envelope. That last one can run at a speed of its own, or as fast as the note: then the envelope is a wave itself, the *buzz*. For the tent shapes the period is half as long, because they take two rounds for one wave.
+
+**Four tracks, three channels.** The drums borrow the channel of the bass while they sound, and a sound can be noise *on top*, like the hi-hat of Hop It!, which leaves the bass alone. A chord is one note with a kind; the three notes take turns, one a frame.
+
+**The same as the game.** `tools/bandstand.js` turns the patterns of Hop It! into a song. The test runs both players without a screen, side by side, for one whole round of the title music, 6160 frames: the same notes, noise and drums in the same frame, with at most one step of difference in the volume and a kick drum that starts a few hertz off. The first comparison, on the real title page, was no use: the game drops a frame there now and then when it is busy with the curtains.
+
+**The screen.** The roll is 192 tiles used as a picture of 128 × 96 pixels, numbered downwards, so a column of two steps is 384 bytes in a row. The first version took ten frames for a page. Now the empty columns are ready in memory, and `LDI` and `OUTI` in long rows copy them; the little graph is drawn only when the sound changes. A page takes six frames, a cursor move less than one. The music runs on the interrupt and never waits for the screen. All 448 tiles are in use: the last one is the `&`, needed for `HIMEM &B600`.
+
+**Two octaves, and everybody in them.** The track you work on is where it belongs. The others are folded into the same two octaves, so you see the chords and the bass under the melody.
+
+**Winifred** (keys 5 to 9) looks for a chord in every bar. If there is none, she tries six of them against the melody, two points for the root and one for the other notes, and then writes chords, bass and drums from a table of 28 bytes a style.
+
+**The tape is BASIC's work.** There is no room for tape routines and no need: the editor stops, says in one byte what it wants, and the BASIC loader does the `SAVE` or `LOAD` and calls it again. The player is saved with the song. First a program had to call it with `EVERY 1`, but a `PRINT` that scrolls held up the music. Now `CALL &B609` puts a small routine in front of the ROM's interrupt: the ROM goes first, so `BAND` stays where it is, and once a frame the music follows. `CALL &B60C` stops it.
+
+**A line that was not there.** The tape maker of the games read the BASIC loader out of memory a moment too early, and lost its last line. In four games that had just gone well. It now waits.
+
+## Chapter 22: The FD-1 disc drive
+
+The user asked whether a floppy drive would be much trouble, and chose 5.25 inch: 3.5 was too expensive for the time.
+
+**The way in.** The BASIC ROM was full, and it needed a hook. Three calls and a `RET` to start with are 13 bytes. They came from the check of the slot at power-on: it looked whether a cartridge was present *and* whether it had the right letters, and whether it was a game. The letters are enough. Afterwards four bytes were free. The hook itself lives in seven unused bytes of RAM behind the `BAND` table, and switching in a ROM and jumping to it takes exactly seven bytes. `SAVE`, `LOAD` and `CAT` ask it first; new words come in through the error `Mistake`, as on the Spectrum's Interface 1. `FORMAT` arrives as `FOR` and `MAT`, because that is what the tokeniser makes of it.
+
+**Under the carpet.** The DOS has 16 KB of work space that costs nothing: the RAM under the BASIC ROM. While it works, page 0 is RAM and page 3 its own ROM, with interrupts off. To call BASIC, or read a program above `&C000`, 35 bytes of code in the lowest part of the stack page change the pages and change them back.
+
+**112 T-states.** That is the time for one byte. The first loop that also watched for a missing disc took 154 for the first one, and the error only showed when a sector came along at the wrong moment. Now the motor is brought up to speed first, with a step of nothing, and one loop of at most 106 does everything, patience included. Loading goes straight to its place and reads nine sectors in one turn. Saving goes through a buffer, because memory above `&C000` cannot be seen while the DOS ROM is there, and costs a turn for every block.
+
+**Pulling out the disc.** A WD1770 that is waiting counts the holes in the disc, so without a disc it waits for ever. The emulator does that too. The DOS therefore has a time limit of its own.
+
+**An old script.** In the browser the drive did not work, while all tests passed. The page had the new disc code, and an old `aurora.js` without the ports, out of the browser's own store. `tools/build.js` now puts a stamp behind the name of every script that changes when the script does.
+
 ## Still to come
 
 The screen editor. The ROM is full, so it goes to the Aurora Toolkit cartridge.

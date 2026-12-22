@@ -239,5 +239,5 @@ function main() {
   const t = K.writeTape(path.join(DIR, '..', 'hopit'), DIR, 'HOP IT', vram, code);
   console.log(`machine code ${code.length} bytes, up to &${end.toString(16).toUpperCase()}; tape ${t.toFixed(0)} s`);
 }
-module.exports = { SONGS, patterns, M, LEVELS };
+module.exports = { SONGS, patterns, chordTable, M, LEVELS };
 if (require.main === module) main();

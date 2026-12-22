@@ -106,6 +106,10 @@ button.down, button:active { background: #24262a; }
 #t-rec.on { border-color: #c04545; color: #ff8a8a; }
 .deck .spacer { flex: 1; }
 
+.deck[hidden] { display: none; }
+.drive .window { min-width: 0; flex: 1 0 160px; }
+.drive button { padding-left: 9px; padding-right: 9px; }
+#d-led.on { background: #ff4a3d; box-shadow: 0 0 8px #ff4a3d; }
 /* the shelf: tapes that are on the web server */
 #shelf { width: min(92vw, 560px); max-height: 80vh; padding: 16px; color: var(--label); background: #1e1f22; border: 1px solid #44464c; border-radius: 12px; }
 #shelf::backdrop { background: rgba(0, 0, 0, .6); }
@@ -173,20 +177,34 @@ button.down, button:active { background: #24262a; }
   <input type="file" id="t-file" accept=".atb,.wav" hidden>
 </div>
 
-<dialog id="shelf" aria-label="The tapes on the web server">
-  <h2>TAPES</h2>
+<div class="deck drive" id="drive" aria-label="Disk drive" hidden>
+  <span class="label">FD-1</span>
+  <i class="led" id="d-led" title="The drive is busy"></i>
+  <span class="window" id="d-window">no disc</span>
+  <button id="d-shelf" title="Choose one of the discs on the web server">Discs&hellip;</button>
+  <button id="d-insert" title="Put an .AFD disc in">Insert&hellip;</button>
+  <button id="d-save" title="Keep a copy of this disc as an .AFD file">Save .AFD</button>
+  <button id="d-protect" title="The write protect sticker: nothing can be changed with it on"></button>
+  <button id="d-new" title="A new disc, straight from the box: it needs FORMAT first">New disc</button>
+  <button id="d-eject" title="Take the disc out">Eject</button>
+  <input type="file" id="d-file" accept=".afd" hidden>
+</div>
+
+<dialog id="shelf" aria-label="The shelf on the web server">
+  <h2 id="shelf-title">TAPES</h2>
   <div class="tapes" id="shelf-list"></div>
   <button id="shelf-close">Close</button>
 </dialog>
 
-<script src="js/z80.js"></script>
-<script src="js/iris.js"></script>
-<script src="js/ay.js"></script>
-<script src="js/keyboard.js"></script>
-<script src="js/tape.js"></script>
-<script src="js/aurora.js"></script>
-<script src="js/rom.js"></script>
-<script src="js/carts.js"></script>
-<script src="js/main.js"></script>
+<script src="js/z80.js?v=746beed8"></script>
+<script src="js/iris.js?v=68b418bb"></script>
+<script src="js/ay.js?v=c9a32d00"></script>
+<script src="js/keyboard.js?v=6c6909ef"></script>
+<script src="js/disc.js?v=0019fe87"></script>
+<script src="js/tape.js?v=0562e770"></script>
+<script src="js/aurora.js?v=2068cc99"></script>
+<script src="js/rom.js?v=63903da5"></script>
+<script src="js/carts.js?v=a7708044"></script>
+<script src="js/main.js?v=2717a4ee"></script>
 </body>
 </html>

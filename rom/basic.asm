@@ -2491,7 +2491,8 @@ do_load:
         rst RST_EXPR            ; LOAD "x" CODE address
         ld (TDEST),hl
         jr tfind
-do_cat: ld a,2
+do_cat: call HOOK
+        ld a,2
         ld (TOP),a
 tfind:  ld hl,msg_play
         call print_str
@@ -2642,7 +2643,7 @@ tname:  ld hl,HDR+2
 .set:   ld a,c
         ld (HDR+1),a
         ld (TTYPE),a
-        ret
+        jp HOOK                 ; (A is kept if the tape is wanted)
 
 ; Show a header: BASIC "NAME" (and for CAT the length), then a new line.
 thdr:   ld a,(HDR+1)
@@ -6299,7 +6300,8 @@ mix_bits: db 1,2,4
 ;  Errors. Each entry loads A and skips the next (as the operand of a
 ;  LD BC,nn), so they all end up in error.
 ; ===========================================================================
-err_mistake:    ld a,E_MISTAKE
+err_mistake:    call HOOK               ; a word of the FD-1, perhaps?
+                ld a,E_MISTAKE
                 db &01
 err_novar:      ld a,E_NOVAR
                 db &01
@@ -6411,7 +6413,7 @@ err_msgs:
         db "Bad DIM",0
         db "String too long",0
         db "Too complex",0
-        db "Not in this ROM yet",0
+        db "Not in this ROM",0
         db "Not in a PROC",0
         db 2,"PROC or FN",0
         db "Wrong arguments",0
