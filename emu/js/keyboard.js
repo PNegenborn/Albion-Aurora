@@ -38,14 +38,16 @@
 
   // The PC layout: the character the PC key makes, as [row, col, shift] on
   // the Aurora. shift is true or false when the Aurora needs SHIFT down or up
-  // for it, undefined when the real SHIFT key decides (letters). null: not a
+  // for it, undefined when the real SHIFT key decides. For letters that is so
+  // unless you say whether CAPS is on (`caps`): then they come out as the PC
+  // means them. null: not a
   // character, so the key goes to its own place in the matrix.
-  function charFor(e) {
+  function charFor(e, caps) {
     if (/^Numpad|^Space$/.test(e.code)) return null;
     let ch = e.key;
     if (ch === 'Dead' && DEAD[e.code]) ch = DEAD[e.code][e.shiftKey ? 1 : 0];
     if (!ch || ch.length !== 1) return null;
-    if (/[a-z]/i.test(ch)) { const k = CHARS[ch.toLowerCase()]; return [k[0], k[1], undefined]; }
+    if (/[a-z]/i.test(ch)) { const k = CHARS[ch.toLowerCase()]; return [k[0], k[1], caps === undefined ? undefined : (ch !== ch.toLowerCase()) !== !!caps]; }
     return CHARS[ch] || null;
   }
 
@@ -89,6 +91,24 @@
       return (~cols) & 0xff;
     }
   }
+  // CAPS follows the Caps Lock of the PC: when the Aurora's light says
+  // something else, this presses the Aurora's own CAPS key, as you would.
+  class CapsFollower {
+    constructor() { this.pc = null; this.wait = 0; this.tap = 0; }
+    // What a PC event says about Caps Lock.
+    see(on) { if (on !== this.pc) { this.pc = on; this.wait = 0; } }
+    // Once a frame. One press a second at most: a program may use the light
+    // for something else, and then pressing does not help.
+    frame(machine) {
+      if (this.wait) this.wait--;
+      if (this.tap) { if (--this.tap === 0) machine.keyboard.release('CapsLock'); return; }
+      if (this.pc === null || this.wait || machine.frameCount < 200) return;
+      if (!!machine.capsLed === this.pc || machine.keyboard.down.size) return;
+      machine.keyboard.press('CapsLock');
+      this.tap = 4; this.wait = 50;
+    }
+  }
+  Keyboard.CapsFollower = CapsFollower;
   Keyboard.charFor = charFor;
   Keyboard.MAP = MAP;
 

@@ -2,7 +2,7 @@
 
 *Language specification, version 0.1 (draft)*
 
-Aurora BASIC lives in the 16 KB ROM of the Albion Aurora, together with the operating system. It was written in 1983–1984, in Z80 assembler, by a team of three led by Maggie Doyle: Maggie did the language and the interpreter, Jude Ansell the floating-point arithmetic, and Neil Barraclough everything that talks to the hardware (see [LORE.md](LORE.md)). This document describes the language as the user sees it. The hardware is in [IRIS.md](IRIS.md) and [SYSTEM.md](SYSTEM.md), the story in [LORE.md](LORE.md).
+Aurora BASIC lives in the 16 KB ROM of the Albion Aurora, together with the operating system. It was written in 1983–1984, in Z80 assembler, by a team of three led by Mark Doyle: Mark did the language and the interpreter, Jude Ansell the floating-point arithmetic, and Neil Barraclough everything that talks to the hardware (see [LORE.md](LORE.md)). This document describes the language as the user sees it. The hardware is in [IRIS.md](IRIS.md) and [SYSTEM.md](SYSTEM.md), the story in [LORE.md](LORE.md).
 
 ---
 
@@ -19,7 +19,7 @@ Aurora BASIC is a **structured BASIC in the style of BBC BASIC**, with a few ide
 - **Tidy error messages in plain English**, with the line number.
 - **Fast**: keywords are turned into one-byte tokens as you type, and whole numbers (`%`) work in 16 bits instead of floating point. The tokens are &80–&CD for statements and &D0–&FB for functions, in the order of the keyword table in `rom/basic.asm`.
 
-Maggie's starting point: *"BASIC should feel like the machine is on your side."*
+Mark's starting point: *"BASIC should feel like the machine is on your side."*
 
 ---
 
@@ -42,7 +42,7 @@ Maggie's starting point: *"BASIC should feel like the machine is on your side."*
 | **Together** | **about 16 KB** (11 bytes free) |
 
 ### What no longer fitted
-Maggie's team had to cut things. This list later appeared in the manual of the **Aurora Toolkit**, a ROM cartridge Albion brought out in 1985:
+Mark's team had to cut things. This list later appeared in the manual of the **Aurora Toolkit**, a ROM cartridge Albion brought out in 1985:
 
 - `RENUM`: renumber lines
 - `PLAY`: music in a string, like `PLAY "CDEFG"`

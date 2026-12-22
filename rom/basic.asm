@@ -1,5 +1,5 @@
 ; ===========================================================================
-;  AURORA BASIC 1.0 - Maggie Doyle, Albion Micro Ltd, 1984
+;  AURORA BASIC 1.0 - Mark Doyle, Albion Micro Ltd, 1984
 ;
 ;  Reconstruction, phase 2: whole numbers (16 bits), numbers with a
 ;  point (float.asm) and strings. Procedures, graphics, sprites and the

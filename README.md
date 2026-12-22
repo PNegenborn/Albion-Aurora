@@ -54,7 +54,19 @@ and go to http://127.0.0.1:8084/.
 | `tools/test-keys.js` | tests for the PC keyboard layout |
 | `tapes/demo.bas` | the demonstration tape, as a listing; `demo.atb` and `demo.wav` are the tape |
 | `tapes/borealis.bas` | **Borealis**, the game in the box: catch the falling stars and light the northern lights (`.atb`, `.wav`) |
-| `tapes/borealis.asm` | its machine code, which moves the sprites; the `DATA` lines from 7010 hold the same bytes |
+| `tapes/spaceattack.atb`, `.wav` | **Space Attack!**, Neil's machine code game, with a loading screen: `LOAD ""`, then `RUN` |
+| `tapes/spaceattack/` | its source: `game.asm` (the game), `loader.bas` (the BASIC that loads it), `gfx.inc` (made by the tool) |
+| `tools/spaceattack.js` | draws its pictures, makes its sounds, assembles it and builds the tape |
+| `tools/test-spaceattack.js` | loads that tape for real and tests the game |
+| `tapes/albyman.atb`, `.wav` | **Albyman**, Jude's maze game in machine code, with a loading screen: `LOAD ""`, then `RUN` |
+| `tapes/albyman/` | its source: `game.asm`, `loader.bas`, and `gfx.inc` (made by the tool) |
+| `tools/albyman.js` | makes its maze, pictures, sounds and loading screen, assembles it and builds the tape |
+| `tools/test-albyman.js` | loads that tape for real and tests the game, with every choice of the four boggarts worked out again |
+| `tapes/hopit.atb`, `.wav` | **Hop It!** by Manchester Magic: a frog, a road, a river and a band, in machine code with a loading screen: `LOAD ""`, then `RUN` |
+| `tapes/hopit/` | its source: `game.asm`, `loader.bas`, and `gfx.inc` (made by the tool) |
+| `tools/hopit.js` | makes its pictures, lanes, music and loading screen, assembles it and builds the tape |
+| `tools/test-hopit.js` | loads that tape for real and tests the game, with a robot that works out a way across every level |
+| `tapes/borealis.asm` | Borealis's machine code, which moves the sprites; the `DATA` lines from 7010 hold the same bytes |
 | `tapes/kaleido.bas` | a kaleidoscope: rectangles in random colours, growing from the middle (`.atb`, `.wav`) |
 
 ## Building and testing
@@ -67,6 +79,12 @@ node tools/test-float.js
 node tools/test-cart.js
 node tools/test-tape.js
 node tools/test-keys.js
+node tools/spaceattack.js
+node tools/test-spaceattack.js
+node tools/albyman.js
+node tools/test-albyman.js
+node tools/hopit.js
+node tools/test-hopit.js
 node tools/make-tape.js tapes/demo.bas "AURORA DEMO" --check 150,1100,1800,2700
 node tools/headless.js 300 screen.png --type "hello\n" --at 250
 node tools/headless.js 250 card.png --cart testcard

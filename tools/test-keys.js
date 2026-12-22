@@ -105,5 +105,25 @@ kb.release('ShiftLeft');
 ok(Keyboard.charFor({ code: 'Numpad7', key: '7', shiftKey: false }) === null, 'the number pad stays in its place');
 ok(Keyboard.charFor({ code: 'Enter', key: 'Enter', shiftKey: false }) === null, 'ENTER stays in its place');
 
+// 6. CAPS follows the PC's Caps Lock, and letters are as the PC means them
+const caps = new Keyboard.CapsFollower();
+const follow = (on, n = 30) => { caps.see(on); for (let i = 0; i < n; i++) { caps.frame(m); m.runFrame(); } };
+follow(false); ok(!m.capsLed, 'PC off: the light goes out');
+follow(false, 200); ok(!m.capsLed, 'and stays out');
+follow(true); ok(!!m.capsLed, 'PC on: the light goes on');
+for (const led of [true, false]) {
+  follow(led); clearLine();
+  for (const [key, shift] of [['a', false], ['B', true], ['C', false], ['d', true]]) {
+    if (shift) kb.press('ShiftLeft');
+    kb.pressAt('Key' + key.toUpperCase(), ...Keyboard.charFor({ code: 'Key' + key.toUpperCase(), key, shiftKey: shift }, m.capsLed));
+    frames(4); kb.releaseAll(); frames(3);
+  }
+  ok(lastLine().endsWith('aBCd'), 'letters with the light ' + (led ? 'on' : 'off'), lastLine());
+}
+clearLine();
+for (const ch of 'print 6*7') { if (ch === ' ') hit('Space', ' ', false); else if (ch === '*') hit(...US['*']); else hit(/\d/.test(ch) ? 'Digit' + ch : 'Key' + ch.toUpperCase(), ch, false); }
+hit('Enter', 'Enter', false); frames(20);
+ok(!screenText().includes('42'), 'small letters are no BASIC words', screenText().filter(Boolean).slice(-3));
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

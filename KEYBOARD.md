@@ -80,10 +80,14 @@ A **real mechanical keyboard** with a soft, clear click: the part the press wrot
 
 Your PC keyboard is the Aurora's. The **Keys** button picks how:
 
-- **Keys: PC** (the default): every key types what is printed on *your* key. Press SHIFT+2 on a US keyboard and you get `@`, even though `@` is SHIFT+' on the Aurora: the emulator presses the Aurora's own key for that character, and holds the Aurora's SHIFT down or up as it needs, whatever your SHIFT does. Letters go by the letter, so AZERTY and QWERTZ keyboards work too; the Aurora's CAPS still turns them round. The pound sign is on the **`** key. The "dead" keys of the US-International layout (`'`, `"`, `^`, `~`) type straight away.
+- **Keys: PC** (the default): every key types what is printed on *your* key. Press SHIFT+2 on a US keyboard and you get `@`, even though `@` is SHIFT+' on the Aurora: the emulator presses the Aurora's own key for that character, and holds the Aurora's SHIFT down or up as it needs, whatever your SHIFT does. Letters go by the letter, so AZERTY and QWERTZ keyboards work too. The pound sign is on the **`** key. The "dead" keys of the US-International layout (`'`, `"`, `^`, `~`) type straight away.
 - **Keys: Aurora**: every key sits at its place in the Aurora's matrix, so SHIFT+2 is `"` and SHIFT+3 is `£`, as on the real machine. For the full 1984 experience, and for games that read the matrix themselves.
 
-In both, these keys stay at their place: ENTER, the cursor keys, ESC, TAB, DEL (Backspace), the number pad, F1–F5, SHIFT, CTRL, CAPS and AURORA (Alt). A key with CTRL or AURORA held also goes by its place, so AURORA+0–F gives the colour codes.
+In both, these keys stay at their place: ENTER, the cursor keys, ESC, TAB, DEL (Backspace), the number pad, F1–F5, SHIFT, CTRL and AURORA (Alt).
+
+**CAPS follows your PC's Caps Lock.** The Aurora starts with CAPS on, and a PC usually with Caps Lock off, so a key that simply passed through would always be the wrong way round. When the two differ, the emulator presses the Aurora's CAPS key by itself. So for BASIC, put Caps Lock on: its words are in capitals (`print` is a variable, `PRINT` is a command).
+
+ A key with CTRL or AURORA held also goes by its place, so AURORA+0–F gives the colour codes.
 
 ---
 

@@ -10,7 +10,7 @@ The other documents describe the machine as if it were real. This one is the wor
 
 1. **Everything must have been possible in 1984.** Every feature is checked against the chips, clock cycles and memory bandwidth of the time. If the sums do not work, the feature goes, or it becomes a story (a limit, a quirk, something "saved for Solstice").
 2. **The documents lead, the emulator follows.** If the emulator and a specification disagree, the emulator is wrong.
-3. **The ROM is real Z80 code.** BASIC is not written in JavaScript and faked: it is Z80 assembly that runs on the emulated CPU, in 16 KB, as Maggie Doyle's team would have had to write it. That keeps us honest about speed and size.
+3. **The ROM is real Z80 code.** BASIC is not written in JavaScript and faked: it is Z80 assembly that runs on the emulated CPU, in 16 KB, as Mark Doyle's team would have had to write it. That keeps us honest about speed and size.
 4. **Test by typing.** The best proof that BASIC works is to type a program in, the way a user would, and read what appears on the screen.
 
 ---
@@ -125,7 +125,7 @@ How the card is made:
 
 ## Chapter 6: phase 3, procedures and functions
 
-Version 0.4 brings `DEF PROC`, `PROC`, `ENDPROC`, `LOCAL`, `DEF FN` and `FN`. In the story this is the part of Aurora BASIC that made it a "structured" BASIC; the lore now gives the BASIC a team of three (Maggie Doyle, Jude Ansell, Neil Barraclough) and a placement student, Kevin Ostler.
+Version 0.4 brings `DEF PROC`, `PROC`, `ENDPROC`, `LOCAL`, `DEF FN` and `FN`. In the story this is the part of Aurora BASIC that made it a "structured" BASIC; the lore now gives the BASIC a team of three (Mark Doyle, Jude Ansell, Neil Barraclough) and a placement student, Kevin Ostler.
 
 ### Lending out values
 The simplest scheme that a 1984 ROM could afford is the BBC's: **variables stay global, and a procedure borrows them.** A parameter or a `LOCAL` puts the old value of its variable in a 9-byte `F_LOCAL` frame on the control stack: the variable's address, its type, and up to 5 bytes of value. `ENDPROC`, or the end of an `FN`, walks down the control stack and copies every kept value back. No new kind of variable, no second symbol table, and recursion comes for free.
@@ -257,7 +257,7 @@ What made it fit:
 - **Smaller things**: the last block is padded with whatever is in the buffer, not zeros; `VERIFY` of a `SCREEN` checks only the checksums; `CAT` ends with `Escape`, as on the BBC Micro; shorter messages.
 - `MERGE` and arrays on tape (`DATA`) did not fit at all: they go to the Aurora Toolkit cartridge.
 
-**The ROM after phase 5: 41 bytes free at the end, 23 in small gaps.** Maggie Doyle's famous eleven free bytes are getting close.
+**The ROM after phase 5: 41 bytes free at the end, 23 in small gaps.** Mark Doyle's famous eleven free bytes are getting close.
 
 ---
 
@@ -305,7 +305,7 @@ With 6 bytes left, the ROM was gone over once more, looking for bytes without gi
 
 **The keyword table.** Every keyword had its token byte after it: 122 bytes. If the table is in token order, the place of a word in the table *is* its token, and the byte can go. The catch is the short forms with a full stop: of two keywords that start the same, the first in the table wins, so `L.` was `LIST` because `LIST` came before `LET`. In token order, `LET` (&8F) comes first. A script compared every short form, old and new, and found nine that would change (`L.`, `R.`, `I.`, `C.`, `RE.`, `LO.`, `DE.`, `CO.` and `TA.`). Swapping nine pairs of token values (`LIST` and `LET`, `RUN` and `RETURN` and so on) puts them all back, and the script now finds no difference at all. Looking up a keyword now counts the entries in `A′`, and printing one skips that many entries, which is shorter than before. The two unused tokens &CE and &CF get a byte `&FF` that can never match. A new test types every one of the 122 keywords and checks what `LIST` gives back.
 
-Because the tokens changed, programs saved by the earlier ROM would come back with the wrong words: the demo and kaleidoscope tapes were made again. A real Aurora would never do this after launch; it is the kind of change Maggie's team could still make in the summer of 1984.
+Because the tokens changed, programs saved by the earlier ROM would come back with the wrong words: the demo and kaleidoscope tapes were made again. A real Aurora would never do this after launch; it is the kind of change Mark's team could still make in the summer of 1984.
 
 **The font.** The characters are 6 pixels wide, so bits 1 and 0 of every row are empty, and the bottom row (row 7) is used by only six characters: the descenders of `g j p q y` and the block at 127. The ROM now keeps 7 bytes a character, with row 7 in the empty bits of rows 0, 1 and 2. One routine, `font_row`, gives the next row and puts row 7 together; the text mode font in video RAM and the glyphs of the other modes both use it. A test compared the video RAM of the old and new ROM after printing every character in all four modes: identical. It costs a little time: printing in `MODE 3` is 1.7% slower, and switching to `MODE 1` (which turns the font into tiles) 4%.
 
@@ -385,9 +385,65 @@ The first version was wrong: ESC between two statements did the one before it ag
 
 **`AUTO [start][,step]`** prints the next line number and reads a line, until an empty line or ESC. It does not warn if the line exists already: the new one replaces it.
 
-**Checked:** 178 BASIC tests, 5 of them new, and all other suites. 660 random expressions give the same text on the screen as the old ROM, and 25 products round the edges of 16 bits are right. Bands fall on the same lines, both older tapes load, and Borealis plays. **The ROM: 0 bytes free at the end** (and 11 in small gaps): Maggie's eleven, at last.
+**Checked:** 178 BASIC tests, 5 of them new, and all other suites. 660 random expressions give the same text on the screen as the old ROM, and 25 products round the edges of 16 bits are right. Bands fall on the same lines, both older tapes load, and Borealis plays. **The ROM: 0 bytes free at the end** (and 11 in small gaps): Mark's eleven, at last.
 
 **The page, afterwards.** The screen kept 230 pixels free for what is below it, a number from before there was a cassette recorder. In a lower window the computer was squeezed and the recorder lay over it. Now the screen takes exactly the room the two leave.
+
+## Chapter 17: Space Attack!
+
+The user asked for a Space Raiders with Aurora touches: it should look like Space Invaders, be a top product, be in assembler as far as possible, have a picture while it loads, and make sounds that show what the machine can do. It is 16 KB at &8000, a third of it code; BASIC only loads it (`tapes/spaceattack/loader.bas`).
+
+**Invaders are tiles.** Eleven in a row do not fit in four sprites a line. Tiles sit on a grid of 8 pixels, so every invader is in video RAM at four shifts (0, 2, 4, 6 pixels) and in two steps of its walk: 100 tiles for five kinds. At shift 6 an invader sticks out into the next one's place, and one extra tile holds a tail and a head together. A row is drawn as a background of 32 bytes with the invaders over it, then sent to IRIS in one go. The rows move one after the other, from below, as in the arcade; with fewer invaders the wait gets shorter, and so the march gets faster.
+
+**The sky.** Two ribbons of northern light, 28 steps of colour each, go up and down in palette register 0, one step every two lines. Every fourth interrupt is for register 15 instead: the ship, the shields and the logo. One interrupt changes one colour, and it sends the colour first and thinks afterwards: 54 T-states after the line ends, in the border. The border is register 0 as well, so the light runs across the whole television.
+
+**The shields** are 24 tiles of their own, and a hit takes a bite of up to 17 pixels out of them in video RAM. The same routine is the collision test: is there a pixel here?
+
+**Sound.** Three effects at a time, one per AY channel; an effect is a list with a period and a volume (or noise) for every frame, worked out by `tools/spaceattack.js`. The march is on A, the shot and the saucer on B, everything that breaks on C. The big moments use all three: the ship explodes with a rumble, a falling tone and noise at once. The title tune has a lead, an arpeggio and a bass.
+
+**The loading screen** is a `SCREEN` file in `MODE 3`. The ROM's messages go to the last three lines, which the picture keeps dark. One line too many, and the ROM scrolled the picture just as a block came by: the first tape stopped at block 2 of 64.
+
+**Mistakes on the way.** The line table lay over the list of living invaders. ESC in a game went through the title page straight to BASIC, because the key was still down. An explosion on landing was never heard, as the game-over tune came one instruction later. And the user, playing, saw all the invaders vanish: with the left columns shot away, the swarm runs on until its own x is below 0, and the row was then drawn past the end of its buffer. The robot always shot whoever was nearest, so it never got there; the buffer now goes round, and a test follows a single column from edge to edge. And a first measurement said that the game was silent: the emulator only hands registers to the AY when sound is worked out, and the test did not do that.
+
+**Checked:** `tools/test-spaceattack.js` loads the tape for real and tests 58 things: the prizes, the end of a wave, the landing, the extra ship at 5,000, ESC on both IRIS revisions, and what is on each sound channel. A robot played through four waves. During play the game uses half of every frame, 68% at worst, and never misses one; only drawing a new field takes five frames.
+
+**CAPS follows the PC.** On the page, Caps Lock was the wrong way round: the Aurora starts with it on, a PC with it off, and the key simply passed through. Now the emulator presses the Aurora's CAPS key when the two lights differ, and a letter comes out as the PC means it.
+
+## Chapter 18: Albyman
+
+The user asked for something like Pac-Man, as close as possible but under another name, in Z80 code, with fine effects and sounds. The rules follow the arcade game: dots, four power dots, four pursuers with their own characters, spells of scatter and chase, a tunnel, prizes, 200 to 1600 for eating them in a row, an extra life at 10,000, less power in every level. The name, the figures, the maze, the drawings and the music are our own. It is 21 KB at &8000, most of it pictures and sounds.
+
+**The maze** had to be new anyway. The arcade screen stands upright, 28 by 31 tiles; IRIS shows 32 by 24. Ours is 26 by 24 with the score beside it, 188 dots. `tools/albyman.js` has the corridors as a list of lines for the left half, and works the walls out: everything more than three pixels from a corridor, with the corners rounded. That gives only 17 different tiles, as IRIS mirrors the right half.
+
+**The walls** are two palette registers, 14 for the inside and 15 for the edge, so one write changes all of them. Every level has its own colour, five by turns, and the walls turn red when Albyman is caught. In the first version the northern lights shone through them, with the line interrupt of Space Attack!. It was pretty and it was restless, and the user asked for it to go. Without it the game only needs the frame interrupt.
+
+**Who goes where.** Everybody has a place in pixels, and a boggart only thinks in the middle of a tile: from there he takes the direction whose next tile is nearest to his goal, never back. The goals differ, and that is all there is to the four characters. The distance is squared, out of a table of 64.
+
+**Albyman himself** may choose a corner before he is there: the last direction stays until he can take it. He also cuts corners, because he drifts to the middle of the new corridor while he already runs along it. The boggarts cannot do that, and that is how you shake them off.
+
+**Six sprites, four on a line.** Albyman always comes first in the table. The other five take turns, so when it gets crowded somebody flickers, but never he.
+
+**Sound.** The siren is on channel A and climbs as the dots go; eating is on B, two sounds by turns; prizes and crunches are on C. Eating a boggart is a rising tone with noise under it, and the tunes use all three channels.
+
+**Mistakes on the way.** The title text was printed for ever, through the whole ROM, because the pointer stayed on the 0 at the end of the first line. And the first tests measured level 2 before "READY!" had even appeared.
+
+**Two faults the user found.** Albyman going right showed the picture for going up, and so did the boggarts' eyes: the routine that looks up the picture returned what was left of its count, 1, instead of 0. And on the title page a stray sprite appeared at the top now and then: leaving a sprite out also spoiled the register that decided whether to draw it, so it was drawn after all. The robots had never looked at the pictures. Now a test compares every sprite with the way it goes, and watches the title page for more than twenty seconds.
+
+**Checked:** `tools/test-albyman.js` loads the tape for real and tests 74 things. More than 1,700 choices of the boggarts are worked out a second time in JavaScript and are all the same. Robots ran about in levels 1, 6 and 21, and nobody was ever inside a wall. The game never misses a frame during play and needs about half of each.
+
+## Chapter 19: Hop It!
+
+A Frogger-type game, with cheerful, full music that varies, by a software house that had to be invented as well: Manchester Magic (see [LORE.md](LORE.md#manchester-magic)). It is 19 KB at &8000. The arcade game has five lanes of road and five of river on an upright screen; IRIS shows 192 lines, so here it is four and four.
+
+**Nothing on the road moves.** A lane is 16 places of 16 pixels, which is exactly the 256 pixels of the tile map, so it goes round by itself. At the end of every lane the line interrupt gives IRIS another horizontal scroll. Eight lanes at eight speeds, a pixel or less at a time, for twelve short interrupts a frame. A crowded level costs no more than an empty one. The same interrupt sets the border, so the river and the road run on across the whole television. On an IRIS revision 1 the scroll skips the position with the bug.
+
+**Collisions are a sum.** Add the scroll of the lane to the frog's place, divide by 16, and look in the list of what is there. A frog on a log moves by the number of pixels that the lane moved in that frame, so he never slides.
+
+**Diving turtles** all share the same four tiles. When they dive, those four tiles are drawn again, and every diver on the river goes down.
+
+**The music** is our own. The user had a children's song in mind, but that is somebody's work, so this is a new march in the same bouncing mood. `tools/hopit.js` holds the tune once, as notes and chords, and works out five arrangements: plain; a tone higher with an echo; minor and soft; a fourth higher with runs; and fast. Every frog that gets home starts the next one. Channel A has the tune, B plays three-note chords one note a frame, and C has the bass with the drums in between. A sound effect borrows a channel, and the tune goes on behind it and comes back in the right place.
+
+**Checked:** `tools/test-hopit.js` loads the tape for real and tests 95 things, on both revisions of IRIS. It follows the tune note for note. Its robot thinks ahead: it knows the speed of every lane and works out a way across, and it brought five frogs home in all eight levels without losing one. So every level can be done. The game never missed a frame.
 
 ## Still to come
 

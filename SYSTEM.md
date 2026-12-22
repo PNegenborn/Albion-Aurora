@@ -82,7 +82,7 @@ Machine code programs that switch the ROM out have the full 65,536 bytes.
 ### 2.5 The ROM itself
 16 KB for a BASIC with procedures, tidy error messages, and commands for colour, sprites and sound, plus the operating system with the cassette routines, the keyboard and the text screen. That is tight. The Spectrum had 16 KB, the BBC Micro 32 KB.
 
-*Maggie Doyle in an interview in 1985: "There are eleven free bytes in that ROM. I know where every one of them is."*
+*Mark Doyle in an interview in 1985: "There are eleven free bytes in that ROM. I know where every one of them is."*
 
 The font is in the ROM and is copied to video RAM at start-up. The layout of the ROM (which routines are where, the jump table for machine code) will get its own document.
 

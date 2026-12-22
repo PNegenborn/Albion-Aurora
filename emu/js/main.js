@@ -98,6 +98,8 @@
     }
   }
 
+  const caps = new Keyboard.CapsFollower();
+
   // ---- main loop: 50.08 frames per second ----
   const frameMs = 1000 / Aurora.FPS;
   let last = performance.now(), acc = 0, paused = false;
@@ -107,7 +109,7 @@
     if (acc > 200) acc = frameMs;       // tab was hidden: don't race to catch up
     let ran = 0;
     while (acc >= frameMs && ran < 4) {
-      if (!paused) { machine.runFrame(); playFrame(); }
+      if (!paused) { caps.frame(machine); machine.runFrame(); playFrame(); }
       acc -= frameMs;
       ran++;
     }
@@ -129,13 +131,21 @@
   // The ROM only believes a key after two scans (40 ms), so every key stays
   // down for at least 70 ms, however short the tap.
   const pressedAt = new Map();
+  // Caps Lock: the Aurora follows the PC. (Not on the way down: not every
+  // browser has the new state by then.)
+  const seeCaps = (e) => { if (e.getModifierState) caps.see(e.getModifierState('CapsLock')); };
+  window.addEventListener('mousemove', seeCaps);
+  window.addEventListener('mousedown', seeCaps);
+  window.addEventListener('keyup', seeCaps);
   window.addEventListener('keydown', (e) => {
+    if (e.code === 'CapsLock') return;
+    seeCaps(e);
     if (isTyping(e) || e.metaKey) return;
     startAudio();
     if (e.repeat) { if (Keyboard.MAP[e.code] || machine.keyboard.down.has(e.code)) e.preventDefault(); return; }
     // PC layout: the character on the PC key, typed on the Aurora with or
     // without SHIFT as it needs. Not with CTRL or AURORA (Alt): those go by place.
-    const pc = settings.keys === 'pc' && !e.ctrlKey && !e.altKey ? Keyboard.charFor(e) : null;
+    const pc = settings.keys === 'pc' && !e.ctrlKey && !e.altKey ? Keyboard.charFor(e, machine.capsLed) : null;
     const ok = pc ? machine.keyboard.pressAt(e.code, pc[0], pc[1], pc[2]) : machine.keyboard.press(e.code);
     if (ok) { pressedAt.set(e.code, performance.now()); e.preventDefault(); }
   });

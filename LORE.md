@@ -95,11 +95,11 @@ Because of its picture, the Aurora turned up where you would not expect it:
 ### The BASIC team
 Aurora BASIC was not the work of one person. It was written by a small team of three, in a corner of the warehouse that everyone called "the back office", with a placement student who came in when college allowed.
 
-**Maggie Doyle, team lead.**
+**Mark Doyle, team lead.**
 - Programmer from Stockport, came from a firm that wrote business software for minicomputers. The first person Tom hired.
 - Designed the language and wrote its core: the tokeniser, the editor, the interpreter loop, the error messages and everything to do with memory.
-- She is why the BASIC is so tidy: procedures, clear error messages in plain English, and its own commands for colour, sprites and sound. She kept the ROM map on a sheet of graph paper on the wall, and nobody added a byte without asking her.
-- After Albion she went into the games industry.
+- The reason the BASIC is so tidy: procedures, clear error messages in plain English, and its own commands for colour, sprites and sound. The ROM map hung on the wall on a sheet of graph paper, and nobody added a byte without asking Mark.
+- Went into the games industry after Albion.
 
 **Jude Ansell, numbers.**
 - A mathematics graduate from UMIST who had never written a line of assembler before Albion, and learned the Z80 in a month.
@@ -110,7 +110,7 @@ Aurora BASIC was not the work of one person. It was written by a small team of t
 **Neil Barraclough, the machine underneath.**
 - A self-taught programmer from Huddersfield who had written games for the ZX81 in his bedroom. The youngest of the three.
 - Wrote everything that talks to the hardware: the interrupt code, the keyboard scan, the sound queue and envelopes, `BAND`, and the cassette loader with its blocks.
-- The fastest coder in the building, and the untidiest; Maggie went through his code with a red pen. He knew every T-state of IRIS's timing, because Ray let him sit next to the prototype with an oscilloscope.
+- The fastest coder in the building, and the untidiest; Mark went through his code with a red pen. He knew every T-state of IRIS's timing, because Ray let him sit next to the prototype with an oscilloscope.
 - After Albion he went into game programming and wrote several hits for other machines.
 
 **Kevin Ostler, the placement student.**
@@ -130,15 +130,15 @@ Aurora BASIC was not the work of one person. It was written by a small team of t
 
 | When | What |
 |---|---|
-| **1982** | Tom Ashcroft leaves Ferranti and founds **Albion Micro Ltd** in an old textile warehouse in Manchester, together with his old friend **Ray Holden**. Maggie Doyle joins them as the first employee. |
-| **1983** | Jude Ansell and Neil Barraclough join Maggie, and the BASIC team is complete. Ray's hand-wired IRIS prototype shows its first picture in the spring. Pennine Ventures comes in. The design runs late, because Tom keeps wanting something better (above all in the video chip). A second round of investment is needed. Harold Whitlam joins as sales director, at 62, and starts building a network of dealers. |
+| **1982** | Tom Ashcroft leaves Ferranti and founds **Albion Micro Ltd** in an old textile warehouse in Manchester, together with his old friend **Ray Holden**. Mark Doyle joins them as the first employee. |
+| **1983** | Jude Ansell and Neil Barraclough join Mark, and the BASIC team is complete. Ray's hand-wired IRIS prototype shows its first picture in the spring. Pennine Ventures comes in. The design runs late, because Tom keeps wanting something better (above all in the video chip). A second round of investment is needed. Harold Whitlam joins as sales director, at 62, and starts building a network of dealers. |
 | **1984** | Kevin Ostler starts his placement year in the back office. |
-| **June 1984** | Shown at the **Earls Court Computer Fair** in London (14–17 June). The Aurora effect on a big RGB monitor draws queues: the hit of the show. Tom talks about IRIS, Maggie demonstrates BASIC, and every journalist asks which games there are. |
+| **June 1984** | Shown at the **Earls Court Computer Fair** in London (14–17 June). The Aurora effect on a big RGB monitor draws queues: the hit of the show. Tom talks about IRIS, Mark demonstrates BASIC, and every journalist asks which games there are. |
 | **September 1984** | The first ad, in *Personal Computer World*: **"No Waiting. Ever."**, a page about the architecture for readers who understand why separate video RAM matters. Shown again at the Personal Computer World Show. |
 | **October 1984** | Launched at **£349**, with a colour page in *Your Computer*: **"Your telly has never looked this good."** The press raves about the picture, the keyboard and the build quality. One review asks: *"A magnificent machine. But who, exactly, is going to buy it?"* |
 | **November 1984** | The first batch turns out to have a **bug in the IRIS chip**: in one mode smooth scrolling sometimes goes wrong (the "scroll bug"). **IRIS revision 2** follows quickly. Revision 1 machines later become collectors' items. |
 | **Christmas 1984** | Sales disappoint. In the shops the Aurora stands next to a Spectrum at £129 and the new Amstrad CPC with its monitor. |
-| **1985** | The price drops to £249 (**"The Aurora. Now £249."**). The **LP-1 light pen** and the **FD-1 disk drive interface** appear. A handful of good games, mostly from small British studios. |
+| **1985** | The price drops to £249 (**"The Aurora. Now £249."**). The **LP-1 light pen** and the **FD-1 disk drive interface** appear. A handful of good games, mostly from small British studios; **Hop It!** by **Manchester Magic** is the one everybody has. |
 | **1986** | Tom works in secret on a successor, code name **Solstice**: more colours, more memory, a faster video chip. Pennine Ventures pulls the plug. **November 1986: Albion Micro goes into liquidation.** |
 | **1987** | A mail-order firm buys up the remaining stock and sells the last Auroras for £99. |
 
@@ -205,6 +205,42 @@ The extended dossier on the ads, the target groups and the British computer pres
 | **Aurora Toolkit** | ROM cartridge with what no longer fitted in the BASIC ROM: `RENUM`, `PLAY`, `FILL`, `TRACE` and an assembler | 1985 |
 | **SC-1** | Service cartridge for dealers and engineers: the Albion test card (see below) | 1985 |
 
+### Space Attack!
+Neil thought Borealis was "very pretty", and that a computer needed something to shoot at. So he wrote **Space Attack!** (November 1984): eleven columns of space creatures, four shields, one gun, and not a line of BASIC in it except the loader. It took him five weeks of evenings, and he rewrote the interrupt routine four times.
+
+It was meant to show other programmers what the Aurora could do. The invaders are tiles, because IRIS shows only four sprites on a line: Neil drew each of them four times, two pixels further each time. The sky behind them changes colour every second line, and it gets brighter as the invaders go; clear a wave and the northern lights blaze. Mark found the source "surprisingly readable" and still handed it back with red pencil on eleven pages.
+
+It is also the first Aurora tape with a **loading screen**. The big green invader builds up on the TV strip by strip while the tape runs, and shop assistants soon learned to start the tape when somebody came in.
+
+### Albyman
+Everybody at Albion played the same maze game in the pub on Fridays, and Jude was the only one who counted. She worked out that the four pursuers were not chasing anybody at random: each had a simple rule of its own. In the spring of 1985 she put that on the Aurora as **Albyman**: a round yellow gentleman in a bowler hat who eats his way through a maze, with four **boggarts** (Lancashire house spirits, and bad-tempered) behind him.
+
+- **Bertie** goes straight for you. **Mabel** aims for where you are going to be. **Norris** works out where he and Bertie can have you between them. **Clive** comes at you too, until he gets close; then he remembers something he had to do at home.
+- After levels 2, 5 and 9 there is a **tea break**. The first prize under the boggarts' house is a cup of tea.
+- The sprite routines and the sound player are Neil's, from Space Attack!. Jude asked first; Neil asked for his name in the source, and got it. He also offered her his northern lights for the walls. She tried them for a week and took them out: *"You should be looking at the boggarts."*
+- Her one contribution to the theory of games, according to Mark: *"She squares the distance and never takes the root. Nobody needs the root."*
+
+### Manchester Magic
+The best-known of the small studios that wrote for the Aurora, and the only one that never wrote for anything else first. **Manchester Magic** sat above a shop for conjurors' supplies in **Stockport**, a few miles south of Manchester. The shop belonged to **Stanley Hargreaves**, who had done a magic act in the working men's clubs for thirty years. The top hat and the wand on every cassette are his.
+
+- **Denise Hargreaves** (24), his daughter, did the programming. She had worked on the timetables of the Manchester buses, which is where she learned to keep many things moving at once. She bought one of the first Auroras in October 1984, from the shop's takings, and told her father in December.
+- **Martin Yates** (22) drew the pictures, on squared paper, in the reading room of the library, because it was heated.
+- **Winifred Hargreaves**, Denise's aunt, taught the piano and arranged marches for the brass band. She had never touched a computer. She wrote the music as she would for the band: tune, chords, bass and drums, and *"no bar may be empty, love, people have paid"*.
+
+Their rule came from Stanley: *"One trick at a time, but do it properly."* Every game was built round one thing the Aurora could do.
+
+| Game | Year | The trick |
+|---|---|---|
+| **Hop It!** | spring 1985 | A frog must cross a busy road and a river. Every lane moves by itself, across the whole width of the television |
+| **Chip Shop Panic** | summer 1985 | Friday night, one fryer and a queue out of the door. Thirty-two sprites, and none of them patient |
+| **The Vanishing Rabbit** | autumn 1985 | Twenty rooms of a theatre. The way out is there all the time, in a colour that only the right light shows |
+| **Ship Canal** | Christmas 1985 | Bring a steamer from the Mersey to Manchester, through five locks. The water really rises |
+| **Abracadabra** | 1986 | Two magicians and two joysticks. The last game they finished |
+
+**Hop It!** was the best seller: some 6,000 copies, or one Aurora in six. The orange buses are Denise's old employer, and she always said that they kept to the timetable. Everybody remembers the tune, because it does not go away and does not stay the same either: every frog that gets home makes Winifred's band play it in another way. Neil Barraclough took the tape apart in one evening and wrote her a letter that began: *"Dear Miss Hargreaves, I have been doing it the hard way."*
+
+When Albion went under, Manchester Magic stopped too. Denise went back to the buses, as head of planning. The shop closed in 1994; the users' club has the sign.
+
 ### The SC-1 Service Cartridge and the Albion test card
 Tom never forgot his years at the colour television factory. The first thing he asked for when IRIS revision 2 came back from the foundry was a **test card**, drawn in the style of the cards the broadcasters showed before the programmes started: grey cells with white lines, a big circle, colour bars, frequency gratings, a grey scale, and the name in the black box at the top. Ray dug out the drawings of the test-pattern generator the two of them had built in the seventies, and the card was laid out from those.
 
@@ -247,4 +283,4 @@ Things from the story that can come back in the emulator:
 - ~~The BASIC dialect~~: see [BASIC.md](BASIC.md) (version 0.1)
 - The exact 64-colour palette and which 16 colours are on at start-up
 - The look of the logo and the case
-- A few fictional British games studios and their games
+- More fictional British games studios and their games (the first is there: [Manchester Magic](#manchester-magic))

@@ -8,7 +8,7 @@ The Aurora loads and saves programs on an ordinary cassette recorder. The hardwa
 
 ## 1. The idea: reliable rather than fast
 
-Tom and Maggie hated the Spectrum feeling, and Neil Barraclough, who wrote the loader, had lost enough evenings to it himself: five minutes of waiting, then `Tape loading error` at the last moment, and all over again. So the Aurora loads **in blocks of 256 bytes**, each with its own number and checksum. If one block fails, the Aurora says which, and **you rewind a little and it carries on** from that block. (The BBC Micro did something similar.)
+Tom and Mark hated the Spectrum feeling, and Neil Barraclough, who wrote the loader, had lost enough evenings to it himself: five minutes of waiting, then `Tape loading error` at the last moment, and all over again. So the Aurora loads **in blocks of 256 bytes**, each with its own number and checksum. If one block fails, the Aurora says which, and **you rewind a little and it carries on** from that block. (The BBC Micro did something similar.)
 
 *From the manual: "Your Aurora never makes you start again."*
 

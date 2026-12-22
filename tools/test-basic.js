@@ -238,7 +238,7 @@ test('string shared', () => eq(prog(['10 a$="ONE":b$=a$:a$="TWO":PRINT a$;b$']).
 test('string nested', () => eq(direct('PRINT LEFT$("ABC"+"DEF",LEN("XX"+"YYY"))+"!"'), ['ABCDE!']));
 test('string self', () => eq(prog(['10 a$="HELLO":a$=MID$(a$,2):a$=a$+a$:PRINT a$']).out, ['ELLOELLO']));
 test('string READ', () => eq(prog(['10 READ a$,b$,c:PRINT a$;"/";b$;"/";c', '20 DATA "hi, there",bye,2.5']).out, ['hi, there/bye/2.5']));
-test('string INPUT', () => eq(prog(['10 INPUT n$:PRINT "HI ";n$'], { input: ['Maggie Doyle'] }).out, ['? Maggie Doyle', 'HI Maggie Doyle']));
+test('string INPUT', () => eq(prog(['10 INPUT n$:PRINT "HI ";n$'], { input: ['Mark Doyle'] }).out, ['? Mark Doyle', 'HI Mark Doyle']));
 test('string mismatch', () => eq(direct('a$=1'), ['Type mismatch']));
 test('string mismatch 2', () => eq(direct('PRINT "a"+1'), ['Type mismatch']));
 test('string too long', () => eq(direct('PRINT STRING$(200,"ab")'), ['String too long']));
