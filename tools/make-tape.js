@@ -57,7 +57,7 @@ for (const l of lines) {
   if (bad) throw new Error(`"${bad}" after typing: ${l}`);
 }
 const progLen = m.ram[0x4043] | (m.ram[0x4044] << 8);
-const bytes = progLen - 0x4500;
+const bytes = progLen - 0x4530;
 
 // ---- save it ----
 if (opt('--speed') === '1') type(m, 'SPEED 1\n');
@@ -84,7 +84,7 @@ if (check) {
   f = 0;
   while (f < 10 || t2.motor) { m2.runFrame(); if (++f > 100000) throw new Error('LOAD never ended'); }
   m2.runFrame();
-  const same = m.ram.slice(0x4500, progLen).every((b, i) => m2.ram[0x4500 + i] === b);
+  const same = m.ram.slice(0x4530, progLen).every((b, i) => m2.ram[0x4530 + i] === b);
   console.log('loaded back: ' + (same ? 'the same program' : 'DIFFERENT') + ' (' + rows(m2).slice(-3).join(' / ') + ')');
   type(m2, 'RUN\n');
   const shots = check.split(',').map(Number);

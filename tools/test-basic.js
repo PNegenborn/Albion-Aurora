@@ -107,6 +107,12 @@ test('nested for', () => eq(prog(['10 FOR a=1 TO 3:FOR b=1 TO a:PRINT b;:NEXT:PR
 test('for overflow', () => eq(prog(['10 FOR i=32765 TO 32767:PRINT i;" ";:NEXT']).out, ['32765 32766 32767']));
 test('gosub', () => eq(prog(['10 GOSUB 100:GOSUB 100:END', '100 PRINT "SUB"', '110 RETURN']).out, ['SUB', 'SUB']));
 test('return without gosub', () => eq(prog(['10 RETURN']).out, ['RETURN without GOSUB in line 10']));
+test('the other "without" messages', () => {
+  eq(prog(['10 NEXT']).out, ['NEXT without FOR in line 10']);
+  eq(prog(['10 UNTIL 1']).out, ['UNTIL without REPEAT in line 10']);
+  eq(prog(['10 WEND']).out, ['WEND without WHILE in line 10']);
+  eq(prog(['10 WHILE 0']).out, ['WHILE without WEND in line 10']);
+});
 test('if then else', () => eq(prog(['10 FOR i=1 TO 3', '20 IF i=2 THEN PRINT "TWO" ELSE PRINT "NOT";i', '30 NEXT']).out, ['NOT1', 'TWO', 'NOT3']));
 test('if line number', () => eq(prog(['10 IF 1 THEN 30', '20 PRINT "NO"', '30 PRINT "YES"']).out, ['YES']));
 test('if false skips line', () => eq(prog(['10 IF 0 THEN PRINT "A":PRINT "B"', '20 PRINT "C"']).out, ['C']));
@@ -266,6 +272,25 @@ test('ENDPROC outside', () => eq(direct('ENDPROC'), ['Not in a PROC']));
 test('LOCAL outside', () => eq(direct('LOCAL a'), ['Not in a PROC']));
 test('PROC type mismatch', () => eq(prog(['10 PROC p("x")', '20 DEF PROC p(a):ENDPROC']).out, ['Type mismatch in line 10']));
 test('FN error line', () => eq(prog(['10 PRINT FN bad(0)', '20 DEF FN bad(x)=1/x']).out, ['Division by zero in line 20']));
+// Every keyword goes in as its token and comes out of LIST as typed: the
+// table has no token bytes, the place in the table is the token.
+test('every keyword round trip', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'rom', 'basic.asm'), 'utf8');
+  const kw = [...src.slice(src.indexOf('\nkeywords:')).matchAll(/strbit7 "([^"]+)"/g)].map(x => x[1]);
+  eq(kw.length, 122, 'keywords');
+  for (let i = 0; i < kw.length; i += 16) {
+    const part = kw.slice(i, i + 16), m = boot();
+    type(m, 'NEW\n');
+    part.forEach((k, j) => type(m, `${100 + j} ${k}\n`));
+    type(m, 'CLS\nLIST\n', 12);
+    eq(after(m, 'LIST').filter(r => r !== 'Ready'), part.map((k, j) => `${100 + j} ${k}`), 'from ' + part[0]);
+  }
+});
+test('one-letter short forms', () => {
+  const m = boot();
+  type(m, 'NEW\n10 L.:R.:I.:C.:RE.:LO.:DE.:CO.\nCLS\nLIST\n', 5);
+  eq(after(m, 'LIST').filter(r => r !== 'Ready').join(''), '10 LIST:RUN:INPUT:CLS:RETURN:LOAD:DEF:COLOUR');
+});
 test('PROC LIST', () => { const m = boot(); type(m, 'NEW\n'); type(m, '10 DEF PROC draw(x%,n$):LOCAL i\n'); type(m, 'CLS\n'); type(m, 'LIST\n', 5); eq(after(m, 'LIST').filter(r => r !== 'Ready'), ['10 DEF PROC draw(x%,n$):LOCAL i']); });
 test('deep recursion', () => eq(prog(['10 PROC r(200):PRINT "done"', '15 END', '20 DEF PROC r(n):IF n>0 THEN PROC r(n-1)', '30 ENDPROC'], { frames: 3000 }).out, ['done']));
 
@@ -307,9 +332,57 @@ test('MODE 3 then 0', () => { const m = gfx(['10 MODE 3:MODE 0:PRINT "back"']); 
 test('MODE 3 scroll', () => { const m = gfx(['10 MODE 3:FOR i=1 TO 30:PRINT i:NEXT:END'], 900); eq([m.ram[0x402C], m.ram[0x402B]], [23, 0]); });
 test('MODE bad', () => eq(direct('MODE 4'), ['Bad value']));
 
-const filter = process.argv[2];
+// ---- events ----
+test('EVERY', () => eq(prog(['10 EVERY 10 GOSUB 100', '20 TIME=0:REPEAT:UNTIL TIME>=105:EVERY OFF', '30 PRINT n:m=n:WAIT 30:PRINT n=m:END', '100 n=n+1:RETURN']).out, ['10', '-1']));
+test('AFTER', () => eq(prog(['10 TIME=0:AFTER 20 GOSUB 100', '20 WAIT 60:PRINT n;" ";t>=20 AND t<=22:END', '100 n=n+1:t=TIME:RETURN']).out, ['1 -1']));
+test('AFTER OFF', () => eq(prog(['10 n=0:AFTER 5 GOSUB 100:AFTER OFF:WAIT 20:PRINT n:END', '100 n=1:RETURN']).out, ['0']));
+test('a WAIT keeps its length with events in it', () => eq(prog(['10 EVERY 7 GOSUB 100:TIME=0:WAIT 50:t=TIME:PRINT n;" ";t>=50 AND t<=52:END', '100 n=n+1:RETURN']).out, ['7 -1']));
+test('WAIT in a handler', () => eq(prog(['10 AFTER 5 GOSUB 100:TIME=0:WAIT 40:t=TIME:PRINT s>=10 AND s<=12;t>=40 AND t<=42:END', '100 u=TIME:WAIT 10:s=TIME-u:RETURN']).out, ['-1-1']));
+test('a handler is not interrupted', () => eq(prog(['10 i=0:b=0:EVERY 3 GOSUB 100:AFTER 4 GOSUB 200:WAIT 60:PRINT b;" ";a:END', '100 IF i THEN b=1', '110 i=1:WAIT 5:i=0:RETURN', '200 IF i THEN b=1', '210 a=a+1:RETURN']).out, ['0 1']));
+test('a handler longer than its EVERY does not stop the program', () => eq(prog(['10 n=0:EVERY 1 GOSUB 100:FOR i=1 TO 10:NEXT:EVERY OFF:PRINT n>5;i:END', '100 WAIT 3:n=n+1:RETURN']).out, ['-111']));
+test('GOSUB in a handler, and after it', () => eq(prog(['10 EVERY 5 GOSUB 100:GOSUB 300:GOSUB 300:PRINT n>=14:END', '100 GOSUB 200:RETURN', '200 n=n+1:RETURN', '300 WAIT 40:RETURN']).out, ['-1']));
+test('events in FOR, IF and PROC', () => eq(prog(['10 EVERY 1 GOSUB 100', '20 FOR i=1 TO 60:IF i MOD 2 THEN a=a+1 ELSE b=b+1', '30 PROC p(i):NEXT', '40 PRINT a;" ";b;" ";c;" ";n>5:END', '50 DEF PROC p(x):LOCAL y:y=x:c=c+y:ENDPROC', '100 n=n+1:z=99:RETURN']).out, ['30 30 1830 -1']));
+test('RUN and CLEAR stop events', () => eq(prog(['10 EVERY 2 GOSUB 100:CLEAR:n=0:WAIT 20:PRINT n:END', '100 n=n+1:RETURN']).out, ['0']));
+test('event errors', () => {
+  eq(prog(['10 EVERY 0 GOSUB 10']).out, ['Bad value in line 10']);
+  eq(prog(['10 EVERY 5 GOSUB 77']).out, ['No such line in line 10']);
+  eq(prog(['10 AFTER 5 GOTO 10']).out, ['Mistake in line 10']);
+  eq(prog(['10 AFTER 2 GOSUB 100:WAIT 9:PRINT n:RETURN', '100 n=1:RETURN']).out, ['1', 'RETURN without GOSUB in line 10']);
+});
+test('an error in a handler does not block the next RUN', () => {
+  const { m } = prog(['10 AFTER 2 GOSUB 100:WAIT 9:PRINT n:END', '100 IF q=0 THEN n=1/0', '110 n=5:RETURN']);
+  type(m, '100 REM\nCLS\nRUN\n'); run(m, 60);
+  eq(after(m, 'RUN')[0], '5');
+});
+test('ON SPRITE', () => { const m = gfx(['10 MODE 1:DEFTILE 384,"FFFFFFFF","FFFFFFFF","FFFFFFFF","FFFFFFFF","FFFFFFFF","FFFFFFFF","FFFFFFFF","FFFFFFFF"',
+  '20 SPRITE 0,10,50,384:SPRITE 1,100,50,384:n=0:WAIT 3:ON SPRITE GOSUB 100:WAIT 5:a=n:SPRITE 1,12,50:WAIT 5:b=n', '30 SPRITE GOSUB OFF:c=n:WAIT 5:MODE 0:PRINT a;b>0;c=n:END', '100 n=n+1:RETURN'], 200);
+  eq(after(m, 'RUN')[0], '0-1-1'); });
+// The picture line on which a handler writes the scroll register, per frame.
+function splitLines(m, frames) {
+  const seen = [], out = m.iris.write.bind(m.iris);
+  let sel = 0;
+  m.iris.write = (p, v) => { if ((p & 3) === 2) sel = v & 31; else if ((p & 3) === 3 && sel === 6) seen.push([Math.floor(m.t / 224), v]); return out(p, v); };
+  run(m, frames); m.iris.write = out; return seen;
+}
+test('ON LINE: once a frame, soon after its line, with bands round it', () => {
+  const { m } = prog(['10 MODE 1:BAND 99,1,5:BAND 100,2,7:BAND 101,2,9:BAND ON', '20 ON LINE 30 GOSUB 100:ON LINE 100 GOSUB 100', '30 REPEAT:WAIT 1:SCROLL 0,0:UNTIL 0', '100 SCROLL 50,0:RETURN'], { frames: 100 });
+  const s = splitLines(m, 20).filter(x => x[1] === 50).map(x => x[0]);
+  if (s.length < 19 || s.length > 21) throw new Error('fired ' + s.length + ' times: ' + s);
+  if (s.some(l => l < 99 || l > 150)) throw new Error('lines ' + s);
+  eq(m.ram[0x4039], 4, 'places in the band table');
+});
+test('LINE GOSUB OFF keeps the bands', () => {
+  const { m } = prog(['10 BAND 10,1,5:BAND 60,2,7:ON LINE 30 GOSUB 100:WAIT 5:LINE GOSUB OFF:a=n:WAIT 5:PRINT a>0;a=n:END', '100 n=n+1:RETURN']);
+  eq(screen(m).includes('-1-1'), true); eq(Array.from(m.ram.slice(0x4200, 0x4207)), [10, 1, 5, 60, 2, 7, 255]); eq(m.ram[0x4039], 2);
+});
+
+// An argument picks the tests with that text in their name; "--part 2/4" runs
+// the second quarter, so that four can run at the same time.
+const part = process.argv[2] === '--part' ? process.argv[3].split('/').map(Number) : null;
+const filter = part ? null : process.argv[2];
 let pass = 0, fail = 0;
-for (const t of tests) {
+for (const [i, t] of tests.entries()) {
+  if (part && i % part[1] !== part[0] - 1) continue;
   if (filter && !t.name.includes(filter)) continue;
   try { t.fn(); pass++; }
   catch (e) { fail++; console.log(`FAIL ${t.name}: ${e.message}`); }

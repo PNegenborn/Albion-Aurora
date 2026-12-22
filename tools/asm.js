@@ -7,7 +7,10 @@
 // &FF, $FF, 0xFF, 0FFh, %1010, 'c'. '$' alone is the current address.
 // Directives: ORG, EQU (or =), DB/DEFB/DEFM, DW/DEFW, DS/DEFS, ALIGN,
 // INCBIN "file", INCLUDE "file", ASSERT expr[,"message"], STRBIT7 "text"
-// (string with bit 7 set on the last character).
+// (string with bit 7 set on the last character), JPS [cond,]target.
+// JPS is a JP that becomes a JR where it can: straight to the target, or to
+// another JPS nearby that goes to the same place on the same condition (or on
+// none). Such a hop costs 12 T-states and saves a byte. Conditions NZ, Z, NC, C.
 'use strict';
 
 const fs = require('fs');
@@ -200,6 +203,10 @@ function assemble(source, opts = {}) {
   const fileName = opts.fileName || 'input.asm';
   const symbols = new Map();
   let image, written, lastGlobal, pc, pass, final, errors;
+  // JPS, by line number: the line of the JPS it hops to, or 'direct'.
+  // Not in the map: a full JP.
+  const shorts = new Map(), pinned = new Set();
+  let jps = [];
 
   function loadLines(text, file, dir, out, depth) {
     if (depth > 8) throw new Error('INCLUDE nested too deep');
@@ -208,7 +215,7 @@ function assemble(source, opts = {}) {
       if (m) {
         const p = path.resolve(dir, m[1]);
         loadLines(fs.readFileSync(p, 'utf8'), path.basename(p), path.dirname(p), out, depth + 1);
-      } else out.push({ text: line, file, line: i + 1, dir });
+      } else out.push({ text: line, file, line: i + 1, dir, id: out.length });
     });
     return out;
   }
@@ -468,6 +475,8 @@ function assemble(source, opts = {}) {
   function runPass(kind) {
     pass = kind; final = kind === 'final'; ctx.final = final;
     pc = 0; lastGlobal = null; errors = [];
+    const jpsAt = new Map(jps.map(j => [j.id, j.at]));
+    jps = [];
     let changed = false;
     if (final) { image = new Uint8Array(65536).fill(opts.fill ?? 0xff); written = new Uint8Array(65536); }
     const setSym = (name, v) => {
@@ -531,6 +540,17 @@ function assemble(source, opts = {}) {
             if (final && !ev(ops[0])) throw new Error('assertion failed' + (ops[1] ? ': ' + parseString(ops[1]).map(c => String.fromCharCode(c)).join('') : ''));
             break;
           }
+          case 'JPS': {
+            const cc = ops.length === 2 ? ops[0].toUpperCase() : '';
+            if (cc && !(CC[cc] <= 3)) throw new Error('JPS needs NZ, Z, NC or C');
+            const to = ev(ops[ops.length - 1]), via = shorts.get(L.id);
+            jps.push({ id: L.id, cc, to, at: pc });
+            if (via === undefined) { emit(cc ? [0xc2 | (CC[cc] << 3), ...word(to)] : [0xc3, ...word(to)]); break; }
+            const off = (via === 'direct' ? to : jpsAt.get(via) ?? pc) - (pc + 2);
+            if (final && (off < -128 || off > 127)) throw new Error(`JPS out of range (${off})`);
+            emit([cc ? 0x20 | (CC[cc] << 3) : 0x18, off & 0xff]);
+            break;
+          }
           case 'EQU': throw new Error('EQU without a label');
           default: emit(encode(mn, ops));
         }
@@ -542,8 +562,30 @@ function assemble(source, opts = {}) {
     return changed;
   }
 
-  let guard = 0;
-  while (runPass('scan') && guard++ < 10) { /* iterate until symbols settle */ }
+  // Shorten what is in reach. Code only gets shorter, so what is in reach
+  // stays there. Hops go forward, or back to a JPS that is then kept as a
+  // full JP (pinned): so no ring of hops can come about.
+  function shorten() {
+    let n = 0;
+    const near = (j, a) => { const d = a - (j.at + 2); return d >= -128 && d <= 127; };
+    const same = (j, k) => k.to === j.to && (k.cc === j.cc || k.cc === '') && near(j, k.at);
+    const open = () => jps.filter(j => !shorts.has(j.id) && !pinned.has(j.id));
+    for (const j of open()) if (near(j, j.to)) { shorts.set(j.id, 'direct'); n++; }
+    for (const j of open()) {
+      const k = jps.filter(x => x.at > j.at && same(j, x)).pop();
+      if (k) { shorts.set(j.id, k.id); n++; }
+    }
+    if (n) return true;
+    for (const j of open()) {
+      const k = jps.find(x => x.at < j.at && !shorts.has(x.id) && same(j, x));
+      if (k && !pinned.has(j.id)) { shorts.set(j.id, k.id); pinned.add(k.id); n++; }
+    }
+    return n > 0;
+  }
+  const settle = () => { let guard = 0; while (runPass('scan') && guard++ < 10) { /* iterate until symbols settle */ } };
+  settle();
+  while (jps.length && shorten()) settle();
+  runPass('scan');                      // (the hops need the last addresses)
   runPass('final');
   if (errors.length) { const e = new Error(errors.join('\n')); e.errors = errors; throw e; }
   return { image, written, symbols };

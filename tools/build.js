@@ -28,7 +28,19 @@ function buildFont() {
     row++;
   }
   fs.writeFileSync(path.join(romDir, 'font.bin'), font);
-  return font.length;
+  // The ROM keeps 7 bytes a character: rows 0-6 in bits 7-2, and row 7
+  // (only the descenders use it) in bits 1-0 of rows 0, 1 and 2.
+  const packed = new Uint8Array(96 * 7);
+  for (let c = 0; c < 96; c++) {
+    const r = font.subarray(c * 8, c * 8 + 8);
+    if (r.some(b => b & 3)) throw new Error('font: a character wider than 6 pixels');
+    for (let i = 0; i < 7; i++) packed[c * 7 + i] = r[i];
+    packed[c * 7] |= r[7] >> 6;
+    packed[c * 7 + 1] |= (r[7] >> 4) & 3;
+    packed[c * 7 + 2] |= (r[7] >> 2) & 3;
+  }
+  fs.writeFileSync(path.join(romDir, 'font7.bin'), packed);
+  return packed.length;
 }
 
 const fontSize = buildFont();

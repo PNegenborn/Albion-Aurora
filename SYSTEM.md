@@ -64,14 +64,15 @@ That has a consequence: **code in the expansion ROM cannot read the RAM at `&C00
 | `&4200`–`&42FF` | 256 | cassette buffer and buffer for add-ons |
 | `&4300`–`&43FF` | 256 | machine stack (grows down from `&4400`) |
 | `&4400`–`&44FF` | 256 | string buffer: where BASIC builds new strings |
-| `&4500`–`&FFFF` | 47,872 | BASIC program, variables and strings |
+| `&4500`–`&452F` | 48 | timers and handlers of the BASIC events |
+| `&4530`–`&FFFF` | 47,824 | BASIC program, variables and strings |
 
 So the start-up screen says:
 
 ```
 ALBION AURORA BASIC 1.0
 (C) 1984 Albion Micro Ltd
-47872 bytes free
+47824 bytes free
 
 Ready
 ```
@@ -224,7 +225,7 @@ At power-on the ROM checks whether anything is in the slot. If so, it switches i
 4. **The Aurora effect**: the logo with the waving bands of colour, about 3 seconds. Pressing a key skips it.
 5. Check the expansion slot; with an autostart cartridge: start it.
 6. Interrupt mode 1, interrupts on.
-7. `47872 bytes free`, `Ready`, blinking cursor.
+7. `47824 bytes free`, `Ready`, blinking cursor.
 
 ---
 

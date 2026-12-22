@@ -2,6 +2,8 @@
 20 REM Albion Micro Ltd, Manchester 1984
 30 DIM p(15):RESTORE 2100:FOR r=0 TO 15:READ p(r):NEXT
 40 DEF FN h(a,b)=SQR(a*a+b*b)
+45 REM IRIS register 15: the chip revision. Rev 1 cannot scroll to 7
+46 REPEAT:OUT &12,15:rv=IN(&13):UNTIL rv=1 OR rv=2
 50 REPEAT
 60 PROC title:PROC colours:PROC space:PROC sums
 70 UNTIL 0
@@ -39,7 +41,7 @@
 3100 PRINT "  TILES, SPRITES AND SCROLLING"
 3110 x=20:y=60:dx=2:dy=1:u=200:v=120:du=-3:dv=-2:s=0:t=TIME+600
 3120 REPEAT
-3130 SCROLL s,0:s=(s+1) MOD 256
+3130 SCROLL s,0:s=(s+1) MOD 256:IF rv=1 AND (s AND 7)=7 THEN s=(s+1) MOD 256
 3140 IF x+dx<0 OR x+dx>240 THEN dx=-dx
 3150 IF y+dy<16 OR y+dy>150 THEN dy=-dy
 3160 IF u+du<0 OR u+du>240 THEN du=-du

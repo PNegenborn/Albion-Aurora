@@ -267,6 +267,91 @@ What made it fit:
 
 **The PC keyboard.** The emulator used to put every PC key at the same place in the Aurora's matrix. On a British machine that means SHIFT+2 gives `"` and SHIFT+' gives `@`: authentic, but maddening on a PC keyboard. The PC layout looks at the character the PC key makes (the browser's `key`, not its `code`), finds which Aurora key makes that character and with or without SHIFT, and presses that. The trick is in the matrix: while such a key is down, the emulator holds the Aurora's SHIFT position down or up as the character needs, whatever the real SHIFT does. When the key comes up, the real SHIFT counts again. The ROM never knows: it simply sees an Aurora keyboard on which someone pressed the right keys.
 
+**A flicker under the title.** The demo's title runs twelve bands on palette register 1, and the border is register 1 too. The frame interrupt comes at the end of the picture and puts the palette back, but it played the sound first, and the sound takes longer when a new note starts. So every new note (every 12 frames) the bottom border kept the colour of the last band a few lines longer: a stripe that flashed with the tune. The frame interrupt now puts the palette back first and plays the sound after. Same bytes, no flicker. (The top few lines of the bottom border still show the last band, but the same in every frame, as they would on the real machine.)
+
+**A flicker on the right, on rev 1.** With the emulator set to IRIS rev 1, the demo's scrolling star field had a strip of rubbish flashing along its right edge: the rev 1 scroll bug, doing exactly what IRIS.md says it does at fine scroll 7. Measured over 600 frames it was all in the last tile column, and on rev 2 there was nothing. A demonstration tape from Albion itself would never have shown that in a shop, so the demo now does what the rev 1 games did: it reads the chip revision from IRIS register 15 at the start (`OUT &12,15:rv=IN(&13)`, repeated until the answer is 1 or 2, in case an interrupt selects another register in between) and on rev 1 skips scroll position 7. It scrolls a little more jerkily there, as the lore says.
+
+## Chapter 11: a faster DRAW
+
+The kaleidoscope (`tapes/kaleido.bas`, after a program of the user's own) drew so slowly that it was the first thing anyone noticed. Measured: **1,500 T-states a pixel**, about five times what a good line routine of 1984 needed. A profile showed the time spread over everything, because every pixel did everything again: `paddr` looked up the screen mode three times and multiplied y by 64 with six additions, the mask and the colour were each shifted in a loop of their own, the VRAM address was set by two calls that each switched the interrupts off and on, and Bresenham kept all its variables in memory.
+
+**First round (2×, and 51 bytes smaller).** `paddr` reads the mode once and makes y × 64 from y × 256 with four shifts, then ORs x in (the low six bits are free); `pset` shifts mask and colour in one loop and reads and writes the byte in one stretch with the interrupts off; `DRAW` keeps its error term, the short side and the count in the other register set (`EXX`: the interrupt routine never touches it).
+
+**Second round (another 1.7×).** What the fast routines of the time did: when both ends of a line are on the picture, so is every pixel between them, and there is no need to work out an address at all. The line walks through VRAM: a step along x rotates the mask (and the colour with it) by 2 or 4 bits, and when the mask comes round the address goes up by one; a step along y adds 64 or −64. Lines that run off the picture still go through `pset`, pixel by pixel, which leaves out what cannot be seen.
+
+That cost about 120 bytes, and the ROM had 92. What made it fit:
+
+- **Always left to right.** When the far end is to the left, the ends are swapped. x only ever steps by +1, so there is one mask rotation, not two, and no sign for x. As a bonus a line from A to B has the same pixels as one from B to A.
+- **One pixel writer.** `pset` (for `PLOT`, `CIRCLE` and the slow way) and the fast loop share the code that writes a pixel: `psetm` shifts mask and colour, `pwrite` reads, mixes (old XOR ((old XOR colour) AND mask)) and writes back.
+- **Registers instead of memory**: the "far end is off the picture" flag lives in A′, the bits per pixel in C.
+- **Shared words in the error messages.** Five messages said " without " and three "No such ": 61 bytes. In the ROM they are now the bytes 1 and 2, and `print_str` prints the words from a little table (using `tpick`, which was there already). The Spectrum ROM printed its keywords the same way. The messages on the screen are unchanged.
+
+Every line was checked against a reference in JavaScript, pixel for pixel: 80 random lines in `MODE 2` and `MODE 3`, a third of them running off the picture, and the graphics position afterwards, also below zero. All exact. Compared with the old routine a handful of pixels moved, where a line passes exactly between two: both are correct Bresenham, they round the half the other way.
+
+**Measured, old → new:** a pixel in `DRAW` 1,500–1,670 → 380–510 T-states; a line across the `MODE 3` screen 55 → 21 ms, corner to corner 88 → 34 ms; `CIRCLE` with radius 50 112 → 70 ms. **The ROM: 6 bytes free at the end** (and 23 in small gaps).
+
+## Chapter 12: a second pass over the ROM
+
+With 6 bytes left, the ROM was gone over once more, looking for bytes without giving up anything. **286 came back**, and every feature, every short form and every pixel on the screen is as it was.
+
+| What | Bytes |
+|---|---|
+| The keyword table without its token bytes | 122 |
+| The font in 7 bytes a character instead of 8 | 44 |
+| Shared pieces of code (see below) | 79 |
+| Error messages using the keyword table | 17 |
+| Ten `call skipsp` that could be the 1-byte `RST &08` | 20 |
+| Two small ones (`ld bc` for `ld b` + `ld c`, a `call` + `ret` that is a `jp`) | 4 |
+
+**The keyword table.** Every keyword had its token byte after it: 122 bytes. If the table is in token order, the place of a word in the table *is* its token, and the byte can go. The catch is the short forms with a full stop: of two keywords that start the same, the first in the table wins, so `L.` was `LIST` because `LIST` came before `LET`. In token order, `LET` (&8F) comes first. A script compared every short form, old and new, and found nine that would change (`L.`, `R.`, `I.`, `C.`, `RE.`, `LO.`, `DE.`, `CO.` and `TA.`). Swapping nine pairs of token values (`LIST` and `LET`, `RUN` and `RETURN` and so on) puts them all back, and the script now finds no difference at all. Looking up a keyword now counts the entries in `A′`, and printing one skips that many entries, which is shorter than before. The two unused tokens &CE and &CF get a byte `&FF` that can never match. A new test types every one of the 122 keywords and checks what `LIST` gives back.
+
+Because the tokens changed, programs saved by the earlier ROM would come back with the wrong words: the demo and kaleidoscope tapes were made again. A real Aurora would never do this after launch; it is the kind of change Maggie's team could still make in the summer of 1984.
+
+**The font.** The characters are 6 pixels wide, so bits 1 and 0 of every row are empty, and the bottom row (row 7) is used by only six characters: the descenders of `g j p q y` and the block at 127. The ROM now keeps 7 bytes a character, with row 7 in the empty bits of rows 0, 1 and 2. One routine, `font_row`, gives the next row and puts row 7 together; the text mode font in video RAM and the glyphs of the other modes both use it. A test compared the video RAM of the old and new ROM after printing every character in all four modes: identical. It costs a little time: printing in `MODE 3` is 1.7% slower, and switching to `MODE 1` (which turns the font into tiles) 4%.
+
+**Shared code.** A script looked for runs of instructions that appear more than once. What was worth it:
+- `fsign` for the start of `*` and `/` (the sign of the answer, the two exponents), shorter too because one `ld hl,(FB+5)` fetches exponent and sign together: 22 bytes;
+- short entries `ft_load`, `fu_load`, `ft_store` and `fu_store` in front of the load and store routines, used 17 times: 35 bytes;
+- `cs_pop`, "drop the top frame", in front of `cs_drop`: 9 bytes;
+- the two sides of `OR` and `EOR` fetched by one routine: 6 bytes;
+- the "is this line past the last one" check of `LIST` and `DELETE`: 7 bytes.
+
+Other repeats, such as the adding of four bytes in the multiply and divide loops, were left alone: a `call` there would cost speed in the inner loop, for a handful of bytes.
+
+**Error messages.** `print_str` now prints a byte from &80 to &8F as its keyword, so `NEXT without FOR` is stored as three bytes. Only &80–&8F, because &90–&9F are the colour codes, and the "ALBION AURORA" on the start-up screen starts with one. That covers `NEXT`, `FOR`, `RETURN`, `GOSUB`, `UNTIL`, `WEND` and `WHILE`; `REPEAT` (&95) stays text. Four new tests check the "without" messages.
+
+**Measured, old → new:** 40 lines printed in `MODE 3`, 414 → 421 frames; 200 in `MODE 0`, 741 → 739; ten switches to `MODE 1`, 413 → 429; 300 rounds of sums with `SQR` and `SIN`, 1,081 → 1,083. **The ROM: 292 bytes free at the end** (and 23 in small gaps).
+
+## Chapter 13: a third pass, and a jump that finds its own way
+
+One more round over the ROM won **199 bytes**, again without giving up a feature: 54 from jumps, 145 from sharing code.
+
+**`JPS`, jump, short if possible.** A `jp` takes three bytes, a `jr` two, but a `jr` reaches only 128 bytes. The ROM is full of lines such as `jp nz,err_type`, to a routine far away. The trick: if there is another `jp nz,err_type` nearby, a `jr nz` to *that* will do. The condition still holds on arrival, so it jumps on. By hand this makes unreadable source that breaks at the next change, so the assembler does it: the source says `jps nz,err_type`, and it becomes a `jr` to the target, a `jr` to another `jps` with the same target and condition (or none), or a full `jp`. Hops go forward, or back to a jump that is then kept as a full `jp`, so they can never run in a circle. It costs 12 T-states a hop, only when the jump is taken. The interrupt code, where every T-state counts for `BAND`, does not use it. A test assembles 40 random programs of 60 jumps and follows every one to its target.
+
+**Shared code.** The largest group is how an expression ends: 21 places set the kind of value (whole number, number, string) in their own five to nine bytes, and now go through `ret_int`, `ret_num`, `ret_str` and their neighbours. Further: `chk_esc` (was ESC pressed?), `eval_str`, `paren_num`, `strlen_bc`, `vpeek`, `outsp` (print a space), `frame_leave`, `call_hl` for `CALL` and `USR`, and `fquot`, the (m-1)/(m+1) that `LOG` and `ATN` both need. `get_xy` and `two_args` turned out to be the same routine under two names.
+
+**Checked:** all tests pass; every character in all four modes gives the same video RAM as before; 80 random lines are right; both tapes come out byte for byte the same. Speed: printing and mode switches take the same number of frames, 300 rounds of sums 1,083 → 1,084. **The ROM: 491 bytes free at the end** (and 23 in small gaps).
+
+## Chapter 14: phase 6, events
+
+`EVERY`, `AFTER`, `ON SPRITE` and `ON LINE` (version 0.7) took **429 bytes**; 250 was the guess.
+
+**The idea.** The interrupt does as little as possible: it counts the timers down and sets a bit in `EVPEND`. Between two statements the interpreter does `EVPEND AND EVON`, and only if something is left does it look further and do a `GOSUB` to the handler. A program without events pays about 40 T-states a statement for this: 300 rounds of sums went from 1,084 to 1,092 frames. The frame of the running handler is kept in `EVFRAME`; the `RETURN` that takes away exactly that frame ends the handler, so a `GOSUB` inside a handler is no problem.
+
+**`WAIT` had to change.** It used to count frames itself. Games spend most of their time in `WAIT`, so events must come through. Now the interrupt counts `WAIT` down like the other timers; if an event comes in the middle, the `GOSUB` goes back to the `WAIT` itself, which carries on with what is left. A `WAIT` inside a handler has a timer of its own.
+
+**Two mistakes, found by testing.**
+- *The slow handler.* An `EVERY 3` with a handler that took five frames ran for ever: at every `RETURN` the next event was already waiting, and the program never got a turn. Now it always gets one statement after a handler.
+- *The disturbed bands.* The first version did the bookkeeping for `ON LINE` in the line interrupt. All tests passed, but a comparison of every palette write with the old ROM showed that bands two lines apart had gone missing: the interrupt had become some 100 T-states too long. The line interrupt is now as short as it was. `ON LINE` is a false band in the table (it writes to IRIS register 14, which does nothing), and BASIC looks between statements whether the next band is already past it. The palette writes are back on the same lines as before.
+
+The same comparison showed something that was there all along: a long row of bands on every second line is too fast for the ROM, also before this chapter. It is now in [BASIC.md](BASIC.md).
+
+**`ON LINE` measured.** The design said "a few lines late". It is about 18 with a short handler, and over 80 with one sum in front of the `SCROLL`. The chapter in BASIC.md now says so.
+
+The event variables did not fit in the system variables, so they have 48 bytes of their own at `&4500`; the program starts at `&4530`, and the start-up screen says 47824 bytes free. Old tapes still load, because the load address of a BASIC program is ignored.
+
+**Checked:** 15 new tests, 172 in all. `tools/test-basic.js --part 1/4` runs a quarter, so four can run side by side. **The ROM: 62 bytes free at the end** (and 23 in small gaps).
+
 ## Still to come
 
-Events (`EVERY`, `AFTER`, `ON SPRITE`, `ON LINE`), the screen editor, `AUTO` and `CONT`. With 41 bytes left at the end of the ROM, none of them fits as things stand: either more bytes are won back, or they go to the Aurora Toolkit cartridge.
+The screen editor, `AUTO` and `CONT`. There are 62 bytes left, so these go to the Aurora Toolkit cartridge, unless another round over the ROM finds room.

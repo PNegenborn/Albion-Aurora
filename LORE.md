@@ -48,13 +48,13 @@ At power-on the Aurora logo appears, with bands of colour beneath it that slowly
 ```
 ALBION AURORA BASIC 1.0
 (C) 1984 Albion Micro Ltd
-47872 bytes free
+47824 bytes free
 
 Ready
 █
 ```
 
-*(Where the 47872 comes from is in [SYSTEM.md](SYSTEM.md).)*
+*(Where the 47824 comes from is in [SYSTEM.md](SYSTEM.md).)*
 
 ### The Aurora in the real world
 Because of its picture, the Aurora turned up where you would not expect it:

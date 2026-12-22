@@ -17,7 +17,7 @@ Aurora BASIC is a **structured BASIC in the style of BBC BASIC**, with a few ide
 - **Events**, driven from the frame interrupt: `EVERY`, `AFTER`, `ON SPRITE`, `ON LINE`.
 - **A screen editor**: go to a line with the cursor keys, change something and press RETURN.
 - **Tidy error messages in plain English**, with the line number.
-- **Fast**: keywords are turned into one-byte tokens as you type, and whole numbers (`%`) work in 16 bits instead of floating point.
+- **Fast**: keywords are turned into one-byte tokens as you type, and whole numbers (`%`) work in 16 bits instead of floating point. The tokens are &80–&CD for statements and &D0–&FB for functions, in the order of the keyword table in `rom/basic.asm`.
 
 Maggie's starting point: *"BASIC should feel like the machine is on your side."*
 
@@ -213,9 +213,19 @@ Four kinds, all checked from the frame interrupt. BASIC runs the handler **betwe
 - `ON SPRITE GOSUB line`: when IRIS reports a sprite collision (as in MSX).
 - `ON LINE n GOSUB line`: when the picture reaches line `n`.
 
-About `ON LINE`: because BASIC only reacts after the current statement, it is a few lines late, and a slightly different line each frame. Good enough for **one boundary per frame**, for instance a still score bar above a scrolling playfield (with `SCROLL` in the handler). For colour changes per line, use `BAND`.
+About `ON LINE`: because BASIC only reacts after the current statement, it is late. Measured: with the program in a `WAIT 1` loop and a short handler (`SCROLL s%,0:RETURN`) the new scroll starts about 18 lines after line `n`, and stays within a line or two. A sum in front of it costs dozens of lines more, and a program that is busy with long statements makes it jump up and down. So ask for a line some 18 higher than you want, and work the numbers out beforehand. Then it is good enough for **one boundary per frame**, for instance a still score bar above a scrolling playfield (with `SCROLL` in the handler). For colour changes per line, use `BAND`.
 
-Switching off: `EVERY OFF`, `AFTER OFF`, `SPRITE GOSUB OFF`, `LINE GOSUB OFF`.
+Switching off: `EVERY OFF`, `AFTER OFF`, `SPRITE GOSUB OFF`, `LINE GOSUB OFF`. `RUN`, `CLEAR` and a change to the program switch everything off.
+
+The rules:
+
+- **One of each kind.** A new `EVERY` replaces the old one.
+- **A handler ends with `RETURN`** and is not interrupted by another event. What happens meanwhile waits, but is remembered only once. A handler left with `GOTO` never ends, and then no event comes any more.
+- **The order**, when several are waiting: `ON LINE`, `AFTER`, `EVERY`, `ON SPRITE`. After a handler the program always gets one statement, so a handler that is too slow makes the program crawl, but never stops it.
+- **`WAIT` lets events through**, and still takes as long as it says (unless a handler takes longer than what was left of it).
+- **`GET`, `INPUT` and the cassette do not**: the events wait until they are done.
+- **`ON LINE` takes a place among the bands** and switches `BAND ON`. It counts for the two bands a line may have; `BAND OFF` and `BAND CLEAR` stop it too.
+- **`ON SPRITE`** comes again in every frame in which sprites touch. With `HIT(a,b)` the handler finds out which.
 
 ---
 
@@ -283,7 +293,7 @@ After an error the editor puts the cursor on the faulty line, ready to fix. Hard
 
 ## 12. The reconstruction: what is there so far
 
-The ROM is being rebuilt in phases. **Phase 1** (version 0.2) brought the interpreter with whole numbers. **Phase 2** (version 0.3) adds numbers with a decimal point and strings. **Phase 3** (version 0.4) adds procedures and functions. **Phase 4** (version 0.5) adds the four screen modes, tiles, sprites and drawing. **Phase 5** (version 0.6) adds the cassette. Anything not there yet answers `Not in this ROM yet`. How it was built is told in [DESIGN.md](DESIGN.md).
+The ROM is being rebuilt in phases. **Phase 1** (version 0.2) brought the interpreter with whole numbers. **Phase 2** (version 0.3) adds numbers with a decimal point and strings. **Phase 3** (version 0.4) adds procedures and functions. **Phase 4** (version 0.5) adds the four screen modes, tiles, sprites and drawing. **Phase 5** (version 0.6) adds the cassette. **Phase 6** (version 0.7) adds the events. Anything not there yet answers `Not in this ROM yet`. How it was built is told in [DESIGN.md](DESIGN.md).
 
 Choices made while building:
 
@@ -293,6 +303,7 @@ Choices made while building:
 - **`KEY(n)`** is true while key `n` of the matrix (row × 8 + column, see [KEYBOARD.md](KEYBOARD.md)) is down. `STICK(n)` gives the directions as bits (1 up, 2 down, 4 left, 8 right), `FIRE(n)` true or false.
 - **`DIM`** handles one or two dimensions.
 - **`BAND`** on two lines straight after each other works: the ROM then waits one line itself in the interrupt. One quirk: a band on **line 1** already starts on line 0, because there is no line interrupt before line 0. It is a footnote in the manual, and nobody ever minded.
+- **`BAND`** on every *second* line is too fast for the ROM: after two or three of them the interrupts have fallen behind, and once a line has been missed the bands after it are gone until the next frame. Either straight after each other or three lines apart is safe.
 - `SOUND` with a full queue waits until there is room (ESC stops it).
 
 ### Numbers (phase 2)
@@ -338,7 +349,8 @@ Choices made while building:
 - **`SPRITE s,x,y,n`**: `y` is the top line of the sprite (the ROM writes `y-1`, as IRIS wants). `SPRITE s,x,y` only moves it. A sprite that is "off" is parked below the picture, at line 192.
 - **`HIT(a,b)`** compares the two 16 × 16 squares (32 × 32 after `SPRITE SIZE 2`); a sprite that is off never hits.
 - **Drawing** in `MODE 2` and `MODE 3`: `PLOT`, `MOVE`, `DRAW` (Bresenham), `CIRCLE`, `GCOLOUR` and `POINT(x,y)`. Anything off the picture is left out, so lines and circles may stick out over the edges. `POINT` gives −1 off the picture, and −1 in `MODE 0` and `MODE 1`, where these commands do nothing. In `MODE 3` the pixels are twice as wide, so `CIRCLE` halves its sideways distances, and a circle stays round.
-- **Speed** (measured): a `PLOT` takes about 2 ms, most of it working out the two numbers. Inside `DRAW` a pixel costs some 0.45 ms, so a line across the `MODE 3` screen takes 55 ms. A `CIRCLE` with a radius of 50 takes about 110 ms.
+- **Speed** (measured): a `PLOT` takes about 1 ms, most of it working out the two numbers. Inside `DRAW` a pixel costs 0.11 to 0.15 ms (380 to 510 T-states), so a line across the `MODE 3` screen takes about 20 ms and one corner to corner 34 ms. A `CIRCLE` with a radius of 50 takes about 70 ms. A line with both ends on the picture is drawn straight in video RAM; a line that runs off the picture goes pixel by pixel and is about half as fast.
+- `DRAW` always draws from left to right, so a line from A to B has exactly the same pixels as one from B to A.
 
 ### Two things to know when typing in listings
 
@@ -359,7 +371,6 @@ Choices made while building:
 
 ## 13. Still open
 
-- The token table: which keyword gets which byte value
 - The jump table for machine code (which ROM routines you may use with `CALL`)
 - The exact note table for `SOUND`
 - The layout of `LIST`: indenting loops and procedures (like the BBC with `LISTO`)?

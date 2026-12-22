@@ -26,43 +26,43 @@
 T_PRINT equ &80
 T_GOTO  equ &81
 T_GOSUB equ &82
-T_RETURN equ &83
-T_IF    equ &84
+T_RUN   equ &83
+T_INPUT equ &84
 T_THEN  equ &85
 T_ELSE  equ &86
 T_FOR   equ &87
 T_TO    equ &88
 T_STEP  equ &89
 T_NEXT  equ &8A
-T_REPEAT equ &8B
+T_RETURN equ &8B
 T_UNTIL equ &8C
 T_WHILE equ &8D
 T_WEND  equ &8E
-T_LET   equ &8F
+T_LIST  equ &8F
 T_DIM   equ &90
 T_REM   equ &91
 T_END   equ &92
 T_STOP  equ &93
 T_NEW   equ &94
-T_RUN   equ &95
-T_LIST  equ &96
-T_CLEAR equ &97
-T_CONT  equ &98
+T_REPEAT equ &95
+T_LET   equ &96
+T_CLS   equ &97
+T_COLOUR equ &98
 T_AUTO  equ &99
-T_DELETE equ &9A
+T_DEF   equ &9A
 T_DATA  equ &9B
 T_READ  equ &9C
 T_RESTORE equ &9D
-T_INPUT equ &9E
+T_IF    equ &9E
 T_ON    equ &9F
-T_DEF   equ &A0
+T_DELETE equ &A0
 T_PROC  equ &A1
 T_ENDPROC equ &A2
-T_LOCAL equ &A3
+T_LOAD  equ &A3
 T_OFF   equ &A4
-T_CLS   equ &A5
+T_CLEAR equ &A5
 T_MODE  equ &A6
-T_COLOUR equ &A7
+T_CONT  equ &A7
 T_GCOLOUR equ &A8
 T_BORDER equ &A9
 T_PALETTE equ &AA
@@ -90,7 +90,7 @@ T_VPOKE equ &BF
 T_OUT   equ &C0
 T_CALL  equ &C1
 T_SAVE  equ &C2
-T_LOAD  equ &C3
+T_LOCAL equ &C3
 T_VERIFY equ &C4
 T_MERGE equ &C5
 T_CAT   equ &C6
@@ -115,7 +115,7 @@ T_INT   equ &D8
 T_SQR   equ &D9
 T_SIN   equ &DA
 T_COS   equ &DB
-T_TAN   equ &DC
+T_TAB   equ &DC
 T_ATN   equ &DD
 T_LOG   equ &DE
 T_EXP   equ &DF
@@ -138,7 +138,7 @@ T_STICK equ &EF
 T_FIRE  equ &F0
 T_HIT   equ &F1
 T_POINT equ &F2
-T_TAB   equ &F3
+T_TAN   equ &F3
 T_NOT   equ &F4
 T_AND   equ &F5
 T_OR    equ &F6
@@ -231,9 +231,10 @@ cursor_newline:
         ld a,(CURX)
         or a
         ret z
-        jp newline
+        jps newline
 
 ; Print the character in A; keeps BC, DE and HL.
+outsp:  ld a,' '                ; print a space
 outc:   push bc
         push de
         push hl
@@ -297,12 +298,12 @@ hexval: sub '0'
 close_bracket:
         rst RST_SKIPSP
         cp ')'
-        jp nz,err_bracket
+        jps nz,err_bracket
         inc ix
         ret
 
 ; Z if the statement is over: 0, ':' or ELSE.
-at_end: call skipsp
+at_end: rst RST_SKIPSP
         or a
         ret z
         cp ':'
@@ -408,9 +409,9 @@ tokenise:
         ld c,0                  ; bit 0 string, 1 raw, 2 name, 3 hex number
 .loop:  ld a,(hl)
         or a
-        jp z,.done
+        jps z,.done
         bit 1,c
-        jp nz,.copy             ; after REM and DATA: everything as typed
+        jps nz,.copy             ; after REM and DATA: everything as typed
         cp '"'
         jr nz,.notq
         ld a,c
@@ -480,17 +481,17 @@ tokenise:
         cp T_PROC
         jr z,.pname
         cp T_FN
-        jp nz,.loop
+        jps nz,.loop
 .pname: set 2,c                 ; the name after PROC and FN stays as typed
-        jp .loop
+        jps .loop
 .raw:   set 1,c
-        jp .loop
+        jps .loop
 .drop:  inc hl
-        jp .loop
+        jps .loop
 .copy:  ld (de),a
         inc hl
         inc de
-        jp .loop
+        jps .loop
 .done:  ld (de),a
         ret
 
@@ -501,6 +502,8 @@ tokenise:
 match_keyword:
         ld de,keywords
         ld bc,0                 ; B = best length, C = best token
+        ld a,&80                ; A' = the token of this entry
+        ex af,af'
 .entry: ld a,(de)
         or a
         jr z,.end
@@ -519,7 +522,7 @@ match_keyword:
         inc de
         bit 7,a
         jr z,.char
-        jr .cand                ; all of it: DE points at the token
+        jr .cand                ; all of it
 .miss:  ld a,(hl)
         cp '.'
         jr nz,.skip
@@ -537,9 +540,12 @@ match_keyword:
         jr z,.next
         jr c,.next
         ld b,a
-        ld a,(de)
+        ex af,af'
         ld c,a
-.next:  inc de                  ; past the token
+        ex af,af'
+.next:  ex af,af'               ; the next token
+        inc a
+        ex af,af'
         pop hl
         jr .entry
 .skip:  ld a,(de)
@@ -554,25 +560,16 @@ match_keyword:
         scf
         ret
 
-; Print the keyword of token A.
+; Print the keyword of token A: skip A-&80 entries.
 print_token:
-        ld c,a
         ld hl,keywords
-.entry: ld a,(hl)
-        or a
-        ret z
-        push hl
-.skip:  ld a,(hl)
+        sub &80
+        jr z,.char
+        ld b,a
+.skip:  bit 7,(hl)
         inc hl
-        bit 7,a
         jr z,.skip
-        ld a,(hl)
-        inc hl
-        cp c
-        jr z,.found
-        pop de
-        jr .entry
-.found: pop hl
+        djnz .skip
 .char:  ld a,(hl)
         push af
         and &7F
@@ -599,25 +596,35 @@ basic_new:
 basic_clear:
         ld hl,(PROGEND)
         ld (VAREND),hl
-        ld hl,(HIMEMV)
-        ld (CSP),hl
-        ld hl,0
+        call cs_reset
+        ld (EVON),a             ; no events
+        ld h,a
+        ld l,a
         ld (DATAPTR),hl
         ld (DATALINE),hl
+        ret
+
+; Empty the control stack; no handler is running any more. A = 0.
+cs_reset:
+        ld hl,(HIMEMV)
+        ld (CSP),hl
+        xor a
+        ld (EVFRAME+1),a
+        ld (WAITON),a
         ret
 
 ; Read a line number (1-32767) at IX into HL.
 get_linenum:
         rst RST_SKIPSP
         call isdigit
-        jp nc,err_mistake
+        jps nc,err_mistake
         call read_dec
-        jp c,err_toobig
+        jps c,err_toobig
         ld a,h
         or l
-        jp z,err_badvalue
+        jps z,err_badvalue
         bit 7,h
-        jp nz,err_toobig
+        jps nz,err_toobig
         ret
 
 ; A line with a number was typed: store it, replace it or delete it.
@@ -671,7 +678,7 @@ enter_line:
         dec bc
         dec bc
         ldir
-        jp basic_clear
+        jps basic_clear
 
 ; Remove the line at HL from the program. HL is kept.
 delete_line:
@@ -729,13 +736,13 @@ check_room:
         push hl
         ld de,64
         add hl,de
-        jp c,err_memory
+        jps c,err_memory
         ex de,hl
         ld hl,(CSP)
         dec hl
         or a
         sbc hl,de
-        jp c,err_memory
+        jps c,err_memory
         pop hl
         ret
 
@@ -772,7 +779,7 @@ find_line:
 need_line:
         call find_line
         ret z
-        jp err_noline
+        jps err_noline
 
 ; ===========================================================================
 ;  The interpreter
@@ -780,10 +787,12 @@ need_line:
 
 ; Run statements from IX until the program or the direct line ends.
 interp:
-.stmt:  ld a,(ESCFLAG)
-        or a
-        jp nz,err_escape
-        rst RST_SKIPSP
+.stmt:  call chk_esc
+        ld a,(EVPEND)
+        ld hl,EVON
+        and (hl)
+        call nz,ev_run
+.now:   rst RST_SKIPSP
         or a
         jr z,.eol
         cp ':'
@@ -792,8 +801,10 @@ interp:
         ld (JUMPED),a
         call statement
         ld a,(JUMPED)
-        or a
-        jr nz,.stmt
+        dec a
+        jr z,.stmt
+        dec a
+        jr z,.now
         rst RST_SKIPSP
         or a
         jr z,.eol
@@ -801,7 +812,7 @@ interp:
         jr z,.colon
         cp T_ELSE
         jr z,.stmt
-        jp err_mistake
+        jps err_mistake
 .colon: inc ix
         jr .stmt
 .eol:   ld hl,(CURLINE)
@@ -835,7 +846,7 @@ statement:
         cp &80
         jr c,.notok
         cp T_LASTSTMT+1
-        jp nc,err_mistake
+        jps nc,err_mistake
         inc ix
         sub &80
         add a,a
@@ -851,32 +862,32 @@ statement:
 .notok: cp 39
         jr z,.rem
         call isletter
-        jp c,do_let
-        jp err_mistake
+        jps c,do_let
+        jps err_mistake
 .rem:   inc ix
-        jp do_rem
+        jps do_rem
 
-stmt_table:
-        dw do_print, do_goto, do_gosub, do_return       ; 80
-        dw do_if, err_mistake, do_rem, do_for           ; 84 THEN ELSE
-        dw err_mistake, err_mistake, do_next, do_repeat ; 88 TO STEP
-        dw do_until, do_while, do_wend, do_let          ; 8C
-        dw do_dim, do_rem, basic_ready, err_stopped     ; 90 ... END STOP
-        dw do_new, do_run, do_list, basic_clear         ; 94 ... CLEAR
-        dw not_yet, not_yet, do_delete, do_rem          ; 98 CONT AUTO
-        dw do_read, do_restore, do_input, do_on         ; 9C
-        dw do_rem, do_proc, do_endproc, do_local        ; A0
-        dw err_mistake, cls, do_mode, do_colour         ; A4 OFF CLS
-        dw do_gcolour, do_border, do_palette, do_plot   ; A8
-        dw do_draw, do_move, do_circle, do_deftile      ; AC
-        dw do_tile, do_scroll, do_sprite, err_mistake   ; B0 SIZE
-        dw do_band, not_yet, not_yet, not_yet           ; B4 EVERY AFTER LINE
-        dw do_sound, do_envelope, do_noise, do_beep     ; B8
-        dw do_wait, do_poke, do_dpoke, do_vpoke         ; BC
-        dw do_out, do_call, do_save, do_load            ; C0 OUT CALL SAVE LOAD
-        dw do_verify, not_yet, do_cat, do_speed         ; C4 VERIFY MERGE CAT SPEED
-        dw not_yet, err_mistake, err_mistake, not_yet   ; C8 KEY CODE SCREEN HIMEM
-        dw do_time, err_mistake                         ; CC TIME FN
+stmt_table:                     ; by token, from &80
+        dw do_print, do_goto, do_gosub, do_run     ; 80 PRINT GOTO GOSUB RUN
+        dw do_input, err_mistake, do_rem, do_for   ; 84 INPUT THEN ELSE FOR
+        dw err_mistake, err_mistake, do_next, do_return ; 88 TO STEP NEXT RETURN
+        dw do_until, do_while, do_wend, do_list    ; 8C UNTIL WHILE WEND LIST
+        dw do_dim, do_rem, basic_ready, err_stopped ; 90 DIM REM END STOP
+        dw do_new, do_repeat, do_let, cls          ; 94 NEW REPEAT LET CLS
+        dw do_colour, not_yet, do_rem, do_rem      ; 98 COLOUR AUTO DEF DATA
+        dw do_read, do_restore, do_if, do_on       ; 9C READ RESTORE IF ON
+        dw do_delete, do_proc, do_endproc, do_load ; A0 DELETE PROC ENDPROC LOAD
+        dw err_mistake, basic_clear, do_mode, not_yet ; A4 OFF CLEAR MODE CONT
+        dw do_gcolour, do_border, do_palette, do_plot ; A8 GCOLOUR BORDER PALETTE PLOT
+        dw do_draw, do_move, do_circle, do_deftile ; AC DRAW MOVE CIRCLE DEFTILE
+        dw do_tile, do_scroll, do_sprite, err_mistake ; B0 TILE SCROLL SPRITE SIZE
+        dw do_band, do_every, do_after, do_line      ; B4 BAND EVERY AFTER LINE
+        dw do_sound, do_envelope, do_noise, do_beep ; B8 SOUND ENVELOPE NOISE BEEP
+        dw do_wait, do_poke, do_dpoke, do_vpoke    ; BC WAIT POKE DPOKE VPOKE
+        dw do_out, do_call, do_save, do_local      ; C0 OUT CALL SAVE LOCAL
+        dw do_verify, not_yet, do_cat, do_speed    ; C4 VERIFY MERGE CAT SPEED
+        dw not_yet, err_mistake, err_mistake, not_yet ; C8 KEY CODE SCREEN HIMEM
+        dw do_time, err_mistake                    ; CC TIME FN
 
 ; ---- REM, DATA and ELSE: skip the rest of the line ----
 do_rem: ld a,(ix+0)
@@ -887,7 +898,7 @@ do_rem: ld a,(ix+0)
 
 ; ---- NEW ----
 do_new: call basic_new
-        jp basic_ready
+        jps basic_ready
 
 ; ---- RUN [line] ----
 do_run: call at_end
@@ -906,8 +917,8 @@ do_run: call at_end
         pop hl
         ld a,(hl)
         or a
-        jp z,basic_ready        ; no program
-        jp goto_line
+        jps z,basic_ready        ; no program
+        jps goto_line
 
 ; ---- LIST [from][,to] ----
 do_list:
@@ -940,21 +951,9 @@ do_list:
 .line:  ld a,(hl)
         or a
         ret z
-        inc hl
-        ld e,(hl)
-        inc hl
-        ld d,(hl)
-        dec hl
-        dec hl
-        push hl
-        ld hl,(FORLIM)
-        or a
-        sbc hl,de
-        pop hl
+        call past_lim
         ret c                   ; past the last line asked for
-        ld a,(ESCFLAG)
-        or a
-        jp nz,err_escape
+        call chk_esc
         push hl
         call list_line
         pop hl
@@ -975,8 +974,7 @@ list_line:
         push hl
         ex de,hl
         call print_uint
-        ld a,' '
-        call outc
+        call outsp
         pop hl
         ld c,0                  ; bit 0 in a string, bit 1 raw
 .loop:  ld a,(hl)
@@ -1032,7 +1030,15 @@ do_delete:
         call find_line
         ld a,(hl)
         or a
-        jp z,basic_clear
+        jps z,basic_clear
+        call past_lim
+        jps c,basic_clear
+        call delete_line
+        jr .loop
+
+; Carry if the number of the line at HL is past FORLIM (LIST and
+; DELETE). HL is kept.
+past_lim:
         inc hl
         ld e,(hl)
         inc hl
@@ -1044,9 +1050,7 @@ do_delete:
         or a
         sbc hl,de
         pop hl
-        jp c,basic_clear
-        call delete_line
-        jr .loop
+        ret
 
 ; ---- LET, or an assignment without it ----
 do_let: call var_for_write
@@ -1072,12 +1076,10 @@ store_typed:
 .float: push de
         call to_float
         pop hl
-        jp fa_store
-.str:   ld a,(VTYPE)
-        cp 2
-        jp nz,err_type
+        jps fa_store
+.str:   call need_str
         ex de,hl
-        jp str_assign
+        jps str_assign
 
 ; ---- TIME = n ----
 do_time:
@@ -1095,7 +1097,7 @@ do_time:
 do_goto:
         rst RST_EXPR
         call need_line
-        jp goto_line
+        jps goto_line
 
 ; ---- GOSUB line ----
 do_gosub:
@@ -1106,7 +1108,7 @@ gosub_hl:
         ld a,F_GOSUB
         call push_frame
         pop hl
-        jp goto_line
+        jps goto_line
 
 ; Push a 5 byte frame of type A: the text pointer IX and the current line.
 push_frame:
@@ -1136,9 +1138,205 @@ push_frame_bc:
 do_return:
         ld a,F_GOSUB
         call cs_find
-        jp nz,err_nogosub
-        call frame_resume
-        jp cs_drop
+        jps nz,err_nogosub
+        push hl
+        ld de,(EVFRAME)         ; the end of an event handler?
+        or a
+        sbc hl,de
+        pop hl
+        jps nz,frame_leave
+        call frame_leave
+        xor a
+        ld (EVFRAME+1),a
+        ld a,2                  ; the program gets one statement before the
+        ld (JUMPED),a           ; next event, or a slow handler would stop it
+        ret
+
+; ===========================================================================
+;  Events: EVERY, AFTER, ON SPRITE, ON LINE. The interrupt sets a bit in
+;  EVPEND; between two statements (and in a WAIT) BASIC looks if one is
+;  waiting, and does a GOSUB. A handler is not interrupted by another.
+; ===========================================================================
+
+; Is an event waiting that may run now? Then NZ, HL = its line, and it is
+; taken off the list. ON LINE goes first: it is in a hurry.
+ev_find:
+        ld hl,(CURLINE)         ; only in a program
+        ld a,h
+        or l
+        ret z
+        ld a,(EVFRAME+1)
+        or a
+        jr nz,.no               ; a handler is running
+        ld hl,EVPEND
+        ld a,(EVON)
+        and (hl)
+        ret z
+        ld b,a
+        ld c,4
+        and c
+        jr z,.low
+        ld de,(BANDPTR)         ; ON LINE has a place among the bands: it has
+        ld a,(de)               ; happened when the next band is on a later
+        dec a                   ; line
+        ld hl,EVLINE
+        cp (hl)
+        ld hl,EVPEND
+        jr nc,.this
+.low:   res 2,b
+        ld a,b
+        neg
+        and b                   ; the lowest bit
+        ret z
+        ld c,a
+.this:  ld a,c
+        cpl
+        di
+        and (hl)
+        ld (hl),a
+        ei
+        ld l,c
+        sla l                   ; (H = the page of EVENTS)
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        or 1
+        ret
+.no:    xor a
+        ret
+
+ev_run: call ev_find
+        ret z
+; Start the handler at line HL.
+ev_go:  call gosub_hl
+        ld hl,(CSP)
+        ld (EVFRAME),hl
+        ret
+
+; GOSUB line, for event C: switch it on.
+ev_set: ld a,T_GOSUB
+        rst RST_EXPECT
+        push bc
+        rst RST_EXPR
+        call need_line
+        pop bc
+        ex de,hl
+        ld hl,EVPEND            ; what happened before does not count
+        ld a,c
+        cpl
+        di
+        and (hl)
+        ld (hl),a
+        ei
+        ld l,c
+        sla l
+        ld (hl),e
+        inc hl
+        ld (hl),d
+        ld hl,EVON
+        ld a,(hl)
+        or c
+        ld (hl),a
+        ret
+
+; ---- LINE GOSUB OFF; SPRITE GOSUB OFF ----
+do_line:
+        call line_drop
+        ld c,4
+gosub_off:
+        ld a,T_GOSUB
+        rst RST_EXPECT
+        ld a,T_OFF
+        rst RST_EXPECT
+ev_off: ld a,c                  ; switch event C off
+        cpl
+        ld hl,EVON
+        and (hl)
+        ld (hl),a
+        ret
+
+; ---- EVERY n GOSUB line, AFTER n GOSUB line; OFF ----
+do_every:
+        ld c,2
+        db &11                  ; (skip the next one: LD DE,nn)
+do_after:
+        ld c,1
+        ld a,T_OFF
+        rst RST_ACCEPT
+        jr z,ev_off
+        push bc
+        rst RST_EXPR
+        pop bc
+        dec hl
+        bit 7,h                 ; 1 to 32767
+        inc hl
+        jps nz,err_badvalue
+        push hl
+        push bc
+        call ev_set
+        pop bc
+        pop de
+        dec c
+        jr nz,.every
+        ld (TAFTER),de
+        ret
+.every: ld (TEVERY+2),de
+        ld (TEVERY),de
+        ret
+
+; ---- ON SPRITE GOSUB line, ON LINE n GOSUB line ----
+on_sprite:
+        inc ix
+        ld c,8
+        jps ev_set
+on_line:
+        inc ix
+        ld c,191
+        rst RST_EXPR_MAX
+        push af
+        ld c,4
+        call ev_set
+        call line_drop
+        pop af
+        ld (LNUM),a
+        ld d,a
+        ld e,BAND_LINE & &FF
+        call band_add
+        ld a,d
+        ld (EVLINE),a
+        jps band_on
+
+; Take the place of ON LINE out of the band table. Keeps C.
+line_drop:
+        ld a,&FF
+        ld (EVLINE),a
+        ld hl,BANDTAB
+.find:  ld a,(hl)
+        cp &FF
+        ret z
+        inc hl
+        ld a,(hl)
+        inc hl
+        inc hl
+        cp BAND_LINE & &FF
+        jr nz,.find
+        push bc
+        ld d,h
+        ld e,l
+        dec de
+        dec de
+        dec de
+        di
+.down:  ld a,(hl)               ; the rest moves down, with the end mark
+        ldi
+        inc a
+        jr nz,.down
+        ld hl,BANDN
+        dec (hl)
+        ei
+        pop bc
+        ret
 
 ; ---- IF cond [THEN] statements|line [ELSE statements|line] ----
 do_if:  call cond
@@ -1147,10 +1345,10 @@ do_if:  call cond
         jr z,.false
         ld a,T_THEN
         rst RST_ACCEPT
-.then:  call skipsp
+.then:  rst RST_SKIPSP
         call isdigit
-        jr c,do_goto
-        jp jumped               ; on with the statements after THEN
+        jps c,do_goto
+        jps jumped               ; on with the statements after THEN
 .false: ld a,(ix+0)
         or a
         ret z                   ; no ELSE: the rest of the line is skipped
@@ -1169,13 +1367,18 @@ do_if:  call cond
         jr .false
 
 ; ---- ON n GOTO|GOSUB line, line, ... ----
-do_on:  call expr
+do_on:  rst RST_SKIPSP
+        cp T_SPRITE
+        jps z,on_sprite
+        cp T_LINE
+        jps z,on_line
+        rst RST_EXPR
         push hl
         rst RST_SKIPSP
         cp T_GOTO
         jr z,.ok
         cp T_GOSUB
-        jp nz,err_mistake
+        jps nz,err_mistake
 .ok:    inc ix
         ld (TMP),a
         pop bc                  ; BC = n
@@ -1201,8 +1404,8 @@ do_on:  call expr
         call need_line
         ld a,(TMP)
         cp T_GOSUB
-        jp z,gosub_hl
-        jp goto_line
+        jps z,gosub_hl
+        jps goto_line
 .skip:  call at_end
         ret z
         inc ix
@@ -1213,7 +1416,7 @@ do_for: call var_for_write
         ld (FORVAR),hl
         ld a,(NTYPE)
         cp 2
-        jp z,err_type
+        jps z,err_type
         ld (FORTYPE),a
         ld a,'='
         rst RST_EXPECT
@@ -1267,7 +1470,7 @@ do_next:
 .var:   call var_for_write
         ex de,hl
 .find:  call cs_find_for
-        jp nz,err_nofor
+        jps nz,err_nofor
         push hl                 ; the frame
         ld de,7
         add hl,de
@@ -1323,7 +1526,7 @@ do_next:
 .down:  call cmp_signed         ; new < limit: done
         jr c,.done
 .again: pop hl
-        jp frame_resume
+        jps frame_resume
 .float: pop hl
         push hl
         ld de,5
@@ -1365,13 +1568,13 @@ do_next:
         call cs_drop
         ld a,','
         rst RST_ACCEPT
-        jp z,.var
+        jps z,.var
         ret
 
 ; ---- REPEAT ----
 do_repeat:
         ld a,F_REPEAT
-        jp push_frame
+        jps push_frame
 
 ; ---- UNTIL cond ----
 do_until:
@@ -1379,12 +1582,12 @@ do_until:
         push hl
         ld a,F_REPEAT
         call cs_find
-        jp nz,err_norepeat
+        jps nz,err_norepeat
         pop de
         ld a,d
         or e
-        jp nz,cs_drop           ; done: on to what follows
-        jp frame_resume
+        jps nz,cs_drop           ; done: on to what follows
+        jps frame_resume
 
 ; ---- WHILE cond ----
 do_while:
@@ -1438,13 +1641,13 @@ do_while:
 .eol:   ld hl,(CURLINE)
         ld a,h
         or l
-        jp z,err_nowend
+        jps z,err_nowend
         ld e,(hl)
         ld d,0
         add hl,de
         ld a,(hl)
         or a
-        jp z,err_nowend
+        jps z,err_nowend
         ld (CURLINE),hl
         inc hl
         inc hl
@@ -1457,11 +1660,8 @@ do_while:
 do_wend:
         ld a,F_WHILE
         call cs_find
-        jp nz,err_nowhile
-        call frame_resume
-        jp cs_drop
-
-
+        jps nz,err_nowhile
+        jps frame_leave
 
 ; ===========================================================================
 ;  Tiles, sprites and drawing
@@ -1472,7 +1672,7 @@ do_deftile:
         rst RST_EXPR
         ld a,h
         cp 2
-        jp nc,err_badvalue      ; tiles 0-511
+        jps nc,err_badvalue      ; tiles 0-511
         add hl,hl
         add hl,hl
         add hl,hl
@@ -1521,7 +1721,7 @@ do_deftile:
 comma_expr_any:
         ld a,','
         rst RST_EXPECT
-        jp eval
+        jps eval
 
 ; HL = the tile map address of column C, row A.
 tile_addr:
@@ -1558,7 +1758,7 @@ do_tile:
         call comma_expr
         ld a,h
         cp 2
-        jp nc,err_badvalue
+        jps nc,err_badvalue
         push hl
         ld a,','
         rst RST_ACCEPT
@@ -1592,8 +1792,7 @@ fn_tile:
         call close_bracket
         pop af
         call tile_addr
-        call vaddr_r
-        in a,(VDATA)
+        call vpeek
         ld l,a
         in a,(VDATA)
         ld h,a
@@ -1610,7 +1809,7 @@ do_scroll:
         call comma_max
         ld c,a
         ld a,7
-        jp set_reg
+        jps set_reg
 
 ; HL = the entry of sprite A in the sprite table.
 spr_addr:
@@ -1619,7 +1818,7 @@ spr_addr:
         push af
         call sprtab
         pop af
-        jp add_hla
+        jps add_hla
 
 ; ---- SPRITE s,x,y[,n] · SPRITE s OFF · SPRITE OFF · SPRITE SIZE n ----
 do_sprite:
@@ -1627,8 +1826,12 @@ do_sprite:
         cp T_OFF
         jr nz,.size
         inc ix
-        jp sprites_off
-.size:  cp T_SIZE
+        jps sprites_off
+.event: ld c,8
+        jps gosub_off
+.size:  cp T_GOSUB
+        jr z,.event
+        cp T_SIZE
         jr nz,.one
         inc ix
         ld c,2
@@ -1640,7 +1843,7 @@ do_sprite:
         set 4,a                 ; every sprite pixel 2 x 2
 .small: ld c,a
         ld a,R_MODE
-        jp set_reg
+        jps set_reg
 .one:   ld c,31
         rst RST_EXPR_MAX
         push af
@@ -1740,8 +1943,7 @@ fn_hit: ld a,'('
 
 ; D = the Y and E = the X of sprite A.
 spr_yx: call spr_addr
-        call vaddr_r
-        in a,(VDATA)
+        call vpeek
         ld d,a
         in a,(VDATA)
         ld e,a
@@ -1754,13 +1956,6 @@ do_gcolour:
         ld (GCOL),a
         ret
 
-; x,y after the keyword: HL = x, DE = y.
-get_xy: call expr
-        push hl
-        call comma_expr
-        ex de,hl
-        pop hl
-        ret
 
 ; ---- MOVE x,y ----
 do_move:
@@ -1779,94 +1974,90 @@ do_plot:
 ; Where pixel HL,DE is: HL = its byte, C = the mask of a pixel (3 or 15)
 ; and B = how far it is shifted. Carry if it is off the picture, or this
 ; is not a bitmap mode.
-paddr:  ld a,(SMODE)
-        cp 2
-        ret c
-        ld a,d
+paddr:  ld a,d
         or h
         jr nz,.out
         ld a,e
         cp 192
         jr nc,.out
         ld a,(SMODE)
+        cp 2
+        ret c
+        ld d,l                  ; D = x
+        ld h,e
+        ld l,0
+        srl h
+        rr l
+        srl h
+        rr l                    ; HL = y x 64: the low six bits are free
         cp 3
-        jr nz,.in
-        ld a,l
-        cp 128
-        jr nc,.out
-.in:    push hl
-        ld l,e
-        ld h,0
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl
-        add hl,hl               ; y x 64
-        pop de                  ; E = x
-        ld a,(SMODE)
-        cp 3
-        ld a,e
+        ld a,d
         jr z,.m3
-        rrca
+        rrca                    ; mode 2: 4 pixels a byte, the left one high
         rrca
         and 63
-        call add_hla
-        ld a,e                  ; mode 2: 4 pixels a byte, the left one high
+        or l
+        ld l,a
+        ld a,d
         cpl
         and 3
         add a,a
         ld b,a
         ld c,3
-        or a
         ret
-.m3:    rrca
-        and 127
-        call add_hla
-        ld a,e                  ; mode 3: 2 pixels a byte, the left one high
+.m3:    cp 128                  ; mode 3: 2 pixels a byte, the left one high
+        jr nc,.out
+        rrca
+        and 63
+        or l
+        ld l,a
+        ld a,d
         and 1
         xor 1
         add a,a
         add a,a
         ld b,a
         ld c,15
-        or a
         ret
 .out:   scf
         ret
 
-; A = A shifted left B times.
-shl_b:  inc b
-.loop:  dec b
-        ret z
-        add a,a
-        jr .loop
-
 ; Set pixel HL,DE to the drawing colour (nothing if it is off the picture).
 pset:   call paddr
         ret c
-        push hl
-        push bc
-        call vaddr_r
-        in a,(VDATA)
-        ld e,a
-        pop bc
-        push bc
-        ld a,c
-        call shl_b
-        cpl
-        and e
-        ld e,a                  ; the old pixel gone
-        pop bc
-        ld a,(GCOL)
+; ... the pixel at byte HL, mask C shifted B: D = the shifted mask and
+; E = the shifted colour, and on to pwrite.
+psetm:  ld a,(GCOL)
         and c
-        call shl_b
-        or e
-        pop hl
-        push af
-        call vaddr_w
-        pop af
+        ld e,a
+        ld d,c
+        inc b
+        jr .go
+.sh:    sla d
+        sla e
+.go:    djnz .sh
+; Write the pixel: old XOR ((old XOR colour) AND mask), read and written
+; back with the interrupts off, so they cannot move the VRAM address in
+; between. Keeps HL, DE and C.
+pwrite: di
+        ld a,l
+        out (VCTRL),a
+        ld a,h
+        out (VCTRL),a           ; read from HL
+        in a,(VDATA)
+        ld b,a
+        xor e
+        and d
+        xor b
+        ld b,a
+        ld a,l
+        out (VCTRL),a
+        ld a,h
+        or &40
+        out (VCTRL),a           ; write to HL
+        ld a,b
         out (VDATA),a
+        ei
         ret
 
 ; ---- POINT(x,y): the colour of a pixel, -1 off the picture ----
@@ -1880,8 +2071,7 @@ fn_point:
         ld hl,-1
         ret
 .on:    push bc
-        call vaddr_r
-        in a,(VDATA)
+        call vpeek
         pop bc
         inc b
 .shr:   dec b
@@ -1894,82 +2084,155 @@ fn_point:
         ret
 
 ; ---- DRAW x,y: a line from the graphics position (Bresenham) ----
+; Always drawn from left to right (the ends are swapped when they have to
+; be), so that x only ever steps by +1, and a line looks the same either
+; way round. Along the long side every step is one pixel that way, and the
+; error term says when to step one pixel sideways too. In the other set:
+; the error (HL'), the short side (DE') and the steps still to go (BC').
+; LERR is &FF when the line runs along y, LDX is the long side, LX1 and
+; LY1 are where it starts. When both ends are on the picture, so is all
+; of the line, and it is drawn straight in VRAM: HL = the byte, D = the
+; pixel's mask, E = its colour; a step along x moves the mask C bits, a
+; step along y adds LDY (64 or -64) to HL. Otherwise every pixel goes
+; through pset, which leaves out what is off the picture: x in HL, y in
+; IY, the y step (1 or -1) in LSX.
 do_draw:
-        call get_xy
-        ld (LX1),hl
-        ld (LY1),de
+        call get_xy             ; HL = x1, DE = y1
+        push iy
         ld bc,(GX)
-        or a
-        sbc hl,bc               ; x1 - x0
-        ld a,1
-        bit 7,h
-        jr z,.dxp
-        call neg_hl
-        ld a,-1
-.dxp:   ld (LDX),hl             ; |dx|
-        ld (LSX),a
-        ex de,hl
-        ld bc,(GY)
-        or a
-        sbc hl,bc               ; y1 - y0
-        ld a,-1
-        bit 7,h
-        jr nz,.dyn
-        call neg_hl
-        ld a,1
-.dyn:   ld (LDY),hl             ; -|dy|
-        ld (LSY),a
-        ld de,(LDX)
-        add hl,de
-        ld (LERR),hl
-.loop:  ld hl,(GX)
-        ld de,(GY)
-        call pset
-        ld hl,(GX)
-        ld de,(LX1)
-        or a
-        sbc hl,de
-        jr nz,.step
-        ld hl,(GY)
-        ld de,(LY1)
-        or a
-        sbc hl,de
-        ret z
-.step:  ld hl,(LERR)
-        add hl,hl               ; e2
+        ld iy,(GY)
+        ld (GX),hl              ; the graphics position ends up at x1,y1
+        ld (GY),de
         push hl
-        ld de,(LDY)
+        or a
+        sbc hl,bc
+        pop hl
+        jp p,.lr
+        ld (LX1),hl             ; x1 < x0: from x1,y1 to x0,y0
+        ld (LY1),de
+        ld h,b
+        ld l,c
+        push iy
+        pop de
+        jr .go
+.lr:    ld (LX1),bc             ; from x0,y0 to x1,y1
+        ld (LY1),iy
+.go:    push hl
+        push de                 ; the far end
+        call paddr
+        sbc a,a                 ; &FF: the far end is off the picture
+        ex af,af'               ; (kept in A')
+        pop hl
+        ld bc,(LY1)
+        or a
+        sbc hl,bc               ; dy
+        ld bc,1
+        bit 7,h
+        jr z,.dyp
+        call neg_hl
+        dec bc
+        dec bc
+.dyp:   ld (LSX),bc             ; the y step, 1 or -1
+        ld a,c
+        and &80
+        or 64
+        ld c,a
+        ld (LDY),bc             ; and in VRAM: 64 or -64
+        ex (sp),hl              ; HL = the far x, (SP) = |dy|
+        ld bc,(LX1)
+        or a
+        sbc hl,bc               ; dx, not below 0
+        pop de                  ; DE = |dy|
+        push hl
+        sbc hl,de               ; (no carry here)
+        pop hl
+        sbc a,a                 ; &FF if dx < |dy|: along y
+        ld (LERR),a
+        jr z,.long1
+        ex de,hl
+.long1: ld (LDX),hl             ; HL = the long side, DE = the short side
+        ld b,h
+        ld c,l                  ; the steps
+        srl h
+        rr l                    ; the error starts at half the long side
+        exx
+        ex af,af'
+        or a
+        jr nz,.slow
+        ld hl,(LX1)
+        ld de,(LY1)
+        call paddr              ; the start: HL = byte, C = mask, B = shift
+        jr nc,.fast
+.slow:  ld hl,(LX1)
+        ld iy,(LY1)
+.loop:  push hl
+        push iy
+        pop de
+        call pset
+        pop hl
+        exx
+        call .err
+        cpl
+        call c,.mv              ; below 0: a step sideways
+        cpl
+        ld de,.loop
+        push de
+.mv:    or a                    ; one step: along y if A <> 0, else along x
+        jr nz,.my
+        inc hl
+        ret
+.my:    ld de,(LSX)
+        add iy,de
+        ret
+
+; In the other set: one step of the error. Back in the first set with
+; A = LERR, and carry if the error went below 0 (it has had the long side
+; added back). When there are no steps left, DRAW is done.
+.err:   ld a,b
+        or c
+        jr z,.end
+        dec bc
         or a
         sbc hl,de
-        bit 7,h
-        jr nz,.noy              ; e2 < dy
-        ld hl,(LERR)
-        add hl,de
-        ld (LERR),hl
-        ld hl,(GX)
-        ld a,(LSX)
-        call .add
-        ld (GX),hl
-.noy:   pop de                  ; e2
-        ld hl,(LDX)
-        or a
-        sbc hl,de
-        bit 7,h
-        jr nz,.loop             ; e2 > dx
-        ld hl,(LERR)
+        jr nc,.e1
+        push de
         ld de,(LDX)
         add hl,de
-        ld (LERR),hl
-        ld hl,(GY)
-        ld a,(LSY)
-        call .add
-        ld (GY),hl
-        jr .loop
-.add:   ld e,a                  ; HL = HL + A (-1 or 1)
-        rla
-        sbc a,a
-        ld d,a
-        add hl,de
+        pop de
+        scf
+.e1:    ld a,(LERR)
+        exx
+        ret
+.end:   pop af                  ; (not back to the loop)
+        pop iy
+        ret
+
+.fast:  call psetm              ; the first pixel; D = mask, E = colour
+        ld a,(SMODE)
+        dec a
+        add a,a
+        ld c,a                  ; C = the bits of a pixel, 2 or 4
+.f:     exx
+        call .err
+        cpl
+        call c,.fmv
+        cpl
+        call .fmv
+        call pwrite
+        jr .f
+.fmv:   or a
+        jr nz,.fy
+        ld b,c                  ; move the mask C bits
+.fr:    rrc e
+        rrc d
+        djnz .fr
+        ret nc                  ; the mask came round: the next byte
+        inc hl
+        ret
+.fy:    push bc
+        ld bc,(LDY)
+        add hl,bc
+        pop bc
         ret
 
 ; ---- CIRCLE x,y,r (in MODE 3 the pixels are twice as wide, so the
@@ -1980,7 +2243,7 @@ do_circle:
         push de
         call comma_expr
         bit 7,h
-        jp nz,err_badvalue
+        jps nz,err_badvalue
         pop de
         ld (LY1),de
         pop de
@@ -2118,7 +2381,7 @@ do_save:
         call print_str
         call get_key
         cp K_ESC
-        jp z,err_escape
+        jps z,err_escape
         call tstart
         ld a,63                 ; the header always at speed 0
         ld (TSHORT),a
@@ -2138,7 +2401,7 @@ do_save:
 .blk:   ld a,(TBLK)
         ld hl,HDR+19
         cp (hl)
-        jp z,tend
+        jps z,tend
         ld a,2
         call tprog              ; "Saving block 3 of 31"
         call tcount             ; (the last block ends in whatever was there)
@@ -2242,7 +2505,7 @@ tfind:  ld hl,msg_play
         sbc hl,de
         jr c,.blocks
 .big:   call toff
-        jp err_memory
+        jps err_memory
 .skip:  ld hl,msg_skip
         call print_str
         call thdr
@@ -2300,7 +2563,7 @@ tfind:  ld hl,msg_play
         add hl,de
         ld (PROGEND),hl
         call basic_clear
-        jp basic_ready
+        jps basic_ready
 
 ; ---- SPEED 0 / SPEED 1 ----
 do_speed:
@@ -2316,8 +2579,7 @@ tname:  ld hl,HDR+2
 .sp:    ld (hl),' '
         inc hl
         djnz .sp
-        call eval
-        call need_str
+        call eval_str
         ld a,(STRLEN)
         cp 13
         jr c,.len
@@ -2368,12 +2630,12 @@ thdr:   ld a,(HDR+1)
         call print_char
         ld a,(TOP)
         cp 2
-        jp nz,newline
+        jps nz,newline
         ld a,' '
         call print_char
         ld hl,(HDR+14)
         call print_uint
-        jp newline
+        jps newline
 
 ; "Loading 3 of 31", printed over itself at the start of the line: short
 ; enough for the 21 characters of MODE 3. Not for a SCREEN, which would
@@ -2386,8 +2648,7 @@ tprog:  ld hl,TTYPE
         xor a
         ld (CURX),a
         call print_str
-        ld a,' '
-        call outc
+        call outsp
         ld a,(TBLK)
         inc a
         call tnum
@@ -2396,7 +2657,7 @@ tprog:  ld hl,TTYPE
         ld a,(HDR+19)
 tnum:   ld l,a
         ld h,0
-        jp print_uint
+        jps print_uint
 
 ; BC = the bytes of this block (256, or what is left), DE = where they go
 ; or come from. Moves TDEST and TLEFT on.
@@ -2447,7 +2708,7 @@ tput:   call tcount
         ret
 tdiff:  call toff
         ld a,E_VERIFY
-        jp error
+        jps error
 
 ; The motor on, the interrupts off.
 tstart: di
@@ -2477,7 +2738,7 @@ tesc:   ld a,1
         or a
         ret z
 .stop:  call toff
-        jp err_escape
+        jps err_escape
 
 ; ---- writing ----
 ; Flip the signal and wait: 59 + 13 x B T-states in all. E is the value for
@@ -2685,25 +2946,24 @@ do_proc:
         ld (hl),d
         pop hl
         ld (CURLINE),hl
-        jp jumped
+        jps jumped
 
 ; ---- ENDPROC ----
 do_endproc:
         ld a,F_PROC
         call cs_find
-        jp nz,err_noproc
+        jps nz,err_noproc
         ex de,hl
         push de
         call restore_to         ; the parameters and LOCALs get their values back
         pop hl
-        call frame_resume
-        jp cs_drop
+        jps frame_leave
 
 ; ---- LOCAL name[,name...] ----
 do_local:
         ld a,F_PROC
         call cs_find
-        jp nz,err_noproc
+        jps nz,err_noproc
 .next:  call simple_var
         ld a,(NTYPE)
         push hl
@@ -2772,7 +3032,7 @@ find_def:
 .scan:  ld hl,BASIC_START
 .line:  ld a,(hl)
         or a
-        jp z,err_nodef
+        jps z,err_nodef
         push hl
         inc hl
         inc hl
@@ -2906,11 +3166,10 @@ bind:
         jr .first
 .arg:   ld a,','
         rst RST_ACCEPT
-        jp nz,err_args
+        jps nz,err_args
 .first: push bc
         call eval
-        ld a,(VTYPE)
-        cp 2
+        call is_str
         jr z,.str
         call to_float
         call push_fa
@@ -2921,7 +3180,7 @@ bind:
         jr nz,.arg
         ld a,')'
         rst RST_ACCEPT
-        jp nz,err_args
+        jps nz,err_args
         pop bc
         pop hl
 .give:  push bc
@@ -2931,8 +3190,7 @@ bind:
         cp F_STR
         jr z,.pops
         call pop_fa
-        ld a,1
-        ld (VTYPE),a
+        call ret_num
         jr .popped
 .pops:  call str_pop
 .popped:
@@ -3052,10 +3310,10 @@ cs_alloc:
         ld de,(VAREND)
         or a
         sbc hl,de
-        jp c,err_memory
+        jps c,err_memory
         ld de,64
         sbc hl,de
-        jp c,err_memory
+        jps c,err_memory
         pop hl
         ld (CSP),hl
         ret
@@ -3154,7 +3412,11 @@ frame_size:
 .five:  ld de,5
         ret
 
-; Drop the frame at HL and everything above it.
+; Drop the top frame, or the frame at HL, and everything above it.
+cs_pop: ld hl,(CSP)
+        jr cs_drop
+frame_leave:                    ; ...or carry on where it was made first
+        call frame_resume
 cs_drop:
         call frame_size
         add hl,de
@@ -3178,7 +3440,7 @@ frame_resume:
         ld d,(hl)
         ld (CURLINE),de
         pop hl
-        jp jumped
+        jps jumped
 
 ; ===========================================================================
 ;  Variables
@@ -3189,7 +3451,7 @@ frame_resume:
 get_name:
         rst RST_SKIPSP
         call isletter
-        jp nc,err_mistake
+        jps nc,err_mistake
         ld hl,NAMEBUF
         ld b,0
 .loop:  ld a,(ix+0)
@@ -3203,7 +3465,7 @@ get_name:
         inc b
         ld a,b
         cp MAXNAME
-        jp nc,err_mistake
+        jps nc,err_mistake
         jr .loop
 .end:   ld c,1                  ; a number
         cp '%'
@@ -3292,7 +3554,7 @@ new_var:
         inc hl
         inc hl
         add hl,bc
-        jp c,err_memory
+        jps c,err_memory
         call check_room
         ld de,(VAREND)
         ld (VAREND),hl
@@ -3337,7 +3599,7 @@ var_named:
 ; A variable that is not an array, to give a value. HL = its data.
 simple_var:
         call get_name
-        jp c,err_mistake
+        jps c,err_mistake
         jr var_named
 
 ; A = the bytes a value of type NTYPE takes: 2, 5 or 4.
@@ -3359,14 +3621,14 @@ var_for_read:
         jr c,array_elem
         call find_var
         ret z
-        jp err_novar
+        jps err_novar
 
 ; The address of an array element; the name and '(' have been read.
 array_elem:
         ld a,(NTYPE)
         push af
         call find_var
-        jp nz,err_novar
+        jps nz,err_novar
         push hl                 ; the array
         rst RST_EXPR
         pop de
@@ -3380,7 +3642,7 @@ array_elem:
         ex de,hl
         or a
         sbc hl,bc
-        jp nc,err_subscript
+        jps nc,err_subscript
         pop hl
         pop de
         push de
@@ -3405,7 +3667,7 @@ array_elem:
         ld l,e
         or a
         sbc hl,bc
-        jp nc,err_subscript
+        jps nc,err_subscript
         pop hl
         ex (sp),hl              ; HL = first subscript, (SP) = the array
         push de
@@ -3446,12 +3708,12 @@ array_elem:
         ret
 
 ; ---- DIM name(size[,size])[,...] ----
-do_dim: call skipsp
+do_dim: rst RST_SKIPSP
         push ix                 ; where the name is
         call get_name
-        jp nc,err_mistake
+        jps nc,err_mistake
         call find_var
-        jp z,err_baddim
+        jps z,err_baddim
         call dim_size
         push hl                 ; first size
         ld hl,1
@@ -3487,7 +3749,7 @@ do_dim: call skipsp
         call mul16              ; DE:HL = elements
         ld a,d
         or e
-        jp nz,err_memory
+        jps nz,err_memory
         call type_size
         ld b,h
         ld c,l
@@ -3496,7 +3758,7 @@ do_dim: call skipsp
         call mul16              ; DE:HL = bytes
         ld a,d
         or e
-        jp nz,err_memory
+        jps nz,err_memory
         pop bc
         push bc
         ld a,c
@@ -3505,7 +3767,7 @@ do_dim: call skipsp
         ld e,a
         ld d,0
         add hl,de
-        jp c,err_memory
+        jps c,err_memory
         ld b,h
         ld c,l
         call new_var
@@ -3530,14 +3792,14 @@ do_dim: call skipsp
 .next:  pop hl                  ; where the name was
         ld a,','
         rst RST_ACCEPT
-        jp z,do_dim
+        jps z,do_dim
         ret
 
 ; A size for DIM: n + 1.
 dim_size:
         rst RST_EXPR
         bit 7,h
-        jp nz,err_baddim
+        jps nz,err_baddim
         inc hl
         ret
 
@@ -3556,13 +3818,11 @@ to_int: ld a,(VTYPE)
         or a
         ret z
         dec a
-        jp nz,err_type
+        jps nz,err_type
         push de
         call fa_to_int
         pop de
-        xor a
-        ld (VTYPE),a
-        ret
+        jps ret_int
 
 ; Make the value a number in FA.
 to_float:
@@ -3570,22 +3830,22 @@ to_float:
         dec a
         ret z
         jp p,err_type
-        call fa_from_int
-        ld a,1
-        ld (VTYPE),a
+        jps int_num
+
+; Z if the value is a string.
+is_str: ld a,(VTYPE)
+        cp 2
         ret
 
 need_str:
-        ld a,(VTYPE)
-        cp 2
+        call is_str
         ret z
-        jp err_type
+        jps err_type
 
 need_num:
-        ld a,(VTYPE)
-        cp 2
+        call is_str
         ret nz
-        jp err_type
+        jps err_type
 
 ; A condition for IF, UNTIL and WHILE: HL is 0 for false.
 cond:   call eval
@@ -3593,7 +3853,7 @@ cond:   call eval
         or a
         ret z
         dec a
-        jp nz,err_type
+        jps nz,err_type
         ld hl,0
         ld a,(FA+5)
         or a
@@ -3601,22 +3861,52 @@ cond:   call eval
         dec hl
         ret
 
+; The kind of value an expression leaves (VTYPE): a whole number in HL, a
+; number in FA, or a string (with its length in C or already in STRLEN).
+ret_int: xor a
+        jr ret_type
+int_num: call fa_from_int       ; HL as a number in FA
+ret_num: ld a,1
+        jr ret_type
+ret_strc: ld a,c
+        ld (STRLEN),a
+ret_str: ld a,2
+ret_type: ld (VTYPE),a
+        ret
+
+; BC = the length of the string value.
+strlen_bc:
+        ld a,(STRLEN)
+        ld c,a
+        ld b,0
+        ret
+
+; ESC or RESET pressed? Then stop. HL, DE and BC are kept.
+chk_esc: ld a,(ESCFLAG)
+        or a
+        ret z
+        jps err_escape
+
+; A = the byte of video RAM at HL.
+vpeek:  call vaddr_r
+        in a,(VDATA)
+        ret
+
+; An expression that has to be a string.
+eval_str: call eval
+        jps need_str
+
 ; An expression of any kind.
 eval:   ld hl,-STACKLOW
         add hl,sp
-        jp nc,err_complex       ; too deep for the machine stack
+        jps nc,err_complex       ; too deep for the machine stack
         call expr_and
-.loop:  call skipsp
+.loop:  rst RST_SKIPSP
         cp T_OR
         jr z,.or
         cp T_EOR
         ret nz
-        inc ix
-        call to_int
-        push hl
-        call expr_and
-        call to_int
-        pop de
+        call .both
         ld a,h
         xor d
         ld h,a
@@ -3624,12 +3914,7 @@ eval:   ld hl,-STACKLOW
         xor e
         ld l,a
         jr .loop
-.or:    inc ix
-        call to_int
-        push hl
-        call expr_and
-        call to_int
-        pop de
+.or:    call .both
         ld a,h
         or d
         ld h,a
@@ -3637,10 +3922,17 @@ eval:   ld hl,-STACKLOW
         or e
         ld l,a
         jr .loop
+.both:  inc ix                  ; DE = the left side, HL = the right
+        call to_int
+        push hl
+        call expr_and
+        call to_int
+        pop de
+        ret
 
 expr_and:
         call expr_cmp
-.loop:  call skipsp
+.loop:  rst RST_SKIPSP
         cp T_AND
         ret nz
         inc ix
@@ -3665,21 +3957,20 @@ save_left:
         or a
         ret z
         dec a
-        jp nz,str_push
-        jp push_fa
+        jps nz,str_push
+        jps push_fa
 
 ; Bring both sides together. A = the type of the left side, DE = its whole
 ; number. Gives A = 0: two whole numbers, DE left and HL right; A = 1: two
 ; numbers, FA left and FB right; A = 2: two strings, the left one on the
 ; control stack and the right one at STRPTR.
 prep:   ld b,a
-        ld a,(VTYPE)
-        cp 2
+        call is_str
         jr z,.rstr
         ld c,a
         ld a,b
         cp 2
-        jp z,err_type
+        jps z,err_type
         or c
         ret z
         ld a,c
@@ -3701,12 +3992,10 @@ prep:   ld b,a
         call fa_from_int        ; the left side
         jr .both
 .lflt:  call pop_fa
-.both:  ld a,1
-        ld (VTYPE),a
-        ret
+.both:  jps ret_num
 .rstr:  ld a,b
         cp 2
-        jp nz,err_type
+        jps nz,err_type
         ret
 
 ; FA = DE and FB = HL, from whole numbers.
@@ -3715,16 +4004,13 @@ ints_to_fa_fb:
         call fa_from_int
         call fb_from_fa
         pop hl
-        call fa_from_int
-        ld a,1
-        ld (VTYPE),a
-        ret
+        jps int_num
 
 ; Comparisons give TRUE (-1) or FALSE (0). C holds what makes it true:
 ; bit 0 less, bit 1 equal, bit 2 greater.
 expr_cmp:
         call expr_add
-.loop:  call skipsp
+.loop:  rst RST_SKIPSP
         ld c,2
         cp '='
         jr z,.op1
@@ -3784,7 +4070,7 @@ expr_cmp:
 
 expr_add:
         call expr_mul
-.loop:  call skipsp
+.loop:  rst RST_SKIPSP
         cp '+'
         jr z,.go
         cp '-'
@@ -3806,7 +4092,7 @@ expr_add:
         jr z,.float
         ld a,b                  ; strings: only +
         cp '+'
-        jp nz,err_type
+        jps nz,err_type
         call str_concat
         jr .loop
 .int:   push de
@@ -3839,7 +4125,7 @@ expr_add:
 
 expr_mul:
         call expr_unary
-.loop:  call skipsp
+.loop:  rst RST_SKIPSP
         cp '*'
         jr z,.go
         cp '/'
@@ -3873,7 +4159,7 @@ expr_mul:
         call prep
         pop bc                  ; B = the operator
         cp 2
-        jp z,err_type
+        jps z,err_type
         ld c,a
         ld a,b
         cp '/'
@@ -3912,17 +4198,17 @@ expr_mul:
         jr nz,.ibig
 .idone: pop de
         pop de
-        jp .loop
+        jps .loop
 .ibig:  pop hl
         pop de
         call ints_to_fa_fb
 .fmul:  call fmul
-        jp .loop
+        jps .loop
 .fdiv:  ld a,c
         or a
         call z,ints_to_fa_fb
         call fdiv
-        jp .loop
+        jps .loop
 
 expr_unary:
         rst RST_SKIPSP
@@ -3944,7 +4230,7 @@ expr_unary:
         ret
 .plus:  inc ix
         call expr_unary
-        jp need_num
+        jps need_num
 .neg:   inc ix
         call expr_unary
 ; The value the other way round.
@@ -3954,23 +4240,21 @@ neg_val:
         jr nz,.f
         ld a,h
         cp &80
-        jp nz,neg_hl
+        jps nz,neg_hl
         ld a,l
         or a
-        jp nz,neg_hl
-        call fa_from_int        ; -32768 turned round is not whole
-        ld a,1
-        ld (VTYPE),a
-        jp fa_neg
+        jps nz,neg_hl
+        call int_num
+        jps fa_neg
 .f:     dec a
-        jp nz,err_type
-        jp fa_neg
+        jps nz,err_type
+        jps fa_neg
 
-factor: call skipsp
+factor: rst RST_SKIPSP
         call isdigit
-        jp c,read_number
+        jps c,read_number
         cp '.'
-        jp z,read_number
+        jps z,read_number
         cp '&'
         jr z,.hex
         cp '('
@@ -3982,24 +4266,24 @@ factor: call skipsp
         ld (VTYPE),a
         ld a,b
         cp T_FIRSTFN
-        jp nc,.fn
+        jps nc,.fn
         cp T_TIME
         jr z,.time
         cp T_KEY
-        jp z,fn_key
+        jps z,fn_key
         cp T_FN
-        jp z,fn_call
+        jps z,fn_call
         cp T_TILE
-        jp z,fn_tile
+        jps z,fn_tile
         call isletter
-        jp nc,err_mistake
+        jps nc,err_mistake
         call var_for_read
         ld a,(NTYPE)
         ld (VTYPE),a
         or a
         jr z,.int
         dec a
-        jp z,fa_load
+        jps z,fa_load
         ld e,(hl)               ; a string: [address][room][length]
         inc hl
         ld d,(hl)
@@ -4019,13 +4303,13 @@ factor: call skipsp
         ld (VTYPE),a
         ld a,(ix+0)
         call hexval
-        jp c,err_mistake
+        jps c,err_mistake
         call read_hex
-        jp c,err_toobig
+        jps c,err_toobig
         ret
 .brack: inc ix
         call eval
-        jp close_bracket
+        jps close_bracket
 .str:   inc ix                  ; the text in the program is the string
         ld (STRPTR),ix
         ld c,0
@@ -4037,11 +4321,7 @@ factor: call skipsp
         jr z,.send
         inc c
         jr .slen
-.send:  ld a,c
-        ld (STRLEN),a
-        ld a,2
-        ld (VTYPE),a
-        ret
+.send:  jps ret_strc
 .time:  inc ix
         di
         ld hl,(FRAMES)
@@ -4061,37 +4341,44 @@ factor: call skipsp
         jp (hl)
 
 fn_table:
-        dw fn_peek, fn_dpeek, fn_vpeek, fn_in           ; D0
-        dw fn_usr, fn_rnd, fn_abs, fn_sgn               ; D4
-        dw fn_int, fn_sqr, fn_sin, fn_cos               ; D8
-        dw fn_tan, fn_atn, fn_log, fn_exp               ; DC
-        dw fn_pi, fn_len, fn_asc, fn_val                ; E0
-        dw fn_chrs, fn_strs, fn_hexs, fn_lefts          ; E4
-        dw fn_mids, fn_rights, fn_strings, fn_instr     ; E8
-        dw fn_uppers, fn_inkeys, fn_get, fn_stick       ; EC
-        dw fn_fire, fn_hit, fn_point, err_mistake       ; F0 TAB
+        dw fn_peek, fn_dpeek, fn_vpeek, fn_in      ; D0 PEEK DPEEK VPEEK IN
+        dw fn_usr, fn_rnd, fn_abs, fn_sgn          ; D4 USR RND ABS SGN
+        dw fn_int, fn_sqr, fn_sin, fn_cos          ; D8 INT SQR SIN COS
+        dw err_mistake, fn_atn, fn_log, fn_exp     ; DC TAB ATN LOG EXP
+        dw fn_pi, fn_len, fn_asc, fn_val           ; E0 PI LEN ASC VAL
+        dw fn_chrs, fn_strs, fn_hexs, fn_lefts     ; E4 CHRS STRS HEXS LEFTS
+        dw fn_mids, fn_rights, fn_strings, fn_instr ; E8 MIDS RIGHTS STRINGS INSTR
+        dw fn_uppers, fn_inkeys, fn_get, fn_stick  ; EC UPPERS INKEYS GET STICK
+        dw fn_fire, fn_hit, fn_point, fn_tan       ; F0 FIRE HIT POINT TAN
         dw err_mistake, err_mistake, err_mistake, err_mistake ; F4 NOT AND OR EOR
-        dw err_mistake, err_mistake, fn_true, fn_false  ; F8 MOD DIV TRUE FALSE
+        dw err_mistake, err_mistake, fn_true, fn_false ; F8 MOD DIV TRUE FALSE
 
 ; (a whole number)
 paren:  ld a,'('
         rst RST_EXPECT
         rst RST_EXPR
-        jp close_bracket
+        jps close_bracket
 ; (anything)
 paren_val:
         ld a,'('
         rst RST_EXPECT
         call eval
-        jp close_bracket
+        jps close_bracket
+; (a number), whole or not: Z if it is whole
+paren_num:
+        call paren_val
+        call need_num
+        ld a,(VTYPE)
+        or a
+        ret
 ; (a number) in FA
 paren_float:
         call paren_val
-        jp to_float
+        jps to_float
 ; (a string)
 paren_str:
         call paren_val
-        jp need_str
+        jps need_str
 
 fn_peek:
         call paren
@@ -4107,8 +4394,7 @@ fn_dpeek:
         ret
 fn_vpeek:
         call paren
-        call vaddr_r
-        in a,(VDATA)
+        call vpeek
         ld l,a
         ld h,0
         ret
@@ -4119,22 +4405,14 @@ fn_in:  call paren
         ld h,0
         ret
 fn_usr: call paren
-        push ix
-        call .go
-        pop ix
-        xor a
-        ld (VTYPE),a
-        ret
-.go:    jp (hl)                 ; machine code ends with RET, a value in HL
+        call call_hl            ; machine code ends with RET, a value in HL
+        jps ret_int
 
-fn_abs: call paren_val
-        call need_num
-        ld a,(VTYPE)
-        or a
+fn_abs: call paren_num
         jr nz,.f
         bit 7,h
         ret z
-        jp neg_val
+        jps neg_val
 .f:     xor a
         ld (FA+6),a
         ret
@@ -4148,10 +4426,7 @@ neg_hl: xor a
         ld h,a
         ret
 
-fn_sgn: call paren_val
-        call need_num
-        ld a,(VTYPE)
-        or a
+fn_sgn: call paren_num
         jr z,.int
         ld hl,0
         ld a,(FA+5)
@@ -4167,35 +4442,29 @@ fn_sgn: call paren_val
         ld hl,1
         jr z,.done
         ld hl,-1
-.done:  xor a
-        ld (VTYPE),a
-        ret
+.done:  jps ret_int
 
-fn_int: call paren_val
-        call need_num
-        ld a,(VTYPE)
-        or a
+fn_int: call paren_num
         ret z
-        jp fa_floor
+        jps fa_floor
 
 fn_sqr: call paren_float
-        jp fa_sqr
+        jps fa_sqr
 fn_sin: call paren_float
-        jp fa_sin
+        jps fa_sin
 fn_cos: call paren_float
-        jp fa_cos
+        jps fa_cos
 fn_tan: call paren_float
-        jp fa_tan
+        jps fa_tan
 fn_atn: call paren_float
-        jp fa_atn
+        jps fa_atn
 fn_log: call paren_float
-        jp fa_log
+        jps fa_log
 fn_exp: call paren_float
-        jp fa_exp
-fn_pi:  ld a,1
-        ld (VTYPE),a
+        jps fa_exp
+fn_pi:  call ret_num
         ld hl,fp_pi
-        jp fa_load
+        jps fa_load
 
 fn_true:
         ld hl,-1
@@ -4214,7 +4483,7 @@ fn_rnd: call paren
         jr nz,.n
         inc a
         ld (VTYPE),a
-        jp fa_rnd
+        jps fa_rnd
 .n:     push hl
         call rnd16
         pop de                  ; n
@@ -4256,9 +4525,7 @@ rnd16:  ld hl,(RNDSEED)
         ret
 
 ; GET: wait for a key, without a cursor, and give its code.
-fn_get: ld a,(ESCFLAG)
-        or a
-        jp nz,err_escape
+fn_get: call chk_esc
         call pop_key
         jr c,.got
         halt
@@ -4272,10 +4539,10 @@ fn_key: inc ix
         call paren
         ld a,h
         or a
-        jp nz,err_badvalue
+        jps nz,err_badvalue
         ld a,l
         cp 80
-        jp nc,err_badvalue
+        jps nc,err_badvalue
         ld b,a
         and 7
         ld c,a
@@ -4306,11 +4573,11 @@ joystick:
         call paren
         ld a,h
         or a
-        jp nz,err_badvalue
+        jps nz,err_badvalue
         ld a,l
         dec a
         cp 2
-        jp nc,err_badvalue
+        jps nc,err_badvalue
         add a,14                ; AY register 14 or 15
         di
         out (AYSEL),a
@@ -4338,9 +4605,7 @@ fn_len: call paren_str
         ld a,(STRLEN)
         ld l,a
         ld h,0
-        xor a
-        ld (VTYPE),a
-        ret
+        jps ret_int
 
 ; ASC(a$): the code of the first character; 0 for "".
 fn_asc: call paren_str
@@ -4351,9 +4616,7 @@ fn_asc: call paren_str
         ld hl,(STRPTR)
         ld l,(hl)
         ld h,0
-.done:  xor a
-        ld (VTYPE),a
-        ret
+.done:  jps ret_int
 
 ; VAL(a$): the number at the start of a$, or 0.
 fn_val: call paren_str
@@ -4370,9 +4633,7 @@ fn_val: call paren_str
         pop ix
         ret nc
         ld hl,0
-        xor a
-        ld (VTYPE),a
-        ret
+        jps ret_int
 
 fn_chrs:
         call paren
@@ -4384,16 +4645,12 @@ str_buf:
         ld (STRLEN),a
         ld hl,STRBUF
         ld (STRPTR),hl
-        ld a,2
-        ld (VTYPE),a
-        ret
+        jps ret_str
 
 fn_strs:
         call paren_float
         call fa_to_str
-        ld a,2
-        ld (VTYPE),a
-        ret
+        jps ret_str
 
 ; HEX$(n): n in hexadecimal, without 0s in front.
 fn_hexs:
@@ -4433,15 +4690,14 @@ fn_hexs:
 str_first:
         ld a,'('
         rst RST_EXPECT
-        call eval
-        call need_str
-        jp str_push
+        call eval_str
+        jps str_push
 
 ; A length after a comma: 0 to 255 (more counts as 255). A = it.
 comma_len:
         call comma_expr
 len_hl: bit 7,h
-        jp nz,err_badvalue
+        jps nz,err_badvalue
         ld a,h
         or a
         ld a,l
@@ -4467,6 +4723,14 @@ fn_lefts:
         ld (hl),a
         ret
 
+; The string value starts E characters later.
+str_skip:
+        ld d,0
+        ld hl,(STRPTR)
+        add hl,de
+        ld (STRPTR),hl
+        ret
+
 fn_rights:
         call str_arg_n
         ld hl,STRLEN
@@ -4477,18 +4741,14 @@ fn_rights:
         sub b                   ; characters to pass over
         ld (hl),b
         ld e,a
-        ld d,0
-        ld hl,(STRPTR)
-        add hl,de
-        ld (STRPTR),hl
-        ret
+        jps str_skip
 
 ; MID$(a$,start[,n])
 fn_mids:
         call str_first
         call comma_len
         or a
-        jp z,err_badvalue
+        jps z,err_badvalue
         push af                 ; start
         ld a,','
         rst RST_ACCEPT
@@ -4515,11 +4775,7 @@ fn_mids:
         ld a,b
 .len:   ld (hl),a
         ld e,c
-        ld d,0
-        ld hl,(STRPTR)
-        add hl,de
-        ld (STRPTR),hl
-        ret
+        jps str_skip
 
 ; STRING$(n,a$): a$ n times.
 fn_strings:
@@ -4530,8 +4786,7 @@ fn_strings:
         push af
         ld a,','
         rst RST_EXPECT
-        call eval
-        call need_str
+        call eval_str
         call close_bracket
         pop bc                  ; B = n
         ld a,(STRLEN)
@@ -4545,7 +4800,7 @@ fn_strings:
         djnz .mul
         ld a,h
         or a
-        jp nz,err_strlong
+        jps nz,err_strlong
         push hl
         call str_to_buf
         pop hl                  ; L = the length in all
@@ -4565,15 +4820,14 @@ fn_strings:
         ldir                    ; the copy copies itself on
         pop hl
 .set:   ld a,l
-        jp str_buf
+        jps str_buf
 
 ; INSTR(a$,b$): where b$ is in a$ (1 is the first character), or 0.
 fn_instr:
         call str_first
         ld a,','
         rst RST_EXPECT
-        call eval
-        call need_str
+        call eval_str
         call close_bracket
         ld hl,(CSP)
         inc hl
@@ -4611,12 +4865,9 @@ fn_instr:
         jr .try
 .none:  ld de,0
 .found: push de
-        ld hl,(CSP)
-        call cs_drop
+        call cs_pop
         pop hl
-        xor a
-        ld (VTYPE),a
-        ret
+        jps ret_int
 
 fn_uppers:
         call paren_str
@@ -4645,7 +4896,7 @@ fn_inkeys:
         ld (STRBUF),a
         inc b
 .none:  ld a,b
-        jp str_buf
+        jps str_buf
 
 ; Compare DE (left) with HL (right), signed: Z if equal, carry if less.
 cmp_signed:
@@ -4678,7 +4929,7 @@ mul16:  ld hl,0
 ; sign of DE, as on the BBC.
 sdiv:   ld a,h
         or l
-        jp z,err_divzero
+        jps z,err_divzero
         ld a,d
         xor h
         push af                 ; the sign of the quotient
@@ -4697,7 +4948,7 @@ sdiv:   ld a,h
 .quot:  pop af
         bit 7,a
         ret z
-        jp neg_hl
+        jps neg_hl
 
 ; HL = HL / DE and DE = the remainder (unsigned)
 div16:  ld a,h
@@ -4743,7 +4994,7 @@ print_uint:
         call .digit
         ld a,l
         add a,'0'
-        jp outc
+        jps outc
 .digit: ld c,'0'
 .sub:   or a
         sbc hl,de
@@ -4757,7 +5008,7 @@ print_uint:
         bit 0,b
         ret z
 .print: ld b,1
-        jp outc
+        jps outc
 
 ; An expression that must be 0 to C. A = L = its value.
 expr_max:
@@ -4766,10 +5017,10 @@ expr_max:
         pop bc
         ld a,h
         or a
-        jp nz,err_badvalue
+        jps nz,err_badvalue
         ld a,c
         cp l
-        jp c,err_badvalue
+        jps c,err_badvalue
         ld a,l
         ret
 
@@ -4785,7 +5036,7 @@ comma_max:
 comma_expr:
         ld a,','
         rst RST_EXPECT
-        jp expr
+        jps expr
 
 ; ===========================================================================
 ;  Input and output
@@ -4813,8 +5064,7 @@ do_print:
         ld (PRFLAG),a
         jr .item
 .comma: inc ix                  ; on to the next column of 10
-.zone:  ld a,' '
-        call outc
+.zone:  call outsp
         ld a,(CURX)
         or a
         jr z,.sep
@@ -4844,8 +5094,7 @@ do_print:
         ld a,c
         or a
         jr z,.done
-.sp:    ld a,' '
-        call outc
+.sp:    call outsp
         ld a,(CURX)
         cp c
         jr nz,.sp
@@ -4853,13 +5102,13 @@ do_print:
 .end:   ld a,(PRFLAG)
         or a
         ret nz
-        jp newline
+        jps newline
 
 ; Print the value just worked out.
 print_val:
         ld a,(VTYPE)
         or a
-        jp z,print_int
+        jps z,print_int
         dec a
         call z,fa_to_str
 ; Print the string at STRPTR.
@@ -4898,7 +5147,7 @@ do_input:
         cp ';'
         jr z,.sep
         cp ','
-        jp nz,err_mistake
+        jps nz,err_mistake
         ld c,0
 .sep:   inc ix
 .var:   push bc
@@ -4912,15 +5161,12 @@ do_input:
         jr z,.read
         ld a,'?'
         call outc
-        ld a,' '
-        call outc
+        call outsp
 .read:  ld a,INBUF_LEN
         ld (RLMAX),a
         ld hl,INBUF
         call read_line
-        ld a,(ESCFLAG)
-        or a
-        jp nz,err_escape
+        call chk_esc
         pop bc
         push bc
         ld a,b
@@ -4935,10 +5181,7 @@ do_input:
         inc hl
         inc c
         jr .len
-.lend:  ld a,c
-        ld (STRLEN),a
-        ld a,2
-        ld (VTYPE),a
+.lend:  call ret_strc
         jr .store
 .num:   push ix
         ld ix,INBUF
@@ -4986,14 +5229,14 @@ do_read:
         cp 2
         jr z,.str
         call str_to_num
-        jp c,err_mistake
+        jps c,err_mistake
         jr .next
 .str:   call data_str
-.next:  call skipsp
+.next:  rst RST_SKIPSP
         or a
         jr z,.last
         cp ','
-        jp nz,err_mistake
+        jps nz,err_mistake
         inc ix
         ld (DATAPTR),ix
         jr .store
@@ -5042,11 +5285,7 @@ data_str:
         jr z,.end
         inc c
         jr .q
-.end:   ld a,c
-        ld (STRLEN),a
-        ld a,2
-        ld (VTYPE),a
-        ret
+.end:   jps ret_strc
 
 ; HL = the text after the next DATA, from line DATALINE on.
 find_data:
@@ -5057,7 +5296,7 @@ find_data:
         ld hl,BASIC_START
 .line:  ld a,(hl)
         or a
-        jp z,err_nodata
+        jps z,err_nodata
         ld (DATALINE),hl
         push hl
         inc hl
@@ -5103,22 +5342,49 @@ do_restore:
         ret
 
 ; ---- WAIT frames ----
+; The interrupt counts the frames. An event may come in the middle: then the
+; WAIT is done again after the handler, with what is left on its timer.
 do_wait:
+        push ix
         rst RST_EXPR
-.frame: ld a,h
-        or l
-        ret z
-        ld a,(FRAMES)
-        ld c,a
-.halt:  ld a,(ESCFLAG)
+        ex de,hl
+        ld hl,TWAIT2            ; a WAIT in a handler has its own timer
+        ld a,(EVFRAME+1)
         or a
-        jp nz,err_escape
-        halt
-        ld a,(FRAMES)
-        cp c
-        jr z,.halt
+        jr nz,.set
+        ld hl,TWAIT
+        ld a,(WAITON)
+        or a
+        ld a,0
+        ld (WAITON),a
+        jr nz,.wait             ; carrying on with one
+.set:   di
+        ld (hl),e
+        inc hl
+        ld (hl),d
         dec hl
-        jr .frame
+        ei
+.wait:  di
+        ld a,(hl)
+        inc hl
+        or (hl)
+        dec hl
+        ei
+        jr z,.done
+        call chk_esc
+        push hl
+        call ev_find
+        pop de
+        jr nz,.event
+        ex de,hl
+        jr .wait
+.done:  pop de                  ; (the start of the WAIT)
+        ret
+.event: ld a,1
+        ld (WAITON),a
+        pop ix                  ; back to the WAIT
+        dec ix
+        jps ev_go
 
 ; ===========================================================================
 ;  Strings
@@ -5126,9 +5392,7 @@ do_wait:
 
 ; Keep the string at STRPTR on the control stack: [F_STR][length][text].
 str_push:
-        ld a,(STRLEN)
-        ld c,a
-        ld b,0
+        call strlen_bc
         inc bc
         inc bc
         call cs_alloc
@@ -5160,16 +5424,12 @@ str_pop:
         or a
         jr z,.drop
         ldir
-.drop:  ld a,2
-        ld (VTYPE),a
-        ld hl,(CSP)
-        jp cs_drop
+.drop:  call ret_str
+        jps cs_pop
 
 ; Move the string at STRPTR to STRBUF.
 str_to_buf:
-        ld a,(STRLEN)
-        ld c,a
-        ld b,0
+        call strlen_bc
         ld hl,(STRPTR)
         ld de,STRBUF
         ld (STRPTR),de
@@ -5185,7 +5445,7 @@ str_concat:
         ld b,(hl)               ; the length of the left one
         ld a,(STRLEN)
         add a,b
-        jp c,err_strlong
+        jps c,err_strlong
         push af                 ; the length of both
         ld e,b
         ld d,0
@@ -5193,9 +5453,7 @@ str_concat:
         add hl,de
         ex de,hl                ; DE = where the right one goes
         ld hl,(STRPTR)
-        ld a,(STRLEN)
-        ld c,a
-        ld b,0
+        call strlen_bc
         or a
         jr z,.left
         push hl
@@ -5226,8 +5484,7 @@ str_concat:
         ld (STRLEN),a
         ld hl,STRBUF
         ld (STRPTR),hl
-        ld hl,(CSP)
-        jp cs_drop
+        jps cs_pop
 
 ; Compare the kept string with the string at STRPTR: A = 1 if the kept
 ; one is less, 2 if they are the same, 4 if it is greater.
@@ -5263,8 +5520,7 @@ str_cmp:
 .greater:
         ld a,4
 .done:  push af
-        ld hl,(CSP)
-        call cs_drop
+        call cs_pop
         pop af
         ret
 
@@ -5352,9 +5608,7 @@ str_assign:
         ld e,(hl)
         inc hl
         ld d,(hl)
-        ld a,(STRLEN)
-        ld c,a
-        ld b,0
+        call strlen_bc
         ld hl,(STRPTR)
         ldir
         pop hl
@@ -5370,6 +5624,7 @@ str_assign:
 ; ===========================================================================
 
 ; Two expressions: HL = the first, DE = the second.
+get_xy:                         ; (x and y after a keyword)
 two_args:
         rst RST_EXPR
         push hl
@@ -5401,6 +5656,7 @@ do_out: call two_args
         ret
 do_call:
         rst RST_EXPR
+call_hl:                        ; machine code at HL; IX is kept
         push ix
         call .go
         pop ix
@@ -5416,7 +5672,7 @@ do_call:
 do_mode:
         ld c,3
         rst RST_EXPR_MAX
-        jp set_mode
+        jps set_mode
 
 ; ---- COLOUR fg[,bg] ----
 do_colour:
@@ -5450,7 +5706,7 @@ do_border:
         ld (BORDERV),a          ; kept for after the tape
         ld c,a
         ld a,R_BORDER
-        jp set_reg
+        jps set_reg
 
 ; ---- PALETTE r,k  or  PALETTE r,red,green,blue (0-3 each) ----
 do_palette:
@@ -5464,7 +5720,7 @@ do_palette:
         jr nz,.set
         ld a,l                  ; red
         cp 4
-        jp nc,err_badvalue
+        jps nc,err_badvalue
         rlca
         rlca
         push af
@@ -5490,7 +5746,7 @@ do_palette:
         ld c,a
         ld a,e
         add a,R_PAL
-        jp set_reg
+        jps set_reg
 
 ; ===========================================================================
 ;  BAND: colour changes on lines of the picture, made by the interrupt
@@ -5502,16 +5758,17 @@ do_palette:
 ;  and 1 are set in the frame interrupt.
 ; ===========================================================================
 BAND_EARLY equ 2
+BAND_LINE equ -2                ; the "band" of ON LINE: IRIS register 14, unused
 BAND_WAIT equ 5                 ; 16 T a turn: with the rest, one line
 
 do_band:
         rst RST_SKIPSP
         cp T_CLEAR
-        jr z,.clear
+        jps z,band_add.clear
         cp T_ON
-        jp z,.on
+        jps z,band_add.on
         cp T_OFF
-        jp z,.off
+        jps z,band_on.off
         ld c,191
         rst RST_EXPR_MAX
         ld (LNUM),a
@@ -5525,6 +5782,8 @@ do_band:
         ld d,a                  ; D = line
         ld a,(LNUM+1)
         ld e,a                  ; E = register
+; Put a band in the table: line D, register E, colour C. Keeps D.
+band_add:
         ld hl,BANDTAB
         ld b,0                  ; bands on this line so far
 .find:  ld a,(hl)
@@ -5550,10 +5809,10 @@ do_band:
 .insert:
         ld a,b
         cp 2
-        jp nc,err_bands
+        jps nc,err_bands
         ld a,(BANDN)
         cp MAXBANDS
-        jp nc,err_bands
+        jps nc,err_bands
         push de
         push bc
         push hl                 ; the place
@@ -5596,15 +5855,16 @@ do_band:
         di
         call band_reset
         ei
-        jp palette_load
+        jps palette_load
 .on:    inc ix
+band_on:
         ld a,1
         ld (BANDON),a
         ld a,(MODEREG)
         or &40                  ; line interrupts on
         ld c,a
         ld a,R_MODE
-        jp set_reg
+        jps set_reg
 .off:   inc ix
         di
         xor a
@@ -5615,7 +5875,7 @@ do_band:
         ld a,R_MODE
         call set_reg
         ei
-        jp palette_load
+        jps palette_load
 
 ; An empty band table.
 band_reset:
@@ -5623,14 +5883,16 @@ band_reset:
         ld (BANDN),a
         dec a
         ld (BANDTAB),a
+        ld (EVLINE),a           ; ON LINE had its place there
         ret
 
 ; Frame interrupt: the palette as PALETTE left it, the bands of lines 0
 ; and 1, and the line interrupt for the first band after them.
 band_frame:
+        ld hl,EVPEND            ; ON LINE is still to come in this frame
+        set 2,(hl)
         ld hl,PALBASE
-        ld b,16
-        ld c,R_PAL
+        ld bc,16*256+R_PAL
 .pal:   ld a,c
         out (VREG),a
         ld a,(hl)
@@ -5706,7 +5968,7 @@ do_sound:
         call comma_expr
         ld a,h
         cp 16
-        jp nc,err_badvalue      ; the AY has 12 bits
+        jps nc,err_badvalue      ; the AY has 12 bits
         push hl
 note_rest:
         ld c,16
@@ -5742,9 +6004,7 @@ do_beep:
 queue_note:
         ld c,a
         ld b,0
-.wait:  ld a,(ESCFLAG)
-        or a
-        jp nz,err_escape
+.wait:  call chk_esc
         push hl
         ld hl,SNDN
         add hl,bc
@@ -6076,30 +6336,30 @@ error:  ld sp,STACKTOP
         ld l,a
         call print_uint
 .nl:    call newline
-        ld hl,(HIMEMV)
-        ld (CSP),hl
-        xor a
+        call cs_reset
         ld (ESCFLAG),a
-        jp basic_ready
+        jps basic_ready
 
+; (1 and 2 are " without " and "No such ", and &80-&8F a keyword: see
+; print_str)
 err_msgs:
         db "Mistake",0
-        db "No such variable",0
-        db "No such line",0
+        db 2,"variable",0
+        db 2,"line",0
         db "Out of memory",0
         db "Number too big",0
         db "Division by zero",0
         db "Subscript out of range",0
         db "Type mismatch",0
-        db "NEXT without FOR",0
-        db "RETURN without GOSUB",0
-        db "UNTIL without REPEAT",0
-        db "WEND without WHILE",0
+        db T_NEXT,1,T_FOR,0
+        db T_RETURN,1,T_GOSUB,0
+        db T_UNTIL,1,"REPEAT",0
+        db T_WEND,1,T_WHILE,0
         db "Missing )",0
         db "Escape",0
         db "Too many bands on line ",0
         db "Bad value",0
-        db "WHILE without WEND",0
+        db T_WHILE,1,T_WEND,0
         db "Out of DATA",0
         db "Stopped",0
         db "Bad DIM",0
@@ -6107,260 +6367,141 @@ err_msgs:
         db "Too complex",0
         db "Not in this ROM yet",0
         db "Not in a PROC",0
-        db "No such PROC or FN",0
+        db 2,"PROC or FN",0
         db "Wrong arguments",0
         db "Verify failed",0
 in_line: db " in line ",0
 
 ; ===========================================================================
-;  The keywords: the text with bit 7 on its last letter, then the token.
+;  The keywords, in token order from &80: the text with bit 7 on its last
+;  letter. The token is the place in the table, so it is not stored.
 ;  For the short forms with a dot the order counts: P. is PRINT.
 ; ===========================================================================
 keywords:
-        strbit7 "PRINT"
-        db T_PRINT
-        strbit7 "PROC"
-        db T_PROC
-        strbit7 "PLOT"
-        db T_PLOT
-        strbit7 "PALETTE"
-        db T_PALETTE
-        strbit7 "PEEK"
-        db T_PEEK
-        strbit7 "POKE"
-        db T_POKE
-        strbit7 "POINT"
-        db T_POINT
-        strbit7 "PI"
-        db T_PI
-        strbit7 "GOTO"
-        db T_GOTO
-        strbit7 "GOSUB"
-        db T_GOSUB
-        strbit7 "GET"
-        db T_GET
-        strbit7 "GCOLOUR"
-        db T_GCOLOUR
-        strbit7 "RUN"
-        db T_RUN
-        strbit7 "RETURN"
-        db T_RETURN
-        strbit7 "REPEAT"
-        db T_REPEAT
-        strbit7 "RESTORE"
-        db T_RESTORE
-        strbit7 "READ"
-        db T_READ
-        strbit7 "REM"
-        db T_REM
-        strbit7 "RND"
-        db T_RND
-        strbit7 "RIGHT$"
-        db T_RIGHTS
-        strbit7 "LIST"
-        db T_LIST
-        strbit7 "LET"
-        db T_LET
-        strbit7 "LOAD"
-        db T_LOAD
-        strbit7 "LOCAL"
-        db T_LOCAL
-        strbit7 "LINE"
-        db T_LINE
-        strbit7 "LEN"
-        db T_LEN
-        strbit7 "LEFT$"
-        db T_LEFTS
-        strbit7 "LOG"
-        db T_LOG
-        strbit7 "INPUT"
-        db T_INPUT
-        strbit7 "IF"
-        db T_IF
-        strbit7 "INT"
-        db T_INT
-        strbit7 "INKEY$"
-        db T_INKEYS
-        strbit7 "INSTR"
-        db T_INSTR
-        strbit7 "IN"
-        db T_IN
-        strbit7 "THEN"
-        db T_THEN
-        strbit7 "TO"
-        db T_TO
-        strbit7 "TILE"
-        db T_TILE
-        strbit7 "TIME"
-        db T_TIME
-        strbit7 "TAB"
-        db T_TAB
-        strbit7 "TAN"
-        db T_TAN
-        strbit7 "TRUE"
-        db T_TRUE
-        strbit7 "ELSE"
-        db T_ELSE
-        strbit7 "END"
-        db T_END
-        strbit7 "ENDPROC"
-        db T_ENDPROC
-        strbit7 "ENVELOPE"
-        db T_ENVELOPE
-        strbit7 "EVERY"
-        db T_EVERY
-        strbit7 "EOR"
-        db T_EOR
-        strbit7 "EXP"
-        db T_EXP
-        strbit7 "FOR"
-        db T_FOR
-        strbit7 "FN"
-        db T_FN
-        strbit7 "FIRE"
-        db T_FIRE
-        strbit7 "FALSE"
-        db T_FALSE
-        strbit7 "STEP"
-        db T_STEP
-        strbit7 "STOP"
-        db T_STOP
-        strbit7 "SOUND"
-        db T_SOUND
-        strbit7 "SPRITE"
-        db T_SPRITE
-        strbit7 "SCROLL"
-        db T_SCROLL
-        strbit7 "SCREEN"
-        db T_SCREEN
-        strbit7 "SAVE"
-        db T_SAVE
-        strbit7 "SIZE"
-        db T_SIZE
-        strbit7 "SPEED"
-        db T_SPEED
-        strbit7 "STICK"
-        db T_STICK
-        strbit7 "SGN"
-        db T_SGN
-        strbit7 "SQR"
-        db T_SQR
-        strbit7 "SIN"
-        db T_SIN
-        strbit7 "STR$"
-        db T_STRS
-        strbit7 "STRING$"
-        db T_STRINGS
-        strbit7 "NEXT"
-        db T_NEXT
-        strbit7 "NEW"
-        db T_NEW
-        strbit7 "NOISE"
-        db T_NOISE
-        strbit7 "NOT"
-        db T_NOT
-        strbit7 "UNTIL"
-        db T_UNTIL
-        strbit7 "UPPER$"
-        db T_UPPERS
-        strbit7 "USR"
-        db T_USR
-        strbit7 "WHILE"
-        db T_WHILE
-        strbit7 "WEND"
-        db T_WEND
-        strbit7 "WAIT"
-        db T_WAIT
-        strbit7 "DIM"
-        db T_DIM
-        strbit7 "DATA"
-        db T_DATA
-        strbit7 "DEF"
-        db T_DEF
-        strbit7 "DELETE"
-        db T_DELETE
-        strbit7 "DRAW"
-        db T_DRAW
-        strbit7 "DEFTILE"
-        db T_DEFTILE
-        strbit7 "DPOKE"
-        db T_DPOKE
-        strbit7 "DPEEK"
-        db T_DPEEK
-        strbit7 "DIV"
-        db T_DIV
-        strbit7 "CLS"
-        db T_CLS
-        strbit7 "COLOUR"
-        db T_COLOUR
-        strbit7 "CLEAR"
-        db T_CLEAR
-        strbit7 "CONT"
-        db T_CONT
-        strbit7 "CIRCLE"
-        db T_CIRCLE
-        strbit7 "CALL"
-        db T_CALL
-        strbit7 "CAT"
-        db T_CAT
-        strbit7 "CODE"
-        db T_CODE
-        strbit7 "COS"
-        db T_COS
-        strbit7 "CHR$"
-        db T_CHRS
-        strbit7 "AUTO"
-        db T_AUTO
-        strbit7 "AFTER"
-        db T_AFTER
-        strbit7 "AND"
-        db T_AND
-        strbit7 "ABS"
-        db T_ABS
-        strbit7 "ASC"
-        db T_ASC
-        strbit7 "ATN"
-        db T_ATN
-        strbit7 "MODE"
-        db T_MODE
-        strbit7 "MOVE"
-        db T_MOVE
-        strbit7 "MERGE"
-        db T_MERGE
-        strbit7 "MID$"
-        db T_MIDS
-        strbit7 "MOD"
-        db T_MOD
-        strbit7 "BORDER"
-        db T_BORDER
-        strbit7 "BAND"
-        db T_BAND
-        strbit7 "BEEP"
-        db T_BEEP
-        strbit7 "ON"
-        db T_ON
-        strbit7 "OFF"
-        db T_OFF
-        strbit7 "OUT"
-        db T_OUT
-        strbit7 "OR"
-        db T_OR
-        strbit7 "VPOKE"
-        db T_VPOKE
-        strbit7 "VPEEK"
-        db T_VPEEK
-        strbit7 "VERIFY"
-        db T_VERIFY
-        strbit7 "VAL"
-        db T_VAL
-        strbit7 "KEY"
-        db T_KEY
-        strbit7 "HIMEM"
-        db T_HIMEM
-        strbit7 "HEX$"
-        db T_HEXS
-        strbit7 "HIT"
-        db T_HIT
+        strbit7 "PRINT"       ; 80
+        strbit7 "GOTO"        ; 81
+        strbit7 "GOSUB"       ; 82
+        strbit7 "RUN"         ; 83
+        strbit7 "INPUT"       ; 84
+        strbit7 "THEN"        ; 85
+        strbit7 "ELSE"        ; 86
+        strbit7 "FOR"         ; 87
+        strbit7 "TO"          ; 88
+        strbit7 "STEP"        ; 89
+        strbit7 "NEXT"        ; 8A
+        strbit7 "RETURN"      ; 8B
+        strbit7 "UNTIL"       ; 8C
+        strbit7 "WHILE"       ; 8D
+        strbit7 "WEND"        ; 8E
+        strbit7 "LIST"        ; 8F
+        strbit7 "DIM"         ; 90
+        strbit7 "REM"         ; 91
+        strbit7 "END"         ; 92
+        strbit7 "STOP"        ; 93
+        strbit7 "NEW"         ; 94
+        strbit7 "REPEAT"      ; 95
+        strbit7 "LET"         ; 96
+        strbit7 "CLS"         ; 97
+        strbit7 "COLOUR"      ; 98
+        strbit7 "AUTO"        ; 99
+        strbit7 "DEF"         ; 9A
+        strbit7 "DATA"        ; 9B
+        strbit7 "READ"        ; 9C
+        strbit7 "RESTORE"     ; 9D
+        strbit7 "IF"          ; 9E
+        strbit7 "ON"          ; 9F
+        strbit7 "DELETE"      ; A0
+        strbit7 "PROC"        ; A1
+        strbit7 "ENDPROC"     ; A2
+        strbit7 "LOAD"        ; A3
+        strbit7 "OFF"         ; A4
+        strbit7 "CLEAR"       ; A5
+        strbit7 "MODE"        ; A6
+        strbit7 "CONT"        ; A7
+        strbit7 "GCOLOUR"     ; A8
+        strbit7 "BORDER"      ; A9
+        strbit7 "PALETTE"     ; AA
+        strbit7 "PLOT"        ; AB
+        strbit7 "DRAW"        ; AC
+        strbit7 "MOVE"        ; AD
+        strbit7 "CIRCLE"      ; AE
+        strbit7 "DEFTILE"     ; AF
+        strbit7 "TILE"        ; B0
+        strbit7 "SCROLL"      ; B1
+        strbit7 "SPRITE"      ; B2
+        strbit7 "SIZE"        ; B3
+        strbit7 "BAND"        ; B4
+        strbit7 "EVERY"       ; B5
+        strbit7 "AFTER"       ; B6
+        strbit7 "LINE"        ; B7
+        strbit7 "SOUND"       ; B8
+        strbit7 "ENVELOPE"    ; B9
+        strbit7 "NOISE"       ; BA
+        strbit7 "BEEP"        ; BB
+        strbit7 "WAIT"        ; BC
+        strbit7 "POKE"        ; BD
+        strbit7 "DPOKE"       ; BE
+        strbit7 "VPOKE"       ; BF
+        strbit7 "OUT"         ; C0
+        strbit7 "CALL"        ; C1
+        strbit7 "SAVE"        ; C2
+        strbit7 "LOCAL"       ; C3
+        strbit7 "VERIFY"      ; C4
+        strbit7 "MERGE"       ; C5
+        strbit7 "CAT"         ; C6
+        strbit7 "SPEED"       ; C7
+        strbit7 "KEY"         ; C8
+        strbit7 "CODE"        ; C9
+        strbit7 "SCREEN"      ; CA
+        strbit7 "HIMEM"       ; CB
+        strbit7 "TIME"        ; CC
+        strbit7 "FN"          ; CD
+        db &FF                  ; CE (no keyword)
+        db &FF                  ; CF (no keyword)
+        strbit7 "PEEK"        ; D0
+        strbit7 "DPEEK"       ; D1
+        strbit7 "VPEEK"       ; D2
+        strbit7 "IN"          ; D3
+        strbit7 "USR"         ; D4
+        strbit7 "RND"         ; D5
+        strbit7 "ABS"         ; D6
+        strbit7 "SGN"         ; D7
+        strbit7 "INT"         ; D8
+        strbit7 "SQR"         ; D9
+        strbit7 "SIN"         ; DA
+        strbit7 "COS"         ; DB
+        strbit7 "TAB"         ; DC
+        strbit7 "ATN"         ; DD
+        strbit7 "LOG"         ; DE
+        strbit7 "EXP"         ; DF
+        strbit7 "PI"          ; E0
+        strbit7 "LEN"         ; E1
+        strbit7 "ASC"         ; E2
+        strbit7 "VAL"         ; E3
+        strbit7 "CHR$"        ; E4
+        strbit7 "STR$"        ; E5
+        strbit7 "HEX$"        ; E6
+        strbit7 "LEFT$"       ; E7
+        strbit7 "MID$"        ; E8
+        strbit7 "RIGHT$"      ; E9
+        strbit7 "STRING$"     ; EA
+        strbit7 "INSTR"       ; EB
+        strbit7 "UPPER$"      ; EC
+        strbit7 "INKEY$"      ; ED
+        strbit7 "GET"         ; EE
+        strbit7 "STICK"       ; EF
+        strbit7 "FIRE"        ; F0
+        strbit7 "HIT"         ; F1
+        strbit7 "POINT"       ; F2
+        strbit7 "TAN"         ; F3
+        strbit7 "NOT"         ; F4
+        strbit7 "AND"         ; F5
+        strbit7 "OR"          ; F6
+        strbit7 "EOR"         ; F7
+        strbit7 "MOD"         ; F8
+        strbit7 "DIV"         ; F9
+        strbit7 "TRUE"        ; FA
+        strbit7 "FALSE"       ; FB
         db 0
 
 include "float.asm"

@@ -62,6 +62,39 @@ later:  ld hl,start
   check('forward jp', hex([...image.slice(0x104, 0x107)]), 'C3 ' + hex([symbols.get('later') & 0xff, symbols.get('later') >> 8]));
 }
 
+// JPS: whatever form it takes, it must end up at its target, on a condition
+// that still holds after every hop. 40 random programs of 60 jumps.
+{
+  let seed = 7;
+  const rnd = n => (seed = (seed * 1103515245 + 12345) & 0x7fffffff, (seed >>> 8) % n);
+  let wrong = 0, small = 0, jumps = 0;
+  for (let p = 0; p < 40; p++) {
+    const src = [' org &100'], want = [];
+    for (let i = 0; i < 60; i++) {
+      const cc = ['nz', 'z', 'nc', 'c', ''][rnd(5)], to = 't' + rnd(4);
+      want.push([cc, to]);
+      src.push(`j${i}: jps ${cc ? cc + ',' : ''}${to}`, ` ds ${rnd(30)}`);
+      if (i % 15 === 7) src.push(`t${(i - 7) / 15}: nop`, ` ds ${rnd(200)}`);
+    }
+    const { image, symbols } = assemble(src.join('\n'));
+    want.forEach(([cc, to], i) => {
+      let at = symbols.get('j' + i), hops = 0;
+      const own = ['nz', 'z', 'nc', 'c'].indexOf(cc), end = symbols.get(to);
+      jumps++;
+      if (image[at] !== 0xc3 && (image[at] & 0xe7) !== 0xc2) small++;
+      while (at !== end && hops++ < 70) {
+        const op = image[at], rel = op === 0x18 || (op & 0xe7) === 0x20, abs = op === 0xc3 || (op & 0xe7) === 0xc2;
+        const c = op === 0x18 || op === 0xc3 ? -1 : (op >> 3) & 3;
+        if (!(rel || abs) || (c !== -1 && c !== own)) { hops = 99; break; }
+        at = rel ? at + 2 + ((image[at + 1] << 24) >> 24) : image[at + 1] | image[at + 2] << 8;
+      }
+      if (hops >= 70) wrong++;
+    });
+  }
+  check('JPS always arrives', wrong, 0);
+  check('JPS saves bytes', small > jumps / 2, true);
+}
+
 // ---------- CPU ----------
 function run(src, setup, maxT = 1e6) {
   const { image } = assemble(src);

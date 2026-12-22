@@ -77,7 +77,7 @@ At `SPEED 1` the bits are half as long (bit 0 = 437 T, bit 1 = 875 T). The pilot
 | 1 | type: 0 = BASIC program · 1 = machine code (`CODE`) · 2 = array (`DATA`) · 3 = screen (`SCREEN`, straight into video RAM) |
 | 2–13 | name, 12 characters, padded with spaces |
 | 14–15 | length in bytes |
-| 16–17 | load address: where the bytes came from (for BASIC `&4500`, which is ignored) |
+| 16–17 | load address: where the bytes came from (for BASIC `&4530`, which is ignored) |
 | 18 | speed of the blocks: 0 or 1 |
 | 19 | number of blocks |
 | 20–22 | free (0) |

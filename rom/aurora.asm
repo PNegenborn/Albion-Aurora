@@ -131,13 +131,12 @@ LX1     equ &40E8       ; 2 bytes: the end of the line (CIRCLE: the centre x)
 LY1     equ &40EA       ; 2 bytes                      (CIRCLE: the centre y)
 LDX     equ &40EC       ; 2 bytes                      (CIRCLE: x)
 LDY     equ &40EE       ; 2 bytes                      (CIRCLE: y)
-LERR    equ &40F0       ; 2 bytes: the error term
+LERR    equ &40F0       ; 2 bytes: the error term (DRAW: &FF = along x)
 LINEBUF equ &4100       ; the line being typed / the direct command (240 bytes)
 FORLIM5 equ &41F0       ; 5 bytes: the limit of the FOR being set up
 FORSTEP5 equ &41F5      ; 5 bytes: its step
 FORTYPE equ &41FA       ; the type of its variable
-LSX     equ &41FB       ; DRAW: the steps, +1 or -1
-LSY     equ &41FC
+LSX     equ &41FB       ; 2 bytes, DRAW: the y step, +1 or -1
 TSPEED  equ &41FD       ; SPEED: 0 or 1
 BORDERV equ &41FE       ; the border colour, put back after the tape
 BANDTAB equ &4200       ; 64 bands of 3 bytes (line, register, colour) + &FF
@@ -145,7 +144,21 @@ MAXBANDS equ 64
 INBUF   equ &42C8       ; INPUT buffer, 56 bytes
 STACKTOP equ &4400
 STRBUF  equ &4400       ; 256 bytes: where new strings are made
-BASIC_START equ &4500
+; Events. EVON and EVPEND hold a bit for each: 1 AFTER, 2 EVERY, 4 LINE,
+; 8 SPRITE; its handler (a program line) is at EVENTS + 2 x the bit.
+EVENTS  equ &4500       ; (page-aligned: ev_find counts on it)
+EVON    equ &4500       ; which are switched on
+EVPEND  equ &4501       ; which have happened (bits 6 and 7: the timers of WAIT);
+                        ; for LINE: which has not been handled in this frame
+EVFRAME equ &4506       ; 2 bytes: the GOSUB frame of the handler running, or 0
+EVLINE  equ &450A       ; ON LINE: its line, &FF = none
+WAITON  equ &450C       ; 1 = a handler came in the middle of a WAIT
+TIMERS  equ &4512       ; 4 of [frames left][start again from]: 2 + 2 bytes
+TWAIT2  equ TIMERS      ; WAIT in a handler
+TWAIT   equ TIMERS+4    ; WAIT
+TAFTER  equ TIMERS+8
+TEVERY  equ TIMERS+12
+BASIC_START equ &4530
 
 ; ===========================================================================
         org &0000
@@ -195,9 +208,9 @@ interrupt:
         ld (ISTAT),a
         bit 6,a
         call nz,line_irq
-        ld a,(ISTAT)
-        bit 7,a
-        call nz,frame_irq
+        ld a,(ISTAT)            ; the bands need every T-state of a line
+        and &90                 ; interrupt, so nothing more happens there
+        call nz,irq_rest
         ld a,(REGSEL)           ; give the main program its register back
         out (VREG),a
         pop hl
@@ -290,7 +303,7 @@ slot_check:
         jr nz,.none
         di
         jp &C004
-.none:  jp update_leds          ; expansion ROM off again
+.none:  jps update_leds          ; expansion ROM off again
 warm_start:                     ; the RESET button held: the program stays
         di
         ld sp,STACKTOP
@@ -309,11 +322,11 @@ start_basic:
         ei
         pop hl
         call print_str
-        jp basic_ready
+        jps basic_ready
 
 banner: db "ALBION AURORA BASIC 1.0",K_RET
         db "(C) 1984 Albion Micro Ltd",K_RET
-        db "47872 bytes free",K_RET,K_RET,0
+        db "47824 bytes free",K_RET,K_RET,0
 warm:   db 0
 
 ; ===========================================================================
@@ -493,15 +506,17 @@ set_mode:
         jr nz,.notext
         ld hl,FONT_V+32*8       ; text: the font into video RAM
         call vaddr_w
-        ld hl,font
-        ld de,96*8
-.font:  ld a,(hl)
+        push iy
+        ld iy,font
+        ld c,96
+.char:  ld b,8
+.font:  call font_row
+        ld a,e
         out (VDATA),a
-        inc hl
-        dec de
-        ld a,d
-        or e
-        jr nz,.font
+        djnz .font
+        dec c
+        jr nz,.char
+        pop iy
         jr .on
 .notext:
         dec a
@@ -647,15 +662,33 @@ cell_addr:
         jr .xl
 
 ; Print the zero-terminated string at HL.
+; Bytes 1 and 2 stand for the words in pieces (the error messages share
+; them).
 print_str:
         ld a,(hl)
         or a
         ret z
         push hl
-        call print_char
-        pop hl
+        cp 3
+        jr nc,.ch
+        dec a
+        ld hl,pieces
+        call tpick
+        call print_str
+        jr .nx
+.ch:    cp &80                  ; &80-&8F: a keyword (NEXT, FOR...);
+        jr c,.chr               ; &90-&9F stay colour codes
+        cp &90
+        jr nc,.chr
+        push bc
+        call print_token
+        pop bc
+        jr .nx
+.chr:   call print_char
+.nx:    pop hl
         inc hl
         jr print_str
+pieces: db " without ",0,"No such ",0
 
 ; Print the character in A. Handles RETURN, DEL and the colour codes
 ; &90-&9F (AURORA + 0-F: change the foreground colour).
@@ -664,7 +697,7 @@ print_char:
         call cursor_off
         pop af
         cp K_RET
-        jp z,newline
+        jps z,newline
         cp K_DEL
         jr z,.del
         cp &90
@@ -686,7 +719,7 @@ print_char:
         ld hl,TCOLS
         cp (hl)
         ret c
-        jp newline
+        jps newline
 .del:   ld a,(CURX)
         or a
         ret z
@@ -724,9 +757,12 @@ glyph:  push iy
 .inset: push hl
         ld l,a
         ld h,0
+        ld e,l
+        ld d,h
         add hl,hl
         add hl,hl
         add hl,hl
+        sbc hl,de               ; 7 bytes a character
         ld de,font
         add hl,de
         push hl
@@ -736,8 +772,7 @@ glyph:  push iy
 .row:   push bc
         push hl
         call vaddr_w
-        ld e,(iy+0)
-        inc iy
+        call font_row
         ld a,(SMODE)
         cp 3
         ld b,8
@@ -791,6 +826,38 @@ glyph:  push iy
         pop iy
         ret
 
+; E = the next row of the character at IY, B = the rows left (8 to 1).
+; Rows 0-6 are bits 7-2 of its 7 bytes; row 7 is in their bits 1-0.
+font_row:
+        ld a,b
+        dec a
+        jr z,.last
+        ld a,(iy+0)
+        inc iy
+        and &FC
+        ld e,a
+        ret
+.last:  ld a,(iy-7)             ; bits 1-0 become 7-6
+        rrca
+        rrca
+        and &C0
+        ld e,a
+        ld a,(iy-6)             ; 5-4
+        rlca
+        rlca
+        rlca
+        rlca
+        and &30
+        or e
+        ld e,a
+        ld a,(iy-5)             ; 3-2
+        rlca
+        rlca
+        and &0C
+        or e
+        ld e,a
+        ret
+
 newline:
         xor a
         ld (CURX),a
@@ -829,8 +896,7 @@ scroll: call mtab
         push hl
         call vaddr_r
         ld hl,SCRBUF
-        ld b,16
-        ld c,VDATA
+        ld bc,16*256+VDATA
         inir
         pop hl
         pop bc
@@ -840,8 +906,7 @@ scroll: call mtab
         sbc hl,bc
         call vaddr_w
         ld hl,SCRBUF
-        ld b,16
-        ld c,VDATA
+        ld bc,16*256+VDATA
         otir
         pop hl
         ld de,16
@@ -1244,10 +1309,14 @@ frame_irq:
         jr nz,.fx
         ld hl,FRAMES+2
         inc (hl)
-.fx:    call sound_tick
-        ld a,(BANDON)
+        ; The palette first: the bands of the last frame are still in it, and
+        ; the bottom border shows palette register 1 until it is back. The
+        ; sound takes longer when a note starts, so after it the border
+        ; would get a stripe of the last band every new note.
+.fx:    ld a,(BANDON)
         or a
         call nz,band_frame
+        call sound_tick
         ld a,(FXON)
         or a
         jr z,.keys
@@ -1265,6 +1334,48 @@ frame_irq:
         ld a,3
         out (VVAL),a
 .keys:  jp kb_scan
+
+; A = the IRIS status: the frame, and what the events need.
+irq_rest:
+        ld hl,EVPEND
+        bit 4,a                 ; two sprites touched
+        jr z,.frame
+        set 3,(hl)
+.frame: rlca
+        ret nc
+        call frame_irq
+        ld hl,TIMERS
+        ld c,&40                ; its bit in EVPEND: &40, &80, 1, 2
+.timer: ld e,(hl)
+        inc hl
+        ld d,(hl)
+        ld a,d
+        or e
+        jr z,.next              ; not running
+        dec de
+        ld a,d
+        or e
+        jr nz,.put
+        ld a,(EVPEND)
+        or c
+        ld (EVPEND),a
+        inc hl                  ; start again (EVERY), or stay at 0
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        dec hl
+        dec hl
+.put:   ld (hl),d
+        dec hl
+        ld (hl),e
+        inc hl
+.next:  inc hl
+        inc hl
+        inc hl
+        rlc c
+        bit 2,c
+        jr z,.timer
+        ret
 
 ; The Aurora effect: every 4 lines a new background colour.
 line_irq:
@@ -1352,8 +1463,7 @@ aurora_effect:
         ld (FXON),a
         ld a,R_MODE
         ld c,&24
-        call set_reg
-        ret
+        jps set_reg
 .skip:  ld a,(KBHEAD)           ; swallow the key
         ld (KBTAIL),a
         jr .done
@@ -1404,6 +1514,6 @@ ay_chime:                       ; C, E and G, dying away on the envelope
         include "basic.asm"
 
 ; ===========================================================================
-font:   incbin "font.bin"
+font:   incbin "font7.bin"
 
         assert $ <= &4000, "ROM is full"

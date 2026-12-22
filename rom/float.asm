@@ -15,7 +15,10 @@
 
 ; ---- moving numbers ----
 
-; FA = the number at HL. Uses AF, BC, DE, HL.
+; FA = FT or FU, or the number at HL. Uses AF, BC, DE, HL.
+ft_load: ld hl,FT
+        jr fa_load
+fu_load: ld hl,FU
 fa_load:
         ld de,FA
         jr fp_unpack
@@ -41,7 +44,10 @@ fp_unpack:
         set 7,(hl)              ; the leading 1
         ret
 
-; Store FA at HL.
+; Store FA in FU or FT, or at HL.
+fu_store: ld hl,FU
+        jr fa_store
+ft_store: ld hl,FT
 fa_store:
         ex de,hl
         ld hl,FA+1
@@ -207,13 +213,13 @@ fa_fin: ld hl,FA
 .done:  xor a
         ld (FA),a
         bit 7,b
-        jp nz,fa_zero           ; too small: 0
+        jps nz,fa_zero           ; too small: 0
         ld a,b
         or a
-        jp nz,err_toobig
+        jps nz,err_toobig
         ld a,c
         or a
-        jp z,fa_zero
+        jps z,fa_zero
         ld (FA+5),a
         ret
 
@@ -229,7 +235,7 @@ fadd:   ld a,(FB+5)
         ret z
         ld a,(FA+5)
         or a
-        jp z,fa_from_fb
+        jps z,fa_from_fb
         ld hl,FB+5
         sub (hl)                ; exponent A - exponent B
         jr nc,.ok
@@ -269,7 +275,7 @@ fadd:   ld a,(FB+5)
         dec hl
         rr (hl)
         inc bc
-.fin:   jp fa_fin
+.fin:   jps fa_fin
 .diff:  ld hl,FB
         ld de,FA
         ld b,5
@@ -295,7 +301,7 @@ fadd:   ld a,(FB+5)
 .pos:   ld a,(FA+5)
         ld c,a
         ld b,0
-        jp fa_fin
+        jps fa_fin
 
 ; Shift the 40 bits of FB right by A (0-40).
 fb_shr: cp 8
@@ -328,23 +334,40 @@ fb_shr: cp 8
 
 ; ---- multiplying and dividing ----
 
+; For * and /: the sign of FA becomes that of the answer;
+; HL = the exponent of FA, DE = that of FB.
+fsign:  ld hl,(FB+5)            ; L = exponent, H = sign
+        ld e,l
+        ld a,h
+        ld hl,(FA+5)
+        xor h
+        ld (FA+6),a
+        ld h,0
+        ld d,h
+        ret
+
+; FA = (FA - 1) / (FU + the number at HL). Uses FT. For ATN and LOG.
+fquot:  push hl
+        ld hl,fp_one
+        rst RST_FB_LOAD
+        call fsub
+        call ft_store
+        call fu_load
+        pop hl
+        rst RST_FB_LOAD
+        call fadd
+        call fb_from_fa
+        call ft_load
+        jps fdiv
+
 ; FA = FA * FB
 fmul:   ld a,(FA+5)
         or a
         ret z
         ld a,(FB+5)
         or a
-        jp z,fa_zero
-        ld a,(FA+6)
-        ld hl,FB+6
-        xor (hl)
-        ld (FA+6),a
-        ld a,(FA+5)
-        ld l,a
-        ld h,0
-        ld a,(FB+5)
-        ld e,a
-        ld d,0
+        jps z,fa_zero
+        call fsign
         add hl,de
         ld de,-128
         add hl,de
@@ -397,25 +420,16 @@ fmul:   ld a,(FA+5)
         ld (FA),a
         pop ix
         pop bc
-        jp fa_fin
+        jps fa_fin
 
 ; FA = FA / FB
 fdiv:   ld a,(FB+5)
         or a
-        jp z,err_divzero
+        jps z,err_divzero
         ld a,(FA+5)
         or a
         ret z
-        ld a,(FA+6)
-        ld hl,FB+6
-        xor (hl)
-        ld (FA+6),a
-        ld a,(FA+5)
-        ld l,a
-        ld h,0
-        ld a,(FB+5)
-        ld e,a
-        ld d,0
+        call fsign
         or a
         sbc hl,de
         ld de,129
@@ -484,7 +498,7 @@ fdiv:   ld a,(FB+5)
         ldir
         pop ix
         pop bc
-        jp fa_fin
+        jps fa_fin
 
 ; ---- comparing ----
 
@@ -540,7 +554,7 @@ fa_to_int:
         sub 129
         jr c,.zero              ; below 1
         cp 16
-        jp nc,err_toobig
+        jps nc,err_toobig
         ld hl,(FA+3)
         ld b,a
         ld a,15
@@ -555,14 +569,14 @@ fa_to_int:
         jp m,.neg
         bit 7,h
         ret z
-        jp err_toobig
+        jps err_toobig
 .neg:   call neg_hl
         ld a,h
         or l
         ret z
         bit 7,h
         ret nz
-        jp err_toobig
+        jps err_toobig
 .zero:  ld hl,0
         ret
 
@@ -635,7 +649,7 @@ fa_floor:
         ret z
         ld hl,fp_one            ; below 0 with a fraction: one less
         rst RST_FB_LOAD
-        jp fsub
+        jps fsub
 .small: ld a,(FA+5)             ; between -1 and 1
         or a
         ret z
@@ -643,17 +657,15 @@ fa_floor:
         or a
         jp p,fa_zero
         ld hl,-1
-        jp fa_from_int
+        jps fa_from_int
 
 ; FA = FA - INT(FA), from 0 to 1. Uses FT.
 fa_frac:
-        ld hl,FT
-        call fa_store
+        call ft_store
         call fa_floor
         call fb_from_fa
-        ld hl,FT
-        call fa_load
-        jp fsub
+        call ft_load
+        jps fsub
 
 ; ---- powers of ten ----
 
@@ -667,8 +679,8 @@ fa_pow10:
 .pos:   cp 64
         jr c,.ok
         bit 7,b
-        jp z,err_toobig
-        jp fa_zero
+        jps z,err_toobig
+        jps fa_zero
 .ok:    ld c,a
         ld hl,pow10_tab
 .bit:   ld a,c
@@ -807,16 +819,13 @@ read_number:
         jr nz,.float
         bit 7,h
         jr nz,.float
-        xor a
-        ld (VTYPE),a
-        ret
+        jps ret_int
 .float: push bc
         call fa_from_u32
         pop bc
-        ld a,1
-        ld (VTYPE),a
+        call ret_num
         ld a,b
-        jp fa_pow10
+        jps fa_pow10
 
 ; DE:HL = DE:HL * 10 + A. Carry if that does not fit in 32 bits (and then
 ; DE:HL is lost).
@@ -878,7 +887,7 @@ fa_to_str:
         ld a,'0'
         ld (de),a
         inc de
-        jp .end
+        jps .end
 .nz:    ld a,(FA+6)
         or a
         jp p,.pos
@@ -1119,15 +1128,14 @@ poly:   push hl
 ; FA = FA * P(FA^2). Uses FT and FX.
 poly_odd:
         push hl
-        ld hl,FT
-        call fa_store
+        call ft_store
         call fb_from_fa
         call fmul
         pop hl
         call poly
         ld hl,FT
         rst RST_FB_LOAD
-        jp fmul
+        jps fmul
 
 ; FA = SQR(FA)
 fa_sqr: ld a,(FA+5)
@@ -1136,8 +1144,7 @@ fa_sqr: ld a,(FA+5)
         ld a,(FA+6)
         or a
         jp m,err_badvalue
-        ld hl,FU
-        call fa_store           ; x
+        call fu_store           ; x
         ld a,(FA+5)             ; a first guess: half the exponent
         sub 128
         sra a
@@ -1145,10 +1152,8 @@ fa_sqr: ld a,(FA+5)
         ld (FA+5),a
         ld b,5
 .loop:  push bc
-        ld hl,FT
-        call fa_store           ; y
-        ld hl,FU
-        call fa_load
+        call ft_store           ; y
+        call fu_load
         ld hl,FT
         rst RST_FB_LOAD
         call fdiv               ; x / y
@@ -1214,13 +1219,12 @@ fa_sin: ld a,(FA+6)             ; sin(-x) = -sin(x): that keeps all
 
 fa_tan: call push_fa
         call fa_cos
-        ld hl,FU
-        call fa_store
+        call fu_store
         call pop_fa
         call fa_sin
         ld hl,FU
         rst RST_FB_LOAD
-        jp fdiv
+        jps fdiv
 
 ; FA = ATN(FA)
 fa_atn: ld a,(FA+6)
@@ -1251,25 +1255,12 @@ fa_atn: ld a,(FA+6)
         jr nz,.series
         set 1,c
         push bc
-        ld hl,FU
-        call fa_store           ; t
+        call fu_store           ; t
         ld hl,fp_sqrt3
         rst RST_FB_LOAD
         call fmul
-        ld hl,fp_one
-        rst RST_FB_LOAD
-        call fsub
-        ld hl,FT
-        call fa_store           ; t root3 - 1
-        ld hl,FU
-        call fa_load
         ld hl,fp_sqrt3
-        rst RST_FB_LOAD
-        call fadd
-        call fb_from_fa
-        ld hl,FT
-        call fa_load
-        call fdiv               ; / (t + root3)
+        call fquot              ; (t root3 - 1) / (t + root3)
         pop bc
 .series:
         push bc
@@ -1299,7 +1290,7 @@ fa_atn: ld a,(FA+6)
 ; FA = LOG(FA), the natural logarithm.
 fa_log: ld a,(FA+5)
         or a
-        jp z,err_badvalue
+        jps z,err_badvalue
         ld a,(FA+6)
         or a
         jp m,err_badvalue
@@ -1319,26 +1310,12 @@ fa_log: ld a,(FA+5)
         inc (hl)                ; m x 2
         dec c
 .big:   push bc
-        ld hl,FU
-        call fa_store           ; m
+        call fu_store           ; m
         ld hl,fp_one
-        rst RST_FB_LOAD
-        call fsub
-        ld hl,FT
-        call fa_store           ; m - 1
-        ld hl,FU
-        call fa_load
-        ld hl,fp_one
-        rst RST_FB_LOAD
-        call fadd
-        call fb_from_fa
-        ld hl,FT
-        call fa_load
-        call fdiv               ; s = (m-1)/(m+1)
+        call fquot              ; s = (m-1)/(m+1)
         ld hl,log_coef
         call poly_odd
-        ld hl,FU
-        call fa_store           ; ln m
+        call fu_store           ; ln m
         pop bc
         ld l,c
         ld a,c
@@ -1351,7 +1328,7 @@ fa_log: ld a,(FA+5)
         call fmul
         ld hl,FU
         rst RST_FB_LOAD
-        jp fadd
+        jps fadd
 
 ; FA = EXP(FA)
 fa_exp: ld hl,fp_log2e
@@ -1363,7 +1340,7 @@ fa_exp: ld hl,fp_log2e
         ld a,(FA+6)
         or a
         jp p,err_toobig
-        jp fa_zero
+        jps fa_zero
 .ok:    ld hl,FU
         call fa_store
         ld hl,fp_half
@@ -1375,8 +1352,7 @@ fa_exp: ld hl,fp_log2e
         push hl
         call pop_fa
         call fb_from_fa
-        ld hl,FU
-        call fa_load
+        call fu_load
         call fsub               ; f = y - n
         ld hl,fp_ln2
         rst RST_FB_LOAD
@@ -1390,7 +1366,7 @@ fa_exp: ld hl,fp_log2e
         add hl,de
         ld b,h
         ld c,l
-        jp fa_fin
+        jps fa_fin
 
 ; FA = a random number from 0 to 1.
 fa_rnd: call rnd16
@@ -1401,7 +1377,7 @@ fa_rnd: call rnd16
         ld (FA),a
         ld (FA+6),a
         ld bc,128
-        jp fa_fin
+        jps fa_fin
 
 ; ---- keeping numbers on the control stack ----
 
@@ -1410,11 +1386,11 @@ push_fa:
         call cs_alloc
         ld (hl),F_NUM
         inc hl
-        jp fa_store
+        jps fa_store
 pop_fa: ld hl,(CSP)
         inc hl
         call fa_load
         ld hl,(CSP)
-        jp cs_drop
+        jps cs_drop
 
 include "fpconst.asm"

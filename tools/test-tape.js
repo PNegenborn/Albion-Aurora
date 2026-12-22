@@ -78,7 +78,7 @@ test('SAVE writes a header and blocks', () => {
   eq(h[1], 0, 'type');
   eq(h.reduce((a, b) => a ^ b, 0), 0, 'header checksum');
   const len = h[14] | (h[15] << 8);
-  eq(Array.from(m.ram.slice(0x4500, 0x4500 + len)), recs[1].bytes.slice(2, 2 + len), 'block = the program');
+  eq(Array.from(m.ram.slice(0x4530, 0x4530 + len)), recs[1].bytes.slice(2, 2 + len), 'block = the program');
   eq(recs[1].bytes.reduce((a, b) => a ^ b, 0), 0, 'block checksum');
   has(m, 'Saving 1 of 1');
 });
