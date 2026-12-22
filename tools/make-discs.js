@@ -58,9 +58,9 @@ function change(data, pairs) {
 }
 
 const DISCS = [
-  { file: 'games', label: 'GAMES', name: 'Games', by: 'Albion Micro and Manchester Magic', year: 1985, text: 'Six on one disc: Borealis, Space Attack!, Albyman, Hop It!, Chip Shop Panic and the kaleidoscope',
-    put: [['borealis', 'BOREALIS'], ['spaceattack', 'SPACE ATTACK', 'SPACE'], ['albyman', 'ALBYMAN', 'ALBYMAN'], ['hopit', 'HOP IT!', 'HOPIT'], ['chipshop', 'CHIP SHOP', 'CHIPSHOP'], ['kaleido', 'KALEIDOSCOPE'], ['demo', 'DEMO']] },
-  { file: 'music', label: 'MUSIC', name: 'Music', by: 'Manchester Magic', year: 1985, text: 'Bandstand, with 675 K of room for your own tunes', put: [['bandstand', 'BANDSTAND', 'BAND']] },
+  { file: 'games', label: 'GAMES', name: 'Games', by: 'Albion Micro and Manchester Magic', year: 1985, text: 'Seven on one disc: Borealis, Space Attack!, Albyman, Blue Jax, Hop It!, Chip Shop Panic and the kaleidoscope',
+    put: [['borealis', 'BOREALIS'], ['spaceattack', 'SPACE ATTACK', 'SPACE'], ['albyman', 'ALBYMAN', 'ALBYMAN'], ['bluejax', 'BLUE JAX', 'BLUEJAX'], ['hopit', 'HOP IT!', 'HOPIT'], ['chipshop', 'CHIP SHOP', 'CHIPSHOP'], ['kaleido', 'KALEIDOSCOPE'], ['demo', 'DEMO']] },
+  { file: 'music', label: 'MUSIC', name: 'Music', by: 'Manchester Magic', year: 1985, text: 'Bandstand, five tunes to play with, and room for your own', put: [['bandstand', 'BANDSTAND', 'BAND']], tunes: true },
 ];
 function build(x) {
   const d = formatted(x.label);
@@ -68,6 +68,7 @@ function build(x) {
     if (f.type === 0) put(d, name, 0, f.addr, short ? change(f.data, [['"PICTURE"', `"${short}.PIC"`], ['"GAME"', `"${short}.BIN"`], ['Put in the tape with your tune.', 'Which tune?']]) : f.data);
     else put(d, `${short}.${f.type === 3 ? 'PIC' : 'BIN'}`, f.type, f.addr, f.data);
   }
+  if (x.tunes) for (const t of require('./tunes.js').all()) put(d, t.name, 1, 0xb600, t.bytes);
   return d;
 }
 module.exports = { formatted, build, DISCS };

@@ -64,6 +64,11 @@ in this folder and go to http://127.0.0.1:8084/ (it goes on to `emu/`).
 | `tapes/albyman/` | its source: `game.asm`, `loader.bas`, and `gfx.inc` (made by the tool) |
 | `tools/albyman.js` | makes its maze, pictures, sounds and loading screen, assembles it and builds the tape |
 | `tools/test-albyman.js` | loads that tape for real and tests the game, with every choice of the four boggarts worked out again |
+| `tapes/bluejax.atb`, `.wav` | **Blue Jax**: an old biplane, a slanted landscape and red signs that must be blue, in machine code with a loading screen: `LOAD ""`, then `RUN` |
+| `tapes/bluejax/` | its source: `game.asm`, `loader.bas`, and `gfx.inc` (made by the tool) |
+| `tools/bluejax-art.js` | draws the landscape: solid shapes, seen from the side and above, cut into tiles |
+| `tools/bluejax.js` | makes its sprites, routes, music and loading screen, assembles it and builds the tape |
+| `tools/test-bluejax.js` | loads that tape for real and tests the game, with a robot pilot that flies all five routes |
 | `tapes/hopit.atb`, `.wav` | **Hop It!** by Manchester Magic: a frog, a road, a river and a band, in machine code with a loading screen: `LOAD ""`, then `RUN` |
 | `tapes/hopit/` | its source: `game.asm`, `loader.bas`, and `gfx.inc` (made by the tool) |
 | `tools/hopit.js` | makes its pictures, lanes, music and loading screen, assembles it and builds the tape |
@@ -80,8 +85,9 @@ in this folder and go to http://127.0.0.1:8084/ (it goes on to `emu/`).
 | `DISC.md` | the FD-1 disc drive: commands, speed, hardware and disc format |
 | `emu/js/disc.js` | the drive: a WD1770, a disc that turns, and `.AFD` files |
 | `rom/carts/fd1.asm` | the FD-1's own ROM: the disc system in Z80 assembly |
-| `discs/games.afd`, `music.afd` | the games on one disc, and Bandstand with room for your tunes. Set the slot to FD-1, take one with **Discs...**, then `CAT` or `LOAD ""` |
+| `discs/games.afd`, `music.afd` | the games on one disc, and Bandstand with five tunes and room for your own. Set the slot to FD-1, take one with **Discs...**, then `CAT` or `LOAD ""` |
 | `tools/make-discs.js` | makes those discs from the tapes |
+| `tools/tunes.js` | the five tunes on the Music disc: Grieg, Strauss, Arne and two of our own |
 | `tools/test-disc.js` | formats, saves, loads and spoils discs at the real speed |
 | `tools/band.js` | Winifred's band: works a tune out into patterns, in any key and style |
 | `tapes/tapes.json` | the list behind the **Tapes…** button |
@@ -102,6 +108,8 @@ node tools/spaceattack.js
 node tools/test-spaceattack.js
 node tools/albyman.js
 node tools/test-albyman.js
+node tools/bluejax.js
+node tools/test-bluejax.js
 node tools/hopit.js
 node tools/test-hopit.js
 node tools/chipshop.js

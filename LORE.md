@@ -250,6 +250,14 @@ You could tell their games across a shop. Every title page is the same stage: re
 
 When Albion went under, Manchester Magic stopped too. Denise went back to the buses, as head of planning. The shop closed in 1994; the users' club has the sign.
 
+### Blue Jax
+**Blue Jax** (Albion Micro, summer 1985) came out of Ray's loft, where eleven model aeroplanes hung from the beams. He wanted a game with a proper biplane in it, and he wanted it to land, *"because taking off is only half the job"*. Neil wrote it in the evenings.
+
+- **Jax** is nineteen and an apprentice sign painter. A rival firm has put up red signs all over Lancashire. Jax has a borrowed biplane, thirty-one paint bombs and one colour.
+- The five routes go from Stockport by way of Oldham, Bolton and Wigan to **Blackpool**.
+- **The music** was Harold's one condition: *"If it flies and it's British, lad, there is only one tune."* It is Thomas Arne's, from 1740, and Harold stood up the first time he heard it.
+- **The medal**, the Czech Order of Merit of the Borjstkokers, comes in two classes. Nobody at Albion could ever explain where it came from. Two players wrote to ask what a Borjstkoker was, and Neil answered both: *"If you have to ask, you are second class."*
+
 ### The FD-1
 The first disc drive came to Manchester in a taxi, with an invoice that made Tom sit down. Ray wanted the new 3.5 inch drives, *"because you can put them in your shirt pocket"*. Harold asked what one disc cost, looked at the answer, and said: *"At that price they'll keep it in the bank, not in their pocket."* So the FD-1 got a 5.25 inch drive, with a connector for the other kind. It cost £229, almost as much as the Aurora itself by then.
 

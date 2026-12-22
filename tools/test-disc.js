@@ -1,6 +1,6 @@
 // Tests for the FD-1: types the disc commands into an Aurora with the box in
 // its slot, formats, saves and loads at the real speed of the drive.
-// Usage: node tools/test-disc.js [--part format|files|big|errors|tape|games|music]
+// Usage: node tools/test-disc.js [--part format|files|big|errors|tape|games|music|tunes]
 // (the parts can run side by side)
 'use strict';
 const fs = require('fs');
@@ -98,10 +98,10 @@ guard('tape', () => {
 // ---- the discs of the shelf ----
 const shelf = (n) => FD1.Disc.fromAFD(new Uint8Array(fs.readFileSync(path.join(ROOT, 'discs', n + '.afd'))));
 guard('games', () => {
-  const games = [['SPACE ATTACK', 'spaceattack'], ['ALBYMAN', 'albyman'], ['HOP IT!', 'hopit'], ['CHIP SHOP', 'chipshop']];
-  for (const [name, dir] of games) {
+  const games = [['SPACE ATTACK', 'spaceattack'], ['ALBYMAN', 'albyman'], ['BLUE JAX', 'bluejax', 0x6c00], ['HOP IT!', 'hopit'], ['CHIP SHOP', 'chipshop']];
+  for (const [name, dir, at = 0x8000] of games) {
     const r = new Rig(shelf('games')); r.do(`LOAD "${name}"`); r.type('RUN\n'); let f = 0; while (r.m.cpu.im !== 2 && f++ < 1500) r.run(1);
-    const bin = fs.readFileSync(path.join(ROOT, 'tapes', dir, 'game.bin')); let n = 0; for (let i = 0; i < bin.length; i++) if (r.m.ram[0x8000 + i] === bin[i]) n++;
+    const bin = fs.readFileSync(path.join(ROOT, 'tapes', dir, 'game.bin')); let n = 0; for (let i = 0; i < bin.length; i++) if (r.m.ram[at + i] === bin[i]) n++;
     ok(r.m.cpu.im === 2 && n > bin.length * 0.95, name + ' starts from disc', [r.m.cpu.im, n, bin.length, r.text()]); console.log(`${name}: ${(f / 50).toFixed(1)} seconds after RUN`);
   }
   const r = new Rig(shelf('games')); r.do('LOAD "BOREALIS"'); r.type('RUN\n'); r.run(300); ok(!/Mistake|error|No such/.test(r.text()), 'Borealis runs', r.text());
@@ -111,6 +111,13 @@ guard('music', () => {
   const key = (k) => { m.keyboard.press(k); r.run(4); m.keyboard.release(k); r.run(6); };
   r.do('LOAD "BANDSTAND"'); r.type('RUN\n'); im(2, 1500, 'Bandstand starts'); m.ram[0xc400] = 33; key('F5'); key('KeyS'); im(2, 1500, 'S saves on the disc'); m.ram[0xc400] = 50; key('KeyL'); r.run(150);
   ok(r.text().includes('"HOP IT!"') && r.text().includes('Which one?'), 'L shows the tunes', r.text()); const n = /(\d) "HOP IT!"/.exec(r.text())[1]; r.type(n + '\n'); im(2, 1500, 'L loads it'); ok(m.ram[0xc400] === 33, 'the tune is back', m.ram[0xc400]);
+});
+guard('tunes', () => {
+  for (const t of require('./tunes.js').all()) {
+    const r = new Rig(shelf('music')), m = r.m; r.do('HIMEM &B600'); r.do(`LOAD "${t.name}" CODE`); ok(t.bytes.every((b, i) => m.ram[0xb600 + i] === b), t.name + ' loads', r.text()); r.do('CALL &B609');
+    let on = 0, full = 0; const f = Math.ceil(t.seconds * 50), notes = new Set(); const buf = new Float32Array(441), hear = (n) => { while (n--) { r.run(1); m.ay.render(buf, 441, 22050); } }; for (let i = 0; i < f; i++) { hear(1); const v = [8, 9, 10].filter((k) => m.ay.regs[k] & 31); if (v.length) on++; if (v.length === 3) full++; notes.add(m.ay.regs[0] | m.ay.regs[1] << 8); }
+    ok(on > f * 0.9 && full > f * 0.3 && notes.size > 8, t.name + ' plays to the end', [on, full, f, notes.size]); r.type('CALL &B60C\n'); hear(60); ok(![8, 9, 10].some((k) => m.ay.regs[k] & 31), t.name + ' stops'); console.log(`${t.name}: ${t.seconds.toFixed(0)} s, a sound ${(on / f * 100).toFixed(0)}%, three voices ${(full / f * 100).toFixed(0)}%`);
+  }
 });
 console.log(`${pass} passed, ${fail} failed`);
 process.exitCode = fail ? 1 : 0;

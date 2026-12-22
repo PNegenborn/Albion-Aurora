@@ -370,7 +370,7 @@
 
   // ---- the shelf: the tapes and discs in the folders beside the emulator ----
   const get = async (name) => {
-    const r = await fetch('../' + name);
+    const r = await fetch('../' + name, { cache: 'no-cache' });
     if (!r.ok) throw new Error(`${name}: ${r.status}`);
     return r;
   };

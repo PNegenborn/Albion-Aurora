@@ -501,6 +501,36 @@ The user asked whether a floppy drive would be much trouble, and chose 5.25 inch
 
 **A menu for the slot.** The **Slot** button used to go round: empty, disc drive, test card, and every step switched the Aurora off and on. With three things to choose from that is one restart too many, and a program in memory was gone before you were where you wanted to be. Now it opens a list, in the style of the shelf. Choosing what is already in the slot leaves the power on.
 
+## Chapter 23: Blue Jax
+
+The user remembered flying slantwise over a river on another home computer, and wanted that feeling, with *Rule, Britannia!*. The feeling is all that was taken. The name is the user's, and the pilot, the paint, the landscape, the drawings and the routes are our own. Nobody is shot at: Jax turns red signs blue, and lands to fill up.
+
+**The slope costs nothing.** IRIS scrolls both ways, so the land moves two pixels to the left and one down in two registers, and only the row and the column that come into view are drawn. A place has three numbers: how far ahead, how far across, how high. Screen x is 2(p + Q) - 24 and y is 44 + Q - p - z. Jax himself never moves ahead; the land does.
+
+**The shadow is the game.** On a slanted picture nobody can see how high a plane is. The shadow shows where he is, and the distance to it how high. Bombs, balloons and geese have one too.
+
+**Drawing with solids.** Hand-drawn houses did not fit together at the edges of tiles. `bluejax-art.js` therefore builds everything from boxes, roofs and tubes in three dimensions and looks at them from one side. The first landscape had 712 tiles; there is room for 251. Buildings now stand on places where the grid cuts them in the same way, and all 448 tiles of video memory are in use.
+
+**A line of rubbish.** The score bar stands still while the land moves, so three registers change in the middle of the picture. That is too much for the gap after one line, and a stripe appeared under the bar. The horizontal scroll is now written one line earlier, where nothing shows.
+
+**The melody** had two notes that were too short, and the building tool refused it: 124 steps instead of 128. It is Arne's tune of 1740 in our own arrangement. It went from a march to a solemn hymn and back, and ended up lively: a bass that jumps octaves, chords between the beats, and long notes that the cornet blows again.
+
+**A plane with cut wings.** The user saw that the plane on the title page was not whole. The drawing was two pixels wider than its four sprites on either side, and so were the rival and the balloon. The tool now draws on a bigger sheet, and makes the drawing a little smaller until all of it fits, outline included. On the title page Jax also vanished at an edge that nobody can see, because picture and border have the same colour there. He now stays under the sign, to and fro.
+
+**A robot pilot** flies all five routes, twice each. On routes 4 and 5 it came one or two signs short, so those ask for fewer signs. On route 5 it still loses one flight in two, which is about right for the last one.
+
+**The order.** Whoever finishes a route gets the Czech Order of Merit of the Borjstkokers, second class; with every sign painted, first class. That was a joke of the user's, and it is now official.
+
+## Chapter 24: Five tunes for the Music disc
+
+The user asked for tunes from the eighties, if they were free of rights. The famous ones are not. So: Grieg (1875), Strauss (1866) and Arne (1740), in arrangements of our own, and two new tunes the way a games machine likes them, with a buzzing bass, racing chords and runs over them. `tools/tunes.js` writes them down as notes and chord names, and puts Bandstand's player in front, so `LOAD "NIGHT RUN" CODE` and `CALL &B609` play one from BASIC.
+
+**A waltz in a program for marches.** A pattern has 32 steps and a bar of a waltz twelve. Eight bars fill exactly three patterns, and Bandstand never notices.
+
+**Silence that was none.** The first test heard nothing. The sound chip in the emulator takes in what is written to it when it makes the sound for a frame, and the test had not asked for any.
+
+**An old shelf.** The browser kept the old lists of tapes and discs, so Blue Jax was missing from **Tapes...** although it was there. The page now asks the server for the newest list each time.
+
 ## Still to come
 
 The screen editor. The ROM is full, so it goes to the Aurora Toolkit cartridge.
