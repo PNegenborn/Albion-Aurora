@@ -152,6 +152,7 @@ EVPEND  equ &4501       ; which have happened (bits 6 and 7: the timers of WAIT)
                         ; for LINE: which has not been handled in this frame
 EVFRAME equ &4506       ; 2 bytes: the GOSUB frame of the handler running, or 0
 EVLINE  equ &450A       ; ON LINE: its line, &FF = none
+STMTIX  equ &450E       ; 2 bytes: where the statement being run starts
 WAITON  equ &450C       ; 1 = a handler came in the middle of a WAIT
 TIMERS  equ &4512       ; 4 of [frames left][start again from]: 2 + 2 bytes
 TWAIT2  equ TIMERS      ; WAIT in a handler
@@ -170,7 +171,12 @@ expect_fail:                    ; (four bytes free here: a way out of RST &10)
 ;  RST 08-30: the six routines Aurora BASIC calls most, one byte a call
 ;  instead of three (as the Spectrum ROM did with RST 18 and RST 20)
         org &0008
-        jp skipsp              ; RST &08
+; RST &08: skip the spaces at IX. A = what comes after them. The other half is
+; at &002B: together they just fit between the restarts.
+skipsp: ld a,(ix+0)
+        cp ' '
+        ret nz
+        jr skip_more
         org &0010
 ; RST &10: take the character or token A, or give "Mistake". Eight bytes,
 ; exactly the room there is.
@@ -181,7 +187,8 @@ expect: ld b,a
         inc ix
         ret
         org &0018
-        jp expr                ; RST &18
+expr:   call eval               ; RST &18: an expression, as a whole number
+        jp to_int
         org &0020
 ; RST &20: if the next thing is A, take it and set Z. C, DE and HL are kept.
 accept: ld b,a
@@ -192,6 +199,9 @@ accept: ld b,a
         ret
         org &0028
         jp expr_max            ; RST &28
+skip_more:
+        inc ix
+        jr skipsp
         org &0030
         jp fb_load             ; RST &30
 

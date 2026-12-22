@@ -383,6 +383,46 @@ test('HIMEM keeps BASIC below it', () => {
   eq(prog(['10 HIMEM &5000:HIMEM 0:DIM a(2000):PRINT 1:END']).out, ['1']);
 });
 
+// ---- CONT and AUTO ----
+const typed = (lines, cmds) => { const m = boot(); for (const l of lines) type(m, l + '\n'); type(m, 'CLS\n'); for (const c of cmds) { type(m, c + (c === '\x1b' ? '' : '\n')); run(m, 20); } return m; };
+const cont = m => after(m, 'CONT').filter(r => r && r !== 'Ready');
+test('CONT after STOP keeps loops, GOSUBs and variables', () => {
+  const p = ['10 FOR i%=1 TO 3:GOSUB 100:NEXT:PRINT "end";i%:END', '100 IF i%=2 THEN STOP', '110 PRINT i%:RETURN'];
+  eq(cont(typed(p, ['RUN', 'CONT'])), ['2', '3', 'end4']);
+  eq(cont(typed(p, ['RUN', 'PRINT i%*10', 'rubbish', 'i%=3', 'CONT'])), ['3', 'end4'], 'with direct lines between');
+  eq(cont(typed(['10 DEF PROC p(x)', '20 LOCAL y:y=5:STOP:PRINT x;y:ENDPROC', '30 y=1:PROC p(7):PRINT y:END'], ['GOTO 30', 'CONT'])), ['75', '1']);
+});
+test('CONT after ESC loses and repeats nothing', () => {
+  for (let k = 0; k < 24; k++) {
+    const m = typed(['10 FOR i%=1 TO 300:a%=a%+1', '20 b%=b%+1:NEXT', '30 PRINT a%;" ";b%;" ";i%:END'], []);
+    type(m, 'RUN\n'); run(m, 6 + k);
+    type(m, '\x1b'); run(m, 5);
+    if (!screen(m).some(r => r.startsWith('Escape in line'))) throw new Error('no Escape: ' + screen(m).join('|'));
+    type(m, 'CONT\n'); run(m, 120);
+    eq(cont(m), ['300 300 301'], 'round ' + k);
+  }
+});
+test('CONT in GET, WAIT and with events', () => {
+  const m = typed(['10 a%=GET:PRINT a%:END'], ['RUN', '\x1b', 'CONT']); type(m, 'A'); run(m, 10); eq(cont(m), ['65']);
+  const e = typed(['10 EVERY 2 GOSUB 100:WAIT 100:PRINT n%>20:END', '100 n%=n%+1:RETURN'], ['RUN', '\x1b', 'CONT']); run(e, 200); eq(cont(e), ['-1']);
+});
+test("Can't CONT", () => {
+  const no = ["Can't CONT"];
+  eq(cont(typed([], ['CONT'])), no);
+  eq(cont(typed(['10 STOP', '20 PRINT 1'], ['RUN', '30 REM', 'CONT'])), no, 'after an edit');
+  eq(cont(typed(['10 STOP', '20 PRINT 1:PRINT 1/0'], ['RUN', 'CLEAR', 'CONT'])), no, 'after CLEAR');
+  eq(cont(typed(['10 PRINT 1/0'], ['RUN', 'CONT'])), no, 'after an error');
+  eq(cont(typed(['10 END'], ['RUN', 'CONT'])), no, 'after END');
+});
+test('AUTO', () => {
+  const list = m => { type(m, 'CLS\nLIST\n'); run(m, 10); return after(m, 'LIST').filter(r => r && r !== 'Ready'); };
+  eq(list(typed([], ['AUTO', 'PRINT 1', 'GOTO 10', ''])), ['10 PRINT 1', '20 GOTO 10']);
+  eq(list(typed(['100 REM old'], ['AUTO 100,5', 'REM a', 'REM b', '\x1b'])), ['100 REM a', '105 REM b']);
+  eq(list(typed([], ['AUTO 7', 'REM', ''])), ['7 REM']);
+  eq(list(typed([], ['AUTO 32760,10', 'REM', 'PRINT "x"'])), ['32760 REM'], 'stops at 32767');
+  eq(typed([], ['AUTO 0']).ram.length > 0 && after(typed([], ['AUTO 0']), 'AUTO 0')[0], 'Bad value');
+});
+
 // An argument picks the tests with that text in their name; "--part 2/4" runs
 // the second quarter, so that four can run at the same time.
 const part = process.argv[2] === '--part' ? process.argv[3].split('/').map(Number) : null;

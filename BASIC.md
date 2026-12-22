@@ -297,6 +297,8 @@ The ROM is being rebuilt in phases. **Phase 1** (version 0.2) brought the interp
 
 Choices made while building:
 
+- **`CONT`** carries on after `STOP`, or after ESC with the statement that was interrupted, with all loops, `GOSUB`s and variables as they were. You may look at and change variables in between. After an edit, `CLEAR`, `END` or an error in the program the answer is `Can't CONT`.
+- **`AUTO`** starts at 10 in steps of 10 unless you say otherwise. An empty line or ESC ends it. A line that exists already is replaced, without a warning.
 - **`PRINT`** puts no spaces before or after numbers: `PRINT "SCORE: ";s` gives `SCORE: 100`. A `,` jumps to the next column of 10.
 - **`/`** always divides with a decimal point: `7/2` is `3.5`. For whole numbers there is `DIV`. `MOD` has the sign of the number being divided, as on the BBC.
 - **`INPUT`** asks for one line per variable. Not a number? Then the Aurora says `Number please` and asks again. For a string (`INPUT n$`) the whole line counts, commas included.

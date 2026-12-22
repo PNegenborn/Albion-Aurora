@@ -20,14 +20,22 @@ body {
   background: radial-gradient(ellipse at 50% 30%, #1a1c22, #0b0c0f 70%);
   color: var(--label);
   font: 13px/1.4 "Segoe UI", system-ui, sans-serif;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 18px; padding: 16px; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: safe center;
+  gap: 18px; padding: 16px; overflow: auto;
 }
 
-/* the screen */
+/* The screen gets the room that the computer and the recorder leave, however
+   many rows their buttons take. In a very low window the page scrolls. */
+.stage {
+  --bezel: clamp(12px, 2.2vw, 26px);
+  flex: 1 1 0; width: 100%;
+  min-height: 220px; max-height: calc(92vw * 3 / 4 + 2 * var(--bezel));
+  container-type: size; display: grid; place-items: center;
+}
+.case, .deck { flex: none; }
 .tv {
   position: relative;
-  padding: clamp(12px, 2.2vw, 26px);
+  padding: var(--bezel);
   background: linear-gradient(#333539, #1f2023);
   border-radius: 26px;
   box-shadow: 0 0 0 1px #45474d, 0 30px 80px rgba(0, 0, 0, .7);
@@ -35,7 +43,7 @@ body {
 .glass { position: relative; border-radius: 14px; overflow: hidden; background: #000; }
 #screen {
   display: block;
-  width: min(92vw, calc((100vh - 230px) * 4 / 3));
+  width: min(100cqw - 2 * var(--bezel), (100cqh - 2 * var(--bezel)) * 4 / 3);
   aspect-ratio: 4 / 3; height: auto;
   image-rendering: pixelated;
 }
@@ -85,7 +93,7 @@ button.down, button:active { background: #24262a; }
 
 /* the cassette recorder: a separate box beside the computer */
 .deck {
-  width: min(92vw, 720px); margin: 14px auto 0; padding: 10px 14px;
+  width: min(92vw, 720px); padding: 10px 14px;
   background: linear-gradient(#2a2b2e, #1e1f22); border: 1px solid #3a3c41; border-radius: 10px;
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
 }
@@ -97,16 +105,24 @@ button.down, button:active { background: #24262a; }
 .deck button.on { background: #24262a; border-color: #8a8d94; }
 #t-rec.on { border-color: #c04545; color: #ff8a8a; }
 .deck .spacer { flex: 1; }
+
+/* a low, wide window: the buttons in one row each, so the screen can be bigger */
+@media (max-height: 820px) and (min-width: 1100px) {
+  body { gap: 12px; padding: 10px; }
+  .case, .deck { width: min(96vw, 1160px); }
+}
 </style>
 </head>
 <body data-video="rf">
 
+<div class="stage">
 <div class="tv">
   <div class="glass">
     <canvas id="screen" aria-label="The screen of the Albion Aurora"></canvas>
     <div id="noise" class="fx"></div>
     <div class="fx scan"></div>
   </div>
+</div>
 </div>
 
 <div class="case">

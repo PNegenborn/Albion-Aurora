@@ -157,6 +157,7 @@ F_WHILE equ 4               ; its text points at the WHILE itself
 F_NUM   equ 5               ; [5][a number]: 6 bytes, kept in an expression
 F_STR   equ 6               ; [6][length][text]: a string kept in one
 F_PROC  equ 7               ; like GOSUB: where to carry on after ENDPROC
+F_CONT  equ 9               ; [9][text][line]: where the program stopped
 F_LOCAL equ 8               ; [8][variable][type][its old value]: 9 bytes
 
 ; ---- errors, in the order of err_msgs ----
@@ -187,6 +188,7 @@ E_NOPROC equ 23
 E_NODEF equ 24
 E_ARGS  equ 25
 E_VERIFY equ 26
+E_CONT  equ 27
 
 INBUF_LEN equ 55            ; the longest answer to INPUT
 STACKLOW equ &4340          ; below this the machine stack is too full
@@ -207,14 +209,8 @@ basic_loop:
         ld (CURLINE),hl
         ld a,239
         ld (RLMAX),a
-        ld hl,LINEBUF
-        call read_line
-        ld a,b
-        or a
+        call get_line
         jr z,basic_loop
-        ld hl,LINEBUF
-        call tokenise
-        ld ix,LINEBUF
         rst RST_SKIPSP
         call isdigit
         jr nc,.direct
@@ -222,6 +218,52 @@ basic_loop:
         jr basic_loop
 .direct:
         call interp
+        jr basic_ready
+
+; Read a line into LINEBUF and turn it into tokens; IX = its start.
+; Z if there is nothing on it.
+get_line:
+        ld hl,LINEBUF
+        push hl
+        call read_line
+        pop hl
+        ld a,b
+        or a
+        ret z
+        push hl
+        pop ix
+        call tokenise
+        or 1
+        ret
+
+; ---- AUTO [start][,step] ----
+do_auto:
+        ld hl,10
+        push hl                 ; the step
+        call at_end
+        jr z,.go
+        call get_linenum
+        ld a,','
+        rst RST_ACCEPT
+        jr nz,.go
+        ex (sp),hl
+        call get_linenum
+        ex (sp),hl
+.go:    pop de
+.line:  push de
+        push hl
+        call print_uint
+        call outsp
+        call get_line           ; an empty line or ESC ends it
+        jr z,basic_ready
+        pop hl
+        push hl
+        call enter_num
+        pop hl
+        pop de
+        add hl,de
+        bit 7,h
+        jr z,.line
         jr basic_ready
 
 ready_msg: db "Ready",K_RET,0
@@ -249,12 +291,6 @@ outc:   push bc
 ; ===========================================================================
 
 ; Skip spaces. A = the character at IX (not taken).
-skipsp: ld a,(ix+0)
-        cp ' '
-        ret nz
-        inc ix
-        jr skipsp
-
 ; Carry set if A is a digit. A is kept.
 isdigit:
         cp '0'
@@ -630,6 +666,7 @@ get_linenum:
 ; A line with a number was typed: store it, replace it or delete it.
 enter_line:
         call get_linenum
+enter_num:
         ld (LNUM),hl
         ld a,(ix+0)             ; one space after the number is not kept
         cp ' '
@@ -787,12 +824,14 @@ need_line:
 
 ; Run statements from IX until the program or the direct line ends.
 interp:
-.stmt:  call chk_esc
+.stmt:  ld (STMTIX),ix          ; (again below: a handler may start first)
+        call chk_esc
         ld a,(EVPEND)
         ld hl,EVON
         and (hl)
         call nz,ev_run
-.now:   rst RST_SKIPSP
+.now:   ld (STMTIX),ix
+        rst RST_SKIPSP
         or a
         jr z,.eol
         cp ':'
@@ -872,12 +911,12 @@ stmt_table:                     ; by token, from &80
         dw do_input, err_mistake, do_rem, do_for   ; 84 INPUT THEN ELSE FOR
         dw err_mistake, err_mistake, do_next, do_return ; 88 TO STEP NEXT RETURN
         dw do_until, do_while, do_wend, do_list    ; 8C UNTIL WHILE WEND LIST
-        dw do_dim, do_rem, basic_ready, err_stopped ; 90 DIM REM END STOP
+        dw do_dim, do_rem, basic_ready, do_stop ; 90 DIM REM END STOP
         dw do_new, do_repeat, do_let, cls          ; 94 NEW REPEAT LET CLS
-        dw do_colour, not_yet, do_rem, do_rem      ; 98 COLOUR AUTO DEF DATA
+        dw do_colour, do_auto, do_rem, do_rem      ; 98 COLOUR AUTO DEF DATA
         dw do_read, do_restore, do_if, do_on       ; 9C READ RESTORE IF ON
         dw do_delete, do_proc, do_endproc, do_load ; A0 DELETE PROC ENDPROC LOAD
-        dw err_mistake, basic_clear, do_mode, not_yet ; A4 OFF CLEAR MODE CONT
+        dw err_mistake, basic_clear, do_mode, do_cont ; A4 OFF CLEAR MODE CONT
         dw do_gcolour, do_border, do_palette, do_plot ; A8 GCOLOUR BORDER PALETTE PLOT
         dw do_draw, do_move, do_circle, do_deftile ; AC DRAW MOVE CIRCLE DEFTILE
         dw do_tile, do_scroll, do_sprite, err_mistake ; B0 TILE SCROLL SPRITE SIZE
@@ -3815,7 +3854,6 @@ dim_size:
 ; ===========================================================================
 
 ; An expression that must be a whole number: HL. Numbers are cut to it.
-expr:   call eval
 to_int: ld a,(VTYPE)
         or a
         ret z
@@ -3887,7 +3925,24 @@ strlen_bc:
 chk_esc: ld a,(ESCFLAG)
         or a
         ret z
-        jps err_escape
+err_escape:
+        ld ix,(STMTIX)          ; CONT does this statement again
+        ld a,E_ESCAPE
+        db &11                  ; (skip the next one: LD DE,nn)
+do_stop: ld a,E_STOPPED
+        push af                 ; for CONT: where the program was
+        ld a,(CURLINE+1)
+        or a
+        ld a,F_CONT
+        call nz,push_frame
+        pop af
+        jps error
+
+; ---- CONT ----
+do_cont: ld a,F_CONT
+        call cs_find
+        jps nz,err_cont
+        jps frame_leave
 
 ; A = the byte of video RAM at HL.
 vpeek:  call vaddr_r
@@ -3902,54 +3957,232 @@ eval_str: call eval
 eval:   ld hl,-STACKLOW
         add hl,sp
         jps nc,err_complex       ; too deep for the machine stack
-        call expr_and
-.loop:  rst RST_SKIPSP
-        cp T_OR
-        jr z,.or
-        cp T_EOR
-        ret nz
-        call .both
-        ld a,h
-        xor d
-        ld h,a
-        ld a,l
-        xor e
-        ld l,a
-        jr .loop
-.or:    call .both
-        ld a,h
-        or d
-        ld h,a
-        ld a,l
-        or e
-        ld l,a
-        jr .loop
-.both:  inc ix                  ; DE = the left side, HL = the right
-        call to_int
-        push hl
-        call expr_and
-        call to_int
-        pop de
+        ld b,1
+; The part of an expression whose operators have at least rank B. One value,
+; and then, for each operator that ranks high enough, the right side (with
+; only higher ranks in it) and the sum itself. So a value without an operator
+; behind it is done at once.
+eval_rank:
+        push bc
+        call expr_unary
+.loop:  rst RST_SKIPSP          ; which operator? A = its place in op_rank
+        sub T_AND
+        cp 5
+        jr c,.found             ; AND OR EOR MOD DIV
+        sub '*'-T_AND-5+256
+        cp 5
+        jr c,.end
+        cp 11
+        jr c,.found             ; * + , - . /
+        sub '<'-'/'-1
+        cp 11
+        jr c,.end
+        cp 14                   ; < = >
+        jr nc,.end
+.found: ex de,hl                ; (HL can hold the value)
+        ld c,a
+        ld b,0
+        ld hl,op_rank
+        add hl,bc
+        ld b,(hl)
+        ex de,hl
+        ld a,b
+        pop de                  ; D = the lowest rank to take
+        push de
+        cp d
+        jr nc,.take
+.end:   pop bc
         ret
-
-expr_and:
-        call expr_cmp
-.loop:  rst RST_SKIPSP
-        cp T_AND
-        ret nz
+.take:  cp 3
+        jr z,.comp
         inc ix
-        call to_int
+        jr .right
+; Comparisons: C becomes what makes it true: 1 less, 2 equal, 4 greater.
+.comp:  ld c,0
+.sign:  ld a,(ix+0)
+        sub '<'
+        cp 3
+        jr nc,.right
+        inc ix
+        inc a                   ; 1, 2, 3 ...
+        cp 3
+        ccf
+        adc a,0                 ; ... to 1, 2, 4
+        or c
+        ld c,a
+        jr .sign
+.right: push bc
+        call save_left
+        pop bc
+        push bc
         push hl
-        call expr_cmp
-        call to_int
+        ld a,(VTYPE)
+        push af
+        inc b
+        call eval_rank
+        pop af
         pop de
+        call prep
+        pop bc                  ; B = the rank, C = the operator
+        ld a,b
+        cp 3
+        ld a,(VTYPE)            ; the kind both sides have now
+        jr z,.cmp
+        cp 2
+        jr z,.str
+        ld b,a                  ; B = 0: whole, DE and HL; 1: FA and FB
+        ld a,c
+        cp 5
+        jr c,.whole
+        jps z,.mul
+        cp 8
+        jr c,.add
+        jr z,.sub
+        dec b                   ; / always gives a number with a point
+        call nz,ints_to_fa_fb
+        call fdiv
+.next:  jps .loop
+
+.str:   ld a,c                  ; strings: only +
+        cp 6
+        jps nz,err_type
+        call str_concat
+        jr .next
+
+.cmp:   push bc
+        or a
+        jr nz,.notint
+        call cmp_signed         ; DE (left) with HL (right)
+        ld a,2
+        jr z,.got
+        ld a,1
+        jr c,.got
+        ld a,4
+        jr .got
+.notint:
+        dec a
+        jr nz,.strs
+        call fcmp
+        jr .got
+.strs:  call str_cmp
+.got:   pop bc
+        and c
+        ld hl,0
+        jr z,.res
+        dec hl
+.res:   call ret_int
+        jr .next
+
+.whole: push af                 ; AND OR EOR MOD DIV
+        dec b
+        call z,both_to_int
+        pop af
+        sub 3
+        jr nc,.div
+        inc a
+        jr z,.eor
+        inc a
+        jr z,.or
         ld a,h
         and d
         ld h,a
         ld a,l
         and e
-        ld l,a
-        jr .loop
+        jr .low
+.or:    ld a,h
+        or d
+        ld h,a
+        ld a,l
+        or e
+        jr .low
+.eor:   ld a,h
+        xor d
+        ld h,a
+        ld a,l
+        xor e
+.low:   ld l,a
+        jr .next
+.div:   push af
+        call sdiv
+        pop af
+        jr nz,.next
+        ex de,hl                ; MOD: the remainder
+        jr .next
+
+.sub:   dec b
+        jr z,.fsub
+        push de
+        push hl
+        ex de,hl
+        or a
+        sbc hl,de
+        jr .ichk
+.add:   dec b
+        jr z,.fadd
+        push de
+        push hl
+        or a
+        adc hl,de
+.ichk:  jp pe,.over
+.fits:  pop de
+        pop de
+        jr .next2
+.mul:   dec b
+        jr z,.fmul
+        push de                 ; whole * whole: whole if it fits
+        push hl
+        push bc
+        ld a,d
+        xor h
+        push af                 ; the sign
+        call abs_hl
+        ex de,hl
+        call abs_hl
+        ld b,h
+        ld c,l
+        call mul16              ; DE:HL = |left| * |right|
+        pop af
+        pop bc
+        ld b,a                  ; bit 7: below 0
+        ld a,d
+        or e
+        jr nz,.over
+        bit 7,b
+        call nz,neg_hl
+        ld a,h                  ; it fits if the sign came out right,
+        xor b
+        jp p,.fits
+        ld a,h
+        or l
+        jr z,.fits              ; or if it is 0
+.over:  pop hl                  ; too big for a whole number: again with
+        pop de                  ; a point
+        push bc
+        call ints_to_fa_fb
+        pop bc
+        ld a,c
+        cp 6
+        jr z,.fadd
+        cp 8
+        jr z,.fsub
+.fmul:  call fmul
+.next2: jps .loop
+.fsub:  call fsub
+        jr .next2
+.fadd:  call fadd
+        jr .next2
+
+both_to_int:
+        call fa_to_int
+        push hl
+        call fa_from_fb
+        call fa_to_int
+        pop de
+        jps ret_int
+
+op_rank: db 2,1,1,5,5           ; AND OR EOR MOD DIV
+        db 5,4,0,4,0,5          ; * + , - . /
+        db 3,3,3                ; < = >
 
 ; Keep the left side of an operator while the right side is worked out.
 ; A whole number stays in HL (the caller pushes it); a number or a string
@@ -4007,210 +4240,6 @@ ints_to_fa_fb:
         call fb_from_fa
         pop hl
         jps int_num
-
-; Comparisons give TRUE (-1) or FALSE (0). C holds what makes it true:
-; bit 0 less, bit 1 equal, bit 2 greater.
-expr_cmp:
-        call expr_add
-.loop:  rst RST_SKIPSP
-        ld c,2
-        cp '='
-        jr z,.op1
-        ld c,1
-        cp '<'
-        jr z,.op
-        ld c,4
-        cp '>'
-        ret nz
-.op:    inc ix
-        ld a,(ix+0)
-        cp '='
-        jr z,.eq
-        cp '>'
-        jr nz,.go
-        ld a,c
-        cp 1
-        jr nz,.go
-        ld c,5                  ; <>
-        jr .op1
-.eq:    ld a,c
-        or 2
-        ld c,a
-.op1:   inc ix
-.go:    push bc
-        call save_left
-        push hl
-        ld a,(VTYPE)
-        push af
-        call expr_add
-        pop af
-        pop de
-        call prep
-        or a
-        jr nz,.notint
-        call cmp_signed         ; DE (left) with HL (right)
-        ld a,2
-        jr z,.got
-        ld a,1
-        jr c,.got
-        ld a,4
-        jr .got
-.notint:
-        dec a
-        jr nz,.str
-        call fcmp
-        jr .got
-.str:   call str_cmp
-.got:   pop bc
-        and c
-        ld hl,0
-        jr z,.res
-        dec hl
-.res:   xor a
-        ld (VTYPE),a
-        jr .loop
-
-expr_add:
-        call expr_mul
-.loop:  rst RST_SKIPSP
-        cp '+'
-        jr z,.go
-        cp '-'
-        ret nz
-.go:    inc ix
-        push af                 ; the operator
-        call save_left
-        push hl
-        ld a,(VTYPE)
-        push af
-        call expr_mul
-        pop af
-        pop de
-        call prep
-        pop bc                  ; B = the operator
-        or a
-        jr z,.int
-        dec a
-        jr z,.float
-        ld a,b                  ; strings: only +
-        cp '+'
-        jps nz,err_type
-        call str_concat
-        jr .loop
-.int:   push de
-        push hl
-        ld a,b
-        cp '+'
-        jr nz,.isub
-        or a
-        adc hl,de
-        jr .ichk
-.isub:  ex de,hl
-        or a
-        sbc hl,de
-.ichk:  jp pe,.over
-        pop de
-        pop de
-        jr .loop
-.over:  pop hl                  ; too big for a whole number: again with
-        pop de                  ; a point
-        push bc
-        call ints_to_fa_fb
-        pop bc
-.float: ld a,b
-        cp '+'
-        jr z,.fadd
-        call fsub
-        jr .loop
-.fadd:  call fadd
-        jr .loop
-
-expr_mul:
-        call expr_unary
-.loop:  rst RST_SKIPSP
-        cp '*'
-        jr z,.go
-        cp '/'
-        jr z,.go
-        cp T_DIV
-        jr z,.idiv
-        cp T_MOD
-        ret nz
-.idiv:  inc ix                  ; DIV and MOD: whole numbers
-        push af
-        call to_int
-        push hl
-        call expr_unary
-        call to_int
-        pop de
-        call sdiv
-        pop af
-        cp T_MOD
-        jr nz,.loop
-        ex de,hl                ; the remainder
-        jr .loop
-.go:    inc ix
-        push af
-        call save_left
-        push hl
-        ld a,(VTYPE)
-        push af
-        call expr_unary
-        pop af
-        pop de
-        call prep
-        pop bc                  ; B = the operator
-        cp 2
-        jps z,err_type
-        ld c,a
-        ld a,b
-        cp '/'
-        jr z,.fdiv
-        ld a,c
-        or a
-        jr nz,.fmul
-        push de                 ; whole * whole: whole if it fits
-        push hl
-        ld a,d
-        xor h
-        push af                 ; the sign
-        call abs_hl
-        ex de,hl
-        call abs_hl
-        ld b,h
-        ld c,l
-        call mul16              ; DE:HL = |left| * |right|
-        pop af
-        ld b,a
-        ld a,d
-        or e
-        jr nz,.ibig
-        bit 7,b
-        jr z,.ipos
-        ld a,h                  ; below 0: up to 32768
-        cp &80
-        jr c,.ineg
-        jr nz,.ibig
-        ld a,l
-        or a
-        jr nz,.ibig
-.ineg:  call neg_hl
-        jr .idone
-.ipos:  bit 7,h
-        jr nz,.ibig
-.idone: pop de
-        pop de
-        jps .loop
-.ibig:  pop hl
-        pop de
-        call ints_to_fa_fb
-.fmul:  call fmul
-        jps .loop
-.fdiv:  ld a,c
-        or a
-        call z,ints_to_fa_fb
-        call fdiv
-        jps .loop
 
 expr_unary:
         rst RST_SKIPSP
@@ -6296,8 +6325,6 @@ err_nowhile:    ld a,E_NOWHILE
                 db &01
 err_bracket:    ld a,E_BRACKET
                 db &01
-err_escape:     ld a,E_ESCAPE
-                db &01
 err_bands:      ld a,E_BANDS
                 db &01
 err_badvalue:   ld a,E_BADVALUE
@@ -6306,7 +6333,7 @@ err_nowend:     ld a,E_NOWEND
                 db &01
 err_nodata:     ld a,E_NODATA
                 db &01
-err_stopped:    ld a,E_STOPPED
+err_cont:       ld a,E_CONT
                 db &01
 err_baddim:     ld a,E_BADDIM
                 db &01
@@ -6351,7 +6378,11 @@ error:  ld sp,STACKTOP
         ld l,a
         call print_uint
 .nl:    call newline
-        call cs_reset
+        ld hl,(CSP)             ; stopped, with a place to CONT from? Then the
+        ld a,(hl)               ; loops and GOSUBs stay
+        cp F_CONT
+        call nz,cs_reset
+        xor a
         ld (ESCFLAG),a
         jps basic_ready
 
@@ -6385,6 +6416,7 @@ err_msgs:
         db 2,"PROC or FN",0
         db "Wrong arguments",0
         db "Verify failed",0
+        db "Can't CONT",0
 in_line: db " in line ",0
 
 ; ===========================================================================

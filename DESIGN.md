@@ -368,6 +368,27 @@ It needed memory that BASIC leaves alone, so **`HIMEM`** from the specification 
 
 **Tested** with a robot that plays. The first version was too easy: in four games of nearly five minutes it never lost. So things now fall faster (and gain more speed each level), there is more ice (30% in level 1, up to 60%), and from level 2 they drift sideways, always towards the middle so nothing leaves the screen. In the same four games the robot now loses three times, in level 5 or 6. A player who just runs to and fro does not get past level 1. The tape was loaded and played in the browser. **The ROM: 37 bytes free at the end** (and 23 in small gaps).
 
+## Chapter 16: one loop for every operator, AUTO and CONT
+
+`AUTO` and `CONT` needed more than the 37 bytes that were left, so the heart of BASIC was rewritten first.
+
+**The evaluator.** Until now every level of precedence was a routine of its own (`OR`, `AND`, comparisons, plus and minus, times), and every value went down and up through all of them. Now one routine, `eval_rank`, reads a value, looks the operator behind it up in a table of ranks, and calls itself for the right side with a higher rank. That gave 47 bytes. The hope was that it would also be much faster, and that is only partly so: a loop with array elements and `SPRITE` takes 12% less time, but plain sums differ by only 1 or 2% either way.
+
+**More room.**
+
+- *`skipsp` and `expr`* now sit in the gaps between the `RST` entries, which nothing else could use. `skipsp` is in two halves with a jump between them.
+- *Whole number times whole number*: the check that the product fits is now "did the sign come out right?", instead of a comparison with 32768. 13 bytes.
+
+**`CONT`.** `STOP` and ESC put a frame on the control stack with the place in the program, and as long as that frame is on top, the loops and `GOSUB`s under it stay. `CONT` takes it off and carries on. After `STOP` that is the next statement. After ESC it is the statement that was interrupted, from its start: so `GET` asks again, and a `WAIT` starts again. An edit, `CLEAR`, `END` or an error in the program makes it `Can't CONT`.
+
+The first version was wrong: ESC between two statements did the one before it again, so a counter could count double. It was found by reading the code; a test that breaks a counting loop off at 24 different moments now guards it.
+
+**`AUTO [start][,step]`** prints the next line number and reads a line, until an empty line or ESC. It does not warn if the line exists already: the new one replaces it.
+
+**Checked:** 178 BASIC tests, 5 of them new, and all other suites. 660 random expressions give the same text on the screen as the old ROM, and 25 products round the edges of 16 bits are right. Bands fall on the same lines, both older tapes load, and Borealis plays. **The ROM: 0 bytes free at the end** (and 11 in small gaps): Maggie's eleven, at last.
+
+**The page, afterwards.** The screen kept 230 pixels free for what is below it, a number from before there was a cassette recorder. In a lower window the computer was squeezed and the recorder lay over it. Now the screen takes exactly the room the two leave.
+
 ## Still to come
 
-The screen editor, `AUTO` and `CONT`. There are 37 bytes left, so these go to the Aurora Toolkit cartridge, unless another round over the ROM finds room.
+The screen editor. The ROM is full, so it goes to the Aurora Toolkit cartridge.
