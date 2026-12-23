@@ -656,9 +656,19 @@ The user wants a manual in two volumes: one for the beginner (what plugs in wher
 
 **Chapter 7** is a complete game, *Lamplighter*, in five steps. The reader begins with the main loop and a list of empty routines ("promises"), and takes a name off the list whenever that routine has been written, so there is something to run after every step. `tools/manual-two.js` builds all five in-between versions, puts each through Forge and plays it: walking, ladders, joystick, a lamp that lights its house, the wind, sheltering, winning and losing. The game has no letters, because letters are tiles that have to be drawn and typed: the sky is the clock, the coloured houses are the score of this evening, and the moons that of all of them. The tiles are typed once, as they look with light; the Z80 makes the dark ones through a table of sixteen colours. A lit lamp is stored as 16 and not as 1, because the lit tiles are sixteen further on. The robot, which only runs to the nearest dark lamp, gets four to seven moons. In the first version the dark houses were one blue surface; paint pot 3 became a darker blue for that. The whole text is on the Forge disc, written by the same tool, so it cannot differ from the book.
 
-## Still to come
+**Chapter 8** puts BASIC and machine code together: a search through the ROM (58.5 seconds in BASIC, 0.244 in machine code), a routine as `DATA` lines with a check sum, and a waltz that plays on while you type. For that last one the Z80 goes to `im 2` with a table of 257 equal bytes; our bell first calls the one in the ROM as if it were a subroutine, and plays only when `TIME` has moved on. It costs BASIC 0.8 percent. The test makes the `DATA` with the program from the book and compares them with the listing on the next page.
 
-Volume 2 of the manual, chapters 8 and 9: working together with BASIC, and tables.
+**Chapter 9** has the tables. `tools/manual-two-tables.js` does not contain a single timing: it assembles every instruction, runs it three thousand times on the emulated Z80 with random registers, and prints the length, the ticks and what became of the flags. Where a flag depends on something chance does not reach (the second set of registers, I, a sum of exactly zero) or on which no two books agree, it is filled in by hand. The table of all 256 codes also comes from the assembler, and the tool stops if there is a hole in it. The pins of the plugs were made up for this chapter and are now in SYSTEM.md.
+
+**The wind of Lamplighter** went wrong and the user saw it: "strange things move across the screen". `random` used register B, and B held the speed of the wind. So it did not blow at 2 dots a picture but at any number, and jumped all over the street. The robot had not noticed, because it only looked at who won. Now a test follows the wind from picture to picture. A wind that really passes every lamp is also a harder one, so the evenings became longer (185 instead of 150), and the robot is back at four to seven moons.
+
+## Chapter 31: DEV.md, for whoever builds the next thing
+
+Everything somebody needs to write for the Aurora was there, spread over ten documents and thirty tools. `DEV.md` is the way in: which document answers which question, how to go from a source file to a tape, and the mistakes we made ourselves. It comes with an example that is as small as a complete program can be (`examples/kite.asm`, one sprite) and `tools/program.js`, which makes a tape of any source file, loads it from that tape into a fresh Aurora and takes a picture. Whoever cannot see the screen, such as Claude, can then still look at it.
+
+With two volumes and a leaflet, the **Manual** button of the emulator became a menu, built like the one of the expansion slot.
+
+## Still to come
 
 
 Four more harbours for Ship Canal, if there is room; there are about 1,100 bytes left, so they would have to come from the tape or the disc.

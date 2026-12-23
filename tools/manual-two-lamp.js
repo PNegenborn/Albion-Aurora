@@ -184,7 +184,7 @@ begin:  ld hl,count
         add a,a
         add a,c         ; ten times
         ld c,a
-        ld a,150
+        ld a,185
         sub c
         ld (pace),a
         ld (ticks),a
@@ -595,11 +595,11 @@ which:  ld a,c          ; C and E to C
         call piece
         jp hiss
 random: ld a,(chance)
-        ld b,a
+        ld c,a          ; (B is in use)
         ld a,r          ; any number
-        add a,b
+        add a,c
         rrca
-        xor b
+        xor c
         ld (chance),a
         ret` };
   L.lampend = { part: true, text: `sunset: ld hl,ticks

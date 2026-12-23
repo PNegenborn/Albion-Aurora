@@ -1,0 +1,110 @@
+<page class="opener">
+<div class="num">8</div>
+<h1>BASIC and machine code</h1>
+<p class="lead">You do not have to choose. Let BASIC do the talking and the Z80 the running.</p>
+</page>
+
+<page>
+<h2>A question for the ROM</h2>
+<p>How often does the number 201 occur in the ROM? That is the code of <code>ret</code>, so it is a fair way to find out how many routines Mark has squeezed into it. In BASIC:</p>
+{listing:seek}
+<p>Run it, and put the kettle on. Just under a minute later the Aurora says <code>255</code>.</p>
+<p>In that minute she did the same thing 16,384 times: look up what <code>i</code> is, look up what <code>PEEK</code> means, turn 201 into a number, compare. BASIC never remembers that he has done all that before.</p>
+<p>The rest of the program is no trouble at all. Asking a question, printing an answer: nobody notices how long that takes. So we leave that in BASIC, and take out only the piece that hurts.</p>
+</page>
+
+<page>
+<h2>The piece that hurts</h2>
+{listing:counter}
+<p>There are two new things here, and both are agreements between you and BASIC.</p>
+<p><b>The letter box.</b> At <code>&amp;E002</code> is one byte where BASIC leaves the number we are looking for. The first instruction jumps over it, so the box is always at the same address, however often you change the rest.</p>
+<p><b>The answer.</b> Whatever is in HL when you say <code>ret</code> goes back to BASIC.</p>
+</page>
+
+<page>
+<h2>And the piece that talks</h2>
+<p>Name the text <code>COUNTER</code>, assemble it with F2, save the machine code with F4 and <b>M</b>, and go to BASIC with F4 and <b>Q</b>. Then type:</p>
+{listing:asking}
+<p><code>USR</code> is the sister of <code>CALL</code>. <code>CALL</code> sends the Z80 somewhere; <code>USR</code> does so too, and comes back with a number that you can print or keep.</p>
+{screen:asking}
+<p>Again 255, but now in a quarter of a second. That is 240 times as fast, and you had to write fourteen instructions for it.</p>
+</page>
+
+<page>
+<h2>House rules</h2>
+<p>BASIC lends you the Z80. He wants it back in the state in which he can use it.</p>
+<table class="help"><tr><td>Yours to use</td><td>A, B, C, D, E, H, L and the flags. IX as well: BASIC puts it away for you.</td></tr><tr><td>Put back</td><td>IY, and the second set behind <code>exx</code> and <code>ex af,af'</code>. Better still: stay away from them.</td></tr><tr><td>The stack</td><td>Take off everything you put on it. The last thing left must be the way home.</td></tr><tr><td>The bell</td><td><code>ei</code> before you go. Without it the keyboard is deaf and <code>TIME</code> stands still.</td></tr><tr><td>IRIS</td><td><code>di</code> as long as you are talking to her. Otherwise the bell comes in between and she writes your byte somewhere else.</td></tr></table>
+<h2>What goes in and what comes out</h2>
+<table class="help"><tr><td>One byte in</td><td><code>POKE &amp;E002,b</code></td></tr><tr><td>Two bytes in</td><td><code>DPOKE &amp;E002,n</code>, for an address or a score</td></tr><tr><td>One number out</td><td><code>PRINT USR(&amp;E000)</code>, from HL</td></tr><tr><td>More out</td><td>Leave them in the box, and fetch them with <code>PEEK</code> or <code>DPEEK</code></td></tr></table>
+<p class="tip"><b>Above 32767,</b> HL comes back below zero, because BASIC reads the top bit as a minus. Add 65536 and it is right again.</p>
+</page>
+
+<page id="paint">
+<h2>Paint</h2>
+<p>This one gives every letter on the screen the same colour and leaves the letters alone. BASIC cannot do that in one go.</p>
+{listing:paint}
+<p>Every place on the screen has two bytes: the letter and its colour. We want only the second one, so we tell IRIS the address again each time. That looks wasteful. It is still quicker than you can see.</p>
+</page>
+
+<page>
+<h2>A program without a second file</h2>
+<p>Machine code is only numbers, and BASIC has a place for numbers: <code>DATA</code>. Then everything fits in one program, that you can print in a magazine or send to an aunt. Load your <code>PAINT.BIN</code> after a <code>HIMEM &amp;E000</code>, and let BASIC do the writing out:</p>
+{listing:maker}
+{screen:maker}
+<p>Copy the lines that appear, put a program in front of them, and you have the next page.</p>
+</page>
+
+<page id="typein">
+<h2>Friday night</h2>
+{listing:typein}
+<p>ESC ends it. In real life it is closing time.</p>
+</page>
+
+<page>
+<h2>Why it adds up</h2>
+<p>Lines 20 to 60 put the numbers in their place, and add them all up as they go. We did the same sum here, and it came to 3184. If yours is different, there is a typing mistake in the <code>DATA</code>, and the program says so <b>before</b> it calls it.</p>
+<p>Always do that. A wrong number in a BASIC program gives a wrong answer. A wrong number in machine code gives a black screen, and you will not know which of the thirty-two it was.</p>
+{screen:friday}
+<p class="tip"><b>To the magazines:</b> print the sum, and print the numbers large. Kevin has typed in a great many of your listings. He would like to have his eyes back.</p>
+</page>
+
+<page>
+<h2>A waltz underneath BASIC</h2>
+<p>In chapter 6 the band played while the duck swam. Now it is going to play while <b>you</b> are typing.</p>
+<p>The bell brings the Z80 to <code>&amp;0038</code>, but BASIC needs that bell himself, and his routine is in ROM. So we use another way of ringing. After <code>im 2</code> the Z80 does not go to a fixed address. It takes a number from I, makes an address of it, and looks up <b>there</b> where to go.</p>
+<p>Which address precisely depends on what happens to be on the wires at that moment. So we do not leave it to chance: we fill 257 bytes in a row with the same number, <code>&amp;FD</code>. Wherever the Z80 looks, it always finds <code>&amp;FDFD</code>. And there we put a jump to our own bell.</p>
+<p>Our bell lets BASIC go first. We put our own address on the stack and jump to <code>&amp;0038</code>. The routine in the ROM reads the keyboard and counts the time, and thinks that it returns to the program. But it returns to us, and then the band plays.</p>
+</page>
+
+<page id="waltz">
+<h2>The switch</h2>
+{listing:waltz}
+<p>Two jumps at the front: <code>CALL &amp;E000</code> starts the band and <code>CALL &amp;E003</code> sends it home.</p>
+</page>
+
+<page>
+<h2>The bell</h2>
+{listing:waltz2}
+<p>IRIS can ring for other reasons than a new picture. That is why we look whether <code>TIME</code> has moved on, and only then do we play.</p>
+<p>Underneath go the band and the waltz from pages {page:band} and {page:score}, and <code>psg</code>. Save the machine code as <code>WALTZ</code>.</p>
+</page>
+
+<page>
+<h2>May I have this dance?</h2>
+{listing:waltzbas}
+<p>Run it. The waltz begins, and the Aurora says <code>Ready</code>. Type something. Ask for a <code>LIST</code>. Write a whole program, and run that. The band plays on, and you will hardly notice that it is there: it takes less than a fiftieth of BASIC's time.</p>
+{screen:dance}
+<p>Three things do not go together with it:</p>
+<ul><li><b><code>SOUND</code></b> uses the same three voices, and will play through it.</li><li><b><code>BAND</code></b> has to change a colour in the last few ticks of a line. With us in front of him he is too late.</li><li><b>The cassette</b> switches the bell off. The band holds its note until the tape stops.</li></ul>
+</page>
+
+<page>
+<h2>Two on one tape</h2>
+<p>A program with machine code is two files. Save the BASIC first, and the code behind it:</p>
+<table class="help"><tr><td>1</td><td><code>SAVE "DANCE"</code></td></tr><tr><td>2</td><td><code>SAVE "WALTZ.BIN" CODE &amp;E000,467</code></td></tr></table>
+<p>The first number is where the code begins, the second how long it is. Forge tells you that length after F2. Whoever types <code>LOAD ""</code> and <code>RUN</code> gets the program, and the program fetches the rest itself. On a disc the order does not matter.</p>
+<h2>Who does what</h2>
+<table class="help"><tr><td>BASIC</td><td>Questions, menus, names, scores, sums with a point in them, everything you want to change tomorrow</td></tr><tr><td>Machine code</td><td>Everything that moves, everything that sounds, and everything that has to happen a thousand times</td></tr></table>
+<p>Begin in BASIC. Always. When it works and it is too slow, look for the piece that hurts. Usually it is about ten lines. The rest may stay as it is.</p>
+<p class="sign">Neil</p>
+</page>

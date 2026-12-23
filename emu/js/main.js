@@ -266,17 +266,33 @@
     $('slot').showModal();
   });
   // The manual lies next to emu/, on a web server and on the disk alike.
-  $('manual').addEventListener('click', (e) => { window.open('../manual/volume1.html', 'aurora-manual'); e.currentTarget.blur(); });
+  const BOOKS = [
+    ['volume1', 'Volume 1: First Light', 'Setting up, the keyboard, cassettes, and BASIC from the beginning'],
+    ['volume2', 'Volume 2: Under the Bonnet', 'Machine code with Forge, a whole game, and all the tables'],
+    ['fd1', 'The FD-1', 'The leaflet about the disc drive'],
+  ];
+  for (const [file, name, text] of BOOKS) {
+    const b = document.createElement('button');
+    for (const [tag, cls, t] of [['b', '', name], ['small', '', ''], ['small', 'text', text]]) {
+      const el = document.createElement(tag); el.className = cls; el.textContent = t; b.append(el);
+    }
+    b.addEventListener('click', () => { $('books').close(); window.open(`../manual/${file}.html`, 'aurora-' + file); });
+    $('books-list').append(b);
+  }
+  $('manual').addEventListener('click', () => $('books').showModal());
+  $('books-close').addEventListener('click', () => $('books').close());
   $('d-manual').addEventListener('click', (e) => { window.open('../manual/fd1.html', 'aurora-fd1'); e.currentTarget.blur(); });
   $('slot-close').addEventListener('click', () => $('slot').close());
-  $('slot').addEventListener('click', (e) => { if (e.target === $('slot')) $('slot').close(); });
-  $('slot').addEventListener('close', () => $('cart').blur());   // or SPACE would open it again
-  $('slot').addEventListener('keydown', (e) => {
-    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key], all = [...$('slot-list').children];
-    if (!step) return;
-    e.preventDefault();
-    all[(all.indexOf(document.activeElement) + step + all.length) % all.length].focus();
-  });
+  for (const [menu, button] of [['slot', 'cart'], ['books', 'manual']]) {
+    $(menu).addEventListener('click', (e) => { if (e.target === $(menu)) $(menu).close(); });
+    $(menu).addEventListener('close', () => $(button).blur());   // or SPACE would open it again
+    $(menu).addEventListener('keydown', (e) => {
+      const step = { ArrowDown: 1, ArrowUp: -1 }[e.key], all = [...$(menu + '-list').children];
+      if (!step) return;
+      e.preventDefault();
+      all[(all.indexOf(document.activeElement) + step + all.length) % all.length].focus();
+    });
+  }
 
   // ---- the cassette recorder ----
   const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

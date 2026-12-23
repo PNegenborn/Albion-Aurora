@@ -508,4 +508,5 @@ again:  ld a,14         ; joystick 1
 };
 module.exports.duck.with = 'swim,duckdata,duckart,tools,tools2';
 const LAMP = require('./manual-two-lamp.js')(score); Object.assign(module.exports, LAMP.listings);
+Object.assign(module.exports, require('./manual-two-basic.js').listings);
 Object.defineProperty(module.exports, 'ART', { value: { BRICK, DUCK, ...LAMP.art } });   // (not a listing)

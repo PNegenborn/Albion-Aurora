@@ -221,6 +221,23 @@ The 16 KB of RAM under the BASIC ROM is the work space of the FD-1.
 
 ---
 
+## 5a. The pins
+
+Numbered as printed on the socket; seen from the outside. (Drawn up for chapter 9 of Volume 2.)
+
+| Pin | RGB (6-pin DIN) | HI-FI (3-pin DIN) | CASSETTE (5-pin DIN) |
+|---|---|---|---|
+| 1 | red | sound | motor |
+| 2 | green | ground | ground |
+| 3 | blue | sound | motor |
+| 4 | sync | | from the recorder (EAR) |
+| 5 | ground | | to the recorder (MIC) |
+| 6 | not used | | |
+
+**Joysticks** (9-pin, Atari): 1 up, 2 down, 3 left, 4 right, 5 not used, 6 fire, 7 +5 V, 8 ground, 9 second fire button. The Aurora has one voice for both ears, so pins 1 and 3 of HI-FI are joined. The printer socket is a standard 36-way Centronics.
+
+---
+
 ## 6. After power-on
 
 1. The Z80 starts at `&0000` in the ROM. Interrupts are off.

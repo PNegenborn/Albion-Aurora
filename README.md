@@ -12,6 +12,7 @@ An emulator for a British home computer from 1984 that never existed, but could 
 | [BASIC.md](BASIC.md) | Aurora BASIC |
 | [KEYBOARD.md](KEYBOARD.md) | the keyboard and its matrix |
 | [CASSETTE.md](CASSETTE.md) | the cassette format |
+| [DEV.md](DEV.md) | **start here to write software for the Aurora**, by yourself or with Claude |
 | [DESIGN.md](DESIGN.md) | the design diary: how the emulator and the ROM were built, and why |
 
 ## The emulator
@@ -26,7 +27,7 @@ in this folder and go to http://127.0.0.1:8084/ (it goes on to `emu/`).
 
 **On a web server:** put `index.html`, `emu/` and `tapes/` there, side by side (of `tapes/` only `tapes.json` and the `.atb` and `.wav` files are needed). The button **Tapes…** then shows what is on the shelf; a click puts the tape in and presses Play. For a new tape, add a line to `tapes/tapes.json`.
 
-The button **Manual** opens `manual/volume1.html`, so put `manual/` next to `emu/` as well (`volume1.html`, `fd1.html` and `screens/` are enough). **?**, on the panel of the disc drive, opens the supplement about the FD-1.
+The button **Manual** lets you choose between Volume 1, Volume 2 and the leaflet about the FD-1, so put `manual/` next to `emu/` as well (`volume1.html`, `volume2.html`, `fd1.html` and `screens/` are enough). **?**, on the panel of the disc drive, opens the supplement about the FD-1.
 
 **Without a server:** open `emu/index.html` straight from the disk. **Tapes…** and **Discs…** then take their tapes and discs from `emu/shelf/`. Run `node tools/shelf.js` after a change to `tapes/` or `discs/` (`make-discs.js` does it too).
 
@@ -58,6 +59,8 @@ The button **Manual** opens `manual/volume1.html`, so put `manual/` next to `emu
 | `tools/headless.js` | runs the machine without a browser and saves the screen as a PNG |
 | `tools/make-tape.js` | puts a BASIC program on tape: types it into an emulated Aurora and `SAVE`s it |
 | `tools/test-keys.js` | tests for the PC keyboard layout |
+| `tools/program.js` | one Z80 source file to a tape with a loader, and a picture of it running |
+| `examples/kite.asm` | the smallest complete program: one sprite, keys and joystick |
 | `tapes/demo.bas` | the demonstration tape, as a listing; `demo.atb` and `demo.wav` are the tape |
 | `tapes/borealis.bas` | **Borealis**, the game in the box: catch the falling stars and light the northern lights (`.atb`, `.wav`) |
 | `tapes/spaceattack.atb`, `.wav` | **Space Attack!**, Neil's machine code game, with a loading screen: `LOAD ""`, then `RUN` |
@@ -103,8 +106,8 @@ The button **Manual** opens `manual/volume1.html`, so put `manual/` next to `emu
 | `manual/pictures.html`, `manual/pictures/*.svg` | the pictures for the manual: the machine from all sides, its sockets, the recorder, the FD-1 and the letterhead |
 | `manual/volume1.html` | the manual, Volume 1: *First Light*, complete: seven chapters, 72 pages; it prints as an A5 book |
 | `manual/fd1.html`, `manual/supplements/fd1.html` | the supplement about the FD-1, a leaflet of 12 pages, and its text. `tools/manual-fd1.js` makes it |
-| `manual/volume2.html`, `manual/text2/*.html` | the manual, Volume 2: *Under the Bonnet*, about machine code with Forge, and its text. Begun: the cover, chapters 1 to 7 and the coupon, 107 pages |
-| `tools/manual-two.js`, `tools/manual-two-listings.js`, `tools/manual-two-lamp.js` | make Volume 2: every program goes through Forge on an emulated Aurora, runs with F3 or step by step, and its results and times are checked |
+| `manual/volume2.html`, `manual/text2/*.html` | the manual, Volume 2: *Under the Bonnet*, about machine code with Forge, and its text. Complete: the cover, all nine chapters and the coupon, 139 pages |
+| `tools/manual-two.js`, `tools/manual-two-listings.js`, `tools/manual-two-lamp.js`, `tools/manual-two-basic.js`, `tools/manual-two-tables.js` | make Volume 2: every program goes through Forge on an emulated Aurora, runs with F3 or step by step, and its results and times are checked |
 | `manual/text/*.html` | the text of the manual, a file for each chapter |
 | `tools/manual.js` | makes the book: types every listing into the emulated Aurora, checks what it says and takes the pictures of the screen |
 | `tools/press.js`, `tools/manual-ink.js` | print the inside of the manual as in 1984: black, one spot colour and halftone dots, photographs of a television, listings from a matrix printer |
@@ -154,6 +157,7 @@ node tools/forge.js
 node tools/test-forge.js
 node tools/make-discs.js
 node tools/test-disc.js
+node tools/program.js examples/kite.asm "KITE" --picture kite.png
 node tools/make-tape.js tapes/demo.bas "AURORA DEMO" --check 150,1100,1800,2700
 node tools/headless.js 300 screen.png --type "hello\n" --at 250
 node tools/headless.js 250 card.png --cart testcard

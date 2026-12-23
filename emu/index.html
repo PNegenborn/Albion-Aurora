@@ -120,7 +120,7 @@ dialog .tapes button.magic { border-left-color: #d03a3a; }
 dialog b { font-size: 14px; font-weight: 600; }
 dialog small { color: #8d9096; font-size: 11px; }
 dialog small.text { grid-column: 1 / -1; }
-#slot-list button { border-left-color: #50535a; }
+#slot-list button, #books-list button { border-left-color: #50535a; }
 #slot-list button.now { border-left-color: #42d77d; }
 #slot .note { display: block; margin-bottom: 12px; }
 
@@ -159,7 +159,7 @@ dialog small.text { grid-column: 1 / -1; }
     <button id="sound"></button>
     <button id="keys"></button>
     <button id="cart" title="Choose what is in the expansion slot" aria-haspopup="dialog"></button>
-    <button id="manual" title="Open the manual, Volume 1: First Light, in a new tab">Manual</button>
+    <button id="manual" title="Choose a book; it opens in a new tab" aria-haspopup="dialog">Manual &#9662;</button>
     <span class="hint">Just type: your keyboard is the Aurora. Alt = AURORA key, ` = £.</span>
   </div>
 </div>
@@ -195,6 +195,11 @@ dialog small.text { grid-column: 1 / -1; }
   <input type="file" id="d-file" accept=".afd" hidden>
 </div>
 
+<dialog id="books" aria-labelledby="books-title">
+  <h2 id="books-title">THE MANUAL</h2>
+  <div class="tapes" id="books-list"></div>
+  <button id="books-close">Cancel</button>
+</dialog>
 <dialog id="slot" aria-labelledby="slot-title">
   <h2 id="slot-title">EXPANSION SLOT</h2>
   <div class="tapes" id="slot-list"></div>
