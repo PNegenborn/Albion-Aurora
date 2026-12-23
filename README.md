@@ -103,6 +103,25 @@ The button **Manual** lets you choose between Volume 1, Volume 2 and the leaflet
 | `tapes/forge.atb`, `.wav` | **Forge** by Albion Micro: write Z80 machine code on the Aurora itself, with an editor, an assembler, a monitor that runs it step by step (CTRL+D), and three examples: `LOAD ""`, then `RUN`. Press F1 for the keys |
 | `tapes/forge/forge.asm`, `assembler.asm`, `monitor.asm` | the editor, the assembler and the monitor, in Z80 assembly; `tables.inc` is made by the tool |
 | `tapes/forge/*.txt` | the examples: bars of colour, a bouncing ball and a siren |
+| `tapes/ledger.atb`, `.wav` | **Ledger** by Albion Micro: the spreadsheet. 26 columns, 99 rows, formulas, and three sheets to try (`HOUSE`, `CHIPS`, `LOAN`: F4, then L). `LOAD ""`, then `RUN`; F1 shows the keys, F4 and P print the sheet |
+| `tapes/ledger/ledger.asm` | the program in Z80 assembly; `float.inc` is the maths of the ROM, copied by the tool |
+| `tools/ledger.js`, `tools/ledger-sheets.js` | assemble it, make the example sheets and build the tape |
+| `tools/test-ledger.js` | works out 1,500 formulas next to JavaScript, checks how numbers look, lets three robots type, copy, insert and delete next to a simple sheet in JavaScript, and saves and loads from tape |
+| `tapes/copper.atb`, `.wav` | **Copperplate** by Albion Micro: the word processor. Words go to the next line by themselves; blocks, find and change, bold, underlined, wide, centred; F5 shows the paper, F4 and P print it. Three texts to try (`GUIDE`, `REPLY`, `MENU`: F4, then L). `LOAD ""`, then `RUN`; F1 shows the keys |
+| `tapes/copper/copper.asm` | the program in Z80 assembly |
+| `tools/copper.js`, `tools/copper-texts.js` | assemble it, make the example texts and build the tape |
+| `tools/test-copper.js` | lets four robots type, walk, cut, paste and change looks next to a simple text in JavaScript, and compares the whole screen after every step; reads the paper back from the dots; saves and loads |
+| `tapes/pigeon.atb`, `.wav` | **Pigeonhole** by Albion Micro: the card index. Up to 800 cards of eight lines, always sorted; find with F3 (`hyde`, or `Town=hyde`); prints lists and address labels, and makes a letter for everybody in sight from a text of Copperplate with `<Name>` in it. Three boxes to try (`CLUB`, `REPAIRS`, `TAPES`) and the letter `INVITE`. `LOAD ""`, then `RUN`; F1 shows the keys |
+| `tapes/pigeon/pigeon.asm` | the program in Z80 assembly |
+| `tools/pigeon.js`, `tools/pigeon-boxes.js` | assemble it, make the example boxes and build the tape |
+| `tools/test-pigeon.js` | checks the order of thousands of pairs, lets three robots write, change, find, sort and throw away cards next to a simple box in JavaScript, reads lists and labels back from the paper, makes letters, saves and loads |
+| `tapes/blaise.atb`, `.wav` | **Blaise** by Albion Micro: Pascal, with an editor and a compiler that makes machine code; four examples (`HELLO`, `HANOI`, `GARDEN`, `MAZE`). See `PASCAL.md` |
+| `tapes/blaise/*.asm`, `*.pas` | the editor, the compiler and the part a program needs to run, in Z80 assembly; and the examples |
+| `tools/blaise.js`, `tools/test-blaise.js` | build it, with its tape; compile and run programs, mistakes and made-up sums, and drive the editor |
+| `tapes/wallchart.atb`, `.wav` | **Wallchart** by Albion Micro: charts from the sheets of Ledger. Bars, heaps, lines and pies in 176 x 120 dots and sixteen colours, chosen so that colour-blind people can tell them apart; prints them with patterns. A sheet remembers its chart. Three to try (`CHIPS`, `HOUSE`, `TEA`). `LOAD ""`, then `RUN`; F1 shows the keys. On the disc it is called `CHARTS` |
+| `tapes/wallchart/wallchart.asm` | the program in Z80 assembly |
+| `tools/wallchart.js` | assembles it and builds the tape; the sheets are in `tools/ledger-sheets.js` |
+| `tools/test-wallchart.js` | lets four robots make sheets, measures every scale, bar, point and slice on the screen and compares it with a second calculation in JavaScript; reads the paper back; saves, loads, and opens the result with Ledger |
 | `manual/pictures.html`, `manual/pictures/*.svg` | the pictures for the manual: the machine from all sides, its sockets, the recorder, the FD-1 and the letterhead |
 | `manual/volume1.html` | the manual, Volume 1: *First Light*, complete: seven chapters, 72 pages; it prints as an A5 book |
 | `manual/fd1.html`, `manual/supplements/fd1.html` | the supplement about the FD-1, a leaflet of 12 pages, and its text. `tools/manual-fd1.js` makes it |
@@ -117,9 +136,15 @@ The button **Manual** lets you choose between Volume 1, Volume 2 and the leaflet
 | `DISC.md` | the FD-1 disc drive: commands, speed, hardware and disc format |
 | `emu/js/disc.js` | the drive: a WD1770, a disc that turns, and `.AFD` files |
 | `rom/carts/fd1.asm` | the FD-1's own ROM: the disc system in Z80 assembly |
+| `discs/blaise.afd` | **Blaise**, the Pascal, with its examples and `RUNTIME`, and room for your own |
+| `discs/office.afd` | **Back Office**, the business disc: Ledger, Copperplate, Pigeonhole and Wallchart with their examples, how to print from BASIC, and room for your own |
 | `discs/games.afd`, `music.afd`, `forge.afd` | the games on one disc, Bandstand with five tunes, and Forge with its examples and the text of the game *Lamplighter* (F4, L, `LAMPS`, then F3); the last two have room for your own. Set the slot to FD-1, take one with **Discs...**, then `CAT` or `LOAD ""` |
 | `tools/make-discs.js` | makes those discs from the tapes |
 | `tools/tunes.js` | the five tunes on the Music disc: Grieg, Strauss, Arne and two of our own |
+| `PRINTER.md` | the DP-1 dot printer: printing from BASIC, special characters, how it works |
+| `emu/js/printer.js`, `emu/js/paper.js` | the printer, and the paper in it |
+| `tapes/printer.bas`, `.atb`, `.wav` | **Printer**: letters, a picture and the screen on paper, from BASIC |
+| `tools/test-printer.js`, `tools/printer.js` | read what was printed back from the dots: every letter and code, the speed, and the program Printer |
 | `tools/test-disc.js` | formats, saves, loads and spoils discs at the real speed |
 | `tools/band.js` | Winifred's band: works a tune out into patterns, in any key and style |
 | `tapes/tapes.json` | the list behind the **Tapes…** button |
@@ -155,6 +180,18 @@ node tools/bandstand.js
 node tools/test-bandstand.js
 node tools/forge.js
 node tools/test-forge.js
+node tools/ledger.js
+node tools/test-ledger.js
+node tools/copper.js
+node tools/test-copper.js
+node tools/pigeon.js
+node tools/test-pigeon.js
+node tools/blaise.js
+node tools/test-blaise.js
+node tools/wallchart.js
+node tools/test-wallchart.js
+node tools/make-tape.js tapes/printer.bas "PRINTER"
+node tools/test-printer.js
 node tools/make-discs.js
 node tools/test-disc.js
 node tools/program.js examples/kite.asm "KITE" --picture kite.png

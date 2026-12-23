@@ -27,6 +27,7 @@ What helps:
 | Joysticks | AY registers 14 and 15: up, down, left, right, fire, 0 = pushed | [SYSTEM.md](SYSTEM.md) 3.3 |
 | BASIC | with `PROC`, `REPEAT`, sprites, sound and `EVERY` | [BASIC.md](BASIC.md) |
 | Tape, disc | | [CASSETTE.md](CASSETTE.md), [DISC.md](DISC.md) |
+| Printer | ports `&50` and `&51`; there is no `LPRINT` | [PRINTER.md](PRINTER.md) |
 
 All instructions with their times, all registers and a table of notes are in chapter 9 of [Volume 2 of the manual](manual/volume2.html). Chapters 4 to 7 explain tiles, sprites, interrupts and music step by step.
 
@@ -47,6 +48,8 @@ node tools/program.js examples/kite.asm "KITE" --picture kite.png --frames 100 -
 ```
 
 That gives `examples/kite.atb` (and `.wav`) with a loader in front. The program begins at its lowest address and ends with `RET`.
+
+**In Pascal, on the Aurora itself,** with Blaise: **Discs…**, *Blaise*, `LOAD "BLAISE"`, `RUN`. Faster than BASIC, easier than Z80. The language is in `PASCAL.md`.
 
 **3. In Z80, on the Aurora itself,** with Forge: **Discs…**, *Forge*, `LOAD "FORGE"`, `RUN`. F1 is help. On that disc is also the text of a whole game: F4, L, `LAMPS`.
 

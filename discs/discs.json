@@ -19,5 +19,19 @@
   "by": "Albion Micro",
   "year": 1985,
   "text": "The editor and assembler, three examples, the game Lamplighter as a text, and room for your own"
+ },
+ {
+  "file": "blaise",
+  "name": "Blaise",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "Pascal for the Aurora: an editor and a compiler that makes machine code, four examples, and room for your own"
+ },
+ {
+  "file": "office",
+  "name": "Back Office",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "Ledger, the spreadsheet, Copperplate, the word processor, Pigeonhole, the card index, and Wallchart, for charts, with examples; how to print from BASIC; and room for your own"
  }
 ]

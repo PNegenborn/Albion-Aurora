@@ -70,6 +70,48 @@
   "text": "Write machine code on the Aurora itself, and run it step by step. With three examples"
  },
  {
+  "file": "blaise",
+  "name": "Blaise",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "Pascal, with an editor and a compiler that makes machine code; four examples"
+ },
+ {
+  "file": "ledger",
+  "name": "Ledger",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "The spreadsheet, and three sheets to try"
+ },
+ {
+  "file": "copper",
+  "name": "Copperplate",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "The word processor, with a short guide, a letter and a menu"
+ },
+ {
+  "file": "pigeon",
+  "name": "Pigeonhole",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "The card index, with three boxes and a letter for everybody in them"
+ },
+ {
+  "file": "wallchart",
+  "name": "Wallchart",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "Bars, lines and pies from the sheets of Ledger, on the screen and on paper"
+ },
+ {
+  "file": "printer",
+  "name": "Printer",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "How to use the DP-1 from BASIC: letters, a picture, and the screen on paper"
+ },
+ {
   "file": "demo",
   "name": "Aurora Demo",
   "by": "Albion Micro",

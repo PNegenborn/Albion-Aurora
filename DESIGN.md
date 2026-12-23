@@ -668,8 +668,102 @@ Everything somebody needs to write for the Aurora was there, spread over ten doc
 
 With two volumes and a leaflet, the **Manual** button of the emulator became a menu, built like the one of the expansion slot.
 
-## Still to come
+## Chapter 32: Ledger, and a disc for the office
 
+The user asked for a disc with business programs and suggested beginning with a spreadsheet. That is the right first one: in those years it was the reason to buy a computer at all. The disc is called Back Office.
+
+**The maths** is that of BASIC. The ROM promises no fixed addresses, so `tools/ledger.js` copies the source of the library from `rom/float.asm` into the program, without the sines and the random numbers. If the ROM's maths is ever repaired, Ledger gets it with the next build.
+
+**The memory.** A cell is a record of 12 bytes plus its text, and a table with 26 × 99 addresses says where each is. Formulas are kept as the text that was typed and read again at every sum. That takes about 15 ms each, but it costs no second form to keep in step, and inserting a row only has to rewrite text. There are no lists of which cell needs which: the program goes over the sheet until nothing is waiting any more. What is still waiting after a round without progress is going in a circle, and gets the word `LOOP`. A chain of 99 cells in the worst order takes 2.5 seconds; the household sheet takes under half a second.
+
+**The screen** has 40 columns, so about four cells are in sight. Moving one line up or down copies what is already on the screen and draws one new row; a step takes three frames at most. Numbers that do not fit lose decimals first and become `####` only when there is nothing left to lose. A text runs on over empty neighbours.
+
+**Testing.** JavaScript makes 1,500 formulas at random together with their answers. Three robots type, copy, wipe, insert and delete, and after each step the whole sheet is compared with a simple one in JavaScript. The robots found no mistake in the sums, but they did find one in the test: the simple sheet took the `E2` in `1E2` for a cell.
+
+**What is left out:** sorting, undo, and pointing at a cell while typing a formula. The program ends 43 bytes below its variables, so any of these needs a new division of the memory. Printing came with the next chapter.
+
+**Afterwards** the variables moved up by 512 bytes to make room for printing. The stack was measured first: the deepest formula still leaves over 500 bytes. There are now some 200 bytes free.
+
+## Chapter 33: the DP-1, a printer you can see
+
+The socket was on the back of the Aurora from the first drawing, and its two ports went nowhere. Now there is a printer on it. The code is in two halves. `printer.js` is the machine and knows no web page: a memory of 2,048 characters, a head that goes both ways, a paper motor, all counted in T-states. `paper.js` draws what the pins do. So the tests can hang the same printer on an Aurora without a browser, collect the dots, and read them back into letters by looking them up in the font.
+
+**No printer means busy.** The port used to say "never busy", so letters vanished without a word. With nothing in the socket the line now stays high, as it would, and Ledger asks *"Is there a printer, and is it on?"*
+
+**Ledger** prints with the code that draws the screen: the same routine fills a line of 80 characters instead of 40, and what the colours say is left out. A sheet that is wider goes on over the next pages. ESC stops Ledger, but the printer finishes what it has in its memory, as they did.
+
+**The example** went wrong twice on things that BASIC.md already said: there is no `^`, and `REPEAT UNTIL` on one line needs a colon between the two. The hills in the picture were first worked out once for every line of dots, which took nearly three minutes; now once in all, and the page takes under one.
+
+**On the page** the paper first pushed the television down to the size of a stamp, because the screen takes the room that is left. With the paper out it now keeps its size and the page scrolls.
+
+## Chapter 34: Copperplate, or two ways to break a line
+
+**The text** is one row of characters with a gap where the cursor is. A letter goes into the gap; walking carries letters across it. So typing takes as long at the top of thirty thousand letters as at the end. Bold, underlined and wide are single codes in the row, shown as a letter in a grey box, and they stop at the end of a paragraph, so a forgotten one cannot spoil the rest.
+
+**The lines** are not kept anywhere. One routine walks along the text and says where a line must end. For the screen it counts 39 cells and the boxes; for the paper it counts what F2 says, without the boxes, and with wide letters as two. Everything on the paper comes from it: F5, the printer, the page numbers.
+
+**While you type** only what changes is drawn. The line before the cursor is worked out again as well, because a word may fit there now. From there on it stops as soon as a line begins where it used to, apart from the letters that were added.
+
+**What the tests found.** Four robots do 260 things each, and after each one the whole screen, letters and colours, is compared with a second version in JavaScript. They found a choice that kept its old colours when the cursor was already on the first line. A clock found worse: going up a screen drew all twenty steps in between and took over four seconds. Now it draws once, and takes about half a second.
+
+**A line that is straight on the right** shares out the spaces with a small sum: add what is left over at every space, and give one away each time the total passes the number of spaces. The spaces in front of a paragraph do not count, or the line would be longer than the paper.
+
+**On the disc** Ledger and Copperplate both called their machine code `PROGRAM`, so the second one loaded the first. The disc tool now gives each its own name, as it already did for the games.
+
+**What it cannot do:** go back a step, though what you cut can be put down again; check spelling; and hyphenate. A single paragraph of tens of thousands of letters makes it slow. There are about 450 bytes free.
+
+## Chapter 35: Pigeonhole, and letters for everybody
+
+**Two rows of addresses.** The cards lie in the memory in the order in which they were written, one behind the other. A row of addresses says how they are sorted, and a second one which of them are in sight. A new card is put in its place in the first row; nothing else moves. A changed card is taken out and written again at the end, because it may be longer now. Everything the user sees, on the screen and on paper, goes by the second row, so *find* works for lists, labels and letters without another word.
+
+**The order** is the one people expect: small and capital letters are the same, and digits count as numbers, so 9 comes before 10 and Flat 9 before Flat 10. Behind a point they go one by one, so that 4.5 is more than 4.45. Two cards with the same line stay in the order in which they were written.
+
+**Sorting** 800 cards took over twelve seconds at first. Most of that went to letters that are the same in both, such as a street in every line, so those now take a short way; and the steps of the sort are always odd. It takes seven now, and only when a full box is loaded or sorted by another line.
+
+**Letters for everybody** need no new word processor. Pigeonhole loads a text of Copperplate behind the cards, copies it once for every card in sight with the lines filled in and a new page in between, and saves the result as another text of Copperplate. A line with only `<Town>` on it goes away if there is no town. What it does not know stays as it was typed.
+
+**What the tests found:** the names above the columns were missing because one flag was set too early. The other mistakes were in the second version in JavaScript that the first is compared with, which is also a use of a test: it makes you say twice what you mean.
+
+**What it cannot do:** sort by two lines, and more than eight lines on a card. A letter is loaded behind the cards without knowing how long it is, so it should be a page or two, not a book. There are about 500 bytes free.
+
+## Chapter 36: Wallchart, or every tile once
+
+**The screen.** The picture modes of IRIS give either few colours or few dots. Tiles give both, as long as every tile is used only once: 22 by 15 of them make a sheet of 176 by 120 dots in which every dot has its own colour. The letters around it are tiles too, made from the font of the text screen, which has to move out of the way and come back afterwards.
+
+**The memory** was the hard part. Ledger's way of walking about in a sheet came along, with its index of 5 KB. While a chart is on the screen nobody walks, so the numbers, the font and the lines for the printer lie on top of the index, and it is made again on the way back.
+
+**The scale** starts at nought, always. The step is 1, 2 or 5 with noughts, the smallest that needs seven steps or fewer.
+
+**The colours** were not picked by eye. A script tried the 64 colours of the Aurora in sets of eight and kept the set in which neighbours stay apart for people who see less red or green. Four of them are pale on white, so names and numbers are always black, and the lines have marks of different shapes. On paper every colour is a pattern.
+
+**A pie** is drawn a line at a time: for every slice, the program works out where the two edges cross that line and fills what is between them. A small table of sines is all it needs.
+
+**What the tests found, and did not.** Four robots draw charts and measure every bar and slice. They found that steps smaller than one were never tried, because of one wrong flag. But the letters were ruined after the second chart and all tests passed: they read the codes on the screen, not the dots. Only looking at a picture showed it. The tests now compare the font as well.
+
+**What it cannot do:** more than four lines or 22 things, two scales, and changing numbers; that is what Ledger is for. There are about 300 bytes free.
+
+## Chapter 37: Blaise, or Pascal in one breath
+
+The request: a place to write Pascal, that fits the machine. Two questions came first: what does it make, and where does everything go?
+
+**Machine code, in one pass.** Many small Pascals made a code of their own and then played it, which is short but slow. Blaise writes Z80 code while it reads. There is no second pass and no list of what has been read; the text goes by once, and jumps that are not known yet are filled in when they are.
+
+**One place, used twice.** The names of the program grow down from the top of memory. When the program runs nobody needs them any more, so its variables get that same place. The text stays where it is, between the compiler and the code.
+
+**Where did it go wrong?** A program that divides by 0 knows an address, not a line. A table of lines would cost memory all the time, for something that happens now and then. So Blaise compiles the text again, and stops as soon as the code reaches that address. The line it is at then is the answer.
+
+**A small look back.** A sum puts its left side on the stack and works out the right side. If the right side turns out to be a number or a plain variable, the compiler goes back a few bytes and loads it straight into DE. That one trick saves a push and a pop in most of the sums there are.
+
+**The ROM helps.** Letters, lines, circles and notes come from the ROM, so that a program prints and scrolls as BASIC does, for almost no bytes. It is the first program that does this. The addresses are looked up when Blaise is built, and a different ROM would need a different Blaise.
+
+**What the tests found**
+- `i + b`, a number plus a yes or no, was accepted: the check compared the left side with itself.
+- A counter behind a large array was too far from IX to be used by `for`. The small variables of a procedure now get their room first.
+- The garden took 107 seconds, nearly all of it sines. With one table of cosines it takes 17. The program is a better example for it.
+
+It is 16.8 KB: 4.3 to run programs, about 4.9 for the editor and 7.4 for the compiler. Pointers, files and sets did not fit in the evening, nor in the memory; `PASCAL.md` says so.
+
+## Still to come
 
 Four more harbours for Ship Canal, if there is room; there are about 1,100 bytes left, so they would have to come from the tape or the disc.
 

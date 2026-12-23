@@ -166,7 +166,9 @@ Loading and saving are done entirely in software, by timing the signal, as on th
 ### 3.5 Ports `&50`–`&51`: printer (Centronics)
 - `OUT (&50),b`: data to the printer.
 - `OUT (&51),x`: a strobe pulse (the value does not matter).
-- `IN A,(&50)`: bit 0 = 1 while the printer is busy (BUSY).
+- `IN A,(&50)`: bit 0 = 1 while the printer is busy (BUSY), and also when there is no printer.
+
+The printer that Albion sold with it is the DP-1: see [PRINTER.md](PRINTER.md).
 
 ---
 

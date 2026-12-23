@@ -245,6 +245,7 @@ A separate box beside the computer, about 160 mm wide, 225 mm deep and 90 mm hig
 | Name | What | Year |
 |---|---|---|
 | **LP-1** | Light pen, to draw straight on the screen | 1985 |
+| **DP-1** | Dot printer with nine pins, 80 letters a second, £199 | 1985 |
 | **FD-1** | Disc drive interface with a 5.25" drive, 720 KB on a disc; 3.5" drives fit too, for those who can pay for them | 1985 |
 | **GL-1** | Genlock, to lay the Aurora's picture over a TV picture (for studios) | 1985 |
 | **Aurora Toolkit** | ROM cartridge with what no longer fitted in the BASIC ROM: `RENUM`, `PLAY`, `FILL`, `TRACE` and an assembler | 1985 |
@@ -314,6 +315,55 @@ When Albion went under, Manchester Magic stopped too. Denise went back to the bu
 - The monitor came last. Neil found mistakes by staring at the listing until it gave in; Kevin asked whether the machine could not simply go slower. Neil laughed, went home, and came back on Monday with single steps. The key is CTRL+D. Neil said it stood for *debug*. Kevin's name for it was *"Do it again, but slowly"*.
 - **The coupon.** Volume 2 of the manual, *Under the Bonnet* (autumn 1985, by Neil and Tom, with Mark's red pen), is about the difficult things: IRIS, interrupts, and machine code with Forge. On its last page is an order form: Forge for **£4.95** instead of £14.95, postage included, or £6.95 on disc. Tom wanted to give it away. Harold said that what is free ends up in a drawer, and that with the forms he would at last know who his customers were. Kevin packed the parcels. *"Please allow 28 days for delivery"* was Harold's idea too; most went out the next morning.
 - It is the big brother of the assembler in the **Aurora Toolkit**, which takes one line at a time.
+
+### Back Office and Ledger
+Harold Whitlam could live with a bad review, but not with the line that the Aurora was *"not a machine for business"* because it had no 80 columns. *"My father kept the books of a whole mill,"* he said, *"and his ledger had six columns."* So in the autumn of 1985 there came a disc called **Back Office**, after the corner of the mill where BASIC had been written.
+
+- Its first program is **Ledger**, a spreadsheet: 26 columns, 99 rows, and forty characters to see them through. Mark Doyle wrote it. The green stripes are those of the paper in the big printers of Mark's first job.
+- Colour does the work that width could not. A word is yellow, a number white, a formula light blue, and what you owe is red. Harold showed bank managers only the red.
+- The sheet with the chip shop is Denise's. The names are real and the numbers are not: Stanley would not have them on a disc that went to strangers.
+- The sheet about a loan works out what an Aurora costs in 24 months at 14.5%. Harold thought it a fine way to sell one. Tom looked at the last line, £55.14, and asked him to take it out. It stayed in.
+- A mistake shows as a word: `DIV 0`, `LOOP`, `LOST`. Mark did not like error numbers in a program that is full of numbers.
+
+### Copperplate
+The second program of Back Office is **Copperplate**, the word processor, named after the handwriting that Harold Whitlam was taught at school with a steel pen and a ruler. *"If you made a blot, you began again. With this you do not."*
+
+- Mark Doyle began it because of the guarantee letters. Harold typed every one from the beginning, and the third time that week he put one on Mark's desk with only the name changed.
+- Forty letters are not enough for a line of a letter. Neil wanted to slide the screen sideways. Harold tried it for a morning and said it was like reading through a letterbox. So the screen breaks the lines in its own way, and **F5** shows the paper.
+- The example `REPLY` is a real letter, with another name in it. Every keyboard that came back with tea in it got this letter. The biscuits were real too.
+
+### Pigeonhole
+The third program is **Pigeonhole**, the card index. It began in a shoe box: Ray Holden kept a card for every Aurora that came back, and could find any of them as long as nobody else had touched the box.
+
+- Somebody dropped it in July 1985. It took Kevin two days to put 340 cards in order again, and on the third day Mark Doyle asked what was written on them.
+- Neil found that sorting by number put machine 10 before machine 9. *"It is right, for a computer,"* Neil said. *"It is wrong for Ray,"* Mark said. Now numbers go by what they are worth.
+- `REPAIRS` is what was left of the box, with other names. Number 7 lived on a boat.
+- The letter `INVITE` was sent to the Pollard Street Darts and Computer Club. Everybody came, because everybody thought that the last paragraph was about them.
+
+### Blaise
+**Blaise** (Albion Micro, autumn 1985) is the Pascal of the Aurora. The schools had asked for it, and Harold Whitlam had promised it before anybody had been asked.
+
+- Mark Doyle wanted a language in which a program could be read aloud. Neil Barraclough wanted it to be fast. They wrote it together, and for once they did not argue about who had won.
+- Neil took the editor out of Forge on the first day. *"It knows how to hold a text,"* he said. *"It does not have to know what the text is about."*
+- Mark wrote the messages. The compiler does not say *"error 104"*; it says *"What is J?"*
+- Kevin Ostler tried it out with a program that called itself for ever, to see what would happen. That is why Blaise says *"Out of memory"*, and does not fall over.
+- The maze is Kevin's as well. Tom never got out of it before his tea was cold.
+- The name is that of Blaise Pascal. Harold thought it was somebody from the village.
+
+### Wallchart
+The last program of Back Office is **Wallchart**. For once Jude Ansell did not have to ask for colours.
+
+- Harold Whitlam wanted to see the sales from the door of the office. *"If I have to put my glasses on,"* he said, *"it is not good news."*
+- Jude tried the colours on everybody in the building. Ray Holden could not tell the first red from the first green, and had never told anyone. The colours were chosen again, and the lines got marks of different shapes.
+- `TEA` is the sheet that hung in the kitchen: cups of tea a day in 1984. Tom's line goes up until August, when the machine was finished. Kevin's goes up in December, when the biscuits were found.
+
+### The DP-1
+An office wants paper. In the spring of 1985 Albion put a dot printer beside the Aurora: the **DP-1**, £199. Only the case, the badge and the letters were Albion's; the works came from a factory abroad that made them for half of Europe.
+
+- Tom would not have the letters that were in it. *"People should get on paper what they saw on the telly."* So the shapes of the Aurora's own characters went into its ROM, and Jude checked all ninety-five with a magnifying glass.
+- There was no room for an `LPRINT` in BASIC. Mark printed the three lines that do the same on a card and had one put in every box.
+- Ray measured the noise in the back office at 61 decibels. Kevin found that it was quieter with a telephone directory under it, and that went into the leaflet as *"a firm, heavy surface"*.
+- Harold had the green bars. *"Plain paper is for letters. Green bars are for money."*
 
 ### The FD-1
 The first disc drive came to Manchester in a taxi, with an invoice that made Tom sit down. Ray wanted the new 3.5 inch drives, *"because you can put them in your shirt pocket"*. Harold asked what one disc cost, looked at the answer, and said: *"At that price they'll keep it in the bank, not in their pocket."* So the FD-1 got a 5.25 inch drive, with a connector for the other kind. It cost £229, almost as much as the Aurora itself by then.

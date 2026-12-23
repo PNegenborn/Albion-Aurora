@@ -62,12 +62,14 @@ const DISCS = [
     put: [['borealis', 'BOREALIS'], ['spaceattack', 'SPACE ATTACK', 'SPACE'], ['albyman', 'ALBYMAN', 'ALBYMAN'], ['bluejax', 'BLUE JAX', 'BLUEJAX'], ['hopit', 'HOP IT!', 'HOPIT'], ['chipshop', 'CHIP SHOP', 'CHIPSHOP'], ['shipcanal', 'SHIP CANAL', 'CANAL'], ['xversion', 'X-VERSION', 'XVERSION'], ['kaleido', 'KALEIDOSCOPE'], ['demo', 'DEMO']] },
   { file: 'music', label: 'MUSIC', name: 'Music', by: 'Manchester Magic', year: 1985, text: 'Bandstand, five tunes to play with, and room for your own', put: [['bandstand', 'BANDSTAND', 'BAND']], tunes: true },
   { file: 'forge', label: 'FORGE', name: 'Forge', by: 'Albion Micro', year: 1985, text: 'The editor and assembler, three examples, the game Lamplighter as a text, and room for your own', put: [['forge', 'FORGE', 'FORGE-1']], texts: [['LAMPS', 'forge/lamplighter.txt']] },
+  { file: 'blaise', label: 'BLAISE', name: 'Blaise', by: 'Albion Micro', year: 1985, text: 'Pascal for the Aurora: an editor and a compiler that makes machine code, four examples, and room for your own', put: [['blaise', 'BLAISE', 'BLAISE-1']] },
+  { file: 'office', label: 'BACK OFFICE', name: 'Back Office', by: 'Albion Micro', year: 1985, text: 'Ledger, the spreadsheet, Copperplate, the word processor, Pigeonhole, the card index, and Wallchart, for charts, with examples; how to print from BASIC; and room for your own', put: [['ledger', 'LEDGER', 'LEDGER-1'], ['copper', 'COPPER', 'COPPER-1'], ['pigeon', 'PIGEON', 'PIGEON-1'], ['wallchart', 'CHARTS', 'CHARTS-1'], ['printer', 'PRINTER']] },
 ];
 function build(x) {
   const d = formatted(x.label);
   for (const [tape, name, short] of x.put) for (const f of files(tape)) {
-    if (f.type === 0) put(d, name, 0, f.addr, short ? change(f.data, [['"PICTURE"', `"${short}.PIC"`], ['"GAME"', `"${short}.BIN"`], ['Put in the tape with your tune.', 'Which tune?'], ['Put in the tape with your text.', 'Which text?']]) : f.data);
-    else put(d, f.name === 'PICTURE' ? short + '.PIC' : f.name === 'GAME' ? short + '.BIN' : f.name, f.type, f.addr, f.data);
+    if (f.type === 0) put(d, name, 0, f.addr, short ? change(f.data, [['"PICTURE"', `"${short}.PIC"`], ['"GAME"', `"${short}.BIN"`], ['"PROGRAM"', `"${short}.BIN"`], ['Put in the tape with your tune.', 'Which tune?'], ['Put in the tape with your text.', 'Which text?'], ['Put in the tape with your sheet.', 'Which sheet?'], ['"Put in the tape with ";n$;"."', '"Looking for ";n$']]) : f.data);
+    else put(d, f.name === 'PICTURE' ? short + '.PIC' : f.name === 'GAME' || f.name === 'PROGRAM' ? short + '.BIN' : f.name, f.type, f.addr, f.data);
   }
   for (const [name, file] of x.texts || []) put(d, name, 1, 0x8c00, require('./forge.js').pack(fs.readFileSync(path.join(ROOT, 'tapes', file), 'utf8')));
   if (x.tunes) for (const t of require('./tunes.js').all()) put(d, t.name, 1, 0xb600, t.bytes);

@@ -112,6 +112,38 @@ guard('music', () => {
   r.do('LOAD "BANDSTAND"'); r.type('RUN\n'); im(2, 1500, 'Bandstand starts'); m.ram[0xc400] = 33; key('F5'); key('KeyS'); im(2, 1500, 'S saves on the disc'); m.ram[0xc400] = 50; key('KeyL'); r.run(150);
   ok(r.text().includes('"HOP IT!"') && r.text().includes('Which one?'), 'L shows the tunes', r.text()); const n = /(\d) "HOP IT!"/.exec(r.text())[1]; r.type(n + '\n'); im(2, 1500, 'L loads it'); ok(m.ram[0xc400] === 33, 'the tune is back', m.ram[0xc400]);
 });
+guard('office', () => {
+  const r = new Rig(shelf('office')), m = r.m, up = () => { let f = 0; r.run(20); while (!r.text().startsWith(' LEDGER ') || m.ram[0x4013] !== m.ram[0x4014]) { r.run(1); if (++f > 2500) throw new Error('no Ledger: ' + r.text()); } r.run(60); };
+  const press = (k) => { m.ram[0x4003 + m.ram[0x4013]] = typeof k === 'number' ? k : k.charCodeAt(0); m.ram[0x4013] = (m.ram[0x4013] + 1) & 15; r.run(30); };
+  r.do('LOAD "LEDGER"'); r.type('RUN\n'); up(); ok(/Type a word/.test(r.text()), 'Ledger starts from disc', r.text());
+  const load = (n) => { press(0x84); press('l'); for (let i = 0; i < 8; i++) press(8); for (const c of n) press(c); press(13); up(); };
+  for (const [n, look] of [['HOUSE', 'Our house'], ['LOAN', 'What does a loan'], ['CHIPS', 'chip shop']]) { load(n); ok(r.text().includes(look) && /Here it is/.test(r.text()), n + ' from disc', r.text()); }
+  press(0x84); press('n'); for (let i = 0; i < 8; i++) press(8); for (const c of 'MINE') press(c); press(13); press('s'); up(); ok(/The sheet is saved/.test(r.text()), 'saved on disc', r.text()); load('HOUSE'); load('MINE'); ok(r.text().includes('chip shop'), 'and back', r.text());
+  const r2 = new Rig(shelf('office')), m2 = r2.m, up2 = () => { let f = 0; r2.run(20); while (!r2.text().startsWith(' COPPERPLATE ') || m2.ram[0x4013] !== m2.ram[0x4014]) { r2.run(1); if (++f > 2500) throw new Error('no Copperplate: ' + r2.text()); } r2.run(60); };
+  const press2 = (k) => { m2.ram[0x4003 + m2.ram[0x4013]] = typeof k === 'number' ? k : k.charCodeAt(0); m2.ram[0x4013] = (m2.ram[0x4013] + 1) & 15; r2.run(30); }, load2 = (n) => { press2(0x84); press2('l'); for (let i = 0; i < 8; i++) press2(8); for (const c of n) press2(c); press2(13); up2(); };
+  r2.do('LOAD "COPPER"'); r2.type('RUN\n'); up2(); ok(/Just type/.test(r2.text()), 'Copperplate starts from disc', r2.text());
+  for (const [n, look] of [['REPLY', 'Mrs Entwistle'], ['MENU', 'CHIP SHOP'], ['GUIDE', 'short walk']]) { load2(n); ok(r2.text().includes(look) && /Here it is/.test(r2.text()), n + ' from disc', r2.text()); }
+  press2('Q'); press2(0x84); press2('n'); for (let i = 0; i < 8; i++) press2(8); for (const c of 'NOTE') press2(c); press2(13); press2('s'); up2(); ok(/The text is saved/.test(r2.text()), 'a text on disc', r2.text()); load2('MENU'); load2('NOTE'); ok(r2.text().includes('short walk') && r2.text().includes('Q'), 'and back', r2.text());
+});
+// Pigeonhole writes the letters, Copperplate reads them from the same disc
+guard('pigeon', () => {
+  const r = new Rig(shelf('office')), m = r.m, up = (n) => { let f = 0; r.run(20); while (!r.text().startsWith(' ' + n) || m.ram[0x4013] !== m.ram[0x4014]) { r.run(1); if (++f > 3500) throw new Error('no ' + n + ': ' + r.text()); } r.run(60); };
+  const press = (k) => { m.ram[0x4003 + m.ram[0x4013]] = typeof k === 'number' ? k : k.charCodeAt(0); m.ram[0x4013] = (m.ram[0x4013] + 1) & 15; r.run(20); }, name = (n) => { for (let i = 0; i < 8; i++) press(8); for (const c of n) press(c); press(13); };
+  r.do('LOAD "PIGEON"'); r.type('RUN\n'); up('PIGEONHOLE'); ok(/An empty box/.test(r.text()), 'Pigeonhole starts from disc', r.text());
+  for (const [n, look] of [['REPAIRS', 'Entwist'], ['TAPES', 'Bandstand'], ['CLUB', 'Ashworth']]) { press(0x84); press('l'); name(n); up('PIGEONHOLE'); ok(r.text().includes(look) && /Here it is/.test(r.text()), n + ' from disc', r.text()); }
+  press(0x83); for (const c of 'Town=Hyde') press(c); press(13); press(0x84); press('w'); name('INVITE'); up('PIGEONHOLE'); ok(/Save them as: LETTERS/.test(r.text()), 'the letters are made', r.text()); press(13); up('PIGEONHOLE'); ok(/Copperplate can print/.test(r.text()), 'and saved', r.text());
+  press(0x84); press('q'); r.run(60); r.do('LOAD "COPPER"'); r.type('RUN\n'); up('COPPERPLATE'); press(0x84); press('l'); name('LETTERS'); up('COPPERPLATE'); ok(r.text().includes('Frank Holt') && r.text().includes('Dear Frank'), 'Copperplate opens them', r.text());
+});
+// Wallchart draws a sheet, and what it saves is still a sheet for Ledger
+guard('charts', () => {
+  const r = new Rig(shelf('office')), m = r.m, calm = () => m.ram[0x4013] === m.ram[0x4014] && m.cpu.halted, wait = (c, what) => { let f = 0; r.run(20); while (!c()) { r.run(1); if (++f > 3500) throw new Error(what + ': ' + r.text()); } r.run(60); };
+  const press = (k) => { m.ram[0x4003 + m.ram[0x4013]] = typeof k === 'number' ? k : k.charCodeAt(0); m.ram[0x4013] = (m.ram[0x4013] + 1) & 15; r.run(20); }, name = (n) => { for (let i = 0; i < 8; i++) press(8); for (const c of n) press(c); press(13); };
+  const sheet = (n) => wait(() => r.text().startsWith(' ' + n) && calm(), 'no ' + n), chart = (n) => wait(() => m.iris.regs[0] === 0x25 && calm(), 'no chart ' + n), kind = () => m.ram[0x9400 + 33];
+  r.do('LOAD "CHARTS"'); r.type('RUN\n'); sheet('WALLCHART'); ok(/load a sheet/.test(r.text()), 'Wallchart starts from disc', r.text());
+  for (const [n, k] of [['HOUSE', 4], ['TEA', 3], ['CHIPS', 1]]) { press(0x84); press('l'); name(n); chart(n); ok(kind() === k, n + ' from disc', kind()); if (n !== 'CHIPS') { press(13); sheet('WALLCHART'); } }
+  press('h'); r.run(100); press(13); sheet('WALLCHART'); press(0x84); press('n'); name('MINE'); press('s'); sheet('WALLCHART'); ok(/Saved, with its chart/.test(r.text()), 'saved', r.text());
+  press(0x84); press('q'); r.run(60); r.do('LOAD "LEDGER"'); r.type('RUN\n'); sheet('LEDGER'); press(0x84); press('l'); name('MINE'); sheet('LEDGER'); ok(r.text().includes('Denise') && kind() === 2, 'Ledger opens it, chart and all', r.text());
+});
 guard('forge', () => {
   const r = new Rig(shelf('forge')), m = r.m, up = () => { let f = 0; r.run(20); while (!r.text().startsWith(' FORGE ') || m.ram[0x4013] !== m.ram[0x4014]) { r.run(1); if (++f > 2500) throw new Error('no Forge: ' + r.text()); } r.run(20); };
   const press = (c) => { m.ram[0x4003 + m.ram[0x4013]] = c; m.ram[0x4013] = (m.ram[0x4013] + 1) & 15; r.run(8); }, write = (s) => { for (const c of s) press(c.charCodeAt(0)); }, first = () => String.fromCharCode(...m.ram.slice(0x8c00, 0x8c06));
@@ -121,6 +153,16 @@ guard('forge', () => {
   press(0x84); write('l'); for (let i = 0; i < 8; i++) press(8); write('LAMPS'); press(13); up(); ok(first() === '; LAMP', 'L: Lamplighter', r.text()); press(0x83); r.run(60); if (/Not saved/.test(r.text())) press(0x83); for (let i = 0; i < 1500 && m.iris.vram[0x3780] !== 159; i++) r.run(1); r.run(20); ok(m.iris.vram[0x3780] === 159 && m.iris.vram[0x3880 + 128] === 1, 'Lamplighter plays from the disc'); m.keyboard.press('Escape'); r.run(20); m.keyboard.release('Escape'); r.run(30); m.keyboard.press('Space'); r.run(8); m.keyboard.release('Space'); r.run(40); press(0x84); write('l'); for (let i = 0; i < 12; i++) press(8); write('FORGE'); press(13); up(); ok(first() === '; own ', 'and my own again', r.text());
   press(0x84); write('l'); write('X'); press(13); r.run(150); ok(/No such|not found|no file/i.test(r.text()), 'a name that is not there', r.text()); r.type('GOTO 180\n'); up(); ok(first() === '; own ' && r.text().includes('did not work'), 'nothing lost', r.text());
   press(0x84); write('q'); r.run(60); const s = r.do('CAT'); ok(/"EDITOR"/.test(s) && /"FORGE.BIN"/.test(s) && /"SIREN"/.test(s), 'CAT', s); console.log(s);
+});
+guard('blaise', () => {
+  const r = new Rig(shelf('blaise')), m = r.m, press = (k) => { m.ram[0x4003 + m.ram[0x4013]] = typeof k === 'number' ? k : k.charCodeAt(0); m.ram[0x4013] = (m.ram[0x4013] + 1) & 15; r.run(8); }, write = (s) => { for (const c of s) press(c); }, name = (n) => { for (let i = 0; i < 8; i++) press(8); write(n); press(13); };
+  const up = () => { let f = 0; r.run(20); while (!r.text().startsWith(' BLAISE ') || m.ram[0x4013] !== m.ram[0x4014]) { r.run(1); if (++f > 2500) throw new Error('no Blaise: ' + r.text()); } r.run(20); }, first = () => String.fromCharCode(...m.ram.slice(0x9a00, 0x9a0d));
+  const run = (want, max) => { press(0x83); let f = 0; while (!r.text().includes(want)) { r.run(1); if (++f > max) throw new Error('no ' + want + ': ' + r.text()); } r.run(30); m.keyboard.press('Space'); r.run(8); m.keyboard.release('Space'); up(); };
+  r.do('LOAD "BLAISE"'); r.type('RUN\n'); up(); ok(first() === 'program hello', 'Blaise starts from disc', r.text()); run('3.14159', 500); ok(/Back in one piece/.test(r.text()), 'HELLO runs', r.text());
+  press(0x84); write('n'); name('MINE'); write('s'); up(); ok(/The text is saved/.test(r.text()), 'S', r.text()); press(0x82); r.run(60); press(0x84); write('m'); up(); ok(/machine code is saved/.test(r.text()), 'M', r.text());
+  press(0x84); write('l'); name('HANOI'); up(); ok(first() === 'program hanoi', 'HANOI', r.text()); press(0x84); write('l'); name('GARDEN'); up(); ok(first() === 'program garde', 'GARDEN'); press(0x84); write('l'); name('MAZE'); up(); ok(first() === 'program maze;', 'MAZE'); press(0x84); write('l'); name('MINE'); up(); ok(first() === 'program hello', 'and my own', r.text());
+  press(0x84); write('l'); name('NOTHERE'); r.run(150); r.type('GOTO 170\n'); up(); ok(first() === 'program hello' && r.text().includes('did not work'), 'nothing lost', r.text());
+  press(0x84); write('q'); r.run(60); const s = r.do('CAT'); ok(/"PASCAL"/.test(s) && /"MINE.BIN"/.test(s) && /"RUNTIME"/.test(s), 'CAT', s);
 });
 guard('tunes', () => {
   for (const t of require('./tunes.js').all()) {

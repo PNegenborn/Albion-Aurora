@@ -13,7 +13,7 @@ Aurora BASIC is a **structured BASIC in the style of BBC BASIC**, with a few ide
 - **Line numbers** (1–32767), as was usual in 1984.
 - **Type everything out.** The Aurora has a real keyboard, so no keywords under a single key as on the Spectrum. You may abbreviate with a full stop, though: `P.` for `PRINT`, `G.` for `GOTO` (as on the BBC).
 - **Procedures and functions** with parameters and local variables: `DEF PROC`, `DEF FN`, `LOCAL`.
-- **Loops**: `FOR…NEXT`, `REPEAT…UNTIL`, `WHILE…WEND`.
+- **Loops**: `FOR…NEXT`, `REPEAT…UNTIL`, `WHILE…WEND`. On one line there is a colon after `REPEAT`: `REPEAT:UNTIL TIME>t`.
 - **Events**, driven from the frame interrupt: `EVERY`, `AFTER`, `ON SPRITE`, `ON LINE`.
 - **A screen editor**: go to a line with the cursor keys, change something and press RETURN. (Not in this ROM, which is full; for now you type a line again.)
 - **Tidy error messages in plain English**, with the line number.

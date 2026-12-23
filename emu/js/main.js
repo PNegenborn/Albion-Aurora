@@ -10,7 +10,7 @@
     ['fd1', 'FD-1 disc drive', 'A 5.25 inch drive, 720 KB on a disc. SAVE, LOAD and CAT then go to the disc'],
     ['testcard', 'SC-1 test card', 'The service cartridge for the shop: a test card with a clock. SPACE switches a tone on and off'],
   ];
-  const settings = Object.assign({ revision: 2, video: 'rf', sound: true, cart: null, fastTape: false, keys: 'pc' },
+  const settings = Object.assign({ revision: 2, video: 'rf', sound: true, cart: null, printer: false, fastTape: false, keys: 'pc' },
     JSON.parse(localStorage.getItem('aurora.settings') || '{}'));
   const save = () => localStorage.setItem('aurora.settings', JSON.stringify(settings));
 
@@ -31,7 +31,12 @@
     drive.touched = !!saved && localStorage.getItem('aurora.disc.own') === '1';
   } catch (e) { /* a spoilt disc: the drive is empty */ }
   const device = () => settings.cart === 'fd1' ? drive : null;
-  let machine = new Aurora(rom, { revision: settings.revision, cartridge: cartridge(), device: device(), tape });
+  // the printer keeps its paper when the Aurora goes off, but not between visits
+  const dp1 = new Printer(Printer.unpack(Uint8Array.from(atob(window.AURORA_FONT), (c) => c.charCodeAt(0))));
+  const paper = new Paper($('paper'));
+  dp1.strike = (y, x, pins, bold) => paper.strike(y, x, pins, bold);
+  const socket = () => settings.printer ? dp1 : null;
+  let machine = new Aurora(rom, { revision: settings.revision, cartridge: cartridge(), device: device(), printer: socket(), tape });
 
   // ---- screen ----
   const canvas = $('screen');
@@ -79,6 +84,7 @@
     machine.ay.render(buf, n, RATE);
     tapeSound(buf, n);
     driveSound(buf, n);
+    printerSound(buf, n);
     if (!audio || !settings.sound || audio.state !== 'running') { if (audio && audio.state === 'suspended') audio.resume(); return; }
     // remove the DC offset (as the coupling capacitor does)
     for (let i = 0; i < n; i++) {
@@ -110,6 +116,16 @@
       while (k < edges.length && edges[k][0] <= t) tapeLevel = edges[k++][1];
       buf[i] += tapeLevel ? 0.12 : -0.12;
     }
+  }
+
+  // The printer: the needles rattle at 480 columns a second, the paper ticks on
+  let rattle = 0, struck = 0, pinned = 0;
+  function printerSound(buf, n) {
+    if (!machine.printer || !dp1.working) return;
+    const strikes = dp1.struck - struck; struck = dp1.struck;
+    pinned = strikes > 0 ? 1 : pinned * 0.4;
+    const loud = 0.05 + 0.2 * Math.min(1, pinned);
+    for (let i = 0; i < n; i++) { rattle = (rattle + (pinned > 0.3 ? 480 : 110) / RATE) % 1; buf[i] += loud * Math.exp(-rattle * 7) * (Math.random() * 1.6 - 0.6); }
   }
 
   // The drive: a hum while it turns, a tick at every index hole and a knock
@@ -155,6 +171,7 @@
     }
     if (ran) showTape();
     if (ran) showDrive();
+    if (ran) showPrinter();
     if (ran) draw();
     noise.style.backgroundPosition = `${(Math.random() * 128) | 0}px ${(Math.random() * 128) | 0}px`;
     requestAnimationFrame(loop);
@@ -197,7 +214,7 @@
 
   // ---- controls ----
   function power() {
-    machine = new Aurora(rom, { revision: settings.revision, cartridge: cartridge(), device: device(), tape });
+    machine = new Aurora(rom, { revision: settings.revision, cartridge: cartridge(), device: device(), printer: socket(), tape });
   }
   const resetBtn = $('reset');
   const pressReset = (e) => { e.preventDefault(); startAudio(); machine.pressReset(); resetBtn.classList.add('down'); };
@@ -387,6 +404,44 @@
     try { const d = FD1.Disc.fromAFD(new Uint8Array(await f.arrayBuffer())); if (sure('Another disc goes in')) putIn(d); } catch (err) { alert('That disc cannot be read: ' + err.message); }
   });
 
+  // ---- the printer ----
+  let printShown = '', looking = true, atPage = 0;
+  function showPrinter() {
+    if (!settings.printer) return;
+    const line = Math.floor(dp1.paper % Printer.PAGE / 12) + 1, text = `${dp1.idle ? 'ready' : 'printing'}, page ${dp1.page}, line ${line}`;
+    $('p-led').classList.toggle('on', !dp1.idle);
+    if (text === printShown) return;
+    $('p-window').textContent = printShown = text;
+    if (!looking || dp1.idle && atPage === dp1.paper) return;
+    atPage = dp1.paper;                              // keep the line that is being printed in sight
+    const page = paper.page(dp1.page - 1), box = $('paper');
+    if (page) box.scrollTop = page.offsetTop - box.offsetTop + page.offsetHeight * (dp1.paper % Printer.PAGE + 40) / Printer.PAGE - box.clientHeight;
+  }
+  function applyPrinter() {
+    $('printer').textContent = 'Printer: ' + (settings.printer ? 'DP-1' : 'none');
+    $('dp1').hidden = !settings.printer;
+    document.body.classList.toggle('paper-out', settings.printer && looking);
+    $('paper').hidden = !looking; $('p-look').textContent = looking ? 'Hide paper' : 'Show paper';
+  }
+  const printerButton = (id, fn) => $(id).addEventListener('click', (e) => { startAudio(); fn(); applyPrinter(); printShown = ''; showPrinter(); e.currentTarget.blur(); });
+  const send = (s) => { for (const c of s) dp1.put(c.charCodeAt(0), machine.clock()); };
+  printerButton('printer', () => {
+    settings.printer = !settings.printer; save();
+    machine.printer = socket();
+    if (machine.printer) { dp1.powerOn(); dp1.last = machine.clock(); }
+  });
+  printerButton('p-test', () => {
+    const all = String.fromCharCode(...Array.from({ length: 95 }, (_, i) => i + 32));
+    send('\x1b@\x0eALBION DP-1\x14\r\n\n' + all.slice(0, 80) + '\r\n' + all.slice(80) + '\r\n\x1bE' + 'bold ' + '\x1bF\x1b-1underlined\x1b-0 \x0fsmall, 132 letters on a line\x12 \x0ewide\x14\r\n\n');
+  });
+  printerButton('p-form', () => send('\f'));
+  printerButton('p-look', () => { looking = !looking; });
+  printerButton('p-save', () => paper.picture(dp1.page - 1).toBlob((b) => download(b, 'dp1-paper.png', 'image/png')));
+  printerButton('p-tear', () => {
+    if (paper.used && !confirm('The paper goes in the bin. Save .PNG keeps a copy. Go on?')) return;
+    dp1.powerOn(); dp1.paper = 0; paper.clear(0);
+  });
+
   // ---- the shelf: the tapes and discs in the folders beside the emulator ----
   // A page straight from the disk may not fetch them; then they come as
   // scripts from shelf/ (made by tools/shelf.js).
@@ -467,7 +522,7 @@
   deckButton('t-wav', () => { tape.stop(); download(tape.toWAV(), 'aurora-tape.wav', 'audio/wav'); });
 
   document.addEventListener('click', startAudio, { once: true });
-  applyVideo(); applyRevision(); applySound(); applyCart(); applyFast(); showTape(); applyDrive(); showDrive();
+  applyVideo(); applyRevision(); applySound(); applyCart(); applyFast(); showTape(); applyDrive(); showDrive(); applyPrinter();
 
   // for testing from the console
   window.aurora = { get machine() { return machine; }, tape, drive, pause(v = true) { paused = v; } };

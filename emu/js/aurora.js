@@ -31,7 +31,9 @@
       // the box in the expansion slot (the FD-1): its disc survives as well
       this.device = opts.device || null;
       if (this.device) this.device.powerOn();
-      this.printer = [];
+      this.printer = opts.printer || null;   // what is on the PRINTER socket
+      this.printerData = 0;
+      if (this.printer) { this.printer.powerOn(); this.printer.last = 0; }
       this.capsLed = 0;
       this.resetButton = false;
       this.reset();
@@ -63,7 +65,7 @@
       if (p === 0x20) return this.keyboard.read(this.kbRow ?? 15);
       if (p === 0x31) return this.ay.readData();
       if (p === 0x40) { this.tape.sync(this.clock()); return 0x7f | (this.tape.level ? 0x80 : 0); }
-      if (p === 0x50) return 0xfe;  // printer never busy
+      if (p === 0x50) { if (!this.printer) return 0xff; this.printer.sync(this.clock()); return this.printer.busy ? 0xff : 0xfe; }   // no printer: busy for ever
       if (p >= 0x80 && this.device) return this.device.input(p, this.clock());
       return 0xff;
     }
@@ -77,7 +79,7 @@
       if (p === 0x31) { this.ay.writeData(v, this.t / T_FRAME); return; }
       if (p === 0x40) { this.tape.out(this.clock(), v & 1, (v >> 1) & 1); return; }
       if (p === 0x50) { this.printerData = v; return; }
-      if (p === 0x51) { this.printer.push(this.printerData); return; }
+      if (p === 0x51) { if (this.printer) this.printer.put(this.printerData, this.clock()); return; }
       if (p >= 0x80 && this.device) this.device.output(p, v, this.clock());
     }
 
@@ -107,6 +109,7 @@
       }
       this.tape.sync(this.clock());
       if (this.device) this.device.sync(this.clock());
+      if (this.printer) this.printer.sync(this.clock());
       this.t -= T_FRAME;   // carry over the overshoot of the last instruction
       this.frameCount++;
     }
