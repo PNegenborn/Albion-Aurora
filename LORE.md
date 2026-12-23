@@ -306,6 +306,21 @@ When Albion went under, Manchester Magic stopped too. Denise went back to the bu
 - **The music** was Harold's one condition: *"If it flies and it's British, lad, there is only one tune."* It is Thomas Arne's, from 1740, and Harold stood up the first time he heard it.
 - **The medal**, the Czech Order of Merit of the Borjstkokers, comes in two classes. Nobody at Albion could ever explain where it came from. Two players wrote to ask what a Borjstkoker was, and Neil answered both: *"If you have to ask, you are second class."*
 
+### Loose Ends
+**Loose Ends** of **Oldham** made one game that people remember, **Night Shift** (December 1985). The office was a room on the second floor of the old Co-op, with one Aurora, one kettle and a window that did not shut.
+
+- **Kevin Ostler** (21) did the programming. After his year at Albion he was a student again, and short of money. In the summer of 1985 he was night watchman in a spinning mill that was about to close. From half past ten to six he walked past machines that had been standing still for a year. *"They hadn't been switched off. They were waiting."*
+- **Maureen Shawcross** (46) had been a weaver in that mill for twenty-two years and trained half the shed. She drew the figures. She had never seen a pixel, but she had worked from squared pattern paper all her life, and could not see the difference. *"It's a small cloth, that's all. Sixteen ends by sixteen picks."*
+- **Colin Bright** (23) played the drums in a band that never got out of Oldham. The music goes clack, clack, click: that is a loom, and Maureen made him start again until it was running properly.
+
+The name was Maureen's. It is what you spend the last hour of a shift on.
+
+- Neil Barraclough gave Kevin the two line interrupts, and nothing else: *"You have had a year of me."* Tom Ashcroft offered to sell the game under Albion's name. Kevin said no, blushed, and was right: it was the only way three people could be paid.
+- Harold Whitlam wanted to call it *Loom of Doom*. He was told that it was not his game.
+- *Six o'clock. Go home and get some sleep.* is what the day foreman said to Kevin every morning.
+- The inlay is a card for the clock at the gate. There is a time for coming in on Friday, and none for going out. People wrote to ask about it. Maureen answered them all: *"He is still in there, love."*
+- A second game, *Lost Property*, was half finished when Albion went under. Maureen has the drawings, in a biscuit tin.
+
 ### Forge
 **Forge** (Albion Micro, autumn 1985) was never planned as a product. Neil had written the Aurora's games on a borrowed development machine that was wanted back every Friday. So he wrote an editor and an assembler that ran on the Aurora itself, first on paper, then in itself: from the third version on, Forge assembled parts of Forge.
 
@@ -364,6 +379,13 @@ An office wants paper. In the spring of 1985 Albion put a dot printer beside the
 - There was no room for an `LPRINT` in BASIC. Mark printed the three lines that do the same on a card and had one put in every box.
 - Ray measured the noise in the back office at 61 decibels. Kevin found that it was quieter with a telephone directory under it, and that went into the leaflet as *"a firm, heavy surface"*.
 - Harold had the green bars. *"Plain paper is for letters. Green bars are for money."*
+
+### Leaflets and booklets
+Every product had a piece of paper with it, and you could tell from across a shop which house it came from.
+
+- **Albion's inlays** were laid out by Jude Ansell: a night sky, five lines, one photograph of the screen. Each author wrote the text, and Mark Doyle went over it with the red pen. Neil Barraclough would say no more about the saucer in Space Attack! than *"What the saucer is worth is not luck."* It brought in more letters than any advertisement.
+- **Manchester Magic's** were drawn by Martin Yates and written by Denise Hargreaves, at the counter of the shop. All of them begin the way Stanley began his act.
+- **The booklets** of Forge, Back Office, Blaise and the DP-1 are in the format of the manual. Harold Whitlam wrote the first page of Back Office himself, and Ray Holden the page about what to do when the printer does not.
 
 ### The FD-1
 The first disc drive came to Manchester in a taxi, with an invoice that made Tom sit down. Ray wanted the new 3.5 inch drives, *"because you can put them in your shirt pocket"*. Harold asked what one disc cost, looked at the answer, and said: *"At that price they'll keep it in the bank, not in their pocket."* So the FD-1 got a 5.25 inch drive, with a connector for the other kind. It cost £229, almost as much as the Aurora itself by then.

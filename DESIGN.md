@@ -763,6 +763,39 @@ The request: a place to write Pascal, that fits the machine. Two questions came 
 
 It is 16.8 KB: 4.3 to run programs, about 4.9 for the editor and 7.4 for the compiler. Pointers, files and sets did not fit in the evening, nor in the memory; `PASCAL.md` says so.
 
+## Chapter 38: A manual for everything, from two houses
+
+The request: manuals for all products, from the right maker and in the right style. There are sixteen of them.
+
+**Two kinds.** A game on cassette has an *inlay*: a strip of panels as wide as the box, with a front, the story, the keys and what everything is worth. The demonstration, Kaleidoscope and the service cartridge have a small card. A program you work with has a *booklet*, A5 like the manual: Forge, Blaise, Back Office (one for all four programs), Bandstand, and the DP-1.
+
+**Two houses.** Albion prints a dark sky, five lines in the colours of the machine and plain letters; each product has a colour of its own, as each volume has. Manchester Magic prints Stanley's stage: curtains, bulbs, the name on playing cards, and what the game is about comes out of the hat. Ship Canal has no curtains, as on the screen. The texts differ as well. Albion explains; Manchester Magic begins with *"Ladies and gentlemen!"*. Whoever made it signs it.
+
+**Real pictures.** The photographs are made by the test robots, which play the game until there is something to see. The covers of the games are in four colours, the booklets in black and one more, like the volumes.
+
+**What is checked.** Every name behind `LOAD` on an inlay must be on the Games disc. The first version had five of them wrong: they were short names from the workshop. The listings of the booklets go through Forge, Blaise, BASIC and the printer before they are printed. The points and lives were read from the source of each game. A page that is too full is found by measuring it in a browser.
+
+## Chapter 39: Night Shift
+
+The request: a game of the kind of Arcadia, the user's own shooter for the web. Night Shift takes the general plan from it: waves, better weapons, bonus levels and big machines. The world, the figures, the levels and the music are its own: a cotton mill at night.
+
+**Asleep on the wall.** IRIS shows four sprites on a line, and a wave wants forty enemies. The wall of the mill is the tile map and scrolls down for ever, so a rack of sleeping bobbins is simply painted on it, in the rows nobody sees yet. They move smoothly and cost nothing. One that wakes up is taken off the wall and becomes a sprite on the same spot. The thread you shoot is in the tiles too, so all sprites are left for what flies.
+
+**A second map in a hole.** The score must stand still while the wall moves. It has a map of its own, two rows in the video memory between the tiles, and an empty list of sprites, so that nothing flies through it. The big machines hang in the rows of the wall above the screen; a second line interrupt cuts them out and gives them scroll registers of their own. That is how something of 176 by 80 dots swings from side to side.
+
+**One black line.** At the edge of the bar four registers must change, and between two lines there is time for two. So the picture is switched off for one whole line. The line is black anyway.
+
+**The clock is the difficulty.** Every level is half an hour of the night. The sky in the windows gets lighter, the loom rhythm goes from 126 to 167 beats, and the enemies get a second step now and then, more often every hour.
+
+**What the tests found**
+- The routine that adds points spoiled the number it was adding. Prizes and chains came out too low, and nothing looked wrong.
+- The blinking of a new ship told the sprite routine that four sprites came first, when there were two.
+- A robot with three lives gets somewhere between level 2 and 15; with ships for ever a night takes nearly seven minutes. No picture was late in some 160,000. Another check looks at every picture for things that jump, sprites that are missing and dirt in the bar.
+
+It is 32.5 KB, of which more than half is drawings.
+
+**A house of its own.** The game was Albion's for one evening. Then the user asked for a new company, and that made sense: nothing about it looks like Albion. *Loose Ends* of Oldham is a student, a weaver and a drummer. Their inlay is a card for the clock at the gate, in the typewriter letters of a mill office, and a cloth label with a loose thread is sewn into the corner of the loading screen. The woven name on the title page was already theirs.
+
 ## Still to come
 
 Four more harbours for Ship Canal, if there is room; there are about 1,100 bytes left, so they would have to come from the tape or the disc.

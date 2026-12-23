@@ -127,6 +127,8 @@ dialog b { font-size: 14px; font-weight: 600; }
 dialog small { color: #8d9096; font-size: 11px; }
 dialog small.text { grid-column: 1 / -1; }
 #slot-list button, #books-list button { border-left-color: #50535a; }
+#books-list h3 { margin: 10px 0 2px; font-size: 12px; letter-spacing: .08em; opacity: .75; }
+#books-list h3:first-child { margin-top: 0; }
 #slot-list button.now { border-left-color: #42d77d; }
 #slot .note { display: block; margin-bottom: 12px; }
 
@@ -215,7 +217,7 @@ dialog small.text { grid-column: 1 / -1; }
 </div>
 
 <dialog id="books" aria-labelledby="books-title">
-  <h2 id="books-title">THE MANUAL</h2>
+  <h2 id="books-title">MANUALS</h2>
   <div class="tapes" id="books-list"></div>
   <button id="books-close">Cancel</button>
 </dialog>

@@ -1,0 +1,59 @@
+<page class="opener leaflet">
+<p class="lead">Albion Micro</p>
+<h1>Forge</h1>
+<p class="lead">Editor, assembler and monitor.<br>Strike while the iron is hot.</p>
+<figure class="card">{art:anvil}</figure>
+</page>
+
+<page>
+<h2>What you have bought</h2>
+<p>Forge is a workshop for machine code. You write a program in it, Forge turns that into bytes, and then you can run it at full speed or one step at a time. It all happens on the Aurora itself. The games of Albion Micro were made with less.</p>
+<p>This booklet tells you which key does what. It does not teach you machine code: that is the work of Volume 2 of the manual, <i>Under the Bonnet</i>, which uses Forge from its first chapter to its last.</p>
+<h2>Starting</h2>
+<p><b>Cassette.</b> Type <code>LOAD ""</code>, press RETURN and then PLAY. Type <code>RUN</code> when the Aurora says <code>Ready</code>, and let the tape run on.</p>
+<p><b>Disc.</b> <code>LOAD "FORGE"</code>, and then <code>RUN</code>.</p>
+<h2>In five minutes</h2>
+<ol><li>Press F4, then L. Rub out the name that is there, type <code>COLOURS</code> and press RETURN.</li><li>Press F3. Bars of colour glide up the screen. Any key stops them.</li><li>Walk through the text and change a number. Press F3 again.</li></ol>
+<p>That is all there is to it. The rest is practice.</p>
+<p class="tip"><b>Two more to try.</b> <code>BALL</code> is for the hand and <code>SIREN</code> for the ear. On the disc there is also <code>LAMPS</code>, the whole game from Volume 2.</p>
+</page>
+
+<page>
+<h2>The editor</h2>
+{screen:editor}
+<p>Type as you would on paper. When you leave a line, Forge puts it in columns. A line may be 39 letters long. Notes begin with a semicolon.</p>
+<table class="keyt"><tr><td>RETURN</td><td>a new line</td></tr><tr><td>SHIFT + cursor keys</td><td>begin or end of the line, or a page</td></tr><tr><td>CTRL + up, down</td><td>first line, last line</td></tr><tr><td>CTRL + C, X, V</td><td>copy a line, take it away, put it down</td></tr><tr><td>CTRL + Z</td><td>the line as it was</td></tr><tr><td>CTRL + F, then F5</td><td>find something, and find the next</td></tr><tr><td>CTRL + G</td><td>go to a line by its number</td></tr></table>
+</page>
+
+<page>
+<h2>The other keys</h2>
+<table class="keyt"><tr><td>F1</td><td>help</td></tr><tr><td>F2</td><td>assemble</td></tr><tr><td>F3</td><td>assemble and run</td></tr><tr><td>F4</td><td>save, load, stop</td></tr><tr><td>CTRL + D</td><td>run it step by step</td></tr></table>
+<p>On the page of <b>F4</b>: N gives your text another name, S saves it, L loads one, X begins a new one, M saves the machine code, Q goes back to BASIC, and ESC back to your text.</p>
+<h2>A first piece of your own</h2>
+<p>This one puts the numbers 8 to 1 in eight boxes of the memory.</p>
+{listing:first}
+<p>A program begins at the label <code>start</code>, or at its first byte if there is none. It ends with <code>ret</code>, which brings you back to Forge. If you do not say where it must go with <code>org</code>, it goes to <code>&amp;E000</code>.</p>
+<p>If something is wrong, the cursor goes to the line and Forge says what it does not understand. It does not say <code>ERROR 7</code>.</p>
+<p class="warn"><b>Save before you run.</b> Machine code that goes wrong can take your text along. Forge asks you once whether you are sure. It is not nagging.</p>
+</page>
+
+<page>
+<h2>What the assembler knows</h2>
+<p>All instructions of the Z80, and these:</p>
+<table class="keyt"><tr><td><code>name: &nbsp;.name</code></td><td>a label, and one that counts only up to the next label</td></tr><tr><td><code>name EQU 5</code></td><td>a name for a number</td></tr><tr><td><code>ORG &amp;E000</code></td><td>where it goes</td></tr><tr><td><code>DB &nbsp;DW &nbsp;DS</code></td><td>bytes or text, words, and room</td></tr><tr><td><code>ALIGN</code></td><td>up to a round address</td></tr><tr><td><code>&amp;FF &nbsp;%101 &nbsp;'A'</code></td><td>hexadecimal, binary, a letter</td></tr><tr><td><code>$</code></td><td>the address of this line</td></tr><tr><td><code>+ - * / % ( )</code></td><td>sums</td></tr><tr><td><code>&amp; | ^ ~ &lt;&lt; &gt;&gt;</code></td><td>sums with bits</td></tr></table>
+<h2>In a program of your own</h2>
+<p>F4 and M save the machine code under the name of your text, with <code>.BIN</code> behind it. From BASIC:</p>
+{listing:basic}
+<p>The address behind <code>CALL</code> is the one where your program starts. If it lies in the way of BASIC, keep the room free first with <code>HIMEM</code>.</p>
+</page>
+
+<page>
+<h2>The monitor</h2>
+<p>Press CTRL + D, and your program stands still at its first instruction. You see all registers, the next ten instructions and forty bytes of memory. What has just changed is yellow.</p>
+<table class="keyt"><tr><td>SPACE</td><td>one step</td></tr><tr><td>N</td><td>one step, but over a <code>call</code> or a loop in one go</td></tr><tr><td>T</td><td>slowly, by itself</td></tr><tr><td>G</td><td>at full speed</td></tr><tr><td>B</td><td>stop when you get to this address</td></tr><tr><td>M</td><td>look somewhere else in the memory</td></tr><tr><td>E</td><td>change bytes</td></tr><tr><td>R</td><td>change a register, for instance <code>HL=&amp;1234</code></td></tr><tr><td>ESC</td><td>back to the text</td></tr></table>
+<p>Do not stare at a listing until it gives in. Let it walk, slowly, and watch what it really does. The mistake is nearly always in a line you were sure of.</p>
+<p class="tip"><b>When it is stuck.</b> A program that never ends does not listen to Forge. Only switching off helps then, and that is why you saved it first.</p>
+<p class="sign">Neil Barraclough</p>
+<p class="job">Albion Micro, the back office, autumn 1985</p>
+<div class="low"><p>Forge &copy; 1985 {address}. {phone}. What you make with it is yours. You may sell it and you owe us nothing. Do send us a copy: we are curious.</p></div>
+</page>

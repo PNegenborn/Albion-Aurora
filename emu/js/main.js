@@ -284,11 +284,34 @@
   });
   // The manual lies next to emu/, on a web server and on the disk alike.
   const BOOKS = [
+    'The machine',
     ['volume1', 'Volume 1: First Light', 'Setting up, the keyboard, cassettes, and BASIC from the beginning'],
     ['volume2', 'Volume 2: Under the Bonnet', 'Machine code with Forge, a whole game, and all the tables'],
-    ['fd1', 'The FD-1', 'The leaflet about the disc drive'],
+    ['fd1', 'The FD-1', 'The disc drive'],
+    ['dp1', 'The DP-1', 'The dot printer, and how to print from BASIC'],
+    ['sc1', 'The SC-1', 'The service cartridge with the test card'],
+    'Programs by Albion Micro',
+    ['backoffice', 'Back Office', 'Ledger, Copperplate, Pigeonhole and Wallchart'],
+    ['forge', 'Forge', 'The editor, the assembler and the monitor'],
+    ['blaise', 'Blaise', 'Pascal'],
+    ['borealis', 'Borealis', 'The game in the box'],
+    ['spaceattack', 'Space Attack!', 'Fifty-five of them, and they are in a hurry'],
+    ['albyman', 'Albyman', 'He only wanted his tea'],
+    ['bluejax', 'Blue Jax', 'One biplane. One colour'],
+    ['xversion', 'X-Version', 'Eat every pod'],
+    ['demo', 'The demonstration', 'For the shop window'],
+    ['kaleido', 'Kaleidoscope', 'Colours for a quiet evening'],
+    'Programs by Manchester Magic',
+    ['bandstand', 'Bandstand', 'The music program'],
+    ['hopit', 'Hop It!', 'Five frogs. One road. No hurry'],
+    ['chipshop', 'Chip Shop Panic', 'And one with vinegar, love'],
+    ['shipcanal', 'Ship Canal', 'She does not stop, love'],
+    'Programs by Loose Ends',
+    ['nightshift', 'Night Shift', 'On duty until six o\'clock'],
   ];
-  for (const [file, name, text] of BOOKS) {
+  for (const book of BOOKS) {
+    if (typeof book === 'string') { const h = document.createElement('h3'); h.textContent = book; $('books-list').append(h); continue; }
+    const [file, name, text] = book;
     const b = document.createElement('button');
     for (const [tag, cls, t] of [['b', '', name], ['small', '', ''], ['small', 'text', text]]) {
       const el = document.createElement(tag); el.className = cls; el.textContent = t; b.append(el);
@@ -304,7 +327,7 @@
     $(menu).addEventListener('click', (e) => { if (e.target === $(menu)) $(menu).close(); });
     $(menu).addEventListener('close', () => $(button).blur());   // or SPACE would open it again
     $(menu).addEventListener('keydown', (e) => {
-      const step = { ArrowDown: 1, ArrowUp: -1 }[e.key], all = [...$(menu + '-list').children];
+      const step = { ArrowDown: 1, ArrowUp: -1 }[e.key], all = [...$(menu + '-list').querySelectorAll('button')];
       if (!step) return;
       e.preventDefault();
       all[(all.indexOf(document.activeElement) + step + all.length) % all.length].focus();

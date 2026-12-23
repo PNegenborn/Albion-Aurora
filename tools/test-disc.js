@@ -98,7 +98,7 @@ guard('tape', () => {
 // ---- the discs of the shelf ----
 const shelf = (n) => FD1.Disc.fromAFD(new Uint8Array(fs.readFileSync(path.join(ROOT, 'discs', n + '.afd'))));
 guard('games', () => {
-  const games = [['SPACE ATTACK', 'spaceattack'], ['ALBYMAN', 'albyman'], ['BLUE JAX', 'bluejax', 0x6c00], ['HOP IT!', 'hopit'], ['CHIP SHOP', 'chipshop'], ['SHIP CANAL', 'shipcanal', 0x5400], ['X-VERSION', 'xversion']];
+  const games = [['SPACE ATTACK', 'spaceattack'], ['ALBYMAN', 'albyman'], ['BLUE JAX', 'bluejax', 0x6c00], ['HOP IT!', 'hopit'], ['CHIP SHOP', 'chipshop'], ['SHIP CANAL', 'shipcanal', 0x5400], ['X-VERSION', 'xversion'], ['NIGHT SHIFT', 'nightshift', 0x6000]];
   for (const [name, dir, at = 0x8000] of games) {
     const r = new Rig(shelf('games')); r.do(`LOAD "${name}"`); r.type('RUN\n'); let f = 0; while (r.m.cpu.im !== 2 && f++ < 1500) r.run(1);
     const bin = fs.readFileSync(path.join(ROOT, 'tapes', dir, 'game.bin')); let n = 0; for (let i = 0; i < bin.length; i++) if (r.m.ram[at + i] === bin[i]) n++;

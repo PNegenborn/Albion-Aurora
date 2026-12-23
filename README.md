@@ -27,7 +27,7 @@ in this folder and go to http://127.0.0.1:8084/ (it goes on to `emu/`).
 
 **On a web server:** put `index.html`, `emu/` and `tapes/` there, side by side (of `tapes/` only `tapes.json` and the `.atb` and `.wav` files are needed). The button **Tapes…** then shows what is on the shelf; a click puts the tape in and presses Play. For a new tape, add a line to `tapes/tapes.json`.
 
-The button **Manual** lets you choose between Volume 1, Volume 2 and the leaflet about the FD-1, so put `manual/` next to `emu/` as well (`volume1.html`, `volume2.html`, `fd1.html` and `screens/` are enough). **?**, on the panel of the disc drive, opens the supplement about the FD-1.
+The button **Manual** shows a list of all manuals: the two volumes, the FD-1, the DP-1, the SC-1 and a leaflet or booklet for every program. So put `manual/` next to `emu/` as well (all its `.html` files and `screens/` are enough). **?**, on the panel of the disc drive, opens the supplement about the FD-1.
 
 **Without a server:** open `emu/index.html` straight from the disk. **Tapes…** and **Discs…** then take their tapes and discs from `emu/shelf/`. Run `node tools/shelf.js` after a change to `tapes/` or `discs/` (`make-discs.js` does it too).
 
@@ -79,6 +79,10 @@ The button **Manual** lets you choose between Volume 1, Volume 2 and the leaflet
 | `tools/shipcanal-harbour.js` | draws the warehouse of the first harbour, and says what lies and who lives where |
 | `tools/shipcanal.js` | makes its music, sounds and loading screen, assembles it and builds the tape |
 | `tools/test-shipcanal.js` | loads that tape for real and tests the game, with a robot captain that sails all five reaches |
+| `tapes/nightshift.atb`, `.wav` | **Night Shift**, by Loose Ends of Oldham: a flying shuttle against the loose machines of a cotton mill, fifteen levels and three big machines, in machine code with a loading screen: `LOAD ""`, then `RUN`. SHIFT is steam, P pauses, M switches the music off |
+| `tapes/nightshift/` | its source: `game.asm`, `loader.bas`, and `gfx.inc` and `sine.inc` (made by the tool) |
+| `tools/nightshift.js` | makes its pictures, the mill, the machines, music, sounds and loading screen, assembles it and builds the tape |
+| `tools/test-nightshift.js` | loads that tape for real and tests the game, with robots that work whole nights and a check of every picture |
 | `tools/shelf.js` | puts every tape and disc in `emu/shelf/` as a script, so that the shelves also work when `emu/index.html` is opened straight from the disk |
 | `tools/bluejax-art.js` | draws the landscape: solid shapes, seen from the side and above, cut into tiles |
 | `tools/bluejax.js` | makes its sprites, routes, music and loading screen, assembles it and builds the tape |
@@ -125,6 +129,9 @@ The button **Manual** lets you choose between Volume 1, Volume 2 and the leaflet
 | `manual/pictures.html`, `manual/pictures/*.svg` | the pictures for the manual: the machine from all sides, its sockets, the recorder, the FD-1 and the letterhead |
 | `manual/volume1.html` | the manual, Volume 1: *First Light*, complete: seven chapters, 72 pages; it prints as an A5 book |
 | `manual/fd1.html`, `manual/supplements/fd1.html` | the supplement about the FD-1, a leaflet of 12 pages, and its text. `tools/manual-fd1.js` makes it |
+| `manual/<name>.html` | the cassette inlays of the games and the small cards (demonstration, Kaleidoscope, SC-1): `tools/leaflets.js` makes them from the texts in `tools/leaflet-games.js`. With `--pictures` the test robots play first and new photographs of the screen are made, for the booklets too |
+| `manual/forge.html`, `blaise.html`, `backoffice.html`, `dp1.html`, `bandstand.html` | the booklets of the big programs and the printer, 5 to 8 pages. `tools/booklets.js` makes them from `manual/supplements/`, and runs every listing first |
+| `tools/leaflet-style.js` | what the three houses look like in print: Albion's sky and five lines, the stage of Manchester Magic, and the time card of Loose Ends |
 | `manual/volume2.html`, `manual/text2/*.html` | the manual, Volume 2: *Under the Bonnet*, about machine code with Forge, and its text. Complete: the cover, all nine chapters and the coupon, 139 pages |
 | `tools/manual-two.js`, `tools/manual-two-listings.js`, `tools/manual-two-lamp.js`, `tools/manual-two-basic.js`, `tools/manual-two-tables.js` | make Volume 2: every program goes through Forge on an emulated Aurora, runs with F3 or step by step, and its results and times are checked |
 | `manual/text/*.html` | the text of the manual, a file for each chapter |
@@ -172,6 +179,8 @@ node tools/bluejax.js
 node tools/test-bluejax.js
 node tools/xversion.js
 node tools/test-xversion.js
+node tools/nightshift.js
+node tools/test-nightshift.js --part rules    # also: tape title levels boss1 boss2 boss3 eyes eyes2 robot1
 node tools/hopit.js
 node tools/test-hopit.js
 node tools/chipshop.js
