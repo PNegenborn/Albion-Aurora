@@ -58,8 +58,8 @@ function change(data, pairs) {
 }
 
 const DISCS = [
-  { file: 'games', label: 'GAMES', name: 'Games', by: 'Albion Micro and Manchester Magic', year: 1985, text: 'Seven on one disc: Borealis, Space Attack!, Albyman, Blue Jax, Hop It!, Chip Shop Panic and the kaleidoscope',
-    put: [['borealis', 'BOREALIS'], ['spaceattack', 'SPACE ATTACK', 'SPACE'], ['albyman', 'ALBYMAN', 'ALBYMAN'], ['bluejax', 'BLUE JAX', 'BLUEJAX'], ['hopit', 'HOP IT!', 'HOPIT'], ['chipshop', 'CHIP SHOP', 'CHIPSHOP'], ['kaleido', 'KALEIDOSCOPE'], ['demo', 'DEMO']] },
+  { file: 'games', label: 'GAMES', name: 'Games', by: 'Albion Micro and Manchester Magic', year: 1985, text: 'Nine on one disc: Borealis, Space Attack!, Albyman, Blue Jax, Hop It!, Chip Shop Panic, Ship Canal, X-Version and the kaleidoscope',
+    put: [['borealis', 'BOREALIS'], ['spaceattack', 'SPACE ATTACK', 'SPACE'], ['albyman', 'ALBYMAN', 'ALBYMAN'], ['bluejax', 'BLUE JAX', 'BLUEJAX'], ['hopit', 'HOP IT!', 'HOPIT'], ['chipshop', 'CHIP SHOP', 'CHIPSHOP'], ['shipcanal', 'SHIP CANAL', 'CANAL'], ['xversion', 'X-VERSION', 'XVERSION'], ['kaleido', 'KALEIDOSCOPE'], ['demo', 'DEMO']] },
   { file: 'music', label: 'MUSIC', name: 'Music', by: 'Manchester Magic', year: 1985, text: 'Bandstand, five tunes to play with, and room for your own', put: [['bandstand', 'BANDSTAND', 'BAND']], tunes: true },
 ];
 function build(x) {
@@ -76,4 +76,5 @@ if (require.main === module) {
   const dir = path.join(ROOT, 'discs'); fs.mkdirSync(dir, { recursive: true });
   for (const x of DISCS) { const a = build(x).toAFD(); fs.writeFileSync(path.join(dir, x.file + '.afd'), a); console.log(`discs/${x.file}.afd: ${a.length} bytes`); }
   fs.writeFileSync(path.join(dir, 'discs.json'), JSON.stringify(DISCS.map(({ file, name, by, year, text }) => ({ file, name, by, year, text })), null, 1) + '\n');
+  const r = require('./shelf.js').make(); console.log(`emu/shelf: ${r.files} files, ${r.changed} changed`);
 }

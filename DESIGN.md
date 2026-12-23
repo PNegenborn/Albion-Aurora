@@ -531,6 +531,65 @@ The user asked for tunes from the eighties, if they were free of rights. The fam
 
 **An old shelf.** The browser kept the old lists of tapes and discs, so Blue Jax was missing from **Tapes...** although it was there. The page now asks the server for the newest list each time.
 
+## Chapter 25: A shelf without a server
+
+The user opens `emu/index.html` straight from the disk, and there **Tapes...** and **Discs...** did not work: a browser does not let such a page fetch files. It may load scripts, though; that is how the ROM gets in. So `tools/shelf.js` also writes every tape and disc as a script in `emu/shelf/`, and the page loads one at the moment somebody takes it off the shelf. A web server goes on using the files themselves. It was tested in a separate Chrome with a page that really came from the disk.
+
+## Chapter 26: Ship Canal
+
+One of the five titles in the lore of Manchester Magic, and until now only a line in a table: *"The water really rises."* The game is ours from the keel up.
+
+**No brakes.** All the difficulty is in one idea: the telegraph asks for a speed, and the ship takes a hundred pixels to get there or to stop. Bridges, coal and locks all ask for the same skill, stopping in the right place. Astern brakes harder, and costs coal.
+
+**Three sprites and one more.** The steamer is 48 pixels wide, three of the four sprites that IRIS shows on a line. So one thing at a time comes floating down, and the smoke stays above the funnel. When coal falls, one puff of smoke makes room for it.
+
+**Water in front of the ship.** The row of tiles where air and water meet has priority over sprites, so her hull lies in the water instead of on it. In a lock that row has eight versions, one for every line the water can stand in it. The lock is drawn again for every line that it rises, three columns a frame.
+
+**What can change is not in the map.** The land is 1,103 columns, stored as 194 top halves and 46 bottom halves. Bridges, gates, lights and anglers are laid over a column at the moment it is drawn. When something changes, its columns are simply drawn again.
+
+**Five skies in one register.** The sky is one palette register that gets another colour at five lines. Every reach has its own five, from a clear morning at Eastham to the night at Mode Wheel.
+
+**A line that never came.** After the first lock the game stood still. The table of line interrupts was switched off by putting line 255 at its head, and one interrupt that was already on its way then waited for that line. There are 192.
+
+**Another kind of music again.** The first version was a jig for a concertina. The user wanted more ships, more cheer and more of the eighties. It is now a sailor's tune of our own over the band of a 1985 disco: a bass that jumps octaves, chords in threes, claps, and an echo of the tune in its own rests. The concertina stayed: two reeds that are not quite in tune are one voice of the sound chip that wavers a little every other frame.
+
+**Ten little ships.** The title page first stood on the stage of Hop It! and Chip Shop Panic, and the user found it too much like them. Now every letter of the name is a ship with a cream top, a blue hull with portholes and a red foot, one with a funnel and one with a flag, and the steamer sails below them past a bank that goes round for ever. Those 123 tiles do not fit next to the land, so they borrow the places of land that the page does not show, and give them back when the game starts. The first drawing lay too deep in the water: the I read as a T and the L as an I.
+
+**The clock.** The first robot captain came in with two minutes to spare on every reach, without a scratch. The clock is now set to about half a minute more than it needs, and every next voyage takes off four seconds.
+
+## Chapter 27: Shore leave
+
+The user remembered a game with ladders, keys and numbered doors in a ship, and thought of a harbour where you have to do such a level. The kind of game is all that was taken. Nell, her warehouse, the signs on the keys, the tide and the drawings are our own; the tune is the *Sailor's Hornpipe*, eighteenth century, in our own arrangement.
+
+**Six kilobytes in the cellar.** The game filled memory from `&6C00` to just under its variables. BASIC only needs a few hundred bytes for the loader, so the game now starts at `&5400`. The harbour takes nearly all of that: 1 KB of tiles, 1.8 KB of figures, 750 bytes of music and about 2.5 KB of code. IRIS mirrors sprites itself, so everybody is drawn looking one way.
+
+**The harbour belongs to the voyage.** Coal, planks and clocks go straight to the ship: fuel, hull, and seconds for the next reach. Nobody can lose the game ashore. Three hearts gone, or high water, and she goes back on board with what she has.
+
+**One hand.** A second key takes the place of the first, so the order matters. The fish key lies beside the way down: whoever comes back from the cellar with the anchor and walks into it has swapped them, as the robot found out.
+
+**A robot that complained.** The robot Nell found every unfair spot. A rat could stand at the foot of a ladder, at the edge of the shaft and beside the pallet; now every rat has its own piece of floor. A jump was six and a half lines high where six were needed; now four will do. And the cellar was under water after 23 seconds, which is now about 50. The robot takes 79 seconds for all eight chests, and the ship leaves after about two and a half minutes.
+
+## Chapter 28: X-Version
+
+The user has a web game with a grid, pods and enemies that ride round the edge, and asked for it on the Aurora: not so fancy, 1984 style. It is 20 KB at &8000, a third of it pictures. Eight of its twelve levels come from the web game, made to measure for 26 x 17 crossings; the snake, the dragon and the mirrors stayed behind.
+
+**The grid is tiles.** The crossings are 8 pixels apart, so a pod is one tile, and so are the laser beams, the blasts and the smoke. Only the ship, the enemies and the shots are sprites. They take turns when there are more than four on a line; the ship is always first in the list and never flickers.
+
+**The track** is four palette registers that change places. The colours run round the screen and not a byte of video RAM is written for it.
+
+**The stars** are where the BASIC ROM says: its bytes serve as a list of random numbers.
+
+**Mistakes on the way.** With room for twelve nukes at a time, a rectangle of them stopped halfway. With room for forty it all went off at once, so a nuke now waits five frames before it lights the next. Every nuke in a row made the whole television flash; now there is one flash for a whole row, which is kinder to the eyes. And two lasers rubbed each other out: those that burn are now drawn last.
+
+**After the first flight** the user found that the ship sometimes turned strangely. With an old key still down it changed its mind at every crossing and flew off in a zigzag; now the newest key counts. It also turns in steps of 45 degrees instead of all at once, and a mirrored sprite is moved one pixel, because its middle is at 7 and not at 7½. Everything goes about 18% faster.
+
+**The music** became space disco at 150 beats a minute: a bass in octaves, a melody that slides and trembles, and a run over the chord. In the last two frames of every step the run plays the note of three steps ago, softly: an echo on a chip that has none.
+
+**Checked:** `tools/test-xversion.js` loads the tape for real, tests the rules one by one and lets a robot clear all twelve levels. Hardly a frame is late: fewer than one in a hundred at worst.
+
 ## Still to come
+
+Four more harbours for Ship Canal, if there is room; there are about 1,100 bytes left, so they would have to come from the tape or the disc.
+
 
 The screen editor. The ROM is full, so it goes to the Aurora Toolkit cartridge.

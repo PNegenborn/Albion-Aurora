@@ -369,7 +369,23 @@
   });
 
   // ---- the shelf: the tapes and discs in the folders beside the emulator ----
+  // A page straight from the disk may not fetch them; then they come as
+  // scripts from shelf/ (made by tools/shelf.js).
+  const fromDisk = (name) => new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = `shelf/${name.replace('/', '-')}.js?t=${Date.now()}`;
+    s.onload = () => {
+      const text = (window.AURORA_SHELF || {})[name];
+      s.remove();
+      if (!text) { reject(new Error(name + ' is empty')); return; }
+      delete window.AURORA_SHELF[name];
+      resolve(new Response(Uint8Array.from(atob(text), (c) => c.charCodeAt(0))));
+    };
+    s.onerror = () => { s.remove(); reject(new Error(name + ' is not there')); };
+    document.head.append(s);
+  });
   const get = async (name) => {
+    if (location.protocol === 'file:') return fromDisk(name);
     const r = await fetch('../' + name, { cache: 'no-cache' });
     if (!r.ok) throw new Error(`${name}: ${r.status}`);
     return r;
@@ -392,7 +408,7 @@
       }
     } catch (e) {
       list.textContent = location.protocol === 'file:'
-        ? 'The shelf only works when this page comes from a web server. Use Insert... for a file of your own.'
+        ? 'The folder emu/shelf is not there. Use Insert... for a file of your own.'
         : 'There is nothing to be found on this web server (' + what + '/' + what + '.json).';
     }
   }

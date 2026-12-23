@@ -26,6 +26,8 @@ in this folder and go to http://127.0.0.1:8084/ (it goes on to `emu/`).
 
 **On a web server:** put `index.html`, `emu/` and `tapes/` there, side by side (of `tapes/` only `tapes.json` and the `.atb` and `.wav` files are needed). The button **Tapes…** then shows what is on the shelf; a click puts the tape in and presses Play. For a new tape, add a line to `tapes/tapes.json`.
 
+**Without a server:** open `emu/index.html` straight from the disk. **Tapes…** and **Discs…** then take their tapes and discs from `emu/shelf/`. Run `node tools/shelf.js` after a change to `tapes/` or `discs/` (`make-discs.js` does it too).
+
 | Folder / file | What |
 |---|---|
 | `emu/js/z80.js` | the Z80 processor |
@@ -66,9 +68,20 @@ in this folder and go to http://127.0.0.1:8084/ (it goes on to `emu/`).
 | `tools/test-albyman.js` | loads that tape for real and tests the game, with every choice of the four boggarts worked out again |
 | `tapes/bluejax.atb`, `.wav` | **Blue Jax**: an old biplane, a slanted landscape and red signs that must be blue, in machine code with a loading screen: `LOAD ""`, then `RUN` |
 | `tapes/bluejax/` | its source: `game.asm`, `loader.bas`, and `gfx.inc` (made by the tool) |
+| `tapes/shipcanal.atb`, `.wav` | **Ship Canal**: a steamer from the Mersey to Manchester, with bridges to whistle for and locks to fill, in machine code with a loading screen: `LOAD ""`, then `RUN` |
+| `tapes/shipcanal/` | its source: `game.asm`, `harbour.asm` (Nell goes ashore after the first lock), `loader.bas`, and `gfx.inc` (made by the tool) |
+| `tools/shipcanal-art.js` | draws the steamer, the banks and the five reaches of the canal |
+| `tools/shipcanal-harbour.js` | draws the warehouse of the first harbour, and says what lies and who lives where |
+| `tools/shipcanal.js` | makes its music, sounds and loading screen, assembles it and builds the tape |
+| `tools/test-shipcanal.js` | loads that tape for real and tests the game, with a robot captain that sails all five reaches |
+| `tools/shelf.js` | puts every tape and disc in `emu/shelf/` as a script, so that the shelves also work when `emu/index.html` is opened straight from the disk |
 | `tools/bluejax-art.js` | draws the landscape: solid shapes, seen from the side and above, cut into tiles |
 | `tools/bluejax.js` | makes its sprites, routes, music and loading screen, assembles it and builds the tape |
 | `tools/test-bluejax.js` | loads that tape for real and tests the game, with a robot pilot that flies all five routes |
+| `tapes/xversion.atb`, `.wav` | **X-Version**: a ship on a grid, pods to eat and enemies that shoot from the edge, in machine code with a loading screen: `LOAD ""`, then `RUN`. P pauses, M switches the music off |
+| `tapes/xversion/` | its source: `game.asm`, `loader.bas`, and `gfx.inc` (made by the tool) |
+| `tools/xversion.js` | makes its pictures, twelve levels, sounds and loading screen, assembles it and builds the tape |
+| `tools/test-xversion.js` | loads that tape for real and tests the game, with a robot that clears all twelve levels |
 | `tapes/hopit.atb`, `.wav` | **Hop It!** by Manchester Magic: a frog, a road, a river and a band, in machine code with a loading screen: `LOAD ""`, then `RUN` |
 | `tapes/hopit/` | its source: `game.asm`, `loader.bas`, and `gfx.inc` (made by the tool) |
 | `tools/hopit.js` | makes its pictures, lanes, music and loading screen, assembles it and builds the tape |
@@ -108,8 +121,13 @@ node tools/spaceattack.js
 node tools/test-spaceattack.js
 node tools/albyman.js
 node tools/test-albyman.js
+node tools/shipcanal.js
+node tools/test-shipcanal.js
+node tools/shelf.js
 node tools/bluejax.js
 node tools/test-bluejax.js
+node tools/xversion.js
+node tools/test-xversion.js
 node tools/hopit.js
 node tools/test-hopit.js
 node tools/chipshop.js
