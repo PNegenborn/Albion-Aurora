@@ -1,0 +1,77 @@
+; SIREN - two voices of the sound chip
+; F3 runs it, any key stops it.
+
+REG     EQU &30         ; a register
+VALUE   EQU &31
+LOW     EQU 260         ; long is low
+HIGH    EQU 130
+
+start:  di
+        ld de,7*256+%111100
+        call sound      ; A and B: tone
+        ld de,8*256+12
+        call sound      ; loudness of A
+        ld de,9*256+10
+        call sound      ; and B?
+        ld hl,LOW
+up:     dec hl          ; shorter: up
+        call wave
+        ret nz
+        ld a,l
+        cp HIGH
+        jr nz,up
+down:   inc hl
+        call wave
+        ret nz
+        ld de,LOW
+        or a
+        sbc hl,de
+        add hl,de
+        jr nz,down
+        jr up
+
+; A plays HL, B a little lower: that
+; makes it tremble. NZ: a key is down
+wave:   push hl
+        ld d,0
+        call pair
+        inc hl
+        inc hl
+        ld d,2
+        call pair
+        ld a,l          ; border too
+        rrca
+        rrca
+        and 15
+        ld e,a
+        ld a,1
+        out (&12),a
+        ld a,e
+        out (&13),a
+        pop hl
+.frame: in a,(&11)      ; 50 a second
+        rlca
+        jr nc,.frame
+        ld b,10
+.row:   ld a,b
+        dec a
+        out (&20),a
+        in a,(&20)
+        cpl
+        or a
+        jr nz,.key
+        djnz .row
+        ret             ; (Z: no key)
+.key:   ei              ; FORGE hushes
+        ret
+
+; registers D and D+1 = HL
+pair:   ld e,l
+        call sound
+        inc d
+        ld e,h
+sound:  ld a,d
+        out (REG),a
+        ld a,e
+        out (VALUE),a
+        ret

@@ -260,6 +260,15 @@ When Albion went under, Manchester Magic stopped too. Denise went back to the bu
 - **The music** was Harold's one condition: *"If it flies and it's British, lad, there is only one tune."* It is Thomas Arne's, from 1740, and Harold stood up the first time he heard it.
 - **The medal**, the Czech Order of Merit of the Borjstkokers, comes in two classes. Nobody at Albion could ever explain where it came from. Two players wrote to ask what a Borjstkoker was, and Neil answered both: *"If you have to ask, you are second class."*
 
+### Forge
+**Forge** (Albion Micro, autumn 1985) was never planned as a product. Neil had written the Aurora's games on a borrowed development machine that was wanted back every Friday. So he wrote an editor and an assembler that ran on the Aurora itself, first on paper, then in itself: from the third version on, Forge assembled parts of Forge.
+
+- It shipped on tape and on disc, in an orange box with an anvil on it. The sleeve said *"Strike while the iron is hot"*; Harold wanted *"No programming required"* and had to be talked out of it.
+- Mark went through the messages with the red pen. Neil's *"SYNTAX"* became *"This I do not understand"*, and his *"FATAL"* became *"These do not go together"*. The question before a program runs, whether the text is saved, is Mark's too. Neil called it nagging until the evening it saved him four hours.
+- The three examples are Neil's lessons to Kevin: one for the eye, one for the hand and one for the ear. Kevin's first program in it made the border flash and never stopped. He kept the tape.
+- The monitor came last. Neil found mistakes by staring at the listing until it gave in; Kevin asked whether the machine could not simply go slower. Neil laughed, went home, and came back on Monday with single steps. The key is CTRL+D. Neil said it stood for *debug*. Kevin's name for it was *"Do it again, but slowly"*.
+- It is the big brother of the assembler in the **Aurora Toolkit**, which takes one line at a time.
+
 ### The FD-1
 The first disc drive came to Manchester in a taxi, with an invoice that made Tom sit down. Ray wanted the new 3.5 inch drives, *"because you can put them in your shirt pocket"*. Harold asked what one disc cost, looked at the answer, and said: *"At that price they'll keep it in the bank, not in their pocket."* So the FD-1 got a 5.25 inch drive, with a connector for the other kind. It cost £229, almost as much as the Aurora itself by then.
 

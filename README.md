@@ -95,10 +95,15 @@ in this folder and go to http://127.0.0.1:8084/ (it goes on to `emu/`).
 | `tapes/bandstand/bandstand.asm`, `player.asm` | the editor and the player in Z80 assembly; the player goes on tape with every tune |
 | `tools/bandstand.js` | makes its pictures, sounds and first song (Hop It!), assembles it and builds the tape |
 | `tools/test-bandstand.js` | compares the music with the game frame by frame, presses every key, and saves, loads and plays a tune from BASIC |
+| `tapes/forge.atb`, `.wav` | **Forge** by Albion Micro: write Z80 machine code on the Aurora itself, with an editor, an assembler, a monitor that runs it step by step (CTRL+D), and three examples: `LOAD ""`, then `RUN`. Press F1 for the keys |
+| `tapes/forge/forge.asm`, `assembler.asm`, `monitor.asm` | the editor, the assembler and the monitor, in Z80 assembly; `tables.inc` is made by the tool |
+| `tapes/forge/*.txt` | the examples: bars of colour, a bouncing ball and a siren |
+| `tools/forge.js` | makes its tables and loading screen, assembles it, packs the examples and builds the tape |
+| `tools/test-forge.js` | compares every Z80 instruction with `tools/asm.js`, tries every mistake, lets four robots type at random, turns every instruction back into text, compares single steps with the Z80 of the emulator, and saves, loads and runs programs from tape |
 | `DISC.md` | the FD-1 disc drive: commands, speed, hardware and disc format |
 | `emu/js/disc.js` | the drive: a WD1770, a disc that turns, and `.AFD` files |
 | `rom/carts/fd1.asm` | the FD-1's own ROM: the disc system in Z80 assembly |
-| `discs/games.afd`, `music.afd` | the games on one disc, and Bandstand with five tunes and room for your own. Set the slot to FD-1, take one with **Discs...**, then `CAT` or `LOAD ""` |
+| `discs/games.afd`, `music.afd`, `forge.afd` | the games on one disc, Bandstand with five tunes, and Forge with its examples; the last two have room for your own. Set the slot to FD-1, take one with **Discs...**, then `CAT` or `LOAD ""` |
 | `tools/make-discs.js` | makes those discs from the tapes |
 | `tools/tunes.js` | the five tunes on the Music disc: Grieg, Strauss, Arne and two of our own |
 | `tools/test-disc.js` | formats, saves, loads and spoils discs at the real speed |
@@ -134,6 +139,8 @@ node tools/chipshop.js
 node tools/test-chipshop.js
 node tools/bandstand.js
 node tools/test-bandstand.js
+node tools/forge.js
+node tools/test-forge.js
 node tools/make-discs.js
 node tools/test-disc.js
 node tools/make-tape.js tapes/demo.bas "AURORA DEMO" --check 150,1100,1800,2700

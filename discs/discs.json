@@ -12,5 +12,12 @@
   "by": "Manchester Magic",
   "year": 1985,
   "text": "Bandstand, five tunes to play with, and room for your own"
+ },
+ {
+  "file": "forge",
+  "name": "Forge",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "The editor and assembler, three examples, and room for your own"
  }
 ]

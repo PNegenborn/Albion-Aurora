@@ -112,6 +112,15 @@ guard('music', () => {
   r.do('LOAD "BANDSTAND"'); r.type('RUN\n'); im(2, 1500, 'Bandstand starts'); m.ram[0xc400] = 33; key('F5'); key('KeyS'); im(2, 1500, 'S saves on the disc'); m.ram[0xc400] = 50; key('KeyL'); r.run(150);
   ok(r.text().includes('"HOP IT!"') && r.text().includes('Which one?'), 'L shows the tunes', r.text()); const n = /(\d) "HOP IT!"/.exec(r.text())[1]; r.type(n + '\n'); im(2, 1500, 'L loads it'); ok(m.ram[0xc400] === 33, 'the tune is back', m.ram[0xc400]);
 });
+guard('forge', () => {
+  const r = new Rig(shelf('forge')), m = r.m, up = () => { let f = 0; r.run(20); while (!r.text().startsWith(' FORGE ') || m.ram[0x4013] !== m.ram[0x4014]) { r.run(1); if (++f > 2500) throw new Error('no Forge: ' + r.text()); } r.run(20); };
+  const press = (c) => { m.ram[0x4003 + m.ram[0x4013]] = c; m.ram[0x4013] = (m.ram[0x4013] + 1) & 15; r.run(8); }, write = (s) => { for (const c of s) press(c.charCodeAt(0)); }, first = () => String.fromCharCode(...m.ram.slice(0x8c00, 0x8c06));
+  r.do('LOAD "FORGE"'); r.type('RUN\n'); up(); ok(first() === '; COLO', 'Forge starts', r.text());
+  write('; own '); press(0x84); write('n'); for (let i = 0; i < 8; i++) press(8); write('FORGE'); press(13); write('s'); up(); ok(r.text().includes('The text is saved'), 'S', r.text()); press(0x82); r.run(60); press(0x84); write('m'); up(); ok(r.text().includes('machine code is saved'), 'M', r.text());
+  press(0x84); write('l'); for (let i = 0; i < 8; i++) press(8); write('BALL'); press(13); up(); ok(first() === '; BALL', 'L: an example', r.text()); press(0x84); write('l'); for (let i = 0; i < 8; i++) press(8); write('FORGE'); press(13); up(); ok(first() === '; own ', 'L: my own', r.text());
+  press(0x84); write('l'); write('X'); press(13); r.run(150); ok(/No such|not found|no file/i.test(r.text()), 'a name that is not there', r.text()); r.type('GOTO 180\n'); up(); ok(first() === '; own ' && r.text().includes('did not work'), 'nothing lost', r.text());
+  press(0x84); write('q'); r.run(60); const s = r.do('CAT'); ok(/"FORGE-1.BIN"/.test(s) && /"FORGE.BIN"/.test(s) && /"SIREN"/.test(s), 'CAT', s); console.log(s);
+});
 guard('tunes', () => {
   for (const t of require('./tunes.js').all()) {
     const r = new Rig(shelf('music')), m = r.m; r.do('HIMEM &B600'); r.do(`LOAD "${t.name}" CODE`); ok(t.bytes.every((b, i) => m.ram[0xb600 + i] === b), t.name + ' loads', r.text()); r.do('CALL &B609');

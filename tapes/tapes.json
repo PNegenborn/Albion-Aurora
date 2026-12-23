@@ -63,6 +63,13 @@
   "text": "Make your own music. Winifred plays along"
  },
  {
+  "file": "forge",
+  "name": "Forge",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "Write machine code on the Aurora itself, and run it step by step. With three examples"
+ },
+ {
   "file": "demo",
   "name": "Aurora Demo",
   "by": "Albion Micro",

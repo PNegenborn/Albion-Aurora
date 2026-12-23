@@ -587,6 +587,41 @@ The user has a web game with a grid, pods and enemies that ride round the edge, 
 
 **Checked:** `tools/test-xversion.js` loads the tape for real, tests the rules one by one and lets a robot clear all twelve levels. Hardly a frame is late: fewer than one in a hundred at worst.
 
+## Chapter 29: Forge
+
+The user asked for a Z80 assembler with an editor, on the Aurora itself. The first step was the editor and the assembler, the second the monitor, further down in this chapter.
+
+**Memory.** Forge is 13 KB at &5000 (3.8 KB of that is the monitor), with its variables, line buffers and clipboard below &8C00. The text starts at &8C00, the labels go straight behind it, and the machine code goes to &E000 unless `ORG` says something else. The assembler never writes over the text or the labels: it stops with *"No room there"*.
+
+**The text** is lines that end with 13. A run of spaces up to a multiple of eight is kept as one TAB, which makes a normal source about a third shorter. The line with the cursor lives in a buffer and is put back when you leave it, so a key costs the same in a short text as in a long one.
+
+**The assembler** makes two passes and stops at the first mistake, with the cursor on that line. An operand becomes eight bytes: what kind it is, which register, a prefix for IX and IY, a displacement and a value. Thirty short routines turn those into instructions. Instructions are found through 32 chains and labels through 64. About 100 lines take a second.
+
+**Saving, loading and running** go through a few lines of BASIC, as in Bandstand: Forge leaves a number and returns, BASIC does the work and calls back. So tape and disc both work and not a byte of the ROM had to change. BASIC also says that it got to the end. After an ESC or a bad tape, `GOTO 180` brings the text back, and Forge says that it did not work.
+
+**Mistakes on the way**
+- RETURN on the bottom line of the screen lost the rest of the line: scrolling used the same buffer. A robot found it after 69 keys.
+- `JR PO` was accepted, and became something else.
+- The first example waited for line 194, and IRIS only counts to 191. Then its bars trembled: the colour changed sometimes just before and sometimes just after a line began. A pause of a few microseconds put it always after.
+- F3 was still down when a short program started, and *"any key stops it"* stopped it at once. Forge now waits until all keys are up.
+- The loading screen scrolled away under the messages of the second file, and that took so long that the ROM missed the first block. The loader now writes over the same three lines.
+
+**Checked:** `tools/test-forge.js` runs Forge on the emulated Z80. 1,018 instructions, a page of sums and a program with 500 labels give the same bytes as `tools/asm.js`, which built the ROM. Every message is tried. Four robots press 22,000 keys at random, and after every key the text, the cursor and the screen are compared with a simple editor in JavaScript. The tape is loaded for real, the three examples run, and a saved program is loaded and called from BASIC. `tools/test-disc.js` does the same from disc.
+
+**The monitor** (CTRL+D) shows a program from the inside: all registers, with the ones that just changed in yellow, ten instructions with the names of the labels, and forty bytes of memory. SPACE does one step, N goes over a whole `CALL` or loop, T walks slowly, and G runs at full speed to the breakpoint. Registers and memory can be changed, and every question takes a sum with labels.
+
+- *Back to text:* the instructions follow a pattern in their bits, so 24 groups of short templates are enough for all of them. In a template a capital is something to fill in: `ld P,N` is a register pair and a number.
+- *One step:* the instruction is copied to a small buffer with a jump back behind it, all registers are loaded, and the real Z80 runs it. So the flags are always right. Jumps, calls and returns would not come back; those are done by hand. For a condition the monitor asks the Z80 itself, with a `JP` on the same condition.
+- *Hands off the screen:* while stepping, an instruction that uses IRIS, the keyboard or the system port gets an empty port instead, which reads &FF. The monitor stays on the screen, and a program that waits for a line goes on at once. G uses the real ports.
+- *The breakpoint* is a `CALL` of three bytes over the program, taken out again when it stops. So it must not stand just in front of a place that something jumps to: the program would land in the middle of the `CALL`. Stepping has no such limit; T and N compare addresses.
+
+**Mistakes in the monitor**
+- A prefix for IX in front of a jump does nothing on a Z80, but the monitor ran that jump in its buffer and got lost. Nobody writes that, but you meet it when you step through data. The test did.
+- The memory did not fit: the monitor was 174 bytes too long, so everything behind it moved up, and the text has 3 KB less.
+- After G, ESC had no address to go back to. Found by reading, before it could crash.
+
+**Checked:** 2,620 instructions go back to text and through the assembler again to the same bytes. 33,000 single steps, with random registers and memory, give the same registers, flags and memory as the Z80 of the emulator. The page itself is tried key by key, with G through BASIC and the real loader.
+
 ## Still to come
 
 Four more harbours for Ship Canal, if there is room; there are about 1,100 bytes left, so they would have to come from the tape or the disc.

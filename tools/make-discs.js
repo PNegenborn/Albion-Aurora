@@ -61,12 +61,13 @@ const DISCS = [
   { file: 'games', label: 'GAMES', name: 'Games', by: 'Albion Micro and Manchester Magic', year: 1985, text: 'Nine on one disc: Borealis, Space Attack!, Albyman, Blue Jax, Hop It!, Chip Shop Panic, Ship Canal, X-Version and the kaleidoscope',
     put: [['borealis', 'BOREALIS'], ['spaceattack', 'SPACE ATTACK', 'SPACE'], ['albyman', 'ALBYMAN', 'ALBYMAN'], ['bluejax', 'BLUE JAX', 'BLUEJAX'], ['hopit', 'HOP IT!', 'HOPIT'], ['chipshop', 'CHIP SHOP', 'CHIPSHOP'], ['shipcanal', 'SHIP CANAL', 'CANAL'], ['xversion', 'X-VERSION', 'XVERSION'], ['kaleido', 'KALEIDOSCOPE'], ['demo', 'DEMO']] },
   { file: 'music', label: 'MUSIC', name: 'Music', by: 'Manchester Magic', year: 1985, text: 'Bandstand, five tunes to play with, and room for your own', put: [['bandstand', 'BANDSTAND', 'BAND']], tunes: true },
+  { file: 'forge', label: 'FORGE', name: 'Forge', by: 'Albion Micro', year: 1985, text: 'The editor and assembler, three examples, and room for your own', put: [['forge', 'FORGE', 'FORGE-1']] },
 ];
 function build(x) {
   const d = formatted(x.label);
   for (const [tape, name, short] of x.put) for (const f of files(tape)) {
-    if (f.type === 0) put(d, name, 0, f.addr, short ? change(f.data, [['"PICTURE"', `"${short}.PIC"`], ['"GAME"', `"${short}.BIN"`], ['Put in the tape with your tune.', 'Which tune?']]) : f.data);
-    else put(d, `${short}.${f.type === 3 ? 'PIC' : 'BIN'}`, f.type, f.addr, f.data);
+    if (f.type === 0) put(d, name, 0, f.addr, short ? change(f.data, [['"PICTURE"', `"${short}.PIC"`], ['"GAME"', `"${short}.BIN"`], ['Put in the tape with your tune.', 'Which tune?'], ['Put in the tape with your text.', 'Which text?']]) : f.data);
+    else put(d, f.name === 'PICTURE' ? short + '.PIC' : f.name === 'GAME' ? short + '.BIN' : f.name, f.type, f.addr, f.data);
   }
   if (x.tunes) for (const t of require('./tunes.js').all()) put(d, t.name, 1, 0xb600, t.bytes);
   return d;
