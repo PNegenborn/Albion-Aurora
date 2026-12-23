@@ -1,0 +1,126 @@
+<page class="opener">
+<div class="num">4</div>
+<h1>Your first programs</h1>
+<p class="lead">Aurora BASIC from the beginning: from a sum to a game that you wrote yourself.</p>
+</page>
+
+<page>
+<h2>Sums first</h2>
+<p>You do not need a program to calculate. Type these one by one, with RETURN after each:</p>
+{listing:sums}
+<p>The answers are <code>3.5</code>, <code>14</code> and <code>20</code>. A star means <i>times</i>, a stroke means <i>divided by</i>. Times and divide go before plus and minus, unless you put brackets round what has to be done first.</p>
+<p>What stands between quotation marks is not worked out. It is printed as it is:</p>
+{listing:quoted}
+<p>That gives <code>7*8=56</code>. The first half is words, the second half is a sum, and the semicolon glues them together. It puts nothing in between, so if you want a space, type one inside the quotation marks.</p>
+<p>Sometimes you want whole numbers. Seventeen toffees for five children: <code>PRINT 17 DIV 5</code> says that each gets 3, and <code>PRINT 17 MOD 5</code> that 2 are left over. Those are for you.</p>
+<p class="tip"><b>Two kinds of lines.</b> A line without a number is done at once and forgotten. A line with a number is kept, and waits for <code>RUN</code>. A program is nothing more than that.</p>
+</page>
+
+<page>
+<h2>Boxes with a name</h2>
+<p>A program has to remember things. It does so in boxes, and you choose the names. Type <code>NEW</code> to begin with a clean sheet, then this:</p>
+{listing:apples}
+<p>Line 10 makes a box called <code>apples</code> and puts 12 in it. Line 30 looks odd if you remember your algebra. It is not a statement but an order: take what is in the box, take one off, and put the answer back.</p>
+<p>The name of the box is in small letters and the commands are in capitals. So this is where the CAPS key earns its place. Never mind the extra pressing: a listing where you can see at once which words are yours is worth it.</p>
+<p>A box holds one thing at a time. Put something new in, and the old thing is gone. If you look into a box that you never filled, the Aurora says <code>No such variable</code>.</p>
+<p class="tip"><b>Good names</b> say what is inside. You may use <code>a</code>, <code>b</code> and <code>c</code>, and by tomorrow you will wonder which was which.</p>
+</page>
+
+<page>
+<h2>Boxes for words</h2>
+<p>If the name ends in a dollar sign, the box holds words instead of a number. And with <code>INPUT</code> the person at the keyboard fills it:</p>
+{listing:age}
+{screen:age}
+<p>The number that Winifred typed went into <code>age</code>, and line 30 could do a sum with it. You cannot do sums with words, but you can stick them together with a plus sign:</p>
+{listing:teapot}
+<p>That makes a <code>TEAPOT</code>. Unlike <code>4+4</code>, <code>"4"+"4"</code> makes <code>44</code>: between quotation marks a figure is only a sign on paper.</p>
+</page>
+
+<page>
+<h2>Making a choice</h2>
+<p>So far the Aurora has done the same thing every time. With <code>IF</code> it decides for itself:</p>
+{listing:choice}
+<p>Read it aloud and you have the explanation. If the answer is 56, <i>then</i> do this; otherwise, or <i>else</i>, do that. You may leave the <code>ELSE</code> out. If you do, and the answer is wrong, nothing happens and the program goes on with the next line.</p>
+<p>You can compare in six ways:</p>
+<table class="signs"><tr><td>=</td><td>is the same as</td><td>&lt;&gt;</td><td>is not the same as</td></tr><tr><td>&lt;</td><td>is less than</td><td>&gt;</td><td>is more than</td></tr><tr><td>&lt;=</td><td>is less than, or the same</td><td>&gt;=</td><td>is more than, or the same</td></tr></table>
+<p>Words can be compared as well: <code>IF name$="HAROLD" THEN PRINT "TEA?"</code>. They must be exactly the same. <code>Harold</code> does not get any tea.</p>
+<p class="tip"><b>If you type letters where a number is wanted,</b> the Aurora does not fall over. It says <code>Number please</code>, and asks again.</p>
+</page>
+
+<page>
+<h2>Counting</h2>
+<p>A computer does not get bored. Here are ten lines of work in four lines of program:</p>
+{listing:table}
+{screen:table}
+<p>Line 20 makes a box called <code>i</code> and puts 1 in it. The lines up to <code>NEXT</code> are done, then <code>i</code> becomes 2 and they are done again, and so on up to 10.</p>
+<p>It can count backwards, or in larger steps, if you say so with <code>STEP</code>:</p>
+{listing:liftoff}
+<p><code>WAIT 25</code> waits for half a second, because the Aurora counts time in fiftieths. Leave the line out and the rocket goes before you have seen the ten.</p>
+</page>
+
+<page>
+<h2>Over and over, until</h2>
+<p><code>FOR</code> is right when you know how many times. Often you do not. Then there is <code>REPEAT</code>, which goes on until something is true:</p>
+{listing:dice}
+<p><code>RND</code> is short for <i>random</i>. <code>RND(6)</code> is a whole number from 1 to 6 that nobody can predict, us included. So this is a pair of dice that never rolls under the sofa.</p>
+<p>The lines between <code>REPEAT</code> and <code>UNTIL</code> are always done at least once, because the question comes at the end.</p>
+<p>You could do all this with <code>GOTO</code>, and many books will show you how. We did it too, once. But after thirty lines of <code>GOTO</code> nobody can tell what goes where, least of all the one who wrote it. With <code>FOR</code> and <code>REPEAT</code> you see the beginning and the end.</p>
+<p class="tip"><b>Mark has a red pen</b> and is not afraid to use it. No program in this book has a <code>GOTO</code> in it, except the one on page 19 that is not supposed to end.</p>
+</page>
+
+<page>
+<h2>A real game</h2>
+<p>You now know enough to write one. The Aurora thinks of a number from 1 to 100, and you have to find it.</p>
+{listing:guess}
+{screen:guess}
+<p>Save it before you do anything else. You know how.</p>
+</page>
+
+<page>
+<h2>How it works</h2>
+<table class="help"><tr><th>Line</th><th>What it does</th></tr>
+<tr><td>10</td><td>thinks of the number, and does not show it</td></tr>
+<tr><td>20</td><td>you have not had a turn yet</td></tr>
+<tr><td>30</td><td>everything from here to line 80 is one turn</td></tr>
+<tr><td>40, 50</td><td>asks for your guess, and counts it</td></tr>
+<tr><td>60, 70</td><td>gives a hint. If the guess was right, neither of them says anything</td></tr>
+<tr><td>80</td><td>back to line 30, unless you have found it</td></tr>
+<tr><td>90</td><td>the applause</td></tr></table>
+<p>There is a way to play it so that you never need more than seven turns. Have a go at finding it. Then let somebody else play who does not know it, and look modest.</p>
+<h2>Make it your own</h2>
+<ul><li>Make it harder: a number from 1 to 1000. Which line is that? And how many turns do you need now?</li><li>Let it say something kind when <code>tries</code> is less than 5, and something less kind when it is more than 10.</li><li>Put the whole game inside another <code>REPEAT</code>, so that it asks whether you want to play again.</li></ul>
+<p>If it goes wrong, so much the better. Everybody here learned the most from the programs that did not work.</p>
+</page>
+
+<page>
+<h2>Your own commands</h2>
+<p>When you need the same few lines in several places, give them a name. Then you have made a new command. This one paints a sign round any words you give it:</p>
+{listing:sign}
+{screen:sign}
+<p><code>PROC</code> is short for <i>procedure</i>. Lines 100 to 140 say what the new command does, and <code>t$</code> is a box for whatever stands between the brackets. <code>LEN</code> counts the letters, and <code>STRING$</code> makes a row of stars that is just long enough.</p>
+<p>Line 30 matters. Without <code>END</code> the Aurora would walk straight on into the procedure, and complain when it got to the bottom.</p>
+</page>
+
+<page>
+<h2>Lists</h2>
+<p>For a whole row of things there is <code>DATA</code>. And <code>DIM</code> makes a row of boxes with one name and a number each. Together they make a weather forecast:</p>
+{listing:weather}
+<p>Lines 20 to 40 fill the five boxes, from <code>w$(1)</code> to <code>w$(5)</code>. After that, line 60 takes out any two. Run it a few times. We have compared it with the one on television for a fortnight, and there was little in it.</p>
+{screen:weather}
+<p>Why are there quotation marks in line 80? Because there is a comma in the text, and without them the Aurora would take it for two kinds of weather.</p>
+<p class="tip"><b>Notes to yourself.</b> Begin a line with <code>REM</code>, short for <i>remark</i>, and the Aurora skips the rest of it. In a month you will be glad of it.</p>
+</page>
+
+<page>
+<h2>When it complains</h2>
+<p>The Aurora stops when it does not understand you, and names the line. Type <code>LIST</code> and that number to see only that one. These are the ones you will meet first:</p>
+<table class="help"><tr><th>It says</th><th>Look for</th></tr>
+<tr><td>Mistake</td><td>a command that is spelt wrong or in small letters</td></tr>
+<tr><td>Missing )</td><td>a bracket too few. Count them: as many must close as open</td></tr>
+<tr><td>No such variable</td><td>a box that you never filled. Often it is a name typed in two different ways</td></tr>
+<tr><td>Type mismatch</td><td>words in a box for numbers, or the other way round. Did you forget the dollar sign?</td></tr>
+<tr><td>No such line</td><td>a jump to a line that is not there</td></tr>
+<tr><td>Division by zero</td><td>exactly that. Nobody can do it, so do not be cross with the Aurora</td></tr></table>
+<p>The line it names is where it got <i>stuck</i>. The mistake itself is sometimes a little higher up.</p>
+<p>If you see nothing wrong, read the line aloud, sign by sign, to somebody else. They need not know anything about computers. By the time you are halfway you will have found it. Harold sat on a chair next to Mark for most of a winter for this purpose.</p>
+</page>

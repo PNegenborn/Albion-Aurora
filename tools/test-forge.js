@@ -277,6 +277,7 @@ twice:  inc a
   go(); ok(u(m, 'UPC') === 0xe00e && /wanted to stop/.test(say(m)) && u(m, 'UBC') >> 8 === 2 && m.ram[0xe00e] === 0x3c, 'G: the next time round', [u(m, 'UPC').toString(16), say(m), u(m, 'UBC') >> 8, m.ram[0xe00e]]);
   go(); ok(u(m, 'UBC') >> 8 === 1, 'and once more', u(m, 'UBC') >> 8); go(); ok(/last RET/.test(say(m)) && u(m, 'UAF') >> 8 === 0, 'G to the end', [say(m), u(m, 'UPC').toString(16)]); show(m, 'mon7');
   key(m, 27); ok(rows(m)[1].includes('ld b,3') || rows(m)[1].includes('start:'), 'back to the text', rows(m)[1]); ok(lines(m).join('\n') === src, 'the text is whole');
+  { m = start('start:  ld a,1\n        ret'); m.ram.fill(0x79, 0x8c20, 0x9c00); key(m, 4); ok(/^>E000 START {4}ld a/.test(rows(m)[6]), 'no old text behind a label', rows(m)[6]); }
   // a program that waits for ever can be stopped; ports of the screen are left alone
   m = start('w:      in a,(&11)\n        ld a,5\n        out (&13),a\n        jr w'); key(m, 4); push(m, 't'.charCodeAt(0)); frames(m, 100); idle2(m, 'x'); ok(/Stopped/.test(say(m)), 'a key stops it', say(m)); ok(rows(m)[0].startsWith(' FORGE'), 'the screen is whole');
   // the robot: many keys, and the text and the stack must survive
@@ -345,7 +346,7 @@ if (part('tape')) {
   const inside = (m) => m.cpu.pc >= 0x5000 && m.cpu.pc < 0x8510 || rows(m)[0].startsWith(' FORGE ') && rows(m)[23].trim() !== '';
   const press = (m, k) => { m.keyboard.press(k); frames(m, 5); m.keyboard.release(k); frames(m, 5); };
   const tape = new Tape(); tape.loadATB(fs.readFileSync(path.join(ROOT, 'tapes', 'forge.atb'))); const m = new Aurora(rom, { tape }); frames(m, 200);
-  tape.play(); type(m, 'LOAD ""\n'); frames(m, 20); until(m, () => !tape.motor, 3000, 'the loader loads'); frames(m, 5); type(m, 'RUN\n'); let shot = 0; until(m, () => { if (++shot === 3300) picture(m, 'loading'); return rows(m)[0].startsWith(' FORGE '); }, 12000, 'Forge loads'); frames(m, 20);
+  tape.play(); type(m, 'LOAD ""\n'); frames(m, 20); until(m, () => !tape.motor, 3000, 'the loader loads'); frames(m, 5); type(m, 'RUN\n'); let shot = 0; until(m, () => { if (++shot === 900) picture(m, 'loading'); return rows(m)[0].startsWith(' FORGE '); }, 12000, 'Forge loads'); frames(m, 20);
   ok(Buffer.from(m.ram.slice(0x5000, 0x5000 + program.length)).equals(Buffer.from(program)), 'byte for byte'); ok(lines(m).join('\n') === demo('colours'), 'the first example');
   const run = (name, look) => { m.keyboard.press('F3'); frames(m, 260); ok(m.cpu.pc < 0xe000, name + ' waits until F3 is up'); m.keyboard.release('F3'); until(m, () => m.cpu.pc >= 0xe000 || (m.cpu.pc < 0x4000 && byte(m, 'req') === 4 && false), 1500, name + ' starts'); frames(m, 30); look(); press(m, 'Space'); until(m, () => m.cpu.pc < 0xe000, 100, name + ' stops'); press(m, 'Enter'); until(m, () => rows(m)[0].startsWith(' FORGE '), 600, 'and back in Forge'); frames(m, 30); ok(rows(m)[23].startsWith('Back in one'), name + ': back', rows(m)[23]); ok([8, 9, 10].every((r) => !m.ay.regs[r]), 'silent'); ok(m.iris.regs[16] === 0 && m.iris.regs[1] === 0, 'the colours too', [m.iris.regs[16], m.iris.regs[1]]); };
   const bars = () => { const v = []; for (let y = 0; y < Iris.HEIGHT; y++) v.push(m.iris.frame[y * Iris.WIDTH + 2]); return v; };

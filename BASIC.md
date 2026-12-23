@@ -15,7 +15,7 @@ Aurora BASIC is a **structured BASIC in the style of BBC BASIC**, with a few ide
 - **Procedures and functions** with parameters and local variables: `DEF PROC`, `DEF FN`, `LOCAL`.
 - **Loops**: `FOR…NEXT`, `REPEAT…UNTIL`, `WHILE…WEND`.
 - **Events**, driven from the frame interrupt: `EVERY`, `AFTER`, `ON SPRITE`, `ON LINE`.
-- **A screen editor**: go to a line with the cursor keys, change something and press RETURN.
+- **A screen editor**: go to a line with the cursor keys, change something and press RETURN. (Not in this ROM, which is full; for now you type a line again.)
 - **Tidy error messages in plain English**, with the line number.
 - **Fast**: keywords are turned into one-byte tokens as you type, and whole numbers (`%`) work in 16 bits instead of floating point. The tokens are &80–&CD for statements and &D0–&FB for functions, in the order of the keyword table in `rom/basic.asm`.
 
@@ -110,7 +110,7 @@ You call a procedure with `PROC name(1,"a")`, a function with `FN name(3)`.
 With the FD-1 disc drive in the slot these commands work on the disc, and `DISC`, `TAPE`, `ERASE`, `RENAME` and `FORMAT` come with it: see [DISC.md](DISC.md).
 
 ### Keyboard
-`KEY n,"text"` (set function key F1–F5) · `KEY REPEAT delay,rate` (in frames). See [KEYBOARD.md](KEYBOARD.md).
+`KEY n,"text"` (set function key F1–F5) · `KEY REPEAT delay,rate` (in frames). See [KEYBOARD.md](KEYBOARD.md). (Not in this ROM: the answer is `Not in this ROM`.)
 
 ### Memory and machine code
 `PEEK` · `POKE` · `DPEEK` / `DPOKE` (16 bits) · `VPEEK` / `VPOKE` (video RAM) · `IN` / `OUT` · `CALL address` · `USR(address)` · `HIMEM` (the top of BASIC's memory, to make room for machine code)

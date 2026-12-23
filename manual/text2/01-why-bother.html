@@ -1,0 +1,118 @@
+<page class="cover">{pic:cover2}</page>
+
+<page class="plain">
+<div class="low">
+<p><b>Aurora, Volume 2: Under the Bonnet</b><br>First edition, autumn 1985</p>
+<p>Written by Neil Barraclough and Tom Ashcroft. Mark Doyle held the red pen.<br>Every program in this book went through Forge and was run by Kevin Ostler, who says he understood nearly all of it.</p>
+<p>&copy; 1985 {address}<br>{phone}, weekdays from nine to half past five.</p>
+<p>The pencils are still there for whoever finds a mistake. We have ordered more of them than last time.</p>
+</div>
+</page>
+
+<page class="contents">
+<h1>What is in this book</h1>
+<ol>
+<li><b>Why bother?</b><span>A stopwatch, Forge, and your first six lines</span></li>
+<li><b>The Z80</b><span>Registers, memory, loops and the stack</span></li>
+<li><b>Where everything lives</b><span>Memory, ROM, ports and the keyboard</span></li>
+<li><b>IRIS</b><span>Tiles, scrolling, sprites and a duck</span></li>
+<li><b>Fifty times a second</b><span>Interrupts, all 64K, and an evening sky</span></li>
+<li><b>Three voices</b><span>Notes, a splash, a waltz and the joysticks</span></li>
+<li><b>A whole game</b><span><i>Lamplighter</i>, in five steps</span></li>
+</ol>
+<p class="note"><b>Turn to the last page first.</b> The programs in this book are written with Forge, and there is a form on page {page:coupon} that makes Forge a good deal cheaper. Fill it in, post it, and come back. We will wait.</p>
+</page>
+
+<page>
+<h1>Before you lift the lid</h1>
+<p>Volume 1 told you what the Aurora can do. This one tells you how she does it.</p>
+<p>You need to know some BASIC: variables, loops, and what <code>PEEK</code> is for. You do not need mathematics beyond adding and taking away. You do need patience, because the Z80 does exactly what you say, and it will be some time before that is also what you mean.</p>
+<p>Nothing you type in this book can damage the machine. It can certainly make it stop. When that happens the picture freezes, or fills with rubbish, and no key helps. Switch off, count to five, switch on. We do it several times a day, and it is our own machine.</p>
+<p>What a crash does take with it is the program you were writing. So there is one rule, and it is the only one in bold type on this page: <b>save first, then run.</b></p>
+<p>I wrote the games of the Aurora this way, one instruction at a time. It is slow work and I have never been bored.</p>
+<p class="sign">Neil</p>
+<p class="job">Albion Micro, Manchester</p>
+</page>
+
+<page class="opener">
+<div class="num">1</div>
+<h1>Why bother?</h1>
+<p class="lead">The same job done twice, with a stopwatch. Then Forge, and six lines that you can call your own.</p>
+</page>
+
+<page>
+<h2>A stopwatch</h2>
+<p>Here is a small job: fill the whole screen with stars. The screen has 24 lines of 40 places, so that makes 960 stars. In BASIC, writing straight into the memory of the picture:</p>
+{listing:slow}
+<p>Type it in, clear the screen with <code>CLS</code>, and type <code>RUN</code>. You can watch the stars walk across. Kevin timed it: 6.3 seconds.</p>
+<p>In a few pages you will do the same in machine code. We could not time that with a stopwatch, so we counted.</p>
+<table><tr><th>Language</th><th>Time</th><th>Stars in a second</th></tr><tr><td>BASIC</td><td>6.3 seconds</td><td>about 150</td></tr><tr><td>machine code</td><td>0.017 seconds</td><td>about 56,000</td></tr></table>
+<p>That is some 370 times as fast. The television draws a new picture every fiftieth of a second, and the stars are all there before it has finished one.</p>
+<h2>Is BASIC bad, then?</h2>
+<p>No. BASIC reads your line, finds out what you mean, looks up where <code>i</code> lives, checks that you have made no mistake, and only then does the work. It does all that again for every star. You pay with time, and what you get is a language that says <code>Mistake</code> instead of falling over.</p>
+</page>
+
+<page>
+<h2>What machine code is</h2>
+<p>The chip that does the work in your Aurora is called a Z80A. It understands numbers and nothing else. To the Z80, the number 60 means <i>add one to A</i>, and 201 means <i>go back to where you came from</i>. A row of such numbers in memory is a program.</p>
+<p>Nobody wants to write that. So every number has a short name: 60 is <code>inc a</code>, from <i>increase</i>, and 201 is <code>ret</code>, from <i>return</i>. Writing with those names is called <b>assembly language</b>, and the program that turns the names into numbers is an <b>assembler</b>. Forge is one, with an editor in front of it and a magnifying glass behind it.</p>
+<h2>When to use it</h2>
+<p>Use it when something has to be fast, or has to happen at exactly the right moment: moving things, scrolling, music under a game. For asking somebody's name, BASIC is better, and it always will be.</p>
+<p>The best programs are often both. The chapters of Volume 1 are not wasted.</p>
+<p class="tip"><b>How we write numbers.</b> A number with <code>&amp;</code> in front is hexadecimal, as in BASIC: <code>&amp;10</code> is 16. If that is new to you, page {page:numbers} explains it. Until then, just copy them.</p>
+</page>
+
+<page>
+<h2>Lighting the forge</h2>
+<p><b>From disc:</b> put the disc in the drive, type <code>LOAD "FORGE"</code>, and when the Aurora is <code>Ready</code>, <code>RUN</code>.</p>
+<p><b>From cassette:</b> type <code>LOAD ""</code>, press PLAY, and type <code>RUN</code> afterwards. The rest of Forge then comes in by itself, so leave the tape running.</p>
+{screen:forge}
+<p>This is the editor, with an example in it already. The bar at the top shows the name of the text, the line and the column you are at, and how much room is left.</p>
+<p>Press <b>F3</b>. Bars of colour glide up the screen, far more of them than BASIC could ever manage. Press a key and you are back in the text.</p>
+<table class="signs"><tr><td>F1</td><td>help: all the keys</td></tr><tr><td>F2</td><td>assemble, and say if anything is wrong</td></tr><tr><td>F3</td><td>assemble and run</td></tr><tr><td>F4</td><td>name, save, load, start a new text</td></tr></table>
+</page>
+
+<page id="edge">
+<h2>Six lines of your own</h2>
+<p>Press <b>F4</b> and then <b>X</b>, for a new text. If Forge asks whether you are sure, press <b>Y</b>. Now type this. Forge puts the spaces in front of a new line for you.</p>
+{listing:edge}
+<p>That is seven lines, but the last one only says <i>that is all</i>. Press <b>F2</b>. At the bottom of the screen you should read:</p>
+{screen:edge}
+<p>Eleven bytes. Your whole program is smaller than this sentence.</p>
+<p>Now press <b>F3</b>. Forge says that you have not saved your text, and it is right to say so. This time we take the risk: press <b>F3</b> again. The border turns blue. Press the space bar, and Forge is back.</p>
+</page>
+
+<page>
+<h2>What you just said</h2>
+<table class="help"><tr><td><code>start:</code></td><td>A label: a name for a place. Forge begins to run at the label <code>start</code>.</td></tr><tr><td><code>di</code></td><td>Do not disturb. Fifty times a second the ROM interrupts to read the keyboard. For a moment we want IRIS, the video chip, to ourselves.</td></tr><tr><td><code>ld a,1</code></td><td>Load A with 1. A is a place inside the Z80 that holds one number.</td></tr><tr><td><code>out (&amp;12),a</code></td><td>Send A out through port &amp;12. A port is a door, and behind this one sits IRIS. She now knows: it is about register 1, the border.</td></tr><tr><td><code>ld a,9</code></td><td>Colour 9 is blue.</td></tr><tr><td><code>out (&amp;13),a</code></td><td>Through door &amp;13 goes the value. The border changes at once.</td></tr><tr><td><code>ei</code></td><td>You may disturb us again.</td></tr><tr><td><code>ret</code></td><td>Go back to whoever called: here, Forge.</td></tr></table>
+<p>Change the 9 into a 12 and press F3. Green. Try a few more; the colours are the same sixteen as in BASIC.</p>
+<p class="warn"><b>Never leave out <code>ret</code>.</b> The Z80 does not know where your program ends. Without <code>ret</code> it walks on, into whatever happens to be in memory, and does that too.</p>
+</page>
+
+<page>
+<h2>When you make a mistake</h2>
+<p>You will. Change <code>out (&amp;12),a</code> into <code>oot (&amp;12),a</code> and press F2.</p>
+{screen:mistake}
+<p>Forge says what is wrong and puts the cursor on the line. It stops at the first mistake, so mend that one and press F2 again.</p>
+<p>These are the easy mistakes. The other kind is a program that Forge finds perfectly good and that does something you did not expect. For those there is the monitor, in the next chapter.</p>
+<h2>Keeping it</h2>
+<p>Press <b>F4</b>, then <b>N</b> to give your text a name, and <b>S</b> to save it. That goes to disc if you have one, and otherwise to cassette.</p>
+<p class="tip"><b>Two things to save.</b> <b>S</b> saves your text, which you can read and change. <b>M</b> saves the machine code, which only the Z80 can read. Always keep the text. You cannot make a pig out of sausages.</p>
+</page>
+
+<page>
+<h2>All the stars at once</h2>
+<p>F4, X, and type this one. What comes after a semicolon is a note for yourself. You may leave those out, but in a month you will wish you had not.</p>
+{listing:fast}
+{screen:fast}
+</page>
+
+<page>
+<h2>How it goes</h2>
+<p>The picture is not in the memory of the Z80. IRIS has her own, and you reach it through two doors. Door <code>&amp;11</code> takes an address, in two halves. Door <code>&amp;10</code> takes what has to be put there, and after each byte IRIS moves on to the next address by herself. So you say once where to begin, and then only pour.</p>
+<p>Every place on the screen is two bytes: first the sign, then its colours. That is why the loop goes through door <code>&amp;10</code> twice. <code>&amp;0F</code> is colour 15, white, on colour 0, black.</p>
+<p>The rest is counting. <code>BC</code> starts at 960, <code>dec bc</code> takes one off, and the line <code>jr nz,again</code> jumps back for as long as there is something left. Why the two lines in between are needed is a story for page {page:flags}.</p>
+<h2>Try this</h2>
+<ul><li>Another sign: change <code>'*'</code> into <code>'+'</code>.</li><li>Other colours: <code>&amp;E1</code> is dark blue on yellow. The first figure is the background, the second the sign.</li><li>Half a screen: change 960 into 480.</li></ul>
+<p class="tip"><b>Your first crash.</b> If you want to get it over with, save your text, and then take out the line <code>dec bc</code>. BC never gets smaller, so the program never ends. Switch off, count to five. Now you are one of us.</p>
+</page>

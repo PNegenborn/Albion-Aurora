@@ -118,8 +118,9 @@ guard('forge', () => {
   r.do('LOAD "FORGE"'); r.type('RUN\n'); up(); ok(first() === '; COLO', 'Forge starts', r.text());
   write('; own '); press(0x84); write('n'); for (let i = 0; i < 8; i++) press(8); write('FORGE'); press(13); write('s'); up(); ok(r.text().includes('The text is saved'), 'S', r.text()); press(0x82); r.run(60); press(0x84); write('m'); up(); ok(r.text().includes('machine code is saved'), 'M', r.text());
   press(0x84); write('l'); for (let i = 0; i < 8; i++) press(8); write('BALL'); press(13); up(); ok(first() === '; BALL', 'L: an example', r.text()); press(0x84); write('l'); for (let i = 0; i < 8; i++) press(8); write('FORGE'); press(13); up(); ok(first() === '; own ', 'L: my own', r.text());
+  press(0x84); write('l'); for (let i = 0; i < 8; i++) press(8); write('LAMPS'); press(13); up(); ok(first() === '; LAMP', 'L: Lamplighter', r.text()); press(0x83); r.run(60); if (/Not saved/.test(r.text())) press(0x83); for (let i = 0; i < 1500 && m.iris.vram[0x3780] !== 159; i++) r.run(1); r.run(20); ok(m.iris.vram[0x3780] === 159 && m.iris.vram[0x3880 + 128] === 1, 'Lamplighter plays from the disc'); m.keyboard.press('Escape'); r.run(20); m.keyboard.release('Escape'); r.run(30); m.keyboard.press('Space'); r.run(8); m.keyboard.release('Space'); r.run(40); press(0x84); write('l'); for (let i = 0; i < 12; i++) press(8); write('FORGE'); press(13); up(); ok(first() === '; own ', 'and my own again', r.text());
   press(0x84); write('l'); write('X'); press(13); r.run(150); ok(/No such|not found|no file/i.test(r.text()), 'a name that is not there', r.text()); r.type('GOTO 180\n'); up(); ok(first() === '; own ' && r.text().includes('did not work'), 'nothing lost', r.text());
-  press(0x84); write('q'); r.run(60); const s = r.do('CAT'); ok(/"FORGE-1.BIN"/.test(s) && /"FORGE.BIN"/.test(s) && /"SIREN"/.test(s), 'CAT', s); console.log(s);
+  press(0x84); write('q'); r.run(60); const s = r.do('CAT'); ok(/"EDITOR"/.test(s) && /"FORGE.BIN"/.test(s) && /"SIREN"/.test(s), 'CAT', s); console.log(s);
 });
 guard('tunes', () => {
   for (const t of require('./tunes.js').all()) {

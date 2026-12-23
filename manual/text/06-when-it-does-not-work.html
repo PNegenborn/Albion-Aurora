@@ -1,0 +1,85 @@
+<page class="opener">
+<div class="num">6</div>
+<h1>When it does not work</h1>
+<p class="lead">It is nearly always something simple. That is not a comfort at the time, so we have put the simple things in order.</p>
+</page>
+
+<page>
+<h2>Is it the machine, or the program?</h2>
+<p>Find that out first. It saves you half the work, and it takes ten seconds.</p>
+<ol>
+<li>Hold the red RESET button for a second and let go. The screen clears and the three notes sound. Your program is still there.</li>
+<li>Type this, in capitals:</li>
+</ol>
+{listing:test}
+<p>If the Aurora says <code>4</code>, there is nothing wrong with the Aurora. The trouble is in the program or on the cassette, and you can put that right yourself.</p>
+<table class="help"><tr><th>What is the matter?</th><th>Where to look</th></tr>
+<tr><td>No picture, or a bad one</td><td>page {page:picture}</td></tr>
+<tr><td>The keys do odd things</td><td>the next page</td></tr>
+<tr><td>A cassette does not load</td><td>page {page:noload}</td></tr>
+<tr><td>It stops with a message</td><td>page {page:messages}, where they all are</td></tr>
+<tr><td>It runs, but the answer is wrong</td><td>page {page:wrong}</td></tr>
+<tr><td>Nothing helps at all</td><td>page {page:back}</td></tr></table>
+<p class="tip"><b>If RESET does nothing either,</b> switch off, count to five, and switch on. This time your program is gone. That is why we keep saying <i>save it first</i>.</p>
+</page>
+
+<page>
+<h2>The keys do odd things</h2>
+<table class="help"><tr><th>What you see</th><th>What it is</th></tr>
+<tr><td>Everything you type is a <code>Mistake</code></td><td>Small letters. Press CAPS and try again. We have all done it. Harold still does.</td></tr>
+<tr><td><code>No such variable</code>, and you are sure there is one</td><td>A letter O where a nought should be. The nought has a stroke through it. Or a capital: <code>Tea</code> and <code>tea</code> are two different boxes.</td></tr>
+<tr><td>You type and nothing appears</td><td>A program is running. Press ESC.</td></tr>
+<tr><td>ESC does not help</td><td>Hold RESET.</td></tr>
+<tr><td>You cannot read what you type</td><td>The letters have the colour of the paper. Hold RESET, and the old colours are back.</td></tr>
+<tr><td>Thin letters, or very wide ones</td><td>A program left you in another mode. Type <code>MODE 0</code>, even if you cannot read it.</td></tr>
+<tr><td>A sprite that will not go away</td><td><code>SPRITE OFF</code></td></tr>
+<tr><td>A noise that will not go away</td><td><code>SOUND OFF</code></td></tr>
+<tr><td>Your program is gone</td><td>Did you type <code>NEW</code>, or load another? Then it is gone. Tea helps.</td></tr></table>
+<p>If one key does nothing at all, press it a few times, quite firmly. A new key sometimes needs to be told.</p>
+</page>
+
+<page id="wrong">
+<h2>It runs, but the answer is wrong</h2>
+<p>This is the interesting kind. The Aurora does exactly what you wrote, and what you wrote is not what you meant. Here is one of ours. It should work out the average of 4, 5 and 6:</p>
+{listing:average}
+<p>That is 5, as anybody can see. The Aurora says 3.75.</p>
+<p>Do not stare at it. <i>Ask</i> it. When a program has stopped, all its boxes are still full, so you can look inside them:</p>
+{listing:look}
+<p>It answers <code>15</code> and <code>4</code>. The total is right. But <code>i</code> is 4, and we divided by it. A <code>FOR</code> only stops when it has counted <i>past</i> the end. Write <code>total/3</code> in line 50, and it is 5.</p>
+<h2>How to hunt</h2>
+<ul>
+<li>Put <code>STOP</code> in the middle, as a line of its own. Look in the boxes. <code>CONT</code> goes on.</li>
+<li>Is all well up to there? Then the mistake is further down. Move the <code>STOP</code>.</li>
+<li>Change one thing at a time. If you change three and it works, you will never know why.</li>
+</ul>
+<p class="tip"><b>Go to bed.</b> We are serious. Most of the mistakes in the Aurora itself were found before breakfast.</p>
+</page>
+
+<page>
+<h2>Looking after it</h2>
+<ul>
+<li>Dust it with a dry, soft brush. For fingermarks, a cloth that is only just damp, with the plug <i>out</i>.</li>
+<li>Do not put anything on the slots at the top right. The warm air goes out there.</li>
+<li>Keep cassettes away from the television, the loudspeaker and the telephone. There is a magnet in each of them.</li>
+<li>Switch off before you put anything into the expansion slot at the back, or take it out.</li>
+</ul>
+<p class="warn"><b>Tea.</b> If you spill something on the keys, pull the plug out of the wall at once. Turn the Aurora upside down on a towel and leave it for two days. Do not use a hair dryer: it melts the key tops. Ray has a drawer full of them.</p>
+<h2>The guarantee</h2>
+<p>Your Aurora is guaranteed for twelve months. If something in it fails in that time, we repair it and pay the postage back. Keep the receipt.</p>
+<p>The guarantee does not cover tea.</p>
+<p>There is nothing inside that you can mend or adjust, and there is mains electricity in there. Please leave the screws alone. Ray can always tell.</p>
+</page>
+
+<page id="back">
+<h2>If it has to come back</h2>
+<p>Ring us first, on {number}. Half the machines that come back have nothing wrong with them, and the other half would have been quicker with a good description.</p>
+<p>Wrap it in the box it came in. Put a copy of this page with it, and leave out the leads and the cassettes. Send it to:</p>
+<p class="address">{address}</p>
+<div class="form"><b>FAULT REPORT</b>
+<div>Name</div><div>Address</div><div></div><div>Telephone</div><div>Bought from</div><div>Date</div>
+<p>What is the matter? <span class="box">&#9633; no picture</span> &nbsp; <span class="box">&#9633; no colour</span> &nbsp; <span class="box">&#9633; no sound</span> &nbsp; <span class="box">&#9633; a key</span> &nbsp; <span class="box">&#9633; cassettes</span> &nbsp; <span class="box">&#9633; something else</span>:</p>
+<div></div><div></div>
+<p>Does it do it &nbsp; <span class="box">&#9633; always</span> &nbsp; <span class="box">&#9633; when it is warm</span> &nbsp; <span class="box">&#9633; only when somebody is watching</span></p>
+<p>Was there tea? &nbsp; <span class="box">&#9633; no</span> &nbsp; <span class="box">&#9633; yes</span> &nbsp; <span class="box">&#9633; coffee</span></p></div>
+<p>It goes to Ray, who mends it, tries it for an evening, and sends it back with a note saying what it was.</p>
+</page>

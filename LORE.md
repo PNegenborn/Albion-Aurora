@@ -130,7 +130,7 @@ Aurora BASIC was not the work of one person. It was written by a small team of t
 
 | When | What |
 |---|---|
-| **1982** | Tom Ashcroft leaves Ferranti and founds **Albion Micro Ltd** in an old textile warehouse in Manchester, together with his old friend **Ray Holden**. Mark Doyle joins them as the first employee. |
+| **1982** | Tom Ashcroft leaves Ferranti and founds **Albion Micro Ltd** on one floor of **Albion Works**, an old mill in Manchester (see [The address](#the-address)), together with his old friend **Ray Holden**. Mark Doyle joins them as the first employee. |
 | **1983** | Jude Ansell and Neil Barraclough join Mark, and the BASIC team is complete. Ray's hand-wired IRIS prototype shows its first picture in the spring. Pennine Ventures comes in. The design runs late, because Tom keeps wanting something better (above all in the video chip). A second round of investment is needed. Harold Whitlam joins as sales director, at 62, and starts building a network of dealers. |
 | **1984** | Kevin Ostler starts his placement year in the back office. |
 | **June 1984** | Shown at the **Earls Court Computer Fair** in London (14–17 June). The Aurora effect on a big RGB monitor draws queues: the hit of the show. Tom talks about IRIS, Mark demonstrates BASIC, and every journalist asks which games there are. |
@@ -169,26 +169,71 @@ The extended dossier on the ads, the target groups and the British computer pres
 
 ---
 
+## The address
+
+**Albion Micro Ltd, Albion Works, Pollard Street, Ancoats, Manchester M4 7CV. Telephone 061-496 0184.**
+
+A Victorian mill of brick by the canal, later a warehouse, then a factory again. Albion Micro had one floor of it, with the stock downstairs.
+
+In 1982 Ray had a list of three buildings, with the rent, the power supply and the loading bay of each. Pollard Street was at the bottom. Tom saw the old name on the front and did not ask about the rent any more. Things that lasted had been made in there for a hundred years, and that was where his computer belonged. It settled the name of the company as well: until that day it was called "the machine" in all his notes.
+
+Harold thought it a present. *"Albion Micro, Albion Works. It sounds as if we have been here since 1890. You can't buy that."* The drawbacks came later. It was draughty, the goods lift worked on most days, and in winter the prototypes were the warmest thing in the building. Tom had chosen it for the same reason as the steel base plate: because it was right, not because it was needed.
+
+*(Albion Works and Pollard Street are real; the building now holds flats and offices. Everything we tell about it is made up, and Albion Micro never sat there. People live there today, so we give no number. The postcode cannot exist, because British postcodes never end in those letters, and the telephone number is from the range that Ofcom keeps free for drama.)*
+
+**Repairs.** Every Aurora had a guarantee of twelve months. Machines came back in their own box with the fault report from page 59 of the manual, and went to Ray, who mended them, tried them for an evening and put in a note saying what it was. The guarantee did not cover tea. Ray could always tell.
+
+---
+
 ## The machine (as the customer saw it)
 
 ### Looks
-- **Anthracite grey case** of thick plastic, with a metal base plate. It weighs more than you expect.
-- A thin **band of colour from green to turquoise to violet** runs across the top right corner: the colours of the northern lights. It is the Aurora's mark.
-- The logo **AURORA** in thin, widely spaced letters, with *by Albion Micro* beneath it.
-- **A real keyboard** with nicely clicking keys, function keys and a separate number pad.
-- **Built-in power supply**: no separate brick.
+The machine is one low wedge with a ridge along the back. The drawings in `manual/pictures/` show it from all sides; they all come from one 3D model in `tools/manual-art.js`, and the measures below come from that model.
+
+| | |
+|---|---|
+| Size | 476 mm wide, 198 mm deep, 21 mm high at the front and 58 mm at the back |
+| Case | thick plastic, **anthracite grey** (`#4a5055`). It weighs more than you expect |
+| Ridge | a strip 41 mm deep along the back, a step higher and a shade lighter (`#5b6268`) |
+| Base | a **steel plate**, bare metal, just visible as a thin line below the case |
+| Name | left on the ridge: **AURORA** in thin, widely spaced white capitals, with *by Albion Micro* beneath it |
+| Power light | a small green light on the ridge, right of the name |
+| Band of colour | on the back edge of the ridge, the right half: green `#2fa866`, sea green `#1fa98a`, turquoise `#1c9fb5`, blue `#2f6fc4`, violet `#6a4bc0`. The colours of the northern lights, and the Aurora's mark |
+| Air slots | a row in the ridge, below the band. Do not put tea on them |
+| Keys | a shade lighter than the case (`#6d757b`), white legends; F1 to F5 each in a colour of the band. The layout is in [KEYBOARD.md](KEYBOARD.md) |
+| Power supply | built in: no separate brick |
 
 ### Sockets
-- RF for the TV (with the inevitable hiss)
-- RGB and composite for a monitor
-- Cassette port
-- Two joystick ports (Atari standard)
-- Printer port (Centronics)
-- Expansion slot at the back
+At the back, from left to right as you look at the back:
+
+| Label | Socket | For |
+|---|---|---|
+| **MAINS** | three pins | the mains lead |
+| **POWER** | rocker switch, red | on and off |
+| **TV** | phono, plain metal | the television, channel 36 (with the inevitable hiss) |
+| **VIDEO** | phono, yellow | a monitor, composite |
+| **RGB** | 6-pin DIN | a colour monitor |
+| **HI-FI** | 3-pin DIN | the sound, for an amplifier |
+| **CASSETTE** | 5-pin DIN | the cassette recorder |
+| **PRINTER** | Centronics | a printer |
+| **EXPANSION** | edge connector, under a cover | the FD-1 or a cartridge |
+
+On the right-hand side, from front to back: joystick 1, joystick 2 (both 9-pin, Atari standard), the volume wheel for the built-in speaker, and the round red **RESET** button.
+
+### The leads
+- **Television lead**: black, a phono plug at one end and an aerial plug at the other.
+- **Cassette lead**: grey, a 5-pin DIN plug at one end and three plugs at the other: **red** for MIC, **grey** for EAR, and a thin **black** one for REM, the motor.
+
+### What the FD-1 looks like
+A separate box beside the computer, about 160 mm wide, 225 mm deep and 90 mm high, in the same anthracite. The band of colour runs across the whole front, near the top. Below it is a black panel with the slot, a grey lever in the middle to close it, a small red light at the bottom left, and *FD-1* in white at the right. A flat grey ribbon cable goes to the expansion slot. The disc goes in with the label up, and the label goes in last. It has a mains lead of its own, and came with two blank discs, labels, write protect stickers and a leaflet for the ring binder.
+
+### The books and the paper
+- **The manual** is an A5 ring binder with four holes. The cover is in full colour: the mills of Ancoats at night, the northern lights in fine lines, and the Aurora in front. The inside is printed in black and one spot colour, blue-green `#00848f`.
+- **The letterhead** has the name in the letters of the machine, and a short band of colour at the top right.
 
 ### In the box
 - The Aurora itself, with TV lead and cassette lead
-- **The manual**: a thick ring binder with a BASIC course and a technical chapter with the memory map and the circuit diagrams
+- **The manual, Volume 1: *First Light***: a thick ring binder for the beginner. How to connect everything, cassettes, and a BASIC course. Mark and Jude wrote it, and Harold asked the questions: whatever he did not understand was written again. (Volume 2 followed in 1985, see [Forge](#forge).)
 - **Two cassettes**: *Aurora Studio* (a drawing program) and *Borealis* (a game that showed what the machine could do with colour)
 
 ### Slogans
@@ -267,6 +312,7 @@ When Albion went under, Manchester Magic stopped too. Denise went back to the bu
 - Mark went through the messages with the red pen. Neil's *"SYNTAX"* became *"This I do not understand"*, and his *"FATAL"* became *"These do not go together"*. The question before a program runs, whether the text is saved, is Mark's too. Neil called it nagging until the evening it saved him four hours.
 - The three examples are Neil's lessons to Kevin: one for the eye, one for the hand and one for the ear. Kevin's first program in it made the border flash and never stopped. He kept the tape.
 - The monitor came last. Neil found mistakes by staring at the listing until it gave in; Kevin asked whether the machine could not simply go slower. Neil laughed, went home, and came back on Monday with single steps. The key is CTRL+D. Neil said it stood for *debug*. Kevin's name for it was *"Do it again, but slowly"*.
+- **The coupon.** Volume 2 of the manual, *Under the Bonnet* (autumn 1985, by Neil and Tom, with Mark's red pen), is about the difficult things: IRIS, interrupts, and machine code with Forge. On its last page is an order form: Forge for **£4.95** instead of £14.95, postage included, or £6.95 on disc. Tom wanted to give it away. Harold said that what is free ends up in a drawer, and that with the forms he would at last know who his customers were. Kevin packed the parcels. *"Please allow 28 days for delivery"* was Harold's idea too; most went out the next morning.
 - It is the big brother of the assembler in the **Aurora Toolkit**, which takes one line at a time.
 
 ### The FD-1
@@ -317,5 +363,5 @@ Things from the story that can come back in the emulator:
 - ~~The memory map, bank switching and I/O ports~~: see [SYSTEM.md](SYSTEM.md) (version 0.1)
 - ~~The BASIC dialect~~: see [BASIC.md](BASIC.md) (version 0.1)
 - The exact 64-colour palette and which 16 colours are on at start-up
-- The look of the logo and the case
+- ~~**The look of the logo and the case**~~: decided, see [Looks](#looks).
 - More fictional British games studios and their games (the first is there: [Manchester Magic](#manchester-magic))

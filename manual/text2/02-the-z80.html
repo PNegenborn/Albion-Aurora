@@ -1,0 +1,121 @@
+<page class="opener">
+<div class="num">2</div>
+<h1>The Z80</h1>
+<p class="lead">What it has in its hands, how it remembers, how it decides, and how it finds the way back. With the monitor you can watch it think.</p>
+</page>
+
+<page>
+<h2>What it has in its hands</h2>
+<p>The Z80 can only work on numbers that it is holding. The places where it holds them are called <b>registers</b>, and there are not many.</p>
+<figure>{pic:registers}</figure>
+<p>Each letter holds one byte: a number from 0 to 255. The pairs <code>BC</code>, <code>DE</code> and <code>HL</code> can also be used as one, and then hold up to 65535. That is just enough to point at any byte in memory.</p>
+<p>There is also a second set of A, F, B, C, D, E, H and L, which you can swap in with one instruction. Leave it in the cupboard for now.</p>
+</page>
+
+<page id="numbers">
+<h2>Counting to sixteen</h2>
+<p>A byte is eight switches that are on or off. Written out that is a long row of ones and noughts, so we take them four at a time. Four switches can stand in sixteen ways, and we give each way one figure: 0 to 9, and then A to F. That is <b>hexadecimal</b>.</p>
+<table class="notes"><tr><th>Ours</th><th>Hex</th><th>Switches</th><th>Ours</th><th>Hex</th><th>Switches</th></tr><tr><td>0</td><td>0</td><td>0000</td><td>8</td><td>8</td><td>1000</td></tr><tr><td>1</td><td>1</td><td>0001</td><td>9</td><td>9</td><td>1001</td></tr><tr><td>2</td><td>2</td><td>0010</td><td>10</td><td>A</td><td>1010</td></tr><tr><td>3</td><td>3</td><td>0011</td><td>11</td><td>B</td><td>1011</td></tr><tr><td>4</td><td>4</td><td>0100</td><td>12</td><td>C</td><td>1100</td></tr><tr><td>5</td><td>5</td><td>0101</td><td>13</td><td>D</td><td>1101</td></tr><tr><td>6</td><td>6</td><td>0110</td><td>14</td><td>E</td><td>1110</td></tr><tr><td>7</td><td>7</td><td>0111</td><td>15</td><td>F</td><td>1111</td></tr></table>
+<p>So a byte is always two figures. The first one counts sixteens: <code>&amp;29</code> is 2 times 16 plus 9, which is 41. And <code>&amp;FF</code> is 255, all switches on.</p>
+<p>In Forge you may write a number in whatever way suits you. These three are the same:</p>
+<table class="signs"><tr><td><code>41</code></td><td>as you learned it at school</td></tr><tr><td><code>&amp;29</code></td><td>with &amp;: hexadecimal</td></tr><tr><td><code>%00101001</code></td><td>with %: switch by switch</td></tr></table>
+<p class="tip"><b>You need not calculate.</b> In BASIC, <code>PRINT &amp;29</code> says 41. Jude has a table on the wall. Ray does it in his head, but he does not make a thing of it.</p>
+</page>
+
+<page>
+<h2>Watching it work</h2>
+<p>A new text (F4, X), and a program that does nothing useful at all:</p>
+{listing:adding}
+<p>If you press F3 you will see nothing, because nothing is shown. So do not press F3. Hold down <b>CTRL</b> and press <b>D</b>.</p>
+{screen:step0}
+<p>This is the <b>monitor</b>. At the top are all the registers. In the middle is your program, with the numbers that Forge has made of it on the left. The arrow shows what comes next. At the bottom is a piece of memory. The Z80 is standing still, at the first instruction, and waits for you.</p>
+</page>
+
+<page>
+<h2>One step at a time</h2>
+<p>Press the space bar. The Z80 does one instruction and stops again. What has changed turns yellow. Press it four times, and look at A and B:</p>
+<table><tr><th>Done</th><th>A</th><th>B</th><th>In words</th></tr><tr><td><code>ld a,5</code></td><td>5</td><td>0</td><td>put 5 in A</td></tr><tr><td><code>add a,3</code></td><td>8</td><td>0</td><td>add 3 to it</td></tr><tr><td><code>ld b,a</code></td><td>8</td><td>8</td><td>copy A into B; A keeps its own</td></tr><tr><td><code>add a,b</code></td><td>16</td><td>8</td><td>add B to A</td></tr></table>
+{screen:step4}
+<p>The monitor writes everything in hexadecimal. It shows AF and BC as pairs, so A is the first half of <code>AF</code>, and there you see <code>10</code>: sixteen.</p>
+<p>Once more, and it says <code>That was the last RET</code>. Press <b>ESC</b> to go back to your text.</p>
+</page>
+
+<page>
+<h2>Fingers and brackets</h2>
+<p>There are 65,536 bytes of memory and only a handful of registers. So most numbers live in memory, and you fetch them when you need them. Usually with <code>HL</code>:</p>
+{listing:memory}
+<p>Everything here depends on the brackets.</p>
+<table class="help"><tr><td><code>ld hl,box</code></td><td>Put the <b>address</b> of box in HL. HL now points at it.</td></tr><tr><td><code>ld a,(hl)</code></td><td>Fetch the byte that HL <b>points at</b>. A becomes 41.</td></tr><tr><td><code>ld (hl),a</code></td><td>Put A back in that same place.</td></tr><tr><td><code>box: db 41</code></td><td>Not an instruction. <code>db</code> means <i>put this byte here</i>.</td></tr></table>
+<p>Without brackets you talk about the finger, with brackets about what it points at. Forgetting them is the mistake that everybody makes, and Neil made it on Tuesday.</p>
+<p>Go through it with CTRL+D and the space bar. In the bottom part of the screen the last byte of the first row changes from <code>29</code> into <code>2A</code>. That is your box, going from 41 to 42.</p>
+<p class="tip"><b>Data goes after <code>ret</code>.</b> The Z80 cannot tell a number from an instruction. If it walks into your box, it will do what 41 tells it to do.</p>
+</page>
+
+<page>
+<h2>Round and round</h2>
+<p>There is no <code>FOR</code> here. There is something shorter:</p>
+{listing:count}
+<p><code>djnz more</code> does three things: it takes one off B, looks whether anything is left, and if so jumps to <code>more</code>. So this loop goes round five times and adds 5, 4, 3, 2 and 1. The answer, 15, goes into memory at <code>answer</code>.</p>
+<p>In the monitor you can go through every round with the space bar. When you have seen enough, press <b>N</b> on the line with <code>djnz</code>, and all the rest of the loop is done in one go.</p>
+<p>To see the answer, press <b>M</b> and type <code>answer</code>. The memory at the bottom now begins there, with <code>0F</code>: fifteen.</p>
+<table class="signs"><tr><td>SPACE</td><td>one step</td></tr><tr><td>N</td><td>over a whole loop, or a whole <code>call</code></td></tr><tr><td>M</td><td>look at another piece of memory</td></tr><tr><td>ESC</td><td>back to the text</td></tr></table>
+<p class="tip"><b>B counts to 256 at most.</b> Begin with 0 and you get exactly that, because B goes from 0 to 255 when you take one off. For more, use a loop in a loop, or BC, as with the stars.</p>
+</page>
+
+<page id="flags">
+<h2>How it decides</h2>
+<p>After a sum the Z80 remembers a few things about the result, in F, the <b>flags</b>. Two of them do nearly all the work:</p>
+<table class="signs"><tr><td>Z</td><td><b>zero:</b> the result was nought</td></tr><tr><td>C</td><td><b>carry:</b> it did not fit, or you took away too much</td></tr></table>
+<p>A jump can look at them. <code>jr z</code> jumps if the result was zero, <code>jr nz</code> if it was not; <code>jr c</code> and <code>jr nc</code> do the same with the carry.</p>
+<p>To compare A with something there is <code>cp</code>. It takes the number away from A, throws the result out, and keeps only the flags.</p>
+<table><tr><th>After <code>cp 20</code></th><th>Then</th><th>So this jumps</th></tr><tr><td>A is 20</td><td>Z is set</td><td><code>jr z</code></td></tr><tr><td>A is not 20</td><td>Z is not set</td><td><code>jr nz</code></td></tr><tr><td>A is less than 20</td><td>C is set</td><td><code>jr c</code></td></tr><tr><td>A is 20 or more</td><td>C is not set</td><td><code>jr nc</code></td></tr></table>
+<h2>The two odd lines</h2>
+<p>Now the promise from chapter 1. <code>dec bc</code> works on a pair, and with pairs the Z80 does <b>not</b> set the flags. Nobody at Albion knows why. So we have to look for ourselves: <code>ld a,b</code> and <code>or c</code> lay the switches of B and C on top of each other in A. Only if both are nought is the result nought, and <code>or</code> does set Z.</p>
+<p>You will write those two lines a hundred times. After ten you no longer see them.</p>
+</page>
+
+<page>
+<h2>Looking for the biggest</h2>
+<p>Everything so far, in one program. It walks through a list with a finger and keeps the highest number:</p>
+{listing:biggest}
+<p>Read it aloud. <i>Is the best so far at least as big as this one? Then go on. If not, this is the new best. Finger one further. Six times.</i></p>
+<p>Afterwards, <code>best</code> holds 31, or <code>&amp;1F</code>. Step through it once and watch A: it only ever goes up.</p>
+<h2>Try this</h2>
+<ul><li>Find the smallest instead. One letter goes from the jump, and A has to start at 255.</li><li>Make the list longer. There is one other number that you have to change; forget it once, to see what happens.</li></ul>
+</page>
+
+<page>
+<h2>The way back</h2>
+<p>A piece of program that you need more than once goes under a label, with <code>ret</code> at the end. <code>call</code> jumps to it, and <code>ret</code> comes back to the line behind the <code>call</code>. It is the <code>PROC</code> of the Z80.</p>
+<p>But how does it know the way back? <code>call</code> writes the address on a slip and puts it on a pile. <code>ret</code> takes the top slip off and goes there. That pile is the <b>stack</b>, and <code>SP</code> points at the top of it.</p>
+<figure>{pic:stack}</figure>
+<p>So one <code>call</code> inside another is no trouble: the last slip on is the first one off.</p>
+<p>You may put things on the pile too. <code>push bc</code> lays BC on top, and <code>pop bc</code> takes it back. That is how you keep a register safe while something else uses it.</p>
+<p class="warn"><b>Take off what you put on.</b> If you <code>push</code> and forget to <code>pop</code>, then <code>ret</code> finds your number on top instead of the way back, and goes there. This is the most popular way to crash an Aurora.</p>
+</page>
+
+<page>
+<h2>A word in seven colours</h2>
+{listing:hello}
+</page>
+
+<page>
+{screen:hello}
+<h2>What is new</h2>
+<p><b>Forge can do sums.</b> <code>&amp;3800+12*80+26</code> is the beginning of the screen, twelve lines down, thirteen places in. A line is 80 bytes, because every place takes two.</p>
+<p><b>The word ends with a nought.</b> The loop goes on until it finds it, so a longer word needs no other change.</p>
+<p><b><code>or a</code></b> changes nothing in A, but it sets the flags. It is the quick way to ask: is this nought?</p>
+<p><b><code>place</code></b> is a tool of our own. It tells IRIS where to write, and you will meet it again in every program from here on. Save this text and keep it.</p>
+<h2>Try this</h2>
+<ul><li>Put your own name there. More than seven letters? Then the colour goes past 15, and you will see what the first figure does.</li><li>Take out <code>inc c</code>, and the whole word is blue.</li><li>Write a second word lower down, with a second <code>call place</code>.</li></ul>
+</page>
+
+<page>
+<h2>What it costs</h2>
+<p>The Z80 of the Aurora gets three and a half million ticks in a second. Every instruction takes a fixed number of them, and nothing in the Aurora ever makes it wait. So you can work out beforehand how long a program takes, to the tick. Tom is very proud of that.</p>
+{times}
+<p>A jump that is not taken is cheaper: <code>jr</code> takes 7 ticks then, and <code>djnz</code> 8.</p>
+<p>One picture on the television lasts a fiftieth of a second: 70,000 ticks, near enough. That is what you have for everything that moves. It sounds like very little. It is some ten thousand instructions.</p>
+<h2>That was the hard part</h2>
+<p>You have now met nearly everything that the games of the Aurora are built from. There are more instructions, but most of them are cousins of these. What you still need is somebody interesting to talk to. But first you have to know your way about the house.</p>
+</page>

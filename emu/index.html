@@ -108,7 +108,7 @@ button.down, button:active { background: #24262a; }
 
 .deck[hidden] { display: none; }
 .drive .window { min-width: 0; flex: 1 0 160px; }
-.drive button { padding-left: 9px; padding-right: 9px; }
+.drive button { padding-left: 6px; padding-right: 6px; }
 #d-led.on { background: #ff4a3d; box-shadow: 0 0 8px #ff4a3d; }
 /* the lists: the shelf on the web server, and the slot */
 dialog { width: min(92vw, 560px); max-height: 80vh; padding: 16px; color: var(--label); background: #1e1f22; border: 1px solid #44464c; border-radius: 12px; }
@@ -159,6 +159,7 @@ dialog small.text { grid-column: 1 / -1; }
     <button id="sound"></button>
     <button id="keys"></button>
     <button id="cart" title="Choose what is in the expansion slot" aria-haspopup="dialog"></button>
+    <button id="manual" title="Open the manual, Volume 1: First Light, in a new tab">Manual</button>
     <span class="hint">Just type: your keyboard is the Aurora. Alt = AURORA key, ` = £.</span>
   </div>
 </div>
@@ -190,6 +191,7 @@ dialog small.text { grid-column: 1 / -1; }
   <button id="d-protect" title="The write protect sticker: nothing can be changed with it on"></button>
   <button id="d-new" title="A new disc, straight from the box: it needs FORMAT first">New disc</button>
   <button id="d-eject" title="Take the disc out">Eject</button>
+  <button id="d-manual" title="Open the leaflet about the FD-1 in a new tab">?</button>
   <input type="file" id="d-file" accept=".afd" hidden>
 </div>
 

@@ -265,6 +265,9 @@
     }
     $('slot').showModal();
   });
+  // The manual lies next to emu/, on a web server and on the disk alike.
+  $('manual').addEventListener('click', (e) => { window.open('../manual/volume1.html', 'aurora-manual'); e.currentTarget.blur(); });
+  $('d-manual').addEventListener('click', (e) => { window.open('../manual/fd1.html', 'aurora-fd1'); e.currentTarget.blur(); });
   $('slot-close').addEventListener('click', () => $('slot').close());
   $('slot').addEventListener('click', (e) => { if (e.target === $('slot')) $('slot').close(); });
   $('slot').addEventListener('close', () => $('cart').blur());   // or SPACE would open it again

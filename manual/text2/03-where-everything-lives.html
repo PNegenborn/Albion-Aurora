@@ -1,0 +1,68 @@
+<page class="opener">
+<div class="num">3</div>
+<h1>Where everything lives</h1>
+<p class="lead">The memory, what BASIC keeps in it, the sixteen kilobytes behind the ROM, and the doors in the wall.</p>
+</page>
+
+<page>
+<h2>The street</h2>
+<p>The Z80 sees one long street with 65,536 houses, numbered <code>&amp;0000</code> to <code>&amp;FFFF</code>. We divide it into four blocks of 16K.</p>
+<figure>{pic:map}</figure>
+<p>In the first block lives BASIC, in a ROM. You can read it, but it cannot be changed. The other three are RAM, and most of that is for you.</p>
+<p>Behind two of the blocks there is a second one. One small switch decides which of them the Z80 sees. More about that in a moment.</p>
+<h2>The picture is not in this street</h2>
+<p>IRIS has 16K of her own, with its own numbers from <code>&amp;0000</code> to <code>&amp;3FFF</code>. You only get there through her doors. That is why the picture costs you no memory, and why the Z80 never has to wait for the television.</p>
+</page>
+
+<page>
+<h2>What BASIC keeps</h2>
+<table class="help"><tr><td><code>&amp;0000</code></td><td>the ROM: BASIC, the letters, and the cassette routines</td></tr><tr><td><code>&amp;4000</code></td><td>what BASIC has to remember: the cursor, the colours, the clock</td></tr><tr><td><code>&amp;4100</code></td><td>the line you are typing</td></tr><tr><td><code>&amp;4200</code></td><td>the cassette, and the disc drive</td></tr><tr><td><code>&amp;4300</code></td><td>the stack. It grows downwards from <code>&amp;4400</code></td></tr><tr><td><code>&amp;4400</code></td><td>strings that are being made, and the clocks of <code>EVERY</code> and <code>AFTER</code></td></tr><tr><td><code>&amp;4530</code></td><td>your program and its variables, up to the very end</td></tr></table>
+<p>Leave everything below <code>&amp;4530</code> alone while BASIC is alive. You may look there as much as you like.</p>
+<h2>Where to put machine code</h2>
+<p>At the top. Forge puts your program at <code>&amp;E000</code>, unless you say otherwise with <code>org</code>. That leaves 8K, and you will not fill it this year.</p>
+<p>In BASIC you have to keep that piece free yourself, because BASIC thinks that everything up to the end is his. <code>HIMEM &amp;E000</code> tells him to stay below it.</p>
+</page>
+
+<page>
+<h2>Without Forge</h2>
+<p>A program that works does not need Forge any more. Take the blue border from page {page:edge}. Give it the name <code>EDGE</code> (F4, N), assemble it with F2, and save the machine code with F4 and <b>M</b>. Then go back to BASIC with F4 and <b>Q</b>. From now on this is enough:</p>
+{listing:bas}
+<p>In a BASIC program you can put a line number in front of each of these. <code>CALL</code> goes to your machine code, and <code>ret</code> comes back to the next line.</p>
+<p class="tip"><b>Always <code>HIMEM</code> first.</b> Without it BASIC may put its variables on top of your code. It will not do so today. It will do so when you show the program to somebody.</p>
+<h2>Doors in the wall</h2>
+<p>Everything that is not memory is behind a <b>port</b>: a door with a number. <code>out (n),a</code> pushes a byte out through it, and <code>in a,(n)</code> fetches one.</p>
+<table class="signs"><tr><td><code>&amp;00</code></td><td>the switches for ROM and RAM, and the light on CAPS</td></tr><tr><td><code>&amp;10</code>&ndash;<code>&amp;13</code></td><td>IRIS: chapter 4</td></tr><tr><td><code>&amp;20</code></td><td>the keyboard: page {page:keys}</td></tr><tr><td><code>&amp;30</code>&ndash;<code>&amp;31</code></td><td>the sound chip, and through it the joysticks</td></tr><tr><td><code>&amp;40</code></td><td>the cassette recorder</td></tr><tr><td><code>&amp;50</code>&ndash;<code>&amp;51</code></td><td>the printer</td></tr><tr><td><code>&amp;80</code>&nbsp;and&nbsp;up</td><td>whatever is in the expansion slot</td></tr></table>
+</page>
+
+<page id="behind">
+<h2>Behind the ROM</h2>
+<p>Your Aurora has 64K of RAM, but BASIC offers you 47. The rest has not been stolen. Most of it lies behind the ROM. Here is the proof:</p>
+{listing:under}
+<p>Run it with F3. Then press CTRL+D, <b>M</b>, and type <code>&amp;D000</code>. The first three bytes are the answers.</p>
+<p>The first two are the same: writing to a ROM does nothing, or so it seems. The third is <code>2A</code>, our 42. The byte did not get lost. It went <b>through</b> the ROM, into the RAM behind it, and waited there until we moved the ROM out of the way.</p>
+<p>So you can fill those 16K first, while BASIC is still there, and only then switch over.</p>
+</page>
+
+<page>
+<h2>Read this twice</h2>
+<p class="warn"><b>Fifty times a second, the Z80 jumps to <code>&amp;0038</code>.</b> IRIS rings a bell when the picture is finished, and the Z80 drops everything and goes there. In the ROM there is a routine at that address that reads the keyboard. If you switch the ROM out, there is <b>nothing</b>, unless you have put something there. The machine then hangs within a fiftieth of a second. So: <code>di</code> before you switch, and <code>ei</code> only after you have switched back.</p>
+<p>That is why our program begins with <code>di</code> and ends with <code>ei</code>. In chapter 5 you will write a routine for <code>&amp;0038</code> yourself, and then you can have all 64K.</p>
+<h2>The switches</h2>
+<table class="signs"><tr><td>bit&nbsp;0</td><td>1: the ROM is in front &nbsp; 0: RAM</td></tr><tr><td>bit&nbsp;1</td><td>1: the ROM in the expansion slot is in front, at <code>&amp;C000</code></td></tr><tr><td>bit&nbsp;2</td><td>1: the light on CAPS is on</td></tr></table>
+<p>So <code>ld a,1</code> and <code>out (&amp;00),a</code> is how BASIC wants to find things: his own ROM in, the other one out.</p>
+</page>
+
+<page id="keys">
+<h2>The keyboard</h2>
+<p>Under the keys there is a grid of ten rows with eight keys each. You choose a row through door <code>&amp;20</code> and then read the same door: eight switches at once. Watch out, they are upside down. <b>A key that is down gives a 0.</b></p>
+{listing:switches}
+</page>
+
+<page>
+<h2>Four switches</h2>
+<p>Run it, and hold down <b>1</b>, <b>2</b>, <b>3</b> or <b>4</b>. The border changes colour. Now hold two of them, or three. Every key is one switch: 1, 2, 4 and 8. Together they make all the numbers from 0 to 15, and so all sixteen colours. This is page {page:numbers}, but with your fingers.</p>
+<p>Two instructions are new. <code>cpl</code> turns all eight switches over, so that 1 means <i>down</i>. And <code>and %1111</code> keeps the last four and throws the others away. The space bar ends it.</p>
+<table class="keys"><tr><th>Row</th><th>1</th><th>2</th><th>4</th><th>8</th><th>16</th><th>32</th><th>64</th><th>128</th></tr>{matrix}</table>
+<h2>The games row</h2>
+<p>Look at row 9. The space bar, the cursor keys, SHIFT, CTRL and AURORA are all on it, so a game needs only one look at the keyboard. Tom drew it like that before there was a single game.</p>
+</page>

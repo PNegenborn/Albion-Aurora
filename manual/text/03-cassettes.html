@@ -1,0 +1,88 @@
+<page class="opener">
+<div class="num">3</div>
+<h1>Cassettes</h1>
+<p class="lead">Loading the programs that came with your Aurora, and keeping the ones you write yourself.</p>
+</page>
+
+<page>
+<h2>Which recorder?</h2>
+<p>When you switch the Aurora off, it forgets. So you keep your programs on ordinary cassettes, with an ordinary cassette recorder. The one from the kitchen will do very well.</p>
+<figure class="mid">{pic:recorder}</figure>
+<p>What matters:</p>
+<ul><li>It has a socket marked <b>EAR</b>, and one marked <b>MIC</b>. Without EAR you cannot load, and without MIC you cannot save.</li><li>A third, smaller socket marked <b>REM</b> is handy but not necessary. Through it the Aurora stops and starts the tape by itself.</li><li>A <b>counter</b> is worth having. You will see why.</li><li>A cheap portable recorder is often better than an expensive hi-fi deck. The deck tries to improve the sound, and the Aurora does not want it improved.</li></ul>
+<p>As to cassettes: buy short ones, C12 or C15, of a good make. A long cassette is mostly a long search.</p>
+</page>
+
+<page>
+<h2>Connecting it</h2>
+<ol><li>Put the round plug of the cassette lead into the socket marked <b>CASSETTE</b> at the back of the Aurora.</li><li>Put the <b>red</b> plug into MIC.</li><li>Put the <b>grey</b> plug into EAR.</li><li>Put the thin <b>black</b> plug into REM, if there is one. If not, let it hang.</li></ol>
+<h2>The volume</h2>
+<p>This is the only thing that needs some care, and you do it once. Set the volume at about two thirds. If there is a tone control, turn it to the brightest sound.</p>
+<p>If loading works, put a dab of nail varnish or a strip of tape next to the knob, so that you can always find the place again. Tell the family what it is for.</p>
+<p class="warn"><b>The tape will not rewind?</b> When the black plug is in REM, the Aurora decides whether the motor runs. Pull it out, rewind, and put it back. Everybody forgets this. We do too.</p>
+</page>
+
+<page>
+<h2>Loading Borealis</h2>
+<p>Take the cassette marked <i>Borealis</i> out of its box, put it in the recorder and rewind it. Then type this, with nothing between the quotation marks:</p>
+{listing:load}
+<p>Press RETURN. The Aurora says <code>Press PLAY on tape</code>. Do that, and wait.</p>
+{screen:loading}
+<p>First you see broad stripes round the picture, <b>green and violet</b>. That is the beginning of a program. Then come narrow, fast ones, <b>turquoise and blue</b>: that is the program itself. The Aurora loads it in blocks and counts them for you.</p>
+<p>After about a minute it says <code>Ready</code>. Stop the tape, type <code>RUN</code> and press RETURN.</p>
+<p class="tip"><b>Empty quotation marks</b> mean: whatever comes first. If there is more than one program on the tape, put the name between them.</p>
+</page>
+
+<page>
+<h2>Playing Borealis</h2>
+{screen:borealis}
+<p>It is a winter night in the far north. Run along the ground with the <b>left and right arrows</b>, and leap with the <b>space bar</b>.</p>
+<p>Catch the falling stars. Every star lights up a piece of the sky, and when all of it glows you go on to the next night. Keep out of the way of the ice: it costs you one of your three lives.</p>
+<p>From the second night on, things do not fall straight down any more.</p>
+<p>Kevin wrote this game in Aurora BASIC, in his lunch hours, to see whether it could be done. So you may look inside. Hold the RESET button for a second, which gives you a clean screen and keeps the program. Type <code>LIST 10,90</code>, and there is the beginning of it. When you have finished this book you will understand a good deal of it.</p>
+<p class="tip"><b>Change something.</b> Your cassette is safe: what you do in the Aurora has no effect on the tape. If you make a mess of it, load it again.</p>
+</page>
+
+<page>
+<h2>Keeping your own programs</h2>
+<p>First we need something to keep. Type <code>NEW</code>, and then:</p>
+{listing:meet}
+<p><code>INPUT</code> is new. It waits until somebody has typed something, and remembers it. <code>RUN</code> it, and answer the question.</p>
+{screen:meet}
+<p>Now put an empty cassette in the recorder. Wind it on a little first: the beginning of a tape is only plastic, and nothing can be kept on that. Set the counter to 000. Then type:</p>
+{listing:save}
+<p>The Aurora says <code>Press REC and PLAY, then any key</code>. Do it in that order: the recorder first, then the key. When it says <code>Ready</code>, press STOP. This program is so small that it takes a few seconds.</p>
+</page>
+
+<page>
+<h2>Did it work?</h2>
+<p>Never trust a tape before you have checked it. Rewind it, and type:</p>
+{listing:verify}
+<p>Press PLAY. The Aurora reads the tape and compares it with what is in its memory. If it only says <code>Ready</code>, all is well. If it says <code>Verify failed</code>, save the program again on another piece of tape. Your program is still there; checking cannot hurt it.</p>
+<h2>What is on this tape?</h2>
+<p>For the day you find a cassette without a label, there is <code>CAT</code>, short for <i>catalogue</i>:</p>
+{screen:cat}
+<p>It shows the name of every program that comes by, and how long it is, and loads nothing. It goes on until you press ESC.</p>
+<p>You can also ask for a program by name. If another one comes first, the Aurora says that it is <code>Skipping</code> it, and listens on.</p>
+</page>
+
+<page>
+<h2>Good habits</h2>
+<ul><li><b>Write it down.</b> The name of the program, and what the counter said. Do it at once. You will not remember it tomorrow.</li><li><b>Names</b> have at most twelve characters.</li><li><b>Save twice</b>, one after the other. Tape is cheap, and your evening is not.</li><li><b>Save often.</b> Not when the program is finished, but every half an hour. That is when the plug gets pulled out by somebody with a vacuum cleaner.</li><li><b>Break out the little tabs</b> at the back of a cassette that you want to keep. Then nobody can record over it.</li><li><b>Keep cassettes away</b> from the television, from loudspeakers and from the radiator.</li><li><b>Clean the head</b> of the recorder now and then, with a cotton bud and a drop of spirit.</li></ul>
+<h2>In a hurry?</h2>
+<p>Type <code>SPEED 1</code> before you save, and the blocks go onto the tape twice as fast. Loading needs nothing special: the Aurora hears how fast the tape was made. With an old recorder or a cheap cassette, stay with <code>SPEED 0</code>.</p>
+</page>
+
+<page id="noload">
+<h2>If it does not load</h2>
+<p>On many computers a bad spot on the tape means that you begin all over again. We found that unbearable. So the Aurora says which piece it missed, and waits for it:</p>
+<p><code>Block 12 failed. Rewind and PLAY</code></p>
+<p>Wind back a little and press PLAY. It passes over the blocks it already has, and carries on from there.</p>
+<table class="help"><tr><th>What happens</th><th>What to do</th></tr>
+<tr><td>No stripes at all</td><td>Is the grey plug in EAR? Is it pushed right in? Turn the volume up.</td></tr>
+<tr><td>Stripes, but no name</td><td>You are in the middle of a program. Rewind further.</td></tr>
+<tr><td>Block after block fails</td><td>Try the volume a little higher, then a little lower. Clean the head.</td></tr>
+<tr><td>The tape does not move</td><td>The black plug is in REM, and the Aurora is not loading. That is as it should be.</td></tr>
+<tr><td>It says Skipping</td><td>It is looking for another name. Did you type it exactly as it was saved, with the same capitals?</td></tr></table>
+<p>Neil Barraclough wrote this part of the Aurora. Neil has loaded more cassettes than anybody we know, and has waited for all of them.</p>
+</page>

@@ -1380,6 +1380,7 @@ disline: ld c,0
         jr nz,.bytes
         push bc
         ld b,a                  ; a local name from its dot
+        ld c,a
         ld d,h
         ld e,l
 .dot:   ld a,(hl)
@@ -1388,17 +1389,20 @@ disline: ld c,0
         inc hl
         djnz .dot
         ex de,hl
-.part:
-.name:  pop bc
+        ld b,c
+.part:  ld e,b                  ; so long: old text may lie behind it
+        pop bc
         ld a,C_LABEL
         call .tint
 .n:     ld a,(hl)
         inc hl
-        call inname
-        jr nc,.pad
         call putc
+        dec e
+        jr z,.end
         djnz .n
         jr .text
+.end:   dec b
+        jr z,.text
 .pad:   ld a,' '
         call putc
         djnz .pad

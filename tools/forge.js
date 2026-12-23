@@ -1,6 +1,6 @@
 // Builds Forge, the editor and assembler: the lists of instructions and
-// registers, the loading screen, the examples and the tape.
-// Run: node tools/forge.js [--pictures folder]
+// registers, the examples and the tape.
+// Run: node tools/forge.js
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -62,41 +62,13 @@ function build() {
   return { program: image.slice(0x5000, end), end, symbols };
 }
 
-// ---- the loading screen: 128 x 192 fat dots ----
+// ---- the examples and the tape ----
 const K = require('./spaceattack.js');
-function painting() {
-  const { near, BAYER, glyph } = K, W = 128, q = new Uint8Array(W * 192);
-  const shade = (a, y, c) => { const t = (BAYER[(y & 3) * 4 + (a & 3)] / 16 - 0.47) * 80; return near(...c.map((v) => v + t)); };
-  const fill = (test, col) => { for (let y = 0; y < 168; y++) for (let a = 0; a < W; a++) { const x = a * 2 + 1; if (test(x, y)) { const c = typeof col === 'function' ? col(x, y) : col; q[y * W + a] = typeof c === 'number' ? c : shade(a, y, c); } } };
-  const box = (x0, y0, x1, y1) => (x, y) => x >= x0 && x < x1 && y >= y0 && y < y1;
-  // a dark smithy, lit from the anvil; bricks behind it
-  fill(() => true, (x, y) => { const d = Math.hypot(x - 128, (y - 92) * 1.25), g = Math.max(0, 1 - d / 150), j = (y % 14 < 2) || ((x + (Math.floor(y / 14) & 1) * 16) % 32 < 3); return [g * g * 300 * (j ? 0.35 : 1), g * g * 110 * (j ? 0.3 : 1), g * g * 30]; });
-  fill(box(0, 156, 256, 168), (x) => [Math.max(20, 150 - Math.abs(x - 128)), Math.max(10, 70 - Math.abs(x - 128) * 0.5), 10]);
-  // the anvil: a horn, a waist and a foot
-  const steel = (x, y) => [60 + (118 - y) * 2.4, 70 + (118 - y) * 2.2, 100 + (118 - y) * 2.2];
-  const anvil = (x, y, k) => (y >= 100 - k && y < 118 + k && x > 82 - k && x < 186 + k) || (y >= 100 - k && y < 114 + k && x > 44 + (y - 100) * 2.6 - k && x <= 84) || (y >= 118 && y < 140 && Math.abs(x - 130) < 24 + ((y - 129) / 11) ** 2 * 14 + k) || (y >= 138 - k && y < 156 && Math.abs(x - 130) < 54 + k);
-  fill((x, y) => anvil(x, y, 3), 0); fill((x, y) => anvil(x, y, 0), (x, y) => (y < 103 ? 15 : steel(x, Math.min(y, 134))));
-  // the iron on it, white in the middle
-  fill(box(92, 91, 232, 101), 0); fill(box(94, 93, 230, 100), (x) => { const h = Math.max(0, 1 - Math.abs(x - 126) / 78); return [90 + h * 260, h * 300 - 20, h * 330 - 160]; });
-  // the hammer, coming down
-  const head = (k) => (x, y) => x > 104 - k && x < 150 + k && y > 58 - k && y < 86 + k && !(x < 110 && y < 62) , shaft = (k) => (x, y) => x >= 148 && x < 236 + k && Math.abs(y - 71 + (x - 150) * 0.12) < 4 + k;
-  fill(shaft(2), 0); fill(shaft(0), (x, y) => (y + (x - 150) * 0.12 < 70 ? [215, 140, 60] : [130, 70, 25])); fill(head(2), 0); fill(head(0), (x, y) => (y > 81 ? [255, 190, 90] : [150 - (y - 58) * 3, 160 - (y - 58) * 3, 190 - (y - 58) * 3]));
-  // sparks: they fly in arcs, always the same ones
-  let seed = 5; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
-  for (let i = 0; i < 46; i++) { const a = -Math.PI * (0.06 + rnd() * 0.88), v = 30 + rnd() * 85, t0 = 0.45 + rnd() * 0.6; for (let t = t0; t < t0 + 0.16; t += 0.02) { const x = 126 + Math.cos(a) * v * t, y = 92 + Math.sin(a) * v * t * 0.8 + 26 * t * t; if (y > 40 && y < 154 && x > 2 && x < 254 && !(x > 100 && x < 154 && y < 90)) q[Math.floor(y) * W + Math.floor(x / 2)] = t > t0 + 0.09 ? 15 : v > 80 ? 10 : 14; } }
-  // the name, hot at the bottom
-  const text = 'FORGE', cw = 40, x0 = 28;
-  const on = (X, y) => { const c = Math.floor(X / cw); if (c < 0 || c >= text.length || y < 0 || y >= 35) return 0; return glyph(text[c])[Math.floor(y / 5)] >> (7 - Math.floor((X - c * cw) / 5)) & 1; };
-  for (let y = -2; y < 38; y++) for (let X = -4; X < 206; X += 2) { const a = (x0 + X) >> 1, Y = y + 5; if (Y < 0) continue; if (on(X, y)) q[Y * W + a] = shade(a, y, [255, Math.min(255, 40 + y * 7), Math.max(0, y * 9 - 120)]); else if ([[-2, 0], [2, 0], [0, -2], [0, 2], [4, 3], [2, 2]].some(([i, j]) => on(X - i, y - j))) q[Y * W + a] = 0; }
-  return q;
-}
 const EXAMPLES = ['colours', 'ball', 'siren'];
 const examples = () => EXAMPLES.map((f) => [f.toUpperCase(), pack(fs.readFileSync(path.join(DIR, f + '.txt'), 'utf8')), 0x8c00]);
 function main() {
-  const b = build(), q = painting(), vram = new Uint8Array(12288); for (let i = 0; i < q.length; i += 2) vram[i >> 1] = q[i] << 4 | q[i + 1];
-  const pic = process.argv.indexOf('--pictures');
-  if (pic > 0) K.png(path.join(process.argv[pic + 1], 'fo-loading.png'), 512, 384, (x, y) => K.PAL[q[(y >> 1) * 128 + (x >> 2)]]);
-  const t = K.writeTape(path.join(DIR, '..', 'forge'), DIR, 'FORGE', vram, b.program, 0x5000, examples());
+  const b = build();
+  const t = K.writeTape(path.join(DIR, '..', 'forge'), DIR, 'FORGE', null, b.program, 0x5000, examples(), 'EDITOR');
   console.log(`Forge: ${b.program.length} bytes, up to &${b.end.toString(16).toUpperCase()} (room to &8510); tape ${t.toFixed(0)} s`);
 }
 module.exports = { pack, build, examples, INSTR, REGS, DIR };

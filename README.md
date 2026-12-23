@@ -26,6 +26,8 @@ in this folder and go to http://127.0.0.1:8084/ (it goes on to `emu/`).
 
 **On a web server:** put `index.html`, `emu/` and `tapes/` there, side by side (of `tapes/` only `tapes.json` and the `.atb` and `.wav` files are needed). The button **Tapes…** then shows what is on the shelf; a click puts the tape in and presses Play. For a new tape, add a line to `tapes/tapes.json`.
 
+The button **Manual** opens `manual/volume1.html`, so put `manual/` next to `emu/` as well (`volume1.html`, `fd1.html` and `screens/` are enough). **?**, on the panel of the disc drive, opens the supplement about the FD-1.
+
 **Without a server:** open `emu/index.html` straight from the disk. **Tapes…** and **Discs…** then take their tapes and discs from `emu/shelf/`. Run `node tools/shelf.js` after a change to `tapes/` or `discs/` (`make-discs.js` does it too).
 
 | Folder / file | What |
@@ -98,12 +100,21 @@ in this folder and go to http://127.0.0.1:8084/ (it goes on to `emu/`).
 | `tapes/forge.atb`, `.wav` | **Forge** by Albion Micro: write Z80 machine code on the Aurora itself, with an editor, an assembler, a monitor that runs it step by step (CTRL+D), and three examples: `LOAD ""`, then `RUN`. Press F1 for the keys |
 | `tapes/forge/forge.asm`, `assembler.asm`, `monitor.asm` | the editor, the assembler and the monitor, in Z80 assembly; `tables.inc` is made by the tool |
 | `tapes/forge/*.txt` | the examples: bars of colour, a bouncing ball and a siren |
-| `tools/forge.js` | makes its tables and loading screen, assembles it, packs the examples and builds the tape |
+| `manual/pictures.html`, `manual/pictures/*.svg` | the pictures for the manual: the machine from all sides, its sockets, the recorder, the FD-1 and the letterhead |
+| `manual/volume1.html` | the manual, Volume 1: *First Light*, complete: seven chapters, 72 pages; it prints as an A5 book |
+| `manual/fd1.html`, `manual/supplements/fd1.html` | the supplement about the FD-1, a leaflet of 12 pages, and its text. `tools/manual-fd1.js` makes it |
+| `manual/volume2.html`, `manual/text2/*.html` | the manual, Volume 2: *Under the Bonnet*, about machine code with Forge, and its text. Begun: the cover, chapters 1 to 7 and the coupon, 107 pages |
+| `tools/manual-two.js`, `tools/manual-two-listings.js`, `tools/manual-two-lamp.js` | make Volume 2: every program goes through Forge on an emulated Aurora, runs with F3 or step by step, and its results and times are checked |
+| `manual/text/*.html` | the text of the manual, a file for each chapter |
+| `tools/manual.js` | makes the book: types every listing into the emulated Aurora, checks what it says and takes the pictures of the screen |
+| `tools/press.js`, `tools/manual-ink.js` | print the inside of the manual as in 1984: black, one spot colour and halftone dots, photographs of a television, listings from a matrix printer |
+| `tools/manual-art.js` | draws them, from one small 3D model of the Aurora |
+| `tools/forge.js` | makes its tables, assembles it, packs the examples and builds the tape |
 | `tools/test-forge.js` | compares every Z80 instruction with `tools/asm.js`, tries every mistake, lets four robots type at random, turns every instruction back into text, compares single steps with the Z80 of the emulator, and saves, loads and runs programs from tape |
 | `DISC.md` | the FD-1 disc drive: commands, speed, hardware and disc format |
 | `emu/js/disc.js` | the drive: a WD1770, a disc that turns, and `.AFD` files |
 | `rom/carts/fd1.asm` | the FD-1's own ROM: the disc system in Z80 assembly |
-| `discs/games.afd`, `music.afd`, `forge.afd` | the games on one disc, Bandstand with five tunes, and Forge with its examples; the last two have room for your own. Set the slot to FD-1, take one with **Discs...**, then `CAT` or `LOAD ""` |
+| `discs/games.afd`, `music.afd`, `forge.afd` | the games on one disc, Bandstand with five tunes, and Forge with its examples and the text of the game *Lamplighter* (F4, L, `LAMPS`, then F3); the last two have room for your own. Set the slot to FD-1, take one with **Discs...**, then `CAT` or `LOAD ""` |
 | `tools/make-discs.js` | makes those discs from the tapes |
 | `tools/tunes.js` | the five tunes on the Music disc: Grieg, Strauss, Arne and two of our own |
 | `tools/test-disc.js` | formats, saves, loads and spoils discs at the real speed |

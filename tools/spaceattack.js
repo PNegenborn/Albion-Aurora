@@ -281,8 +281,8 @@ function main() {
 
 // Loader, picture and game on one tape. The loader is typed in and tokenised
 // by the Aurora itself. Gives the length in seconds.
-// more: files behind the game, [name, bytes, address]
-function writeTape(out, dir, name, vram, code, at = 0x8000, more = []) {
+// vram: null for no picture; more: files behind the game, [name, bytes, address]
+function writeTape(out, dir, name, vram, code, at = 0x8000, more = [], codeName = 'GAME') {
   const rom = new Uint8Array(fs.readFileSync(path.join(__dirname, '..', 'rom', 'aurora.rom')));
   const m = new Aurora(rom); for (let f = 0; f < 200; f++) m.runFrame();
   for (const l of fs.readFileSync(path.join(dir, 'loader.bas'), 'utf8').split(/\r?\n/).filter(Boolean)) for (const ch of l + '\r') {
@@ -291,7 +291,7 @@ function writeTape(out, dir, name, vram, code, at = 0x8000, more = []) {
   }
   for (let i = 0; i < 40; i++) m.runFrame(); // the last line needs its time too
   const progEnd = m.ram[0x4043] | m.ram[0x4044] << 8;
-  const recs = [...tapeFile(0, name, m.ram.slice(0x4530, progEnd), 0x4530, 0), ...tapeFile(3, 'PICTURE', vram, 0, 1), ...tapeFile(1, 'GAME', code, at, 1), ...more.flatMap(([n, b, a]) => tapeFile(1, n, b, a, 1))];
+  const recs = [...tapeFile(0, name, m.ram.slice(0x4530, progEnd), 0x4530, 0), ...(vram ? tapeFile(3, 'PICTURE', vram, 0, 1) : []), ...tapeFile(1, codeName, code, at, 1), ...more.flatMap(([n, b, a]) => tapeFile(1, n, b, a, 1))];
   const tape = new Tape(); tape.pulses = Tape.encode(recs);
   fs.writeFileSync(out + '.atb', tape.toATB()); fs.writeFileSync(out + '.wav', tape.toWAV());
   return tape.seconds(tape.pulses.length);

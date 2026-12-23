@@ -1,0 +1,246 @@
+<page class="opener">
+<div class="num">7</div>
+<h1>A whole game</h1>
+<p class="lead"><i>Lamplighter</i>: twelve lamps, three streets, one wind. You build it in five steps, and after every step there is something to see.</p>
+</page>
+
+<page>
+<h2>First on paper</h2>
+<p>A game does not begin at the keyboard. It begins with a sheet of paper, a pencil, and somebody who keeps asking <i>and then what?</i> At Albion that is Kevin.</p>
+<p>Evening falls on Ancoats. There are three streets above the canal, with four lamps each, and you have a pole with a flame on it. <b>Light all twelve before the sky is black.</b></p>
+<p>And then what? There is a wind. It comes through one street at a time, from the left or the right, and blows out every lamp it passes. <b>Unless you are standing at it.</b></p>
+<p>And then what? A lamp that burns gives its house the colours back. If all twelve burn, you get a moon and the next evening, which is shorter. After three moons the wind blows twice as fast.</p>
+<p>Kevin had no more questions then, only: can I have a go?</p>
+<h2>The keys</h2>
+<table class="help"><tr><td>&larr; &rarr;</td><td>walk</td></tr><tr><td>&uarr; &darr;</td><td>up or down a ladder</td></tr><tr><td>Space</td><td>light the lamp</td></tr><tr><td>ESC</td><td>enough for today</td></tr></table>
+<p>Joystick 1 does the same, with the fire button.</p>
+</page>
+
+<page>
+<h2>No words</h2>
+<p>There is not one letter on the screen. That is not only because it is pretty. Letters are tiles too, and somebody has to draw them. So we ask of everything you must know whether you can <b>see</b> it:</p>
+<table class="help"><tr><td>How late is it?</td><td>Look at the sky. The night comes down from above.</td></tr><tr><td>Which lamps burn?</td><td>The houses with colours.</td></tr><tr><td>How far am I?</td><td>Count the moons.</td></tr></table>
+<h2>What goes where</h2>
+<p>Everything in this game you have already done once:</p>
+<table class="help"><tr><td>The street</td><td>tiles and a map, like the wall</td></tr><tr><td>You, and the wind</td><td>two sprites, like the duck</td></tr><tr><td>The sky</td><td>the line bell and pot 0</td></tr><tr><td>The music</td><td>the band, with another tune</td></tr><tr><td>The keys</td><td>row 9, and the joystick</td></tr></table>
+<p>A game is not something difficult. It is a lot of easy things that have to be ready at the same time.</p>
+</page>
+
+<page id="fetch">
+<h2>What you have already</h2>
+<p>Fetch the last duck, the one with the band. Then throw him out: everything above <code>TOOLS</code> goes. It is hard, but he can swim. Below it, three tables go as well, because this game has its own:</p>
+<table class="help"><tr><td><code>sky</code></td><td>the four lines at the end of the evening sky. <code>next</code>, <code>done</code> and <code>where</code> stay.</td></tr><tr><td><code>tune</code></td><td>up to and including its <code>db 255</code></td></tr><tr><td><code>bass</code></td><td>the same. <code>notes</code> stays.</td></tr></table>
+<p><code>splash</code> may stay or go. We do not use it. Save what is left as <code>UNDER</code>. Everything in this chapter goes above it, one piece below the other.</p>
+<p class="warn"><b>Save after every page.</b> This is some seven hundred lines. If you save only at the end, that is the moment your sister wants the plug for the hair dryer.</p>
+</page>
+
+<page>
+<h2>Step 1: the skeleton</h2>
+{listing:lamp1}
+</page>
+
+<page>
+<h2>A list of promises</h2>
+<p>There you have the whole game. From <code>play</code> on, every line is one job, fifty times a second. The jobs themselves are not there yet. So that Forge does not complain, we promise them:</p>
+{listing:lampstubs}
+<p>Nine names, and hardly anything behind them. In every step you write a few of them for real, and then you <b>take those names out of this list</b>. When the list is empty, the game is finished.</p>
+<p>This is the most useful trick in this book. You can run your program from the first day, and if something goes wrong, it is in the piece you wrote today.</p>
+<p class="tip"><b><code>won</code> and <code>lost</code></b> are not called but jumped to, so they must not <code>ret</code>. For the time being they simply begin a new night.</p>
+</page>
+
+<page>
+<h2>The tiles</h2>
+{listing:lamptilesA}
+</page>
+
+<page>
+{listing:lamptilesB}
+<p>We draw everything as it looks <b>with the lamp on</b>, and only once. The dark ones we leave to the Z80.</p>
+</page>
+
+<page>
+<h2>Painting by night</h2>
+{listing:lamppaintA}
+</page>
+
+<page>
+<p>And straight on:</p>
+{listing:lamppaintB}
+<p>Every byte is two dots. <code>dim</code> looks up in the list <code>night1</code> what is left of a colour in the dark. That way tiles 1 to 13 become the dark street, and 17 to 29 the same street with light. <b>Sixteen further is lit</b>: remember that one.</p>
+<p>Pot 3 was purple. We do not need purple, so it becomes the darkest blue there is.</p>
+</page>
+
+<page>
+<h2>A new evening</h2>
+{listing:lampbeginA}
+<p>Everything that has to be 0 at the start of an evening lies together, from <code>count</code> to <code>black</code>, so one loop wipes it. Then a sum: with every moon the evening gets shorter, until Neil thought it was enough.</p>
+</page>
+
+<page>
+<p>And straight on:</p>
+{listing:lampbeginB}
+<p><code>A</code> is 29 as long as there are moons to draw, and after that 0. So the old moons are wiped away in the same loop.</p>
+</page>
+
+<page>
+{listing:lampbegin2A}
+<p>There is a <code>call frame</code> in the loop over the twelve pieces. It is not needed, but now the lamps go out one after another at the start of an evening, instead of all at once. It looks as if somebody thought about it. Somebody did.</p>
+</page>
+
+<page>
+<h2>The sky</h2>
+{listing:lampbegin2B}
+<p>The list <code>evening</code> runs from black to the last light. The screen shows nine of them, from <code>dusk</code> on. If <code>dusk</code> goes down by one, everything moves down one band, and there is a bit of night at the top. That is the whole clock of the game.</p>
+</page>
+
+<page>
+<h2>A piece of street</h2>
+{listing:lamppieceA}
+</page>
+
+<page>
+<p>And straight on:</p>
+{listing:lamppieceB}
+</page>
+
+<page>
+<h2>What it does</h2>
+<p>The three streets are twelve times the same picture, <code>house</code>, of 8 by 7 tiles. <code>piece</code> draws one of them, for lamp C. Lamp 0 is at the top left, lamp 11 at the bottom right.</p>
+<p>In <code>lamps</code> there is a 0 for a lamp that is out and a <b>16</b> for one that burns. Not a 1, because now we can put that number straight into the tile with <code>or (hl)</code>, and there is your lit house. Choose your numbers well, and half the program disappears.</p>
+<p>Tile 0 stays 0, or we would be putting lights in the sky. And tile 11 is only a ladder where <code>stairs</code> says so. Elsewhere you look between the houses, at the evening.</p>
+</page>
+
+<page>
+<h2>Everything to remember</h2>
+{listing:lampdata}
+{listing:lampsky}
+</page>
+
+<page>
+<h2>Another tune</h2>
+{listing:lamptune}
+<p>Jude calls it <i>Twelve Matches</i>. It is in a minor key, because of the wind.</p>
+<p>Now assemble, and hold your breath.</p>
+</page>
+
+<page>
+{screen:street}
+<p>Three streets in the dark, a sky on fire, and music. Nobody about yet. ESC gets you out.</p>
+<h2>If it does not work</h2>
+<ul><li><b>Forge finds a mistake:</b> it puts the cursor on it. Nearly always a letter, or a name you typed in two ways.</li><li><b>Rubbish instead of houses:</b> a mistake in <code>tiles</code>. Count the lines: four for each tile.</li><li><b>The sky is one colour:</b> did you take out the old table <code>sky</code>, and only that?</li><li><b>Everything hangs:</b> look at <code>piece</code> first. Every <code>push</code> has to have its <code>pop</code>.</li></ul>
+<p>Save it, under a new name. Then have something to eat.</p>
+</page>
+
+<page>
+<h2>Step 2: somebody about</h2>
+{pic:lamplighter}
+{listing:lampspritesA}
+<p>Two pictures, standing and walking. The wind is the third.</p>
+</page>
+
+<page>
+<p>And straight on:</p>
+{listing:lampspritesB}
+</page>
+
+<page>
+<h2>Keys and joystick</h2>
+{listing:lampmanA}
+<p>The joystick has up, down, left and right in the same order as row 9, but one place earlier. <code>add a,a</code> moves them all up by one. From then on, the game does not know any more what you are holding.</p>
+</page>
+
+<page>
+<h2>The sprites</h2>
+{listing:lampmanB}
+</page>
+
+<page>
+<h2>Walking</h2>
+{listing:lampman2A}
+<p>A ladder is a promise as well: whoever starts on one has to finish it. <code>todo</code> counts the steps still to go, and until then we do not listen to the keys.</p>
+</page>
+
+<page>
+<h2>Climbing</h2>
+{listing:lampman2B}
+<p>Up is 2 dots less and one street less, down is 2 more and one more. So we load B and C with the two numbers, and the rest is the same for both.</p>
+</page>
+
+<page>
+<h2>Is there a ladder here?</h2>
+{listing:lampman3}
+<p>You may be four dots beside it. If the game were strict, it would be right and you would be angry. <code>.climb</code> puts him straight, and nobody ever notices.</p>
+<p>Take <code>show</code>, <code>read</code>, <code>man</code> and <code>mandata</code> out of the list, and run it. Go for a walk.</p>
+</page>
+
+<page>
+<h2>Step 3: let there be light</h2>
+{listing:lamplampA}
+</page>
+
+<page>
+<p>And straight on:</p>
+{listing:lamplampB}
+</page>
+
+<page>
+<h2>How near is near?</h2>
+<p>There is a lamp every 64 dots. That is no accident. With <code>and 63</code> you know how far you are from the nearest one, and with two times <code>rlca</code> and <code>and 3</code> which one it is. No table, no dividing.</p>
+<p><code>near</code> answers with the carry: set means <i>yes, and it is lamp C</i>. Many routines in the big programs do that. A question to which the answer is yes or no should not cost a register.</p>
+<p>A ding and a hiss are the same sound with one switch turned: tone or hiss. The rest they share.</p>
+<p>Take <code>lamp</code> out of the list, and run it. Light a lamp. Then do nothing for a moment, and look at that window.</p>
+<p>That was the evening on which we knew that it was going to be a game.</p>
+</page>
+
+<page>
+<h2>Step 4: the wind</h2>
+{listing:lampwindA}
+<p><code>pause</code> counts down to the next gust. Then we draw lots: which street, and which way.</p>
+</page>
+
+<page>
+<p>And straight on:</p>
+{listing:lampwindB}
+</page>
+
+<page>
+<h2>Luck</h2>
+{listing:lampwindC}
+<p>A computer cannot draw lots. It can only do sums. But the Z80 has a register R that counts along with every instruction, and nobody can say where it is at the moment you ask. Shake that up with the last number, and it is good enough for the weather in Manchester.</p>
+<h2>He is sheltered</h2>
+<p>The wind asks at every lamp: does it burn? And then, with the same <code>near</code> as before: is the man at this one? Then it leaves the lamp alone. Two questions and four lines, and they make the game. Now you have to choose: stay here, or run.</p>
+<p>Take out <code>wind</code>, and run it.</p>
+</page>
+
+<page>
+<h2>Step 5: the night</h2>
+{listing:lampendA}
+<p>Every time <code>ticks</code> is empty, the sky moves down one band. When there are no more bands, it is black, and the skeleton jumps to <code>lost</code>.</p>
+</page>
+
+<page>
+<h2>Won and lost</h2>
+{listing:lampendB}
+</page>
+
+<page>
+<p>Take out the last three names. The list is empty: throw it away. <b>Your game is finished.</b></p>
+{screen:lamplighter}
+<h2>Is it any good?</h2>
+<p>We let a machine play it first, one that always runs to the nearest dark lamp. It usually got four to seven moons. Then Kevin played it, who does something cleverer and also has to scratch his nose. He got nine. He does not want to say how long that took.</p>
+<p>If you do better, write to us. Say which joystick.</p>
+<p class="tip"><b>For those who bought Forge on disc:</b> the whole text is on it, as <code>LAMPS</code>. F4, <b>L</b>, and there it is. We only tell you now, because you learn more from typing it. Mark is sorry. Neil is not.</p>
+</page>
+
+<page class="plate">
+{plate:v2-lamplighter}
+<p class="cap"><b>Plate 2.</b> <i>Lamplighter</i>, at the end of a good evening. Photograph: Jude Ansell.</p>
+</page>
+
+<page>
+<h2>Now it is yours</h2>
+<ul><li><b>Easier or harder:</b> the 150 in <code>begin</code>. More is a longer evening and less wind.</li><li><b>Another street:</b> <code>house</code> is seven lines of eight tiles. Put the door on the other side, or build a pub.</li><li><b>More ladders:</b> an 11 in <code>stairs</code>, wherever you like, but not in the first four, because there is no roof garden, and not in the fourth of a row, because there the street ends.</li><li><b>Winter:</b> white roofs. Change the 6 in the roof into an F.</li><li><b>Fog:</b> in <code>evening</code>, nothing but <code>&amp;15</code>. Now nobody knows how late it is.</li></ul>
+<h2>And then what?</h2>
+<p>A cat that walks along the roofs. A policeman who wants you home by ten. A second lamplighter on joystick 2. You know how to do every one of them.</p>
+<p>Two sprites are in use. There are thirty more.</p>
+</page>

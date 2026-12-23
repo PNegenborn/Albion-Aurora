@@ -2,7 +2,7 @@
 
 *Version 0.1 (draft)*
 
-How the Z80 reads the keyboard is in [SYSTEM.md](SYSTEM.md) (port `&20`). This document describes the keys themselves and the matrix.
+What the whole machine looks like is in [LORE.md](LORE.md#looks). How the Z80 reads the keyboard is in [SYSTEM.md](SYSTEM.md) (port `&20`). This document describes the keys themselves and the matrix.
 
 ---
 
@@ -38,7 +38,7 @@ A **real mechanical keyboard** with a soft, clear click: the part the press wrot
 | **CTRL** | with a letter: control codes (CTRL+G = beep, CTRL+L = clear screen) |
 | **AURORA** + **0–9, A–F** | puts a **colour change** (colour 0–15) in a string or on the screen. That way you make coloured text simply while typing. |
 | **AURORA** + cursor key | scrolls the screen in the editor |
-| **F1–F5** | in BASIC: `LIST`, `RUN`, `LOAD ""`, `SAVE "`, `CAT`. Can be set with `KEY n,"text"`. |
+| **F1–F5** | for programs: `INKEY$` gives them as codes &81 to &85. Planned for BASIC: `LIST`, `RUN`, `LOAD ""`, `SAVE "`, `CAT`, to be set with `KEY n,"text"`. That is **not in this ROM**, so at the `Ready` prompt they do nothing. |
 | **TR** (number pad) | "Tape Rewind" according to the manual; in fact a second ENTER position that never got a job. Fans call it the **"Tom key"**. |
 
 ---
