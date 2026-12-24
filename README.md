@@ -114,7 +114,7 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `tapes/chipshop/` | its source: `game.asm`, `loader.bas`, and `gfx.inc` (made by the tool) |
 | `tools/chipshop.js` | makes its people, pans, days, music and loading screen, assembles it and builds the tape |
 | `tools/test-chipshop.js` | loads that tape for real and tests the game, with a robot that cooks its way through the week |
-| `tools/magic.js`, `tapes/magic/stage.asm` | the house style of Manchester Magic: the stage on every title page |
+| `tools/magic.js`, `tapes/magic/stage.asm` | the stage of Manchester Magic: the title page of Hop It! |
 | `tapes/bandstand.atb`, `.wav` | **Bandstand** by Manchester Magic: a music program with a piano roll, sixteen sounds of your own and everything the sound chip can do: `LOAD ""`, then `RUN`. Press F1 for the keys |
 | `tapes/bandstand/bandstand.asm`, `player.asm` | the editor and the player in Z80 assembly; the player goes on tape with every tune |
 | `tools/bandstand.js` | makes its pictures, sounds and first song (Hop It!), assembles it and builds the tape |
@@ -144,6 +144,22 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `manual/pictures.html`, `manual/pictures/*.svg` | the pictures for the manual: the machine from all sides, its sockets, the recorder, the FD-1 and the letterhead |
 | `manual/history.html` | the history of Albion Micro as a page for the website: the story year by year, with photographs of the screen. The button **Manual** opens it too. Written by hand, from [LORE.md](LORE.md) |
 | `manual/magazine.html` | *The Spare Room*, No. 7, November 1984: an invented magazine with an interview at Albion Works, a verdict, small ads, and the four advertisements for the Aurora. Under **Manual** too; written by hand. The old paper is made by `tools/old-paper.py` |
+| `tapes/ninetables/`, `tapes/ninetables.atb` | **Nine Tables**, a casino by Golden Mile Software: pontoon, blackjack, roulette, punto banco, craps, five card draw, Texas hold 'em, four card poker, crown and anchor. Play money only. `tables.pen` holds the rules, `game.asm` the machine underneath |
+| `tools/penny.js` | Penny, a small language that becomes Z80 assembly; made for `tables.pen` |
+| `tools/ninetables.js` | draws the cards, wheel, dice and pier, writes the music, compiles, assembles and builds the tape |
+| `tools/test-ninetables.js` | has the rules a second time: judges thousands of poker hands, counts the odds of every roulette bet, and lets robots play each table while it checks the purse |
+| `tapes/lockin/`, `tapes/lockin.atb` | **Lock-In**, a pub fruit machine by Two Pint Software: reels that lift, spin and shiver, hold, nudge, a ladder, darts, barrels and a game at the top. Play money only. `lockin.pen` holds the rules, `game.asm` the reels and the machine underneath |
+| `tools/lockin.js` | draws the symbols, lamps and pub, writes the piano music, compiles, assembles and builds the tape |
+| `tools/test-lockin.js` | compares the reels dot by dot, tries all 4,096 positions, and lets a careful and a careless robot play and count the money |
+| `tapes/lastone/`, `tapes/lastone.atb` | **The Last One Out**, an adventure in Albion Works by Mark Doyle: type what you want to do. Fourteen places with pictures, two endings |
+| `tools/lastone-story.js` | its story: places, things, words and rules |
+| `tools/lastone-art.js` | its pictures, 128 by 72 dots |
+| `tools/lastone.js` | packs both, writes the music, paints the loading screen, assembles the game and builds the tape |
+| `tools/test-lastone.js` | types the whole story into an emulated Aurora and reads the answers, with both endings |
+| `index.html` | the front door for the website: the machine, its history, people, magazines, advertisements, club, books and games; made by `tools/landing.py`, with the pictures of `tools/covers.py` |
+| `manual/magazine8.html` | *The Spare Room*, No. 8, December 1984, with a hedgehog to type in. It has one misprint. `tools/hedgehog.js` tests it, and knows the answer |
+| `manual/northernlight.html` | *The Northern Light*, No. 1: the club paper of 1987, printed on the emulated DP-1 by `tools/northernlight.js` |
+| `manual/people.html` | the nineteen people, with portraits by `tools/portraits.py` |
 | `photos/`, `manual/photos/` | photographs by others with a free licence, and the prints of 1983 that `tools/history-photos.py` makes of them for the history page. Makers and licences are in `photos/README.md`; they must stay on the page |
 | `manual/volume1.html` | the manual, Volume 1: *First Light*, complete: seven chapters, 72 pages; it prints as an A5 book |
 | `manual/fd1.html`, `manual/supplements/fd1.html` | the supplement about the FD-1, a leaflet of 12 pages, and its text. `tools/manual-fd1.js` makes it |

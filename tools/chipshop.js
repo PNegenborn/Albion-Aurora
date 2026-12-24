@@ -116,9 +116,42 @@ const LITTLE = [
 ];
 const misc = [], TILE = {}; for (const [n, ...t] of LITTLE) { TILE[n] = misc.length; misc.push(...t); }
 
-const { stage } = require('./magic.js');
 const L = Object.assign({}, K.BIG, { H: ['##...##', '##...##', '##...##', '#######', '##...##', '##...##', '##...##'], O: ['.#####.', '##...##', '##...##', '##...##', '##...##', '##...##', '.#####.'], I: ['.#####.', '..###..', '..###..', '..###..', '..###..', '..###..', '.#####.'], N: ['##...##', '###..##', '####.##', '##.####', '##..###', '##...##', '##...##'] });
-const STAGE = stage({ W: 1, K: 13, R: 5, M: 8, O: 3, y: 2, n: 6, b: 11 }, [{ text: 'CHIP SHOP', row: 3, col: 7, tw: 2, th: 2, sx: 2, sy: 2 }, { text: 'PANIC!', row: 5, col: 7, tw: 3, th: 3, sx: 3, sy: 3 }]);
+// ---- the title page: the shop from across the road, on a Friday night ----
+// Tiles 0 and 1 are the bulbs, which change places. One letter of the neon is
+// loose: its tiles are together (FLICK), and there is a dark copy of them.
+const STAGE = (() => {
+  const tiles = [], seen = new Map(), map = Array(768).fill(255), dark = []; let over = 1e9, flick = 0;
+  const put = (r, c, f, share = true) => { const t = t8(f), k = (tiles.length >= over ? 'o' : '') + t.join(); if (share && seen.has(k)) { map[r * 32 + c] = seen.get(k); return; } if (share) seen.set(k, tiles.length); map[r * 32 + c] = tiles.length; tiles.push(t); };
+  const area = (r0, c0, rows, cols, f) => { for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) put(r0 + r, c0 + c, (x, y) => f(c * 8 + x, r * 8 + y)); };
+  const bulb = (on) => (x, y) => { const d = Math.hypot(x - 3.5, y - 4); return y === 0 ? 'D' : d < 1.5 ? (on ? 'W' : 'O') : d < 2.6 ? (on ? 'y' : 'n') : 0; };
+  for (let c = 2; c < 30; c++) put(8, c, bulb(c & 1));
+  // neon: a white tube with a coloured edge
+  const neon = (ch, W, H, k, lit, off) => { const on = (x, y) => { const l = L[ch][Math.floor((y - ((H - 7 * k) >> 1)) / k)]; return !!l && l[Math.floor((x - ((W - 7 * k) >> 1)) / k)] === '#'; };
+    return (x, y) => (!on(x, y) ? 0 : [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => on(x + a, y + b)) ? (off ? 'K' : 'W') : off ? 'D' : lit); };
+  [...'CHIP SHOP'].forEach((ch, i) => { if (ch !== ' ') area(2, 7 + i * 2, 2, 2, neon(ch, 16, 16, 2, 'c')); });
+  [...'PANIC!'].forEach((ch, i) => { const f = neon(ch, 24, 24, 3, 'p'), g = neon(ch, 24, 24, 3, 'p', true); if (i === 3) flick = tiles.length;
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { put(4 + r, 7 + i * 3 + c, (x, y) => f(c * 8 + x, r * 8 + y), i !== 3); if (i === 3) dark.push(t8((x, y) => g(c * 8 + x, r * 8 + y))); } });
+  for (let c = 2; c < 30; c++) put(7, c, (x, y) => (y > 5 ? 'n' : (c === 9 || c === 22) && x > 2 && x < 5 ? 'D' : 0));            // the roof, and what the sign stands on
+  for (let c = 2; c < 30; c++) put(9, c, (x, y) => { const k = c >> 1 & 1 ? 'W' : 'r', q = (c & 1) * 8 + x; return y > 4 && (q < y - 4 || q > 19 - y) ? 0 : y === 0 ? 'D' : k; });
+  const brick = (x, y) => (y % 4 === 3 || (x + (y & 4 ? 4 : 0)) % 8 === 7 ? 'K' : 'n'), tiled = (x, y) => (x === 7 || y === 7 ? 'L' : (x + y) % 16 < 0 ? 0 : 'W');
+  for (let r = 10; r < 21; r++) for (const c of [2, 3, 28]) put(r, c, brick);
+  // the lit window where the cook looks out, and the wall of the shop beside it
+  area(15, 4, 3, 10, (x, y) => (x < 2 || x > 77 || y < 2 ? 'W' : y > 18 && y < 21 && x > 50 && x < 74 ? 'n' : y > 10 && y < 19 && x > 52 && x < 72 && x % 7 < 4 ? (x % 14 < 7 ? 'g' : 'r') : 'y'));
+  for (let r = 15; r < 18; r++) for (let c = 14; c < 18; c++) put(r, c, brick);
+  // the door stands open, and it is warm inside
+  area(15, 21, 6, 3, (x, y) => (x > 21 || y < 2 ? 'W' : y > 40 ? 'n' : 'O'));
+  for (let r = 15; r < 21; r++) for (let c = 24; c < 28; c++) put(r, c, brick);
+  area(16, 25, 2, 2, (x, y) => (x === 0 || x === 15 || y === 0 || y === 15 ? 'K' : FISH[y] && FISH[y][x] && FISH[y][x] !== '.' ? FISH[y][x] : 'b'));
+  // what people pass behind: the front under the window, the door post, the house next door
+  over = tiles.length;
+  for (let r = 18; r < 21; r++) for (let c = 2; c < 18; c++) put(r, c, r === 18 ? (x, y) => (y < 3 ? 'L' : y === 3 ? 'K' : 'b') : r === 20 ? (x, y) => (y > 5 ? 'K' : 'b') : tiled);
+  for (let r = 15; r < 21; r++) for (let c = 18; c < 21; c++) put(r, c, brick);
+  for (let r = 6; r < 21; r++) for (let c = 29; c < 32; c++) if (r > 9) put(r, c, (x, y) => (y % 4 === 3 || (x + (y & 4 ? 4 : 0)) % 8 === 7 ? 'K' : 'D'));
+  for (let c = 0; c < 32; c++) put(21, c, (x, y) => (y === 0 ? 'L' : y > 5 ? 'K' : x === 7 && c % 3 === 0 ? 'K' : 'D'));
+  if (tiles.length > 254) throw new Error('title page: too many tiles');
+  return { tiles, map, over, inc: `N_STAGE  equ ${tiles.length}\nSTAGE_OVER equ ${over}\nFLICK    equ ${flick}\nN_FLICK  equ ${dark.length}\ng_stage:\n${dbs(tiles.flat(), 16)}\ng_dark:\n${dbs(dark.flat(), 16)}\ng_stagemap:\n${dbs(map, 32)}\n` };
+})();
 const shop = [...NAMES.flatMap((n) => wide(front(n))), ...COOK.flatMap((c) => wide(c[0])), ...ICONS.flatMap(cut), ...[0, 1].flatMap((f) => cut(gull(f)))];
 const T_WHITE = misc.length, T_COLOUR = T_WHITE + 58, T_FRONT = T_COLOUR + 58, T_COOK = T_FRONT + 32, T_ICON = T_COOK + 32, T_GULL = T_ICON + ICONS.length * 4, T_STAGE = T_FRONT, T_SPR = T_FRONT + Math.max(shop.length, STAGE.tiles.length), TOTAL = T_SPR + PICS.length * 4;
 // the stage of the title page and the shop have the same place: only one of them is in video RAM

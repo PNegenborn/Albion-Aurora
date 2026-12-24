@@ -23,7 +23,8 @@ AYREG   equ &30
 AYVAL   equ &31
 MAP     equ &3800               ; in video RAM: 32 x 24 words
 SPRTAB  equ &3F80               ; sprite table
-FLOORREG equ 24                 ; palette register 8: the floor, the curtains
+SKYREG  equ 16                  ; palette register 0: black, or the sky on the title page
+FLOORREG equ 24                 ; palette register 8: the floor
 LEFT    equ 32                  ; the cook: against the pans
 RIGHT   equ 80                  ; and against the counter
 TOP     equ 16
@@ -950,8 +951,11 @@ title:  call no_sprites
         ld hl,g_stage
         ld bc,N_STAGE*32
         call copy
-        ld a,&10                ; dark red for the curtains, and the border
+        ld a,1                  ; night: dark blue for the sky, and the border
         ld c,FLOORREG
+        call setreg
+        ld a,1
+        ld c,SKYREG
         call setreg
         ld a,8
         ld c,1
@@ -971,6 +975,7 @@ title:  call no_sprites
         jr z,.up
 .loop:  call frame
         call bulbs
+        call neon
         call .act
         ld a,(clock)
         and 63
@@ -988,14 +993,18 @@ title:  call no_sprites
         ld a,(fired)
         or a
         jr z,.loop
-        call no_sound
+        call .leave
         or a
         ret
-.esc:   call no_sound
+.esc:   call .leave
         scf
         ret
-; The cook comes up out of the hat, looks round, and is gone again; and the
-; queue walks past, out of one curtain and into the other.
+.leave: xor a                   ; black is black again
+        ld c,SKYREG
+        call setreg
+        jp no_sound
+; The cook comes up behind the window, looks round, and is gone again; and
+; people come round the corner, three at a time, and go in at the door.
 .act:   ld iy,sprites
         ld a,(clock)
         ld b,a
@@ -1010,10 +1019,10 @@ title:  call no_sprites
         jr .rise
 .there: ld a,31
 .rise:  ld c,a
-        ld a,150                ; behind the hat, 31 lines further up
+        ld a,150                ; behind the wall, 31 lines further up
         sub c
         ld d,a
-        ld e,128
+        ld e,60
         ld a,b                  ; left, front, right
         rrca
         rrca
@@ -1035,7 +1044,7 @@ title:  call no_sprites
         ld a,d
         add a,16
         ld d,a
-        cp 145                  ; not under the boards
+        cp 145                  ; not under the pavement
         jr nc,.nobody
         ld b,l
         ld c,0
@@ -1051,7 +1060,7 @@ title:  call no_sprites
 .q:     push bc
         push de
         ld a,e
-        cp 8
+        cp 148                  ; through the door
         jr c,.away
         cp 241
         jr nc,.away
@@ -1084,11 +1093,31 @@ title:  call no_sprites
         call nospr
 .nq:    pop de
         ld a,e
-        add a,85
+        add a,27
         ld e,a
         pop bc
         djnz .q
         ret
+
+; One letter of the neon is loose: off, on, off, and on again.
+neon:   ld a,(clock)
+        and 127
+        ld hl,g_dark
+        cp 70
+        jr z,.go
+        cp 78
+        jr z,.go
+        ld hl,g_stage+FLICK*32
+        cp 74
+        jr z,.go
+        cp 92
+        ret nz
+.go:    push hl
+        ld hl,(T_STAGE+FLICK)*32
+        call setw
+        pop hl
+        ld bc,N_FLICK*32
+        jp copy
 
 ; ===========================================================================
 ;  A game
@@ -2623,10 +2652,9 @@ show_tray:
 daynames:
         db "MONDAY   ",0,"TUESDAY  ",0,"WEDNESDAY",0,"THURSDAY ",0,"FRIDAY   ",0
 titletext:
-        db 1,131,"MANCHESTER MAGIC PRESENTS",0
-        db 10,5,"WALK UP TO A PAN: COOK",0
-        db 11,5,"AND AGAIN: TAKE IT OUT",0
-        db 12,5,"THE COUNTER: SERVE IT",0
+        db 0,131,"MANCHESTER MAGIC PRESENTS",0
+        db 11,5,"AT A PAN: COOK OR TAKE",0
+        db 12,5,"AT THE COUNTER: SERVE",0
         db 22,12,"BEST",0
         db 23,3,"(C) 1985 MANCHESTER MAGIC",0
         db 255

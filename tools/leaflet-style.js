@@ -1,6 +1,6 @@
 // The two houses, in print: Albion Micro (dark sky, five fine lines, plain
 // letters) and Manchester Magic (a stage: curtains, bulbs, playing cards and
-// Stanley's hat). Used by tools/leaflets.js.
+// Stanley's hat; Chip Shop Panic has its own shop front). Used by tools/leaflets.js.
 'use strict';
 const { NORTH } = require('./manual-ink.js');
 const RED = '#b3202c', DEEP = '#7d1220', GOLD = '#f0b93a', CREAM = '#f8f0dc', DARK = '#17131a';
@@ -32,6 +32,22 @@ function stage(w, h, rows, size, { top = 13, line = '', guest = '' } = {}) {
     Array.from({ length: 6 }, (_, i) => `<path d="M0 ${f(h * (0.86 + i * 0.024))}H${w}" stroke="#5d3a1a" stroke-width=".3"/>`).join('') + folds(0, 1) + folds(w, -1) + drape +
     `<rect x="${f(w * 0.1)}" y="${top}" width="${f(w * 0.8)}" height="${f(box)}" rx="1.5" fill="${DARK}"/>` + cards(rows, w * 0.78, 0, size).replace(/^/, `<g transform="translate(${f(w * 0.11)} ${top + 2.6})">`) + '</g>' + bulbs(w * 0.1, top, w * 0.8, box) +
     guest + hat(w * 0.46, h * 0.91, w / 66) + (line ? `<text x="${w / 2}" y="${f(top + box + w * 0.115)}" text-anchor="middle" font-size="${f(w * 0.056)}" font-weight="700" fill="${CREAM}" font-family="Rockwell,'Roboto Slab',Georgia,serif">${line}</text>` : '') + '</svg>';
+}
+// Chip Shop Panic: no stage, but the shop itself, on a wet Friday night.
+function chippy() {
+  const R = 'font-family="Rockwell,\'Roboto Slab\',Georgia,serif" font-weight="900" text-anchor="middle"', BLUE = '#1c4fa0';
+  const tube = (t, y, size, c, w) => `<g ${R} font-size="${size}" fill="none" stroke-linejoin="round"><text x="33" y="${y}" stroke="${c}" stroke-width="2.6" opacity=".22">${t}</text><text x="33" y="${y}" stroke="${c}" stroke-width="1.3">${t}</text><text x="33" y="${y}" stroke="#fff" stroke-width=".45">${t}</text></g>`.replace(/<text /g, `<text textLength="${w}" lengthAdjust="spacingAndGlyphs" `);
+  let bricks = ''; for (let r = 0; r < 24; r++) for (let c = -1; c < 11; c++) bricks += `<rect x="${f(c * 6.4 + (r & 1 ? 3.2 : 0))}" y="${f(44 + r * 2.1)}" width="6" height="1.75" fill="${['#8a4526', '#94502d', '#7e3d22'][(r * 7 + c * 5 + 99) % 3]}"/>`;
+  let awning = ''; for (let i = 0; i < 11; i++) awning += `<path d="M${6 * i} 39h6v8.5a3 3 0 0 1-6 0z" fill="${i % 2 ? CREAM : RED}"/>`;
+  let tiles = ''; for (let i = 0; i < 9; i++) for (let r = 0; r < 2; r++) tiles += `<rect x="${f(4 + i * 4.05)}" y="${f(80 + r * 3.6)}" width="3.8" height="3.35" fill="${(i + r) % 2 ? '#fff' : BLUE}"/>`;
+  const chip = (x, h, a) => `<rect x="${x}" y="${-h}" width="1.9" height="13" rx=".3" fill="${GOLD}" stroke="#a9741a" stroke-width=".25" transform="rotate(${a})"/>`;
+  return `<svg viewBox="0 0 66 102" aria-hidden="true"><rect width="66" height="102" fill="#10163a"/>${tube('CHIP SHOP', 16, 10.5, '#4fd9ea', 54)}${tube('PANIC!', 32, 17, '#ff5fae', 54)}<path d="M14 35v4M52 35v4" stroke="#555" stroke-width=".8"/>`
+    + `<g><rect y="44" width="66" height="51" fill="#4c2413"/>${bricks}</g><rect x="4" y="52" width="36.6" height="27" fill="#ffd75e" stroke="${CREAM}" stroke-width="1"/><path d="M4.5 61h13M27 61h13" stroke="#a9741a" stroke-width=".7"/>`
+    + `<g fill="${BLUE}"><rect x="6.5" y="56.5" width="2.6" height="4.2" rx=".5"/><rect x="33" y="56.5" width="2.6" height="4.2" rx=".5"/></g><g fill="${RED}"><rect x="11" y="56.5" width="2.6" height="4.2" rx=".5"/><rect x="29" y="56.5" width="2.6" height="4.2" rx=".5"/></g>`
+    + `<g transform="translate(21.5 73)">${chip(-6.5, 13, -14)}${chip(-3.8, 16, -8)}${chip(-1.2, 14, -2)}${chip(1.4, 17, 4)}${chip(4, 14, 11)}<path d="M-8.4 -5.4 L-6 6 H6 L8.4 -5.4 Q0 -2.2 -8.4 -5.4Z" fill="#fff" stroke="#998" stroke-width=".3"/><path d="M-5.6 -.6H-1M-5 1.2H2M-4.6 3H-.4M1 -.6H5.4M3 3H4.8" stroke="#aaa" stroke-width=".4"/></g>`
+    + `<rect x="3" y="78.5" width="38.6" height="1.6" fill="#c9ccd2"/>${tiles}<rect x="3" y="87.2" width="38.6" height="1" fill="${DARK}"/><rect x="45.5" y="55" width="14" height="33.4" fill="#f59a2c" stroke="${CREAM}" stroke-width="1"/><path d="M45.5 88.4L52 80H59.5V88.4Z" fill="#a9561a"/>`
+    + `<g transform="translate(52.5 88.2)"><ellipse cx="0" cy="-15.6" rx="2.9" ry="3.1" fill="#e7b08a"/><path d="M-3.3 -16.6q.3-3.4 3.4-3.4t3.5 3.4l-7.8.6z" fill="#4a4f57"/><path d="M-3.9 0 L-3.3 -10.8 Q0 -13.6 3.3 -10.8 L3.9 0Z" fill="#1f5a3c"/><path d="M-.1 -11.6V0" stroke="${DARK}" stroke-width=".3"/></g>`
+    + `<rect y="88.4" width="66" height="13.6" fill="#343942"/><path d="M0 88.4H66" stroke="#7d8590" stroke-width=".6"/><path d="M6 90.4h33l5 11.6H1z" fill="#ffd75e" opacity=".16"/>${awning}<path d="M0 39H66" stroke="${DARK}" stroke-width=".8"/></svg>`;
 }
 // Loose Ends of Oldham: the card you put in the clock at the gate. Somebody
 // has not clocked out yet.
@@ -68,4 +84,28 @@ function exercise(g) {
     + `${box(14, 80, G, 9)}${box(41, 80, '#1b1b1f', 13)}<text x="24.800" y="87" font-size="2.900" ${HAND} fill="${INK}">\u2190 you</text><text x="40" y="87" text-anchor="end" font-size="2.900" ${HAND} fill="${INK}"></text><text x="52.800" y="87" font-size="2.900" ${HAND} fill="${INK}">\u2190 him</text>`
     + `<text x="36" y="97.500" text-anchor="middle" font-size="3.300" ${HAND} fill="${INK}">by K. Openshaw, aged 14</text></svg>`;
 }
-module.exports = { exercise, pattern, timecard, lines, stage, hat, cards, bulbs, RED, DEEP, GOLD, CREAM, DARK, NORTH };
+// The Last One Out: a brown label with a string, as the liquidator tied to everything.
+function lotlabel(g) {
+  const SLAB = 'Rockwell,"Roboto Slab",Georgia,serif';
+  const T = "font-family='Courier New,monospace' font-weight='700'", rule = (y) => `<path d="M9 ${y}H57" stroke="#2a2018" stroke-width=".2" stroke-dasharray=".5 .5"/>`;
+  return `<svg viewBox="0 0 66 102" aria-hidden="true"><rect width="66" height="102" fill="#3d4148"/><path d="M12 3H54L62 12V98H4V12Z" fill="#c9a26b"/><path d="M12 3H54L62 12V98H4V12Z" fill="none" stroke="#8a6a3c" stroke-width=".4"/><circle cx="33" cy="9" r="4" fill="#a63a2a"/><circle cx="33" cy="9" r="1.900" fill="#3d4148"/><path d="M33 9C30 4 24 5 19 0M33 9C35 4 40 4 43 0" fill="none" stroke="#efe6d2" stroke-width=".7"/>`
+    + `<text x="9" y="19.500" font-size="2.900" font-family='${SLAB}' fill="#2a2018">IN LIQUIDATION</text><text x="57" y="19.500" text-anchor="end" font-size="2.900" font-family='${SLAB}' fill="#2a2018">LOT No.</text>${rule(27)}<text x="9" y="26" font-size="3.600" ${T} fill="#1f2a55">ALBION MICRO LTD</text><text x="57" y="26" text-anchor="end" font-size="3.600" ${T} fill="#1f2a55">none</text>`
+    + `<rect x="8" y="30" width="50" height="38" fill="#efe6d2"/><text x="33" y="75.500" text-anchor="middle" font-size="5" textLength="48" ${T} fill="#1f2a55">THE LAST ONE OUT</text>${rule(77)}<text x="9" y="81.500" font-size="3" ${T} fill="#1f2a55">1 cassette. Not for sale</text>${rule(83)}<text x="9" y="87.500" font-size="3" ${T} fill="#1f2a55">by M. Doyle</text>${rule(89)}<g transform="rotate(-9 44 87)" opacity=".75"><rect x="30" y="84" width="27" height="7.600" fill="none" stroke="#a63a2a" stroke-width=".7"/><text x="43.500" y="89.500" text-anchor="middle" font-size="4.300" font-weight="700" font-family='${SLAB}' fill="#a63a2a">CLAIMED</text></g><text x="9" y="95" font-size="2.600" font-family='${SLAB}' fill="#2a2018">for the Albion Aurora</text></svg>`;
+}
+// Golden Mile Software of Blackpool: a deckchair, and over it a sign full of bulbs.
+function deckchair(g) {
+  const SLAB = 'Rockwell,"Roboto Slab",Georgia,serif', ROCK = '#d02c5a', SEA = '#1d8a99', T = `font-family='${SLAB}' font-weight="900" text-anchor="middle"`; let s = '';
+  for (let i = 0; i < 11; i++) s += `<rect x="${i * 6}" width="6" height="102" fill="${[ROCK, '#fff6e4', SEA, '#fff6e4'][i % 4]}"/>`; for (let y = 1; y < 102; y += 1.4) s += `<path d="M0 ${f(y)}H66" stroke="#000" stroke-width=".15" opacity=".12"/>`;
+  const W = 9, bulb = (x, y, i) => `<circle cx="${f(x)}" cy="${f(y)}" r="1.25" fill="${['#ffe27a', '#fff', '#ffb43c'][i % 3]}" stroke="#7a4a10" stroke-width=".2"/>`; let ring = '', k = 0; const X0 = 5, X1 = 61, Y0 = 6, Y1 = 77;
+  for (let i = 0; i < 16; i++) ring += bulb(X0 + i * (X1 - X0) / 16, Y0, k++); for (let i = 0; i < 20; i++) ring += bulb(X1, Y0 + i * (Y1 - Y0) / 20, k++); for (let i = 0; i < 16; i++) ring += bulb(X1 - i * (X1 - X0) / 16, Y1, k++); for (let i = 0; i < 20; i++) ring += bulb(X0, Y1 - i * (Y1 - Y0) / 20, k++);
+  return `<svg viewBox="0 0 66 102" aria-hidden="true">${s}<rect x="2.4" y="3.4" width="61.2" height="76.2" rx="3" fill="#8c1838"/><rect x="7.4" y="8.4" width="51.2" height="66.2" rx="1" fill="#141a3c"/>${ring}<g ${T} fill="#ffe27a"><text x="33" y="20" font-size="11" textLength="30">NINE</text><text x="33" y="32" font-size="11.5" textLength="45">TABLES</text></g><rect x="8" y="83.500" width="50" height="14.500" rx="1.2" fill="#fff6e4" stroke="${ROCK}" stroke-width=".7"/><g ${T}><text x="33" y="89" font-size="3.300" textLength="44" lengthAdjust="spacingAndGlyphs" fill="${ROCK}">${g.line}</text><text x="33" y="92.800" font-size="2.300" textLength="44" lengthAdjust="spacingAndGlyphs" fill="#141a3c">GOLDEN MILE SOFTWARE, BLACKPOOL</text><text x="33" y="96" font-size="2.300" font-weight="400" fill="#141a3c">for the Albion Aurora</text></g></svg>`;
+}
+// Two Pint Software of Wigan: a beer mat on a table that has seen a few glasses.
+function beermat(g) {
+  const RED = '#9c1f24', T = `font-family='"Cooper Black",Rockwell,Georgia,serif' font-weight="900" text-anchor="middle"`; let wood = '';
+  for (let i = 0; i < 6; i++) { wood += `<rect y="${i * 17}" width="66" height="17" fill="${['#6b3f1d', '#744621', '#623819'][i % 3]}"/><path d="M0 ${i * 17}H66" stroke="#2c170a" stroke-width=".5"/>`; for (let k = 0; k < 5; k++) wood += `<path d="M0 ${f(i * 17 + 3 + k * 2.900)}q16 ${(k * 7 + i * 3) % 5 - 2} 33 0t33 0" fill="none" stroke="#2c170a" stroke-width=".16" opacity=".5"/>`; }
+  const ring = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#e9c48a" stroke-width="1.1" opacity=".2"/><circle cx="${x}" cy="${y}" r="${r - 1.1}" fill="none" stroke="#1d0e05" stroke-width=".5" opacity=".35"/>`;
+  return `<svg viewBox="0 0 66 102" aria-hidden="true">${wood}${ring(58, 9, 13)}${ring(9, 95, 15)}${ring(51, 98, 13)}<rect x="4" y="7" width="59" height="85" rx="6" fill="#0006"/><rect x="3.500" y="6" width="59" height="85" rx="6" fill="#f3e6c8"/><rect x="5.500" y="8" width="55" height="81" rx="4.500" fill="none" stroke="${RED}" stroke-width="1.100"/><rect x="7.300" y="9.800" width="51.400" height="77.400" rx="3.300" fill="none" stroke="${RED}" stroke-width=".35"/>`
+    + `<g ${T}><text x="33" y="27" font-size="13" textLength="46" lengthAdjust="spacingAndGlyphs" fill="${RED}">LOCK-IN</text><text x="33" y="16" font-size="2.900" fill="#3c2413">TWO PINT SOFTWARE</text><text x="33" y="75.500" font-size="3.300" textLength="42" lengthAdjust="spacingAndGlyphs" fill="${RED}">${g.line}</text><text x="33" y="80" font-size="2.500" font-weight="400" fill="#3c2413">for the Albion Aurora</text><text x="33" y="84.500" font-size="2.300" font-weight="400" fill="#3c2413">Please put your glass on something else</text></g></svg>`;
+}
+module.exports = { beermat, deckchair, lotlabel, exercise, pattern, timecard, lines, stage, chippy, hat, cards, bulbs, RED, DEEP, GOLD, CREAM, DARK, NORTH };

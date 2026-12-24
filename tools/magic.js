@@ -1,6 +1,6 @@
-// The house style of Manchester Magic: every title page is a stage, with
+// The stage of Manchester Magic, on the title page of Hop It!: it has
 // curtains, light bulbs, the name on playing cards, and Stanley's top hat.
-// Used by tools/hopit.js and tools/chipshop.js; the Z80 side is
+// Used by tools/hopit.js (Chip Shop Panic only uses the bulbs); the Z80 side is
 // tapes/magic/stage.asm.
 'use strict';
 const { tileOf, BIG, dbs } = require('./spaceattack.js');

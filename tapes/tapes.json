@@ -154,6 +154,27 @@
   "text": "What the machine can do, in BASIC"
  },
  {
+  "file": "lastone",
+  "name": "The Last One Out",
+  "by": "Mark Doyle",
+  "year": 1986,
+  "text": "An adventure: type what you want to do"
+ },
+ {
+  "file": "ninetables",
+  "name": "Nine Tables",
+  "by": "Golden Mile Software",
+  "year": 1986,
+  "text": "A casino on the pier: cards, dice and a wheel, for paper money"
+ },
+ {
+  "file": "lockin",
+  "name": "Lock-In",
+  "by": "Two Pint Software",
+  "year": 1986,
+  "text": "A fruit machine from the pub: hold, nudge, and do not go home"
+ },
+ {
   "file": "kaleido",
   "name": "Kaleidoscope",
   "by": "Albion Micro",

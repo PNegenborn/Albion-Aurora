@@ -936,3 +936,55 @@ Four more harbours for Ship Canal, if there is room; there are about 1,100 bytes
 
 
 The screen editor. The ROM is full, so it goes to the Aurora Toolkit cartridge.
+
+## Chapter 52: A hedgehog, a club and a front door
+
+- **The hedgehog had to be real.** *The Spare Room* No. 8 prints a program of 93 lines, and `tools/hedgehog.js` types it in on an emulated Aurora, twice: once as it was meant and once as it was printed. The right version walks along the snow and eats his apple. The printed one differs in exactly one line, gives no error message, and is wrong. That was the hard part: most misprints simply stop with a message, and then the Aurora itself gives the answer away. The tool also checks that the page prints the same text, letter for letter.
+- **He is drawn in his own DATA**, one figure for a dot, so that you see him in the listing before you have typed him in. That costs lines, but it is why people typed.
+- **The Northern Light was really printed.** `tools/northernlight.js` sends the text to the DP-1 of the emulator and draws every dot that the pins strike, on paper with green bars. Only the title is by hand. The text is in the page as well, for whoever cannot see the picture.
+- **The portraits** (`tools/portraits.py`) are 24 by 28 dots in the palette of 64, put together from hair, glasses, collars and one top hat. Nobody was drawn after a real person.
+- **The front door** is `index.html`, which used to jump straight to the emulator. It shows everything there is as the thing itself, a cover or an advertisement, photographed from the pages by `tools/covers.py`. When a page changes, run that again, and then `tools/landing.py`.
+
+## Chapter 53: The chip shop gets its own front
+
+Hop It! and Chip Shop Panic shared the stage of Chapter 20: same curtains, same cards, same hat. The user found them too much alike, as with Ship Canal before. A house style that makes two games look like one game is a bad house style.
+
+- **The title page is the shop from across the road**, on a Friday night: neon letters, a striped awning, a lit window and an open door. It is drawn in `tools/chipshop.js`. The machine code still uses `draw_stage` and `bulbs`, because those only copy a map and swap two tiles.
+- **Nobody vanishes in the open.** The cook comes up from behind the tiled wall under the window. People come from behind the house next door and go in at the door, where the wall beside it covers them: tiles that lie over the sprites.
+- **The loose letter.** The nine tiles of the N are together in video RAM, with a dark copy on the tape. They are exchanged four times in two and a half seconds, so it is a hesitation, not a flicker.
+- **The night** is palette register 0 in dark blue. It goes back to black when the page is left, or the whole shop would be blue.
+- **The inlay** has the same street on its front, and no stage.
+
+## Chapter 55: The last one out
+
+A text adventure, asked for by the user in one word. It is set in our own building, on the last night of the company.
+
+- **The top of the screen is a picture, the rest is text.** MODE 3 has the colours, MODE 0 has the forty columns, and IRIS can change mode halfway. A line interrupt does that on line 69, every frame, with a palette of its own for the letters.
+- **One picture, three lights.** Every place is drawn once. The lamps, the torch and the night are three palettes, so putting in a fuse changes the whole house and costs sixteen bytes. In the yard three registers belong to the windows: you can see from outside what you left on.
+- **It did not fit.** Pictures, words and machine code came to seven kilobytes too much. Pictures are now unpacked into the RAM underneath the BASIC ROM. The interrupt puts the ROM back for a moment, because the keyboard is read by a routine in there.
+- **The words are packed in pairs.** The two letters that come together most often get a code of their own, 128 times over. 20,946 letters became 11,353 bytes.
+- **The story is data** (`tools/lastone-story.js`): a rule has a verb, two things, conditions and steps. The machine code knows nothing about kettles.
+- **Kind to the reader.** No deaths, no dead ends, hints that know how far you are, and OOPS for the last line. Several sentences on a line are fine. Adventures of 1986 were seldom like that; Mark was tired of bad news.
+- **Found by a robot** that types the whole walk of 60 lines: LIGHTS OFF was heard as the verb LIGHT, and GET IN THE VAN as TAKE. The first letters on the screen were nonsense, because the ROM keeps its font in seven bytes a letter and I had copied it as eight.
+
+## Chapter 57: Nine tables
+
+A casino, asked for by the user with a list of games. The list became nine tables; crown and anchor, the old dice game of the Royal Navy, is the one nobody asked for.
+
+- **A language for one program.** Nine sets of rules by hand in Z80 would be long, and wrong somewhere. *Penny* (`tools/penny.js`) has sixteen-bit numbers, rows of bytes and words, functions, `if` and `while`, and little else: no recursion, so every variable has a fixed address. The rules are in `tables.pen`. Screen, sound and arithmetic are ordinary assembly.
+- **It was 1.7 KB too long.** Every fixed value in a call was fetched and put away separately. Now the values stand behind the `CALL`, and one small routine copies them. That saved more than two kilobytes and cost no table.
+- **52 cards from few tiles.** IRIS can mirror a tile both ways, so the lower corner of a card is the upper one turned round. All cards, dice, squares and both alphabets take 249 tiles. The wheel, the signs in the room and the pier take turns in the rest.
+- **The rules are written twice,** once in Penny and once in JavaScript by the tester. Thousands of hands go to both judges. Every roulette bet is counted over all 37 numbers: each gives back 36 for 37, as it should. Robots play each table, and after every hand the purse has to agree.
+- **The house does not cheat.** The other players look only at their own cards and the open ones. The inlay said that Reg never bluffs and the Major cannot help himself, while all three were bluffing equally often. The game was changed, not the inlay.
+- **Music:** a swing in triplets for the front door, with a walking bass and brushes made of noise; and a slow one for the room.
+
+## Chapter 58: Lock-In
+
+A British pub fruit machine, asked for by the user: reels that really move, that lift and tremble when they land, a game at the top, things to collect, HOLD, and light.
+
+- **Three reels that move by the line.** IRIS scrolls the whole screen or nothing, and sprites would run out at four on a line. So a reel has two ways of moving. While it spins, eight lines a frame, the map does it with tiles that are already there: 4,649 T-states. When it lifts, lands or is nudged, its 32 tiles are drawn again for every frame, 1,024 bytes: 29,744 T-states. That is too much for three reels, but only one ever lifts or lands at a time, and it is done before the beam reaches the glass.
+- **The shiver** is a list of eighteen numbers: past the mark, back over it, and less each time.
+- **Light costs almost nothing.** Bulbs are three colours that change places, so the light runs along the string by itself. The paper behind the symbols is one colour of the palette, and a win changes that.
+- **Honest odds.** Every stop is as likely as any other, and a step up the ladder succeeds as often as is fair for the prize. The reels alone give back 17%; the rest is in holding, nudging and the small games. The first version gave back 173%. Now a careful robot gets about 123% and a careless one about 110%, over some four thousand goes each. That is more than any real machine would, and it is meant to be: this is for fun, with play money.
+- **Penny again.** The language made for Nine Tables did the rules here too, which is why there was time for the reels.
+- **Found by looking and by robots:** all bulbs blinked together instead of running, the squares at the top ran into each other, and a robot threw no dart because it was waiting for a machine that was waiting for it.

@@ -191,6 +191,7 @@ Aurora BASIC was not the work of one person. It was written by a small team of t
 | **Summer** | *"Still a beautiful machine."* The advertisements have become small. The money for the large ones has gone into samples of a chip that nobody outside the building knows about. |
 | **September** | Pennine Ventures sends an accountant. He works in **Ledger**, which he likes very much, and finds Solstice on the second day. |
 | **28 November** | **Albion Micro goes into liquidation.** It is a Friday. Harold writes his letters to the dealers by hand. Mark takes the ROM map off the wall and rolls it up. The heating has been off since Tuesday, so they stand around the prototypes for the last time. Ray turns off the lights, one bench after the other, and leaves one Aurora on. The liquidator finds it on Monday, with the colours still going round, and needs ten minutes to find the switch. **Sold this year: 7,500.** |
+| **December** | Mark writes **[The Last One Out](#the-last-one-out)** and posts twelve cassettes, two days before Christmas. |
 
 ### 1987: the clearance
 | When | What |
@@ -293,9 +294,17 @@ The extended dossier on the ads, the target groups and the British computer pres
 
 ---
 
+### The Spare Room, No. 8
+The Christmas number, December 1984, is in [manual/magazine8.html](manual/magazine8.html).
+
+- **The hedgehog.** A listing in the number of October did not start. After the correction in November it did not stop. In December the whole hedgehog was printed once more, this time for the Aurora that had been lent for a week and never collected. *"Four people have checked it. One of them was awake."* It has exactly one misprint. It runs, but he does something that a hedgehog should not do. Nobody at the magazine ever admitted it: *"It was correct when it left here."*
+- Whoever wants to know which line it is must find it, as everybody had to in 1984. (Or look in `tools/hedgehog.js`, which is cheating.)
+- The advertisement for Christmas: *Put it under the tree. Then try to get it back.*
+- The letters page has the letter of Keith Openshaw. In his copy he wrote *"ME!!"* beside it, and next to the listing: *"Typed in 9 May 1987. Why does he DO that??"*
+
 ### A letter from a reader
 
-From the letters page of a computer magazine, December 1984:
+From the letters page of The Spare Room, December 1984:
 
 > *Sir,*
 >
@@ -438,7 +447,7 @@ The band was sent home for this one. Winifred had played the piano in a pub in H
 
 **Bandstand** was never meant for the shops. Winifred wrote on music paper, and Denise typed it in as numbers, one evening for every tune. Halfway through the boogie she had had enough, and wrote a program so that her aunt could do it herself. Winifred, who had never touched a computer, asked for a piano at the bottom, *"because then I know where I am"*, and a button to throw away the last mistake. The five bands under the keys 5 to 9 are hers: she wrote down what her left hand does without being asked. Stanley saw a customer play with it for an hour and forget the card tricks he had come for, and said that it ought to be in a box. It sold some 900 copies, many of them to schools, and the tune that is in it when you start is Hop It!.
 
-You could tell their games across a shop. Every title page is the same stage: red curtains, light bulbs that run round the sign, the name on playing cards, and Stanley's hat on the boards with the wand against it. Whoever is in the game comes out of the hat. Martin drew it once, and never let anybody change it.
+You could tell their first game across a shop. The title page of **Hop It!** is a stage: red curtains, light bulbs that run round the sign, the name on playing cards, and Stanley's hat on the boards with the wand against it. Whoever is in the game comes out of the hat. Martin drew it once, and wanted it on everything they made. Denise would not have it for **Chip Shop Panic**. *"There were no curtains at Tattersall's,"* she said. So that one opens on the Wellington Road on a Friday night, with the name in neon, the cook in the window, and people coming round the corner. The N has a loose wire. It had one in real life, too.
 
 **Ship Canal** began with Stanley, whose father had been a pilot on the real one. He sat next to Denise for a month and said one thing, over and over: *"She doesn't stop, love. You have to have stopped already."* So the steamer has no brakes, only a telegraph, and the whole game is about thinking a hundred yards ahead. Denise wanted the water in the locks to rise line by line, with the ship on it, and would not let the game go until it did. Martin drew the pubs from life. Winifred borrowed a concertina from a man in Salford who wanted it back by Christmas, wrote a sailor's tune on it, and then heard what her niece's friends danced to on a Saturday. *"Well, sailors go out on Saturdays too"*, she said, and put handclaps under it. The stage with the curtains stayed at home this time: Martin drew the name as ten little ships. Denise's little sister Carol found it *"all boat and no going anywhere"*, so in the last three weeks Denise built a warehouse for the first harbour, with ladders, keys and a tide, and put the ship's cook in it. She is called **Nell**, after the Hargreaves' grandmother, who really did cook on the coasters. Winifred gave her the *Sailor's Hornpipe*, with claps. There was room for one harbour and not for five. The last tapes were copied on 19 December 1985. It sold some 2,500 copies, a good number for that winter, and the pilots' office in Eastham had one on the wall.
 
@@ -571,6 +580,49 @@ The whole card fits in IRIS's 16 colours, which was the point: *"If our test car
 
 Few were made, and the SC-1 is now one of the most sought-after Aurora items.
 
+### Golden Mile Software
+**Golden Mile Software** of **Blackpool** made one program, **Nine Tables** (Easter 1986). The office was the breakfast room of the *Sea Breeze*, a boarding house four streets behind the front, and only out of season.
+
+- **Sheila Ormerod** (58) ran the *Sea Breeze*. Before that she had spent twenty summers behind a roulette table in a club that no longer exists. She knew every rule by heart, and what people do with their hands when they are lying.
+- **Trevor Pickup** (24) changed light bulbs for the town: thousands of them, every autumn, along miles of sea front. In winter there was no work, so he lodged at Sheila's and wrote games. He owned an Aurora because of its colours. The bulbs around the tables light up in threes, as they do on the front.
+- **Len Duxbury** (63) played the organ at tea dances. He wrote the swing at the door and the slow one in the room. *"If they notice the music, it's too loud. If they stop tapping, it's too soft."*
+
+It rained that winter, and the guests stayed away. Sheila taught Trevor pontoon for matches. By February he owed her four thousand matches, and had the idea.
+
+- Nine games in machine code would have taken nine winters. So Trevor first wrote a very small language, only for this, and called it **Penny**, because it had to be cheap.
+- Trevor wanted the machine to win a little more often, *"to keep it exciting"*. Sheila put the kettle down. *"The house does not cheat, love. It does not have to."* It never looks at your cards.
+- **Dot**, who brings the tea when your money is gone, is real. She was in the kitchen of the *Sea Breeze*. **Reg**, **Mavis** and the **Major** were regular guests. The Major bluffed at breakfast, too.
+- The fox, the duck and the hedgehog on the cards are Trevor's. He could not draw kings.
+- In June the season began. Trevor went back up his ladder, and Sheila needed the breakfast room for breakfast.
+
+### Two Pint Software
+**Two Pint Software** of **Wigan** was a man and his niece, at a corner table in the *Weaver's Rest*. They made **Lock-In** (October 1986).
+
+- **Norman Tickle** (51) repaired fruit machines. Nineteen years, on a bicycle, with a screwdriver and a bag of coins. He knew from the sound which spring was tired. He would not have reels that simply stopped: *"They jump up a bit first, and when they land they shiver. If it doesn't shiver, it's a picture."* He stood next to the television with a stopwatch until they shivered properly.
+- **Bev Tickle** (22) worked behind the bar and did the programming in the afternoons, when it was quiet. She had bought her Aurora with tips.
+- **The landlord** is in the game under no name. He asked for that. A lock-in is what happens when the pub is closed, the curtains are drawn, and nobody goes home. He has never had one.
+
+Norman had only one condition. The machines he looked after were set to keep part of what went in, and he had been the one with the key. *"This one plays fair, or it doesn't play."* So every stop comes up as often as any other, and the ladder gives exactly what it risks. It pays out a little more than it takes. A real one would have been taken off the wall within a week.
+
+- Bev borrowed the little language Penny from Trevor Pickup in Blackpool, for a crate of beer. It is in the manual of neither.
+- The door on the title page stays shut. People have tried every key.
+- Two pints is what it cost: he bought one, she bought one, and by the second they had agreed.
+
+### The Last One Out
+
+Mark had nothing to do in December 1986, for the first time in five years, and still had an Aurora on the kitchen table. So Mark wrote down the building: fourteen places in Albion Works, on the last night, with every smell and every biscuit in it. You wake up behind the boxes when everybody has gone. A note from Ray is pinned to your sleeve: *"Last one out does the lights. Leave one machine on. She does not like the dark."*
+
+It went out as twelve cassettes, each with one of the liquidator's own labels tied to it, to the people who had been there. It was never sold. One of the twelve reached the fans many years later, and that is the one everybody has now.
+
+**What is true in it:** the kettle, the lift that stops six inches too high, Harold's second-best coat, the pigeon, and Ray leaving one Aurora on. **What is not:** nobody fell asleep behind the boxes.
+
+There is a shopping bag in it, on Ray's bench. The game will not let you open it, whatever you type. Tom played it on Boxing Day and rang Ray.
+
+> *"What's in the bag? It won't open. I've tried everything."*
+> *"Shopping,"* said Ray.
+
+Mark had seen Ray carry that bag in and out again, in the spring, and had never asked either. Tom laughed about it for years. He never found out.
+
 ---
 
 ## After Albion: the fans
@@ -581,6 +633,15 @@ Few were made, and the SC-1 is now one of the most sought-after Aurora items.
 | **2000s** | Collectors discover the machine. Good boxed examples get expensive, revision 1 machines with the scroll bug even more so. |
 | **2019** | In a box in Tom Ashcroft's loft, **EPROMs, circuit diagrams and notebooks** for the successor Solstice are found. Ray Holden, by then in his seventies, helps the fans read Tom's handwriting and his shorthand. The fans start on a reconstruction... On the last evening Ray shows them the **Dawn**. |
 | **Now** | We build the emulator. |
+
+### The Aurora User Group
+It began in March 1987 with a card in the window of the post office in **Todmorden**: *"Who else has one of these?"* and a drawing. Nine people rang. One of them wanted a hamster.
+
+- **Brenda Cartwright**, school secretary, had put up the card. She could type, so she was the editor. She typed the paper in Copperplate and printed it on a DP-1 with a telephone directory under it.
+- *The Northern Light* No. 1 (autumn 1987, eight pages, 30p or a stamp) is in [manual/northernlight.html](manual/northernlight.html), or at least four of its pages. There were 41 members then. They met on the first Saturday of the month in the reading room, which had three sockets.
+- Ray mended their machines and wrote nothing himself. When Brenda asked him if there had ever been plans for a cheaper Aurora, he said that the kettle was boiling. They were on the telephone.
+- The members voted on whether to print the mistake in the hedgehog. It was 14 to 2 against.
+- The portraits on [the page of the people](manual/people.html) are Kevin's: 24 dots wide, drawn on an Aurora, begun for the Christmas card of 1984 and never really finished.
 
 ### The last word
 

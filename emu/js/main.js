@@ -289,7 +289,10 @@
   const BOOKS = [
     'The machine',
     ['history', 'The history', 'Who made it, and why it came too late'],
+    ['people', 'The people', 'Nineteen of them, drawn by Kevin'],
     ['magazine', 'The Spare Room, No. 7', 'A magazine of 1984: an interview, a verdict, and the advertisements'],
+    ['magazine8', 'The Spare Room, No. 8', 'December 1984: the hedgehog, to type in yourself'],
+    ['northernlight', 'The Northern Light, No. 1', 'The paper of the Aurora User Group, 1987'],
     ['volume1', 'Volume 1: First Light', 'Setting up, the keyboard, cassettes, and BASIC from the beginning'],
     ['volume2', 'Volume 2: Under the Bonnet', 'Machine code with Forge, a whole game, and all the tables'],
     ['fd1', 'The FD-1', 'The disc drive'],
@@ -316,6 +319,12 @@
     ['nightshift', 'Night Shift', 'On duty until six o\'clock'],
     'Programs by Halliwell & Daughter',
     ['underglass', 'Under Glass', 'What lifts you is what they drink'],
+    'A program by Golden Mile Software',
+    ['ninetables', 'Nine Tables', 'It is only paper money, love'],
+    'A program by Two Pint Software',
+    ['lockin', 'Lock-In', 'Last orders were hours ago'],
+    'A program by Mark Doyle',
+    ['lastone', 'The Last One Out', 'An adventure in Albion Works'],
     'A program by Keith Openshaw, aged 14',
     ['andnow', 'And Now?', 'I have made a game!'],
   ];
