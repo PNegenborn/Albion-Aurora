@@ -9,6 +9,7 @@ An emulator for a British home computer from 1984 that never existed, but could 
 | [LORE.md](LORE.md) | the story: Albion Micro, the people, the timeline |
 | [IRIS.md](IRIS.md) | the video chip |
 | [SYSTEM.md](SYSTEM.md) | memory, bank switching, I/O ports |
+| [HARDWARE.md](HARDWARE.md) | building a real one: the design behind the circuit boards (`tools/hw-check.js` checks its sums) |
 | [BASIC.md](BASIC.md) | Aurora BASIC |
 | [KEYBOARD.md](KEYBOARD.md) | the keyboard and its matrix |
 | [CASSETTE.md](CASSETTE.md) | the cassette format |
@@ -189,7 +190,7 @@ node tools/xversion.js
 node tools/test-xversion.js
 node tools/nightshift.js
 node tools/astroman.js
-node tools/test-astroman.js --part build    # also: tape title fly bugs gifts planets boss robot1
+node tools/test-astroman.js --part build    # also: tape title music fly bugs gifts planets boss robot1
 node tools/underglass.js
 node tools/test-underglass.js --part rules    # also: tape title pond fly bugs rooms prize robot1
 node tools/test-nightshift.js --part rules    # also: tape title levels boss1 boss2 boss3 eyes eyes2 robot1

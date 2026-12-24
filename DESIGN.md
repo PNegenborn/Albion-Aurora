@@ -834,6 +834,12 @@ After Under Glass came the wish for the plain thing: build a rocket, fill it up,
 - The first change of the platforms in the nebula put one back that had not gone yet, mixed with itself.
 - The robots with three lives get to planet 1, 2 or 3. They are not clever: they fly straight at things. With lives for ever they passed all five planets and the mothership in ten minutes, and no picture was late.
 
+**Louder, faster, further away.** The first music was friendly, and it had to be 1985 in space. So there are five new tunes, between 141 and 173 beats a minute: a bass in sixteenths that jumps octaves, a run that never stops, and drums that keep to the beat. The run floats slowly round its note, a dot of the period up and down, so that it rubs against the melody like a second synthesizer. The chip has three voices, so the drums borrow the bass for a few frames, and nobody misses it. Every tank of fuel makes the band a little faster. A test follows the bass and the melody of all five and compares them with the score.
+
+**Less flute, more synthesizer.** That was too much whistling for the man who asked for it. A square wave high up sounds like a flute, whatever you play on it. So everything went down an octave, and the bass now uses the envelope of the chip. That is meant for one fade per note, but at sixteen steps for every wave of the tone it is a sawtooth. Its period is a sixteenth of that of the tone, and that never comes out exactly: the two drift apart a little, and that drift is the sound of 1985. After three frames the buzz closes and the plain tone is left, like a filter. The melodies are new as well: few notes, many of them half a tone from where you expect them, and each comes up out of nothing. The share of the sound above 900 Hz went from some 30 to some 12 per cent.
+
+**A little harder.** One visitor more at the same time, they come sooner and fly faster, and the mothership takes 36 hits and shoots more often.
+
 It is 31 KB, and the tape takes three minutes.
 
 ## Still to come

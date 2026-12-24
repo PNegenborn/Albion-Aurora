@@ -955,7 +955,7 @@ band:   ld hl,voice+2
         jps z,.nolead
         call period
         ld (leadgoal),bc
-        ld a,14
+        ld a,5
         ld (leadvol),a
         xor a
         ld (leadage),a
@@ -968,6 +968,30 @@ band:   ld hl,voice+2
         jps z,.nobass
         call period
         ld (bassper),bc
+        ld a,11                 ; the envelope at the same pitch: 16 steps
+        out (AYREG),a           ; are one wave. It never fits exactly, and
+        ld a,c                  ; that is what makes it sound like a synth
+        add a,8
+        ld c,a
+        jps nc,.er
+        inc b
+.er:    srl b
+        rra
+        srl b
+        rra
+        srl b
+        rra
+        srl b
+        rra
+        out (AYVAL),a
+        ld a,12
+        out (AYREG),a
+        xor a
+        out (AYVAL),a
+        ld a,13
+        out (AYREG),a
+        ld a,8                  ; a saw
+        out (AYVAL),a
         ld a,13
         ld (bassvol),a
 .nobass:
@@ -1003,7 +1027,23 @@ band:   ld hl,voice+2
         add hl,de
         ld a,(hl)
         call period
-        ld (voice+3),bc
+        ld a,(clock)            ; it floats a little, slowly
+        rrca
+        rrca
+        rrca
+        and 7
+        ld hl,tremble
+        add a,l
+        ld l,a
+        jps nc,.fl
+        inc h
+.fl:    ld a,(hl)
+        ld l,a
+        rla
+        sbc a,a
+        ld h,a
+        add hl,bc
+        ld (voice+3),hl
         ld hl,(bassper)
         ld (voice+6),hl
         ld hl,bassvol           ; the bass dies away
@@ -1014,7 +1054,12 @@ band:   ld hl,voice+2
         cp 6
         jps c,.bv
         dec (hl)
-.bv:    ld a,(hl)
+.bv:    ld b,(hl)
+        ld a,(mtick)            ; a buzz first, and then it closes
+        cp 3
+        jps nc,.shut
+        ld b,16
+.shut:  ld a,b
         ld (voice+8),a
         ld a,(drum)
         or a
@@ -1073,17 +1118,27 @@ band:   ld hl,voice+2
         jps z,.old
         ld (leadage),a
 .old:   ld c,a
-        and 7
+        cp 13
+        jps nc,.fade
+        rrca
+        jps c,.hold
+        ld a,(leadvol)
+        inc a
+        ld (leadvol),a
+        jps .hold
+.fade:  and 7
         jps nz,.hold
         ld a,(leadvol)
-        cp 7
+        cp 5
         jps c,.hold
         dec a
         ld (leadvol),a
 .hold:  ld a,c
-        cp 14
+        cp 24
         jps c,.still
-        ld a,(clock)
+        ld a,(clock)            ; slower than a flute does it
+        rrca
+        rrca
         and 7
         ld de,tremble
         add a,e
@@ -1177,7 +1232,7 @@ title:  xor a
         djnz .r
         ld hl,m_title
         call set_tune
-        ld a,42
+        ld a,48
         ld (tempo),a
         ld hl,&0800
         ld (hx),hl
@@ -1613,13 +1668,16 @@ new_stage:
         ld a,1
         ld (newhud),a
         ld a,(world)
-        ld hl,m_space
-        cp 1
-        jps z,.rust
-        cp 3
-        jps nz,.tune
-.rust:  ld hl,m_rust
-.tune:  call set_tune
+        add a,a
+        ld e,a
+        ld d,0
+        ld hl,tunes
+        add hl,de
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        call set_tune
         ld a,(body+3)
         ld (tempo),a
         ld de,(pname)
@@ -1700,6 +1758,8 @@ blend:  push hl
         pop de
         pop hl
         ret
+
+tunes:  dw m_space,m_rust,m_frost,m_rust,m_frost
 
 ; Platform IX in BG (or away again: C = 0) and in GRID.
 platform:
@@ -2858,6 +2918,8 @@ falling:
         jp message
 .tank:  ld hl,x_fuel
         call play_a
+        ld hl,tempo             ; every tank, the band gets more nervous
+        inc (hl)
         ld hl,fuel
         inc (hl)
         ld a,1
@@ -3140,7 +3202,7 @@ spawning:
         ld hl,spawnt
         dec (hl)
         ret nz
-        ld a,(stage)            ; from 125 frames down to 65
+        ld a,(stage)            ; from 112 frames down to 52
         add a,a
         add a,a
         add a,a
@@ -3149,7 +3211,7 @@ spawning:
         cp 8
         jps c,.ok
         ld b,60
-.ok:    ld a,125
+.ok:    ld a,112
         sub b
         ld (hl),a
         ld ix,bug               ; how many are there?
@@ -3168,7 +3230,7 @@ spawning:
         djnz .c
         ld a,(stage)
         srl a
-        add a,3
+        add a,4
         cp 7
         jps c,.m
         ld a,7
@@ -3247,6 +3309,7 @@ new_bug:
         ld a,8
 .st:    add a,a
         add a,a
+        add a,8
         bit 7,b
         jps z,.nn
         xor a
@@ -3954,12 +4017,12 @@ boss_in:
         call new_bug
         ld (ix+4),200
         ld (ix+4),&F0
-        ld a,32
+        ld a,36
         ld (bosshp),a
         ld (newhud),a
         ld hl,m_boss
         call set_tune
-        ld a,54
+        ld a,59
         ld (tempo),a
         ld hl,x_siren
         call play_a
@@ -3992,10 +4055,10 @@ b_boss: ld a,(bosshp)
         ld (ix+4),a
         jp .show
 .there: ld a,(bosshp)
-        cp 17
-        ld c,110
+        cp 19
+        ld c,95
         jps nc,.calm
-        ld c,65                 ; half gone, and angry
+        ld c,55                 ; half gone, and angry
 .calm:  inc (ix+12)
         ld a,(ix+12)
         cp c
@@ -4136,7 +4199,7 @@ b_boss: ld a,(bosshp)
         djnz .p
         ld hl,x_boom2
         call play_a
-        ld hl,m_space
+        ld hl,m_frost
         call set_tune
         ld a,(body+3)
         ld (tempo),a
