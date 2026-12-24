@@ -8,13 +8,16 @@
   const CARTS = [
     [null, 'Empty', 'Nothing in it: the Aurora as it came out of the box, with the cassette recorder'],
     ['fd1', 'FD-1 disc drive', 'A 5.25 inch drive, 720 KB on a disc. SAVE, LOAD and CAT then go to the disc'],
-    ['testcard', 'SC-1 test card', 'The service cartridge for the shop: a test card with a clock. SPACE switches a tone on and off'],
+    ['testcard', 'SC-1 test card', 'The service cartridge: a test card with a clock. SPACE switches a tone on and off, T goes to the tests of the machine'],
+    ['bench', 'Bench ROM', 'Not in the slot but in the socket of the BASIC ROM: the tests for a board that does nothing yet'],
   ];
   const settings = Object.assign({ revision: 2, video: 'rf', sound: true, cart: null, printer: false, fastTape: false, keys: 'pc' },
     JSON.parse(localStorage.getItem('aurora.settings') || '{}'));
   const save = () => localStorage.setItem('aurora.settings', JSON.stringify(settings));
 
-  const cartridge = () => settings.cart && window.AURORA_CARTS && AURORA_CARTS[settings.cart]
+  // the bench ROM is not a cartridge: it takes the place of the BASIC ROM
+  const basicSocket = () => settings.cart === 'bench' && window.AURORA_CARTS ? Uint8Array.from(atob(AURORA_CARTS.bench), (c) => c.charCodeAt(0)) : rom;
+  const cartridge = () => settings.cart && settings.cart !== 'bench' && window.AURORA_CARTS && AURORA_CARTS[settings.cart]
     ? Uint8Array.from(atob(AURORA_CARTS[settings.cart]), (c) => c.charCodeAt(0)) : null;
   // the cassette stays in the recorder between visits
   const tape = new Tape();
@@ -36,7 +39,7 @@
   const paper = new Paper($('paper'));
   dp1.strike = (y, x, pins, bold) => paper.strike(y, x, pins, bold);
   const socket = () => settings.printer ? dp1 : null;
-  let machine = new Aurora(rom, { revision: settings.revision, cartridge: cartridge(), device: device(), printer: socket(), tape });
+  let machine = new Aurora(basicSocket(), { revision: settings.revision, cartridge: cartridge(), device: device(), printer: socket(), tape });
 
   // ---- screen ----
   const canvas = $('screen');
@@ -214,7 +217,7 @@
 
   // ---- controls ----
   function power() {
-    machine = new Aurora(rom, { revision: settings.revision, cartridge: cartridge(), device: device(), printer: socket(), tape });
+    machine = new Aurora(basicSocket(), { revision: settings.revision, cartridge: cartridge(), device: device(), printer: socket(), tape });
   }
   const resetBtn = $('reset');
   const pressReset = (e) => { e.preventDefault(); startAudio(); machine.pressReset(); resetBtn.classList.add('down'); };
@@ -289,7 +292,7 @@
     ['volume2', 'Volume 2: Under the Bonnet', 'Machine code with Forge, a whole game, and all the tables'],
     ['fd1', 'The FD-1', 'The disc drive'],
     ['dp1', 'The DP-1', 'The dot printer, and how to print from BASIC'],
-    ['sc1', 'The SC-1', 'The service cartridge with the test card'],
+    ['sc1', 'The SC-1', 'The service cartridge, the test card and the tests'],
     'Programs by Albion Micro',
     ['backoffice', 'Back Office', 'Ledger, Copperplate, Pigeonhole and Wallchart'],
     ['forge', 'Forge', 'The editor, the assembler and the monitor'],

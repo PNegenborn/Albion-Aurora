@@ -842,6 +842,38 @@ After Under Glass came the wish for the plain thing: build a rocket, fill it up,
 
 It is 31 KB, and the tape takes three minutes.
 
+## Chapter 42: Tests for a board that does not exist yet
+
+There is a plan for a real Aurora ([HARDWARE.md](HARDWARE.md)), and a new board needs something to say what is wrong with it. So the SC-1 got a second issue: the test card as before, and behind **T** the tests.
+
+**The egg and the hen.** A cartridge is started by the BASIC ROM, which has cleared the RAM and used its stack by then. On a fresh board just that may be what does not work. So the same source makes two things: the cartridge, and a ROM for the socket of the BASIC ROM. Up to the point where RAM has proved itself, the program has no stack and no `CALL`: texts return through `IY`, and the memory test through `HL'`.
+
+**A row of 255.** Memory gets a row of bytes that repeats after 255, not 256. A bit that is stuck shows up, and so does an address line that is loose, because two addresses that are really one never want the same byte. Then once more upside down. The bits that were wrong are the numbers of the chips. If all eight are wrong, it is no chip, and the screen says so.
+
+**Behind its own back.** The 16 KB under the ROM cannot be seen while the ROM runs. The memory test has only relative jumps, so a copy in RAM tests that part.
+
+**The 4164 that forgets.** The Z80 refreshes 128 rows. One make of 4164 wants 256. After four seconds in a loop of a few bytes, half of such a chip has not been refreshed; if all the wrong addresses are in that half, the screen names the cause. A warm chip forgets sooner than a cold one, so one good round proves little. Page 6 goes on all night, with its count in video RAM, because the test leaves nothing else alone.
+
+**Boards with mistakes.** `tools/test-service.js` builds thirty of them: a dead IRIS, a video chip or a RAM chip with a stuck bit, loose address lines, no interrupts, an interrupt that never stops, a key that is stuck, and that 4164. Every one has to be found and called by its name.
+
+**What it found in the emulator.** Registers of the sound chip could be read back only a frame after they had been written. Now at once, as on the real one.
+
+**What it does not prove.** It has never seen a real board. Whether sprites and scrolling are right is for the test that compares IRIS with the emulator dot by dot.
+
+## Chapter 44: Eight more tunes, from Bach to the ring road
+
+The Music disc had five tunes and now has thirteen (`tools/tunes.js`). Everything is either long out of copyright and arranged here anew, or made for this disc.
+
+**The classics.** Bach's Toccata in D minor (the opening, and then the subject of the fugue with an answer; what the other voices do there is worked out for three voices and is not Bach's), his Prelude in C, the first part of Beethoven's *Fuer Elise*, and Pachelbel's Canon, which is played straight and then once more in the clothes of 1985.
+
+**Our own.** *Turbo Lane* is a driving game that does not exist. *Sea Front* is easy listening, with a bossa beat and chords with a seventh. *Clockwork* is the clever one: groups of three over a beat of four, and tunes made to fit on top of each other. *Last Bus* is slow.
+
+**Voices instead of chords.** The first five have a tune, a bass and strummed chords. That does not do for Bach, so `Score` takes three voices as long as you like and cuts them into patterns of 32 steps. Equal patterns are kept once.
+
+**Their own instruments.** A tune brings its sixteen sounds with it, so a tune may swap the ones it does not use: an organ pipe, a pedal, a harpsichord, a piano, a synthesizer, vibes. The pedal is the buzzing envelope of the sound chip, the trick from Astroman.
+
+**Checked** by playing every tune to its end on the emulator, and by looking for notes that rub on the beat. What was left are the sevenths that belong there. Nobody has listened yet; that is for the ears of the owner.
+
 ## Still to come
 
 Four more harbours for Ship Canal, if there is room; there are about 1,100 bytes left, so they would have to come from the tape or the disc.

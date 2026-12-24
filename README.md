@@ -54,7 +54,9 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `tools/test-cart.js` | tests for the expansion slot and the SC-1 test card |
 | `tools/test-tape.js` | tests for the cassette: saves and loads through the emulated recorder |
 | `tools/testcard.js` | draws the Albion test card and turns it into IRIS tiles |
-| `rom/carts/testcard.asm` | the SC-1 Service Cartridge: the test card program |
+| `rom/carts/testcard.asm`, `card.asm`, `service.asm` | the SC-1 Service Cartridge, issue 2: the test card, and behind **T** the tests of RAM, video, interrupts, keys, joysticks, sound, colours, cassette and printer |
+| `rom/carts/bench.asm` | the bench ROM: the same tests for the socket of the BASIC ROM, for a board without RAM that works |
+| `tools/test-service.js` | tests of those tests, on good boards and on boards with a chip, an address line or a type of 4164 that is wrong |
 | `emu/js/carts.js` | the cartridges as base64, made by `tools/build.js` |
 | `tools/fpconst.js` | works out the constants of the maths library (π, powers of ten, series) |
 | `tools/headless.js` | runs the machine without a browser and saves the screen as a PNG |
@@ -154,7 +156,7 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `rom/carts/fd1.asm` | the FD-1's own ROM: the disc system in Z80 assembly |
 | `discs/blaise.afd` | **Blaise**, the Pascal, with its examples and `RUNTIME`, and room for your own |
 | `discs/office.afd` | **Back Office**, the business disc: Ledger, Copperplate, Pigeonhole and Wallchart with their examples, how to print from BASIC, and room for your own |
-| `discs/games.afd`, `music.afd`, `forge.afd` | the games on one disc, Bandstand with five tunes, and Forge with its examples and the text of the game *Lamplighter* (F4, L, `LAMPS`, then F3); the last two have room for your own. Set the slot to FD-1, take one with **Discs...**, then `CAT` or `LOAD ""` |
+| `discs/games.afd`, `music.afd`, `forge.afd` | the games on one disc, Bandstand with thirteen tunes, and Forge with its examples and the text of the game *Lamplighter* (F4, L, `LAMPS`, then F3); the last two have room for your own. Set the slot to FD-1, take one with **Discs...**, then `CAT` or `LOAD ""` |
 | `tools/make-discs.js` | makes those discs from the tapes |
 | `tools/tunes.js` | the five tunes on the Music disc: Grieg, Strauss, Arne and two of our own |
 | `PRINTER.md` | the DP-1 dot printer: printing from BASIC, special characters, how it works |

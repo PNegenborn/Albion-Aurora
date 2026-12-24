@@ -219,7 +219,7 @@ The 16 KB of RAM under the BASIC ROM is the work space of the FD-1.
 | **LP-1** light pen | `&88`–`&8B` | tracks the position of the beam itself from HSYNC, VSYNC and the pixel clock; that is why it cost more than the competition's |
 | **GL-1** genlock | `&8C` | supplies a 14 MHz clock locked to the incoming TV signal, and mixes the pictures |
 | **ROM cartridge** | — | just a ROM, with autostart |
-| **SC-1** service cartridge | — | the Albion test card, with autostart (see [LORE.md](LORE.md)) |
+| **SC-1** service cartridge | — | the Albion test card, with autostart, and from issue 2 the tests of the machine (see [LORE.md](LORE.md)) |
 
 ---
 

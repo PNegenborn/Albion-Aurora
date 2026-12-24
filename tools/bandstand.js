@@ -149,5 +149,5 @@ function main() {
   const t = K.writeTape(path.join(DIR, '..', 'bandstand'), DIR, 'BANDSTAND', vram, code);
   console.log(`${TOTAL} of 448 tiles; editor up to ${at('codeend')} (room to &B200), player up to ${at('e_end')} (room to &BEFF), ${M.length} patterns; ${code.length} bytes, tape ${t.toFixed(0)} s`);
 }
-module.exports = { SOUNDS, NO, LETTERS, PALETTE, T: { ...T, T_MISC, T_WHITE, T_COLOUR }, songBytes, kinds };
+module.exports = { SOUNDS, NO, LETTERS, PALETTE, T: { ...T, T_MISC, T_WHITE, T_COLOUR }, songBytes, soundBytes, kinds };
 if (require.main === module) main();

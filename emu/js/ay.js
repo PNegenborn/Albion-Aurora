@@ -17,7 +17,8 @@
     }
 
     reset() {
-      this.regs = new Uint8Array(16);
+      this.regs = new Uint8Array(16);     // as the sound hears them
+      this.written = new Uint8Array(16);  // as the Z80 reads them back
       this.sel = 0;
       this.toneCnt = [0, 0, 0];
       this.toneOut = [0, 0, 0];
@@ -39,10 +40,10 @@
     readData() {
       if (this.sel === 14) return this.portA;
       if (this.sel === 15) return this.portB;
-      return this.regs[this.sel];
+      return this.written[this.sel];
     }
     // pos: position within the current frame, 0..1
-    writeData(v, pos) { this.pending.push([pos, this.sel, v & MASK[this.sel]]); }
+    writeData(v, pos) { this.written[this.sel] = v & MASK[this.sel]; this.pending.push([pos, this.sel, v & MASK[this.sel]]); }
 
     apply(reg, v) {
       this.regs[reg] = v;

@@ -421,6 +421,8 @@ It became the **SC-1 Service Cartridge** (1985). Dealers used it to set up the T
 
 The whole card fits in IRIS's 16 colours, which was the point: *"If our test card needs more than sixteen colours, our palette is wrong."* Where a broadcast card has six grey steps, the Aurora's has four, because each colour channel has four levels. Engineers called it "the honest card".
 
+**Issue 2** came in the summer of 1985, for Stanley's repair bench. Behind the letter T are tests of everything that can break. Ray wrote down what he did with a dead Aurora, step by step, and Neil turned the page into a program. *"It says what I would say,"* said Ray, *"only it does not sigh first."* For the boards that did not start at all there was a **bench ROM** to put in the socket of the BASIC ROM. It uses no RAM until it knows that there is any, and counts out what is wrong in beeps. Two of them existed. One is still in Ray's shoebox.
+
 Few were made, and the SC-1 is now one of the most sought-after Aurora items.
 
 ---

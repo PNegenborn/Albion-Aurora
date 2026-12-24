@@ -110,7 +110,7 @@ guard('music', () => {
   const d = shelf('music'), r = new Rig(d), m = r.m; const im = (n, max, what) => { let f = 0; while (m.cpu.im !== n) { r.run(1); if (++f > max) throw new Error(what + ': ' + r.text()); } r.run(40); };
   const key = (k) => { m.keyboard.press(k); r.run(4); m.keyboard.release(k); r.run(6); };
   r.do('LOAD "BANDSTAND"'); r.type('RUN\n'); im(2, 1500, 'Bandstand starts'); m.ram[0xc400] = 33; key('F5'); key('KeyS'); im(2, 1500, 'S saves on the disc'); m.ram[0xc400] = 50; key('KeyL'); r.run(150);
-  ok(r.text().includes('"HOP IT!"') && r.text().includes('Which one?'), 'L shows the tunes', r.text()); const n = /(\d) "HOP IT!"/.exec(r.text())[1]; r.type(n + '\n'); im(2, 1500, 'L loads it'); ok(m.ram[0xc400] === 33, 'the tune is back', m.ram[0xc400]);
+  ok(r.text().includes('"HOP IT!"') && r.text().includes('Which one?'), 'L shows the tunes', r.text()); const n = /(\d+) "HOP IT!"/.exec(r.text())[1]; r.type(n + '\n'); im(2, 1500, 'L loads it'); ok(m.ram[0xc400] === 33, 'the tune is back', m.ram[0xc400]);
 });
 guard('office', () => {
   const r = new Rig(shelf('office')), m = r.m, up = () => { let f = 0; r.run(20); while (!r.text().startsWith(' LEDGER ') || m.ram[0x4013] !== m.ram[0x4014]) { r.run(1); if (++f > 2500) throw new Error('no Ledger: ' + r.text()); } r.run(60); };
@@ -165,7 +165,9 @@ guard('blaise', () => {
   press(0x84); write('q'); r.run(60); const s = r.do('CAT'); ok(/"PASCAL"/.test(s) && /"MINE.BIN"/.test(s) && /"RUNTIME"/.test(s), 'CAT', s);
 });
 guard('tunes', () => {
-  for (const t of require('./tunes.js').all()) {
+  // --share 2/4: the second quarter of them, to run four side by side
+  const [mine, of] = (process.argv[process.argv.indexOf('--share') + 1] || '').match(/^\d+\/\d+$/) ? process.argv[process.argv.indexOf('--share') + 1].split('/').map(Number) : [1, 1];
+  for (const t of require('./tunes.js').all().filter((_, i) => i % of === mine - 1)) {
     const r = new Rig(shelf('music')), m = r.m; r.do('HIMEM &B600'); r.do(`LOAD "${t.name}" CODE`); ok(t.bytes.every((b, i) => m.ram[0xb600 + i] === b), t.name + ' loads', r.text()); r.do('CALL &B609');
     let on = 0, full = 0; const f = Math.ceil(t.seconds * 50), notes = new Set(); const buf = new Float32Array(441), hear = (n) => { while (n--) { r.run(1); m.ay.render(buf, 441, 22050); } }; for (let i = 0; i < f; i++) { hear(1); const v = [8, 9, 10].filter((k) => m.ay.regs[k] & 31); if (v.length) on++; if (v.length === 3) full++; notes.add(m.ay.regs[0] | m.ay.regs[1] << 8); }
     ok(on > f * 0.9 && full > f * 0.3 && notes.size > 8, t.name + ' plays to the end', [on, full, f, notes.size]); r.type('CALL &B60C\n'); hear(60); ok(![8, 9, 10].some((k) => m.ay.regs[k] & 31), t.name + ' stops'); console.log(`${t.name}: ${t.seconds.toFixed(0)} s, a sound ${(on / f * 100).toFixed(0)}%, three voices ${(full / f * 100).toFixed(0)}%`);
