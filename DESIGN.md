@@ -796,6 +796,46 @@ It is 32.5 KB, of which more than half is drawings.
 
 **A house of its own.** The game was Albion's for one evening. Then the user asked for a new company, and that made sense: nothing about it looks like Albion. *Loose Ends* of Oldham is a student, a weaver and a drummer. Their inlay is a card for the clock at the gate, in the typewriter letters of a mill office, and a cloth label with a loose thread is sewn into the corner of the loading screen. The woven name on the title page was already theirs.
 
+## Chapter 40: Under Glass
+
+The request: something in the spirit of a well-known game about flying with a pack on your back, as a showcase, by a company that wants to show something beautiful. We took the feeling of it, thrust and weight and a soft landing, and nothing else. The idea that made it a game of its own is one sentence: *the water that lifts you is the water that the flowers need.* So flying, watering, fighting and running out are all the same kettle.
+
+**A pond for nothing.** IRIS adds the scroll register to the number of the line. If you take three off it for every line, the picture runs backwards at double speed: the house, upside down and half as high. There is no second picture anywhere, so whatever grows above also grows below. It takes two registers a line for 32 lines, in the 96 T-states between them, and those have to be the same ones every time. An interrupt comes when the instruction before it is finished, which can be 20 T-states late, or 40 when the program has just switched interrupts off. So the routine asks for a second interrupt and waits for that one in a `HALT`: then it is never more than four out. After that every turn of the loop is 224 T-states, one line. It costs an eighth of the machine.
+
+**The edge hides the brush.** Twelve colours must get darker and bluer where the water begins. That takes three and a half lines, so there are eight lines of stone there, in the only four colours that stay the same.
+
+**A sky of eleven colours in two pots.** The glass is a check of two colours. A line interrupt changes one of them, the next one the other, and every band is a mixture of two neighbours. The sky has nine lists, from noon to dark, and every six minutes one colour goes on to the next list, the ones near the ground first. So it is evening before you have seen it change. The test counted 27 colours in one picture.
+
+**A flower is a quarter.** An open flower is four tiles, turned round three times. A stalk is one tile and its mirror. That leaves room for six kinds, and for the name in stained glass, which stands exactly where the pond can see it.
+
+**What the tests found**
+- The message *Everything is in bloom* changed a register while the last plant was being drawn, and the plant went on drawing itself through the whole memory. It only happened to those who won.
+- Tile 0 was a piece of the gardener, so the empty places on the bar were full of hats.
+- One test puts the pond next to the house and compares them dot for dot, 200 pictures long, also when the water is rough.
+- With three hats the robot gets to room 4, 5 or 7 of the eight. With hats for ever it goes round twice in 13 minutes.
+
+It is 25 KB, tape and all in two and a half minutes. There are 6 KB left, which has not happened for a while.
+
+## Chapter 41: Astroman
+
+After Under Glass came the wish for the plain thing: build a rocket, fill it up, fly away, like *Astroman*, the web game that Peter Negenborn wrote. So this is a version of his own game for the Aurora. The astronaut, the visitors, the planets, the hazards and the platforms are Astroman's; everything was drawn again for sixteen colours, and the tunes are new.
+
+**What fits.** The web game has a screen of 960 dots and as many colours as it likes. Here a thing is 16 dots, and no more than four of them stand on one line. So the pieces of the rocket, on their platforms and on the pad, are tiles. They become sprites when they move: the one over his head, the one that falls, and all five at lift-off, when nothing else is in the picture. The moving platforms and the trip through the meteors stayed at home.
+
+**A world without edges.** Places from left to right are words, in steps of 1/128 of a dot, and the picture begins at &1000. A sprite that is half outside on the left has the *early* bit of IRIS. So a thing slides out on the right and comes in on the left, and never just disappears.
+
+**Mixed tiles.** Planets are large and platforms are everywhere, so they meet. The first version cut a square hole in the planet round every piece. Now the game mixes such a tile when it needs it: where the piece has the sky, it takes the dots of the planet. There are 50 places in video RAM for that. In the nebula, where platforms come and go, it remembers what was behind them.
+
+**Five planets for the price of one.** Every planet is four colours, eleven colours of sky and one of two pictures. The ground, the hills and the platforms are the same tiles everywhere.
+
+**What the tests found**
+- A test left over from another routine made an invisible wall of every step. He could go up and down, but not to the left or the right.
+- If he was hit with a tank in his arms, the tank fell down, and the list of visitors went on in the list of tanks. One robot out of three found that one.
+- The first change of the platforms in the nebula put one back that had not gone yet, mixed with itself.
+- The robots with three lives get to planet 1, 2 or 3. They are not clever: they fly straight at things. With lives for ever they passed all five planets and the mothership in ten minutes, and no picture was late.
+
+It is 31 KB, and the tape takes three minutes.
+
 ## Still to come
 
 Four more harbours for Ship Canal, if there is room; there are about 1,100 bytes left, so they would have to come from the tape or the disc.

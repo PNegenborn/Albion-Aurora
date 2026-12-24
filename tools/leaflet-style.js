@@ -45,4 +45,16 @@ function timecard(g) {
     + `<rect x="4.5" y="67.6" width="57" height="4.2" fill="${INK}"/><text x="6" y="70.7" font-size="2.7" ${T} fill="#ecd7a4">DAY</text><text x="25" y="70.7" font-size="2.7" ${T} fill="#ecd7a4">IN</text><text x="45" y="70.7" font-size="2.7" ${T} fill="#ecd7a4">OUT</text>${days.map(row).join('')}`
     + `<path d="M23 71.8V91M43 71.8V91" stroke="${INK}" stroke-width=".12"/><text x="4.5" y="94.6" font-size="2.6" ${T} fill="${INK}">${g.line.replace('&rsquo;', '\u2019')}</text><text x="4.5" y="98" font-size="2.3" ${T} fill="${INK}">by ${g.by}, for the Albion Aurora</text></svg>`;
 }
-module.exports = { timecard, lines, stage, hat, cards, bulbs, RED, DEEP, GOLD, CREAM, DARK, NORTH };
+// Halliwell & Daughter of Darwen: a page from the pattern book. The paper is
+// their own, number 1862, and the photograph is pasted in as a sample.
+function pattern(g) {
+  const DEEP = '#1f5a3c', MID = '#2f7a52', PALE = '#e9dfc3', GOLD = '#c79a3a', ROSE = '#b8485a', SERIF = "font-family=\"'Bookman Old Style',Georgia,serif\"";
+  const petals = (n, r, w, c) => Array.from({ length: n }, (_, i) => `<ellipse cx="0" cy="${-r * 0.62}" rx="${w}" ry="${r * 0.42}" fill="${c}" transform="rotate(${i * 360 / n})"/>`).join('');
+  const motif = `<g id="m">${[-1, 1].map((s) => `<path d="M0 11C${s * 7} 9 ${s * 8} 2 ${s * 3.4} -1M0 11C${s * 3} 14 ${s * 8} 14 ${s * 8.5} 10" fill="none" stroke="${MID}" stroke-width=".9"/><path d="M${s * 6.3} 5C${s * 10} 4 ${s * 10} -1 ${s * 8} -3C${s * 5} -1 ${s * 5} 3 ${s * 6.3} 5Z" fill="${MID}"/>`).join('')}<g transform="translate(0 -2)">${petals(10, 6, 1.25, ROSE)}${petals(10, 3.8, 0.8, PALE)}<circle r="1.3" fill="${GOLD}"/></g></g>`;
+  let paper = ''; for (let r = -1; r < 6; r++) for (let c = -1; c < 4; c++) paper += `<use href="#m" x="${c * 22 + (r & 1 ? 11 : 0) + 11}" y="${r * 21 + 9}"/>`;
+  return `<svg viewBox="0 0 66 102" aria-hidden="true"><defs>${motif}</defs><rect width="66" height="102" fill="${DEEP}"/>${paper}`
+    + `<rect x="7" y="9" width="52" height="22" fill="${PALE}"/><rect x="8" y="10" width="50" height="20" fill="none" stroke="${GOLD}" stroke-width=".4"/><text x="33" y="20" text-anchor="middle" font-size="6.9" ${SERIF} font-weight="700" fill="${DEEP}">${g.title}</text><text x="33" y="26" text-anchor="middle" font-size="2.7" ${SERIF} font-style="italic" fill="${ROSE}">${g.line}</text>`
+    + `<rect x="5.6" y="35.6" width="54.8" height="41.3" fill="${PALE}"/><path d="M4 39L11 34M62 39L55 34M4 73L11 78.500M62 73L55 78.500" stroke="${GOLD}" stroke-width="2.200" opacity=".85"/>`
+    + `<rect x="7" y="82" width="52" height="14" fill="${PALE}"/><rect x="8" y="83" width="50" height="12" fill="none" stroke="${GOLD}" stroke-width=".3"/><text x="33" y="88" text-anchor="middle" font-size="3.6" ${SERIF} font-weight="700" fill="${DEEP}">Halliwell &amp; Daughter</text><text x="33" y="92.6" text-anchor="middle" font-size="1.95" ${SERIF} fill="${DEEP}">Darwen. Pattern no. 1862, for the Albion Aurora</text></svg>`;
+}
+module.exports = { pattern, timecard, lines, stage, hat, cards, bulbs, RED, DEEP, GOLD, CREAM, DARK, NORTH };

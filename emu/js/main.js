@@ -299,6 +299,7 @@
     ['albyman', 'Albyman', 'He only wanted his tea'],
     ['bluejax', 'Blue Jax', 'One biplane. One colour'],
     ['xversion', 'X-Version', 'Eat every pod'],
+    ['astroman', 'Astroman', 'Some assembly required'],
     ['demo', 'The demonstration', 'For the shop window'],
     ['kaleido', 'Kaleidoscope', 'Colours for a quiet evening'],
     'Programs by Manchester Magic',
@@ -308,6 +309,8 @@
     ['shipcanal', 'Ship Canal', 'She does not stop, love'],
     'Programs by Loose Ends',
     ['nightshift', 'Night Shift', 'On duty until six o\'clock'],
+    'Programs by Halliwell & Daughter',
+    ['underglass', 'Under Glass', 'What lifts you is what they drink'],
   ];
   for (const book of BOOKS) {
     if (typeof book === 'string') { const h = document.createElement('h3'); h.textContent = book; $('books-list').append(h); continue; }

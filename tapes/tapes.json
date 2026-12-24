@@ -49,6 +49,13 @@
   "text": "A steamer without brakes, five locks and a lot of bridges"
  },
  {
+  "file": "astroman",
+  "name": "Astroman",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "Your rocket lies about in five pieces. Put it together, fill it up and get away"
+ },
+ {
   "file": "xversion",
   "name": "X-Version",
   "by": "Albion Micro",
@@ -61,6 +68,13 @@
   "by": "Loose Ends",
   "year": 1985,
   "text": "The machines of the mill have come loose. You are on duty until six"
+ },
+ {
+  "file": "underglass",
+  "name": "Under Glass",
+  "by": "Halliwell & Daughter",
+  "year": 1985,
+  "text": "A gardener, a copper kettle and a glasshouse. What lifts you is what the flowers drink"
  },
  {
   "file": "bandstand",

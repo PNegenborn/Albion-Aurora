@@ -83,6 +83,14 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `tapes/nightshift/` | its source: `game.asm`, `loader.bas`, and `gfx.inc` and `sine.inc` (made by the tool) |
 | `tools/nightshift.js` | makes its pictures, the mill, the machines, music, sounds and loading screen, assembles it and builds the tape |
 | `tools/test-nightshift.js` | loads that tape for real and tests the game, with robots that work whole nights and a check of every picture |
+| `tapes/astroman.atb`, `.wav` | **Astroman**, after Peter Negenborn's own web game: a rocket in five pieces, five tanks of fuel, five planets with their own trouble and a mothership, in machine code with a loading screen: `LOAD ""`, then `RUN`. Up is the jetpack, SPACE the laser, P pauses, M switches the music off |
+| `tapes/astroman/` | its source: `game.asm`, `loader.bas`, and `gfx.inc` and `waves.inc` (made by the tool) |
+| `tools/astroman.js` | makes its figures, rocket, planets, skies, music, sounds and loading screen, assembles it and builds the tape |
+| `tools/test-astroman.js` | loads that tape for real, tests the game rule by rule, and has a robot that builds rockets |
+| `tapes/underglass.atb`, `.wav` | **Under Glass**, by Halliwell & Daughter of Darwen: a gardener with a kettle on her back, eight rooms of flowers, a sky that goes from noon to dark and a pond that mirrors all of it, in machine code with a loading screen: `LOAD ""`, then `RUN`. Up flies, SPACE is the hose, P pauses, M switches the music off |
+| `tapes/underglass/` | its source: `game.asm`, `loader.bas`, and `gfx.inc` and `waves.inc` (made by the tool) |
+| `tools/underglass.js` | makes its glasshouse, flowers, rooms, skies, music, sounds and loading screen, assembles it and builds the tape |
+| `tools/test-underglass.js` | loads that tape for real and tests the game, compares the pond with the house dot for dot, and has a robot gardener |
 | `tools/shelf.js` | puts every tape and disc in `emu/shelf/` as a script, so that the shelves also work when `emu/index.html` is opened straight from the disk |
 | `tools/bluejax-art.js` | draws the landscape: solid shapes, seen from the side and above, cut into tiles |
 | `tools/bluejax.js` | makes its sprites, routes, music and loading screen, assembles it and builds the tape |
@@ -131,7 +139,7 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `manual/fd1.html`, `manual/supplements/fd1.html` | the supplement about the FD-1, a leaflet of 12 pages, and its text. `tools/manual-fd1.js` makes it |
 | `manual/<name>.html` | the cassette inlays of the games and the small cards (demonstration, Kaleidoscope, SC-1): `tools/leaflets.js` makes them from the texts in `tools/leaflet-games.js`. With `--pictures` the test robots play first and new photographs of the screen are made, for the booklets too |
 | `manual/forge.html`, `blaise.html`, `backoffice.html`, `dp1.html`, `bandstand.html` | the booklets of the big programs and the printer, 5 to 8 pages. `tools/booklets.js` makes them from `manual/supplements/`, and runs every listing first |
-| `tools/leaflet-style.js` | what the three houses look like in print: Albion's sky and five lines, the stage of Manchester Magic, and the time card of Loose Ends |
+| `tools/leaflet-style.js` | what the four houses look like in print: Albion's sky and five lines, the stage of Manchester Magic, the time card of Loose Ends, and the pattern book of Halliwell & Daughter |
 | `manual/volume2.html`, `manual/text2/*.html` | the manual, Volume 2: *Under the Bonnet*, about machine code with Forge, and its text. Complete: the cover, all nine chapters and the coupon, 139 pages |
 | `tools/manual-two.js`, `tools/manual-two-listings.js`, `tools/manual-two-lamp.js`, `tools/manual-two-basic.js`, `tools/manual-two-tables.js` | make Volume 2: every program goes through Forge on an emulated Aurora, runs with F3 or step by step, and its results and times are checked |
 | `manual/text/*.html` | the text of the manual, a file for each chapter |
@@ -180,6 +188,10 @@ node tools/test-bluejax.js
 node tools/xversion.js
 node tools/test-xversion.js
 node tools/nightshift.js
+node tools/astroman.js
+node tools/test-astroman.js --part build    # also: tape title fly bugs gifts planets boss robot1
+node tools/underglass.js
+node tools/test-underglass.js --part rules    # also: tape title pond fly bugs rooms prize robot1
 node tools/test-nightshift.js --part rules    # also: tape title levels boss1 boss2 boss3 eyes eyes2 robot1
 node tools/hopit.js
 node tools/test-hopit.js

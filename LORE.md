@@ -321,6 +321,26 @@ The name was Maureen's. It is what you spend the last hour of a shift on.
 - The inlay is a card for the clock at the gate. There is a time for coming in on Friday, and none for going out. People wrote to ask about it. Maureen answered them all: *"He is still in there, love."*
 - A second game, *Lost Property*, was half finished when Albion went under. Maureen has the drawings, in a biscuit tin.
 
+### Astroman
+**Astroman** (December 1985) is by the author of **X-Version**, and Albion Micro published it as well. The parcel held one cassette and a drawing of an astronaut without his rocket.
+
+- Harold Whitlam sold it with the line *Some assembly required*. Eleven people wrote to ask where the parts were.
+- Tom Ashcroft and Ray Holden had it on the bench during a lunch hour, to look at the platforms that pass in front of the planet. They were still there at five. Ray's best is stage 6; Tom says that he let him.
+- Neil's saucers in Space Attack! and the one in Astroman are said to be on speaking terms.
+
+### Halliwell & Daughter
+**Halliwell & Daughter** of **Darwen**, in Lancashire, printed wallpaper. They had done so for four generations, by hand, for people with high ceilings. In 1985 there were not many of those left, and the *Daughter* on the sign bought an Aurora.
+
+- **Ruth Halliwell** (26) kept the books and mixed the colours. She had seen the advertisement with the test card in a waiting room and thought: *"Sixteen pots. Grandfather had twelve."* She learned machine code from Volume 2, and wrote to Tom Ashcroft about two mistakes in it.
+- **Edwin Halliwell** (59), her father, drew the flowers and the stained glass. A flower on wallpaper is one quarter, printed four times. When Ruth explained that IRIS can turn a tile round, he said: *"So it's a block."* and had the six flowers ready on Sunday.
+- **Alice Entwistle** (67) played the organ at the chapel and gave the tunes. She asked for a music box, *"because an organ would frighten the greenfly"*.
+
+**Under Glass** (November 1985) was never meant to earn anything. It was a sample book: they wanted to show that a computer could be hung on the wall. Hettie Briggs is Edwin's great-aunt, who really was head gardener somewhere, and really did wear that hat. The kettle is made up. Probably.
+
+- Tom Ashcroft had the pond on the bench for an evening, with an oscilloscope, because he did not believe it. *"She isn't drawing it. She's just telling IRIS to look the other way."* He bought ten copies and sent one to every shop that had stopped selling the machine.
+- Jude Ansell hung the inlay in the back office. It is on real paper: the first five hundred were cut from the last roll of pattern 1862.
+- It sold about 900. The firm closed the print room in 1987. Ruth designs fabrics; the blocks of the six flowers are in the museum at Blackburn, with a cassette next to them.
+
 ### Forge
 **Forge** (Albion Micro, autumn 1985) was never planned as a product. Neil had written the Aurora's games on a borrowed development machine that was wanted back every Friday. So he wrote an editor and an assembler that ran on the Aurora itself, first on paper, then in itself: from the third version on, Forge assembled parts of Forge.
 
