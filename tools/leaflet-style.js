@@ -57,4 +57,15 @@ function pattern(g) {
     + `<rect x="5.6" y="35.6" width="54.8" height="41.3" fill="${PALE}"/><path d="M4 39L11 34M62 39L55 34M4 73L11 78.500M62 73L55 78.500" stroke="${GOLD}" stroke-width="2.200" opacity=".85"/>`
     + `<rect x="7" y="82" width="52" height="14" fill="${PALE}"/><rect x="8" y="83" width="50" height="12" fill="none" stroke="${GOLD}" stroke-width=".3"/><text x="33" y="88" text-anchor="middle" font-size="3.6" ${SERIF} font-weight="700" fill="${DEEP}">Halliwell &amp; Daughter</text><text x="33" y="92.6" text-anchor="middle" font-size="1.95" ${SERIF} fill="${DEEP}">Darwen. Pattern no. 1862, for the Albion Aurora</text></svg>`;
 }
-module.exports = { pattern, timecard, lines, stage, hat, cards, bulbs, RED, DEEP, GOLD, CREAM, DARK, NORTH };
+// Keith Openshaw, aged 14: a page from an exercise book, and four felt tips.
+function exercise(g) {
+  const G = '#1f8a3a', INK = '#24408e', HAND = "font-family=\"'Comic Sans MS','Segoe Print','Bradley Hand',cursive\""; let sq = '';
+  for (let x = 0; x <= 66; x += 3.3) sq += `<path d="M${f(x)} 0V102" stroke="#9dbfe0" stroke-width=".14"/>`; for (let y = 0; y <= 102; y += 3.3) sq += `<path d="M0 ${f(y)}H66" stroke="#9dbfe0" stroke-width=".14"/>`;
+  const box = (x, y, c, hatch) => { let s = `<path d="M${x} ${y}l10 -.4 .3 10.100 -10.400 .3z" fill="none" stroke="${c}" stroke-width=".9" stroke-linejoin="round"/>`; for (let i = 1; i < hatch; i++) s += `<path d="M${f(x + 0.4)} ${f(y + i * 10 / hatch)}L${f(x + 9.800)} ${f(y + i * 10 / hatch - 0.9)}" stroke="${c}" stroke-width=".95"/>`; return s; };
+  return `<svg viewBox="0 0 66 102" aria-hidden="true"><rect width="66" height="102" fill="#fbfaf3"/>${sq}<path d="M9.900 0V102" stroke="#d9606a" stroke-width=".25"/>`
+    + `<g transform="rotate(-3 33 15)"><text x="37" y="15" text-anchor="middle" font-size="12.500" font-weight="700" ${HAND} fill="${G}" textLength="28">AND</text><text x="37" y="27.500" text-anchor="middle" font-size="12.500" font-weight="700" ${HAND} fill="#1b1b1f" textLength="44">NOW?</text><path d="M15 30.500q11 -1.600 22 0t22 -.8" fill="none" stroke="#c8322b" stroke-width=".8"/></g>`
+    + `<rect x="7.500" y="36.300" width="52" height="38.500" fill="#fff" stroke="#0003" stroke-width=".2"/><path d="M29 34.600l9 -.4v3.600l-9 .4z" fill="#e8d98a" opacity=".85"/><path d="M28 73.500l10 .3v3.400l-10 -.3z" fill="#e8d98a" opacity=".85"/>`
+    + `${box(14, 80, G, 9)}${box(41, 80, '#1b1b1f', 13)}<text x="24.800" y="87" font-size="2.900" ${HAND} fill="${INK}">\u2190 you</text><text x="40" y="87" text-anchor="end" font-size="2.900" ${HAND} fill="${INK}"></text><text x="52.800" y="87" font-size="2.900" ${HAND} fill="${INK}">\u2190 him</text>`
+    + `<text x="36" y="97.500" text-anchor="middle" font-size="3.300" ${HAND} fill="${INK}">by K. Openshaw, aged 14</text></svg>`;
+}
+module.exports = { exercise, pattern, timecard, lines, stage, hat, cards, bulbs, RED, DEEP, GOLD, CREAM, DARK, NORTH };

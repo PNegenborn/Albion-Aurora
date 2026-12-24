@@ -288,6 +288,8 @@
   // The manual lies next to emu/, on a web server and on the disk alike.
   const BOOKS = [
     'The machine',
+    ['history', 'The history', 'Who made it, and why it came too late'],
+    ['magazine', 'The Spare Room, No. 7', 'A magazine of 1984: an interview, a verdict, and the advertisements'],
     ['volume1', 'Volume 1: First Light', 'Setting up, the keyboard, cassettes, and BASIC from the beginning'],
     ['volume2', 'Volume 2: Under the Bonnet', 'Machine code with Forge, a whole game, and all the tables'],
     ['fd1', 'The FD-1', 'The disc drive'],
@@ -314,6 +316,8 @@
     ['nightshift', 'Night Shift', 'On duty until six o\'clock'],
     'Programs by Halliwell & Daughter',
     ['underglass', 'Under Glass', 'What lifts you is what they drink'],
+    'A program by Keith Openshaw, aged 14',
+    ['andnow', 'And Now?', 'I have made a game!'],
   ];
   for (const book of BOOKS) {
     if (typeof book === 'string') { const h = document.createElement('h3'); h.textContent = book; $('books-list').append(h); continue; }

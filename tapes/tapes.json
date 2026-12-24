@@ -133,6 +133,20 @@
   "text": "How to use the DP-1 from BASIC: letters, a picture, and the screen on paper"
  },
  {
+  "file": "andnow",
+  "name": "And Now?",
+  "by": "Keith Openshaw, aged 14",
+  "year": 1987,
+  "text": "Two blocks, and a family on the sofa. In BASIC, so you can look inside"
+ },
+ {
+  "file": "lowtide",
+  "name": "Low Tide",
+  "by": "Jude Ansell",
+  "year": 1985,
+  "text": "No tune, no beat, no end: the sound chip breathing by the sea. SPACE stops it"
+ },
+ {
   "file": "demo",
   "name": "Aurora Demo",
   "by": "Albion Micro",

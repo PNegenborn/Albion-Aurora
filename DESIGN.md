@@ -884,6 +884,52 @@ In `tools/tunes.js` a tune is four lines of four bars with their chords, and the
 
 The melodies are new. They were compared with that of *Hop It!*, and share no more than a few steps in a row.
 
+## Chapter 46: And now?
+
+*And Now?* is a game about making a game, so it had to be in BASIC, where `LIST` shows everything. The story is one loop with a number: at step 2 there is a coin, at 3 a score, at 4 sound, at 5 colour, at 6 the black block wakes up, at 7 it has a brother. The family on the sofa are four sprites that sit higher the better it gets.
+
+BASIC is quick enough for one block, not for three. The first version asked every question in every round, and the player moved at half speed as soon as the chase began. Now the chase has a loop of its own, and **the black blocks take turns**: one moves in the even rounds, the other in the odd ones. The player moves in all of them. Positions of the chaser are in sixteenths of a dot, so its speed can go up in small steps.
+
+The robot finds its way over a grid on which it is expensive to come near a black block. It plays the story to the end and reaches level 5 to 7 of the game. The first robot looked one step ahead and never got past level 1, which said more about the robot than about the game.
+
+## Chapter 47: Low Tide
+
+Everything on the Music disc has a tune and a beat. This has neither. A Bandstand song is a list of patterns, and a list repeats, so *Low Tide* is a program: sixty lines of BASIC that write straight into the sound chip with `OUT`.
+
+- **Two voices breathe**: the volume is half a sine, each with its own pace, so they never line up. A voice only takes a new note while it is silent.
+- **They are never quite in tune.** The second is a fifth, an octave or a twelfth above the first, plus one or two, and both wander slowly. The difference is what you hear as shimmer.
+- **The third channel is shared** by the wind (noise that rises and falls) and the bells (the envelope generator, once down).
+
+Sine is slow in BASIC, about a fifth of a second per round. For a game that is hopeless. Here it is the tempo. The test does not listen but reads the registers for three minutes: no volume may jump by more than one step, no note may change while it can be heard, and another start must give another evening.
+
+## Chapter 48: Why it had to fail
+
+By now the Aurora had more good software than its own history allowed: the story said it failed for want of games, and there was a shelf full of them. The two were put right together. The shelf stays, but it came a year late.
+
+The rest came out of a talk about real machines. The cheap computers were loved for what they could not do, because that was what a fourteen-year-old could conquer. So the Aurora now fails for three reasons that hang together: too late, too dear and, worst of all, too good. In [LORE.md](LORE.md) the facts about the Amstrad CPC464 (announced in April 1984, in the shops in June, £359 with a colour monitor) were looked up, not remembered. Sources do not agree on the prices; the ones used are the suggested retail prices.
+
+The story also leaves a machine behind that we could build: the **Dawn**, an Aurora with walls in it.
+
+## Chapter 50: The history as a page
+
+The timeline in [LORE.md](LORE.md) was a list of launches. It is now told by month, and the empty years 1982 and 1983 have people in them. Real events stand between the invented ones, in italics, and were looked up. The numbers sold per year add up to the 35,000 that was there already.
+
+`manual/history.html` tells the same story to somebody who has never heard of the Aurora. It uses the paper, the letters and the photographs of the manual, and every year has one of the five colours of the machine. It says at the end that none of it happened: the page may look like a museum, but it may not fool anybody.
+
+Two snapshots in it are real photographs with a free licence, printed again as if in 1983: a wire-wrapped Z80 board as Ray's prototype, and an oscilloscope on which one line of a colour television picture was drawn (sync, burst, eight steps). There are no real people in them, on purpose, and the makers are named on the page.
+
+The start-up screen got a story as well. It began as a counter that Ray had wired the wrong way round.
+
+## Chapter 51: A magazine that nobody printed
+
+The advertisements were only headlines in the lore. They needed something to stand in, so there is a magazine around them now: *The Spare Room*, with its own name, face and reporter. The real magazines of 1984 are left alone: a made-up article under a real title would be a forgery instead of a joke.
+
+- **Two hands.** The magazine is cheap and cheerful: heavy slab letters, three narrow columns, mustard and brick red. Albion's own pages in it are the opposite: white space, one photograph, few words. That is how Harold wanted to stand out.
+- **The four advertisements** follow the table in the lore: 1984 large, 1985 with a price, 1986 a quarter page, 1987 somebody else's.
+- **The interview** knows less than the reader does. The Amstrad is under a tea towel, the scroll bug has not been found, and the cheaper Aurora gets a no.
+- **The page** is one sheet of A4 that scales as a whole, like a scan. On a telephone it falls apart into one column. The people in the drawing are silhouettes.
+- **Forty years in a box.** `tools/old-paper.py` computes two layers that lie over every page: yellow edges and spots are multiplied, folds and rubbed ink are screened, so they also show on black. The first try was so brown that it looked like a treasure map; a magazine in an attic is only yellow at the edges. It is Keith's copy, and he has written in it.
+
 ## Still to come
 
 Four more harbours for Ship Canal, if there is room; there are about 1,100 bytes left, so they would have to come from the tape or the disc.

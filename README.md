@@ -91,6 +91,10 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `tools/astroman.js` | makes its figures, rocket, planets, skies, music, sounds and loading screen, assembles it and builds the tape |
 | `tools/test-astroman.js` | loads that tape for real, tests the game rule by rule, and has a robot that builds rockets |
 | `tapes/underglass.atb`, `.wav` | **Under Glass**, by Halliwell & Daughter of Darwen: a gardener with a kettle on her back, eight rooms of flowers, a sky that goes from noon to dark and a pond that mirrors all of it, in machine code with a loading screen: `LOAD ""`, then `RUN`. Up flies, SPACE is the hose, P pauses, M switches the music off |
+| `tapes/andnow.atb`, `.wav`, `.bas` | **And Now?**, by Keith Openshaw, aged 14: two blocks that become a game while a family watches from the sofa. All in BASIC, so `LIST` shows how it works: `LOAD ""`, then `RUN`. Cursor keys, SPACE starts |
+| `tools/test-andnow.js` | loads that tape for real and has a robot play the story and the game |
+| `tapes/lowtide.atb`, `.wav`, `.bas` | **Low Tide**, by Jude Ansell: no tune, no beat, no end. Two voices that breathe, wind, bells and stars, never the same twice. SPACE stops it |
+| `tools/test-lowtide.js` | listens to that tape at the sound chip for three minutes |
 | `tapes/underglass/` | its source: `game.asm`, `loader.bas`, and `gfx.inc` and `waves.inc` (made by the tool) |
 | `tools/underglass.js` | makes its glasshouse, flowers, rooms, skies, music, sounds and loading screen, assembles it and builds the tape |
 | `tools/test-underglass.js` | loads that tape for real and tests the game, compares the pond with the house dot for dot, and has a robot gardener |
@@ -138,6 +142,9 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `tools/wallchart.js` | assembles it and builds the tape; the sheets are in `tools/ledger-sheets.js` |
 | `tools/test-wallchart.js` | lets four robots make sheets, measures every scale, bar, point and slice on the screen and compares it with a second calculation in JavaScript; reads the paper back; saves, loads, and opens the result with Ledger |
 | `manual/pictures.html`, `manual/pictures/*.svg` | the pictures for the manual: the machine from all sides, its sockets, the recorder, the FD-1 and the letterhead |
+| `manual/history.html` | the history of Albion Micro as a page for the website: the story year by year, with photographs of the screen. The button **Manual** opens it too. Written by hand, from [LORE.md](LORE.md) |
+| `manual/magazine.html` | *The Spare Room*, No. 7, November 1984: an invented magazine with an interview at Albion Works, a verdict, small ads, and the four advertisements for the Aurora. Under **Manual** too; written by hand. The old paper is made by `tools/old-paper.py` |
+| `photos/`, `manual/photos/` | photographs by others with a free licence, and the prints of 1983 that `tools/history-photos.py` makes of them for the history page. Makers and licences are in `photos/README.md`; they must stay on the page |
 | `manual/volume1.html` | the manual, Volume 1: *First Light*, complete: seven chapters, 72 pages; it prints as an A5 book |
 | `manual/fd1.html`, `manual/supplements/fd1.html` | the supplement about the FD-1, a leaflet of 12 pages, and its text. `tools/manual-fd1.js` makes it |
 | `manual/<name>.html` | the cassette inlays of the games and the small cards (demonstration, Kaleidoscope, SC-1): `tools/leaflets.js` makes them from the texts in `tools/leaflet-games.js`. With `--pictures` the test robots play first and new photographs of the screen are made, for the booklets too |
@@ -156,7 +163,7 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `rom/carts/fd1.asm` | the FD-1's own ROM: the disc system in Z80 assembly |
 | `discs/blaise.afd` | **Blaise**, the Pascal, with its examples and `RUNTIME`, and room for your own |
 | `discs/office.afd` | **Back Office**, the business disc: Ledger, Copperplate, Pigeonhole and Wallchart with their examples, how to print from BASIC, and room for your own |
-| `discs/games.afd`, `music.afd`, `forge.afd` | the games on one disc, Bandstand with sixteen tunes, and Forge with its examples and the text of the game *Lamplighter* (F4, L, `LAMPS`, then F3); the last two have room for your own. Set the slot to FD-1, take one with **Discs...**, then `CAT` or `LOAD ""` |
+| `discs/games.afd`, `music.afd`, `forge.afd` | the games on one disc, Bandstand with sixteen tunes and *Low Tide*, and Forge with its examples and the text of the game *Lamplighter* (F4, L, `LAMPS`, then F3); the last two have room for your own. Set the slot to FD-1, take one with **Discs...**, then `CAT` or `LOAD ""` |
 | `tools/make-discs.js` | makes those discs from the tapes |
 | `tools/tunes.js` | the five tunes on the Music disc: Grieg, Strauss, Arne and two of our own |
 | `PRINTER.md` | the DP-1 dot printer: printing from BASIC, special characters, how it works |

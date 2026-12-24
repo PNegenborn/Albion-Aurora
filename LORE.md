@@ -43,7 +43,7 @@ As a boy, Tom once saw the northern lights, on a holiday in the Scottish Highlan
 The full technical description is in [IRIS.md](IRIS.md).
 
 ### The "Aurora effect"
-At power-on the Aurora logo appears, with bands of colour beneath it that slowly wave from green through turquoise to violet, like the northern lights. It is done by shifting the palette on every line of the picture: no other 8-bit start-up screen looked like it. Then:
+At power-on the Aurora logo appears, with bands of colour beneath it that slowly wave from green through turquoise to violet, like the northern lights. It is done by shifting the palette on every line of the picture: no other 8-bit start-up screen looked like it. It began as a mistake in Ray's wiring (see [March 1983](#1983-the-wires)). Then:
 
 ```
 ALBION AURORA BASIC 1.0
@@ -79,7 +79,7 @@ Because of its picture, the Aurora turned up where you would not expect it:
 - The two of them built electronics together for twenty years: in Ray's garage at weekends, and later at work. In the seventies they made their own **colour test-pattern generator** for TV repair shops and sold a few hundred of them. Its pattern lives on in the Aurora's SC-1 test card.
 - Where Tom drew the beautiful idea, Ray made it buildable: the circuit board, the power supply, the RF modulator, the cassette interface, the keyboard matrix and the expansion slot were his. He also built the test rigs in the warehouse and the first hand-wired prototype of IRIS, in 74-series logic, that ran a year before the gate array existed.
 - Down to earth, careful with money and the only one who could tell Tom "no" and be heard. People at Albion said: *"Tom dreams it. Ray makes it work."*
-- He did not go along with every dream. When Tom started on Solstice in 1986, Ray thought the company could not afford it, and said so. They stayed friends.
+- He did not go along with every dream. When Tom started on Solstice in 1986, Ray thought the company could not afford it, and said so. They stayed friends, but there were two things Ray never told him: what he had thought in the room where the big order was turned down, and what was in his bag one morning in 1986 (see [Too late, too dear and too good](#too-late-too-dear-and-too-good)).
 - After Albion he ran a repair business in Bolton for twenty years, and repaired a fair number of Auroras.
 - In 2019 he was the one who could explain Tom's notebooks to the fans (see *After Albion*).
 
@@ -128,21 +128,133 @@ Aurora BASIC was not the work of one person. It was written by a small team of t
 
 ## Timeline
 
+*Lines in italics are the real world outside. Everything else is ours.*
+
+### Before
 | When | What |
 |---|---|
-| **1982** | Tom Ashcroft leaves Ferranti and founds **Albion Micro Ltd** on one floor of **Albion Works**, an old mill in Manchester (see [The address](#the-address)), together with his old friend **Ray Holden**. Mark Doyle joins them as the first employee. |
-| **1983** | Jude Ansell and Neil Barraclough join Mark, and the BASIC team is complete. Ray's hand-wired IRIS prototype shows its first picture in the spring. Pennine Ventures comes in. The design runs late, because Tom keeps wanting something better (above all in the video chip). A second round of investment is needed. Harold Whitlam joins as sales director, at 62, and starts building a network of dealers. |
-| **1984** | Kevin Ostler starts his placement year in the back office. |
-| **June 1984** | Shown at the **Earls Court Computer Fair** in London (14–17 June). The Aurora effect on a big RGB monitor draws queues: the hit of the show. Tom talks about IRIS, Mark demonstrates BASIC, and every journalist asks which games there are. |
-| **September 1984** | The first ad, in *Personal Computer World*: **"No Waiting. Ever."**, a page about the architecture for readers who understand why separate video RAM matters. Shown again at the Personal Computer World Show. |
-| **October 1984** | Launched at **£349**, with a colour page in *Your Computer*: **"Your telly has never looked this good."** The press raves about the picture, the keyboard and the build quality. One review asks: *"A magnificent machine. But who, exactly, is going to buy it?"* |
-| **November 1984** | The first batch turns out to have a **bug in the IRIS chip**: in one mode smooth scrolling sometimes goes wrong (the "scroll bug"). **IRIS revision 2** follows quickly. Revision 1 machines later become collectors' items. |
-| **Christmas 1984** | Sales disappoint. In the shops the Aurora stands next to a Spectrum at £129 and the new Amstrad CPC with its monitor. |
-| **1985** | The price drops to £249 (**"The Aurora. Now £249."**). The **LP-1 light pen** and the **FD-1 disk drive interface** appear. A handful of good games, mostly from small British studios; **Hop It!** by **Manchester Magic** is the one everybody has. |
-| **1986** | Tom works in secret on a successor, code name **Solstice**: more colours, more memory, a faster video chip. Pennine Ventures pulls the plug. **November 1986: Albion Micro goes into liquidation.** |
-| **1987** | A mail-order firm buys up the remaining stock and sells the last Auroras for £99. |
+| **1946–1947** | Tom Ashcroft is born in Salford, Ray Holden in Bolton. |
+| **1950s** | Harold Whitlam sells wireless sets to Tom's father, and notices a boy with a soldering iron behind the counter. On a holiday in the Highlands the boy sees the northern lights. |
+| **1967** | Tom and Ray meet on the test benches of a colour television factory. |
+| **1970s** | Weekends in Ray's garage. They build a colour test-pattern generator and sell a few hundred to repair shops. Tom goes to Ferranti and learns to design gate arrays. |
+
+### 1982: a mill and a name
+| When | What |
+|---|---|
+| ***April*** | *Sinclair announces the ZX Spectrum. Tom buys one, admires the price, and cannot look at the colours.* |
+| **Summer** | Tom draws a video chip on the back of a wallpaper sample. Ray reads it for an evening and finds one mistake. He has been waiting for this, he says, since 1967. |
+| **October** | Tom leaves Ferranti. He and Ray rent one floor of **Albion Works** in Ancoats, and the machine gets its first name: **Albion Micro Ltd**. |
+| **December** | **Mark Doyle** is the first person they hire. There is no computer yet to write a BASIC for, so Mark begins on squared paper. |
+
+### 1983: the wires
+| When | What |
+|---|---|
+| **January** | **Jude Ansell** joins, and learns the Z80 in a month. |
+| **March** | **The first picture.** Ray's prototype of IRIS is a table full of 74-series logic, wired by hand. At twenty to three at night it shows its first colours, and they will not stand still: a counter has been wired the wrong way round, and green, turquoise and violet drift slowly down the screen. Ray reaches for the soldering iron. Tom takes hold of his sleeve. *"Leave it. I've seen that before."* That night the machine is called **Aurora**, and Ray's mistake is still what you see when you switch one on. |
+| **April** | **Neil Barraclough** joins, the youngest. Ray lets him sit beside the prototype with an oscilloscope, and he hardly leaves. |
+| ***May*** | *The 48K Spectrum goes down to £129.95.* |
+| **May** | **Pennine Ventures** puts in the first money, for a computer that will be ready at Christmas. |
+| **September** | **Harold Whitlam**, 62 and three weeks into his retirement, walks in wearing a three-piece suit. |
+| **November** | It will not be ready at Christmas. Tom has thought of something better for the sprites. Pennine pays a second time, and asks for a date in writing. |
+
+### 1984: the machine
+| When | What |
+|---|---|
+| **January** | **Kevin Ostler** starts his placement year, by typing in magazines. |
+| ***April*** | *Amstrad announces the CPC464.* |
+| **May** | The first IRIS chips come back from the foundry. The table of wires goes under a sheet. |
+| **14–17 June** | Shown at the **Earls Court Computer Fair** in London. The Aurora effect on a big RGB monitor draws queues: the hit of the show. Tom talks about IRIS, Mark demonstrates BASIC, and every journalist asks which games there are. |
+| **Late June** | The Amstrad is in the shops. Ray buys one and opens it on the bench. Tom decides that the Aurora must be better still, and it misses the summer. |
+| **August** | The machine is finished. The tea sheet in the kitchen shows it. |
+| **September** | The first ad, in *Personal Computer World*: **"No Waiting. Ever."**, a page about the architecture for readers who understand why separate video RAM matters. Shown again at the Personal Computer World Show. |
+| **October** | Launched at **£349**, with a colour page in *Your Computer*: **"Your telly has never looked this good."** The press raves about the picture, the keyboard and the build quality. One review asks: *"A magnificent machine. But who, exactly, is going to buy it?"* One of the first goes to a magic shop in Stockport, paid for out of the till. |
+| **November** | The first batch turns out to have the **scroll bug**. Tom does not come home for four days. **IRIS revision 2** follows in December. A crate of revision 1 chips goes under Ray's bench. Neil finishes **Space Attack!** |
+| **Christmas** | Sales disappoint. In the shops the Aurora stands next to a Spectrum at £129 and the new Amstrad with its monitor. A boy in Stalybridge writes a letter. **Sold this year: 6,000.** |
+
+### 1985: the full shelf
+| When | What |
+|---|---|
+| **January** | A chain of shops offers to take **20,000 Auroras**, if they are made cheaper. Tom says no. Ray says nothing. |
+| **Spring** | **Albyman**, and **Hop It!** by Manchester Magic, the one everybody has. The **LP-1** light pen, the **FD-1** disc drive and the **DP-1** printer. In his garage, Ray starts on something of his own. |
+| **June** | The price drops to £249: **"The Aurora. Now £249."** |
+| ***Summer*** | *The Atari ST comes to Britain, with a 68000 and a mouse.* Neil goes to look at one, and is quiet all afternoon. |
+| **Summer** | **Blue Jax** and **Chip Shop Panic**. The regional studios buy Auroras for their weather maps. |
+| **Autumn** | Everything at once: **Forge**, Volume 2 of the manual, **Back Office**, **Blaise**, **Bandstand**. The shelf is full, a year after people stopped looking at it. |
+| **November–December** | **Under Glass**, **Night Shift**, **Astroman** and **Ship Canal**: four of the best games the Aurora ever had, in six weeks. **Sold this year: 17,000**, which is fewer than the order. |
+
+### 1986: the end
+| When | What |
+|---|---|
+| **January** | Tom begins to draw a successor, code name **Solstice**: more colours, more memory, a faster video chip. He tells Ray and Harold. He does not tell Pennine Ventures. |
+| **Spring** | Ray brings the **Dawn** to work in a shopping bag, and takes it home again. |
+| ***7 April*** | *Amstrad buys Sinclair's computers for five million pounds.* Harold reads it out in the kitchen. Nobody says anything. |
+| **Summer** | *"Still a beautiful machine."* The advertisements have become small. The money for the large ones has gone into samples of a chip that nobody outside the building knows about. |
+| **September** | Pennine Ventures sends an accountant. He works in **Ledger**, which he likes very much, and finds Solstice on the second day. |
+| **28 November** | **Albion Micro goes into liquidation.** It is a Friday. Harold writes his letters to the dealers by hand. Mark takes the ROM map off the wall and rolls it up. The heating has been off since Tuesday, so they stand around the prototypes for the last time. Ray turns off the lights, one bench after the other, and leaves one Aurora on. The liquidator finds it on Monday, with the colours still going round, and needs ten minutes to find the switch. **Sold this year: 7,500.** |
+
+### 1987: the clearance
+| When | What |
+|---|---|
+| **Spring** | A mail-order firm buys the stock and sells the last **4,500** Auroras for **£99**. One boy buys two. |
+| **Later** | Keith Openshaw writes **And Now?** The first issue of *The Northern Light* comes out, eight pages, stapled. |
+
+What came after that is in [After Albion](#after-albion-the-fans).
 
 **Sold in all: about 35,000.**
+
+---
+
+## Too late, too dear and too good
+
+The Aurora was not beaten by a better machine. It was beaten by one that was there first, and in the end by the thing Tom was proudest of.
+
+### Too late
+In June 1984 Ray bought an Amstrad CPC464 out of his own pocket, put it on the bench and took the lid off. It had a Z80 and 64 KB, like theirs. The recorder was built in, and it came with a monitor: £359 with a colour one, ten pounds more than the Aurora was going to cost with nothing. Tom looked at it for a quarter of an hour. Twenty-seven colours to choose from and no sprites. *"It's a compromise in a box."*
+
+*"Aye,"* said Ray. *"It's also in the shops."*
+
+The Aurora could have been in the shops that summer. But now that Tom had seen the other one he wanted the difference to be bigger, and IRIS went back to the drawing board for one more change to the scrolling. That made it October. It also made it a rush, and in the rush the **scroll bug** got in. The man who could not send out anything that was not right had waited too long, and then sent out something that was wrong.
+
+At Christmas there were two games for it: the one in the box, and *Space Attack!* The rest came in 1985, and most of it was very good.
+
+### Too dear
+In January 1985 a chain of shops, with a branch in every town, offered to take **20,000**. They wanted a simpler keyboard, ordinary memory instead of the fast static kind behind IRIS, and a price of £249. Harold was for it. Pennine Ventures had the pen out already.
+
+*"Then it isn't an Aurora,"* said Tom.
+
+Ray was in the room. He had done the sums the night before and knew that it could be built. Everybody waited for him, because he was the only one Tom listened to. He looked at Tom's face and said nothing. He held that against himself for the rest of his life, and never against Tom.
+
+Later that year the Aurora went down to £249 anyway, with the expensive keyboard, the expensive memory and no order.
+
+### Too good
+Neil saw it before anybody. He had started on a ZX81 in his bedroom, and knew what you do there with a machine that cannot do something: you make it. One evening Tom asked him why the boys were not coming.
+
+*"What's wrong with it?"*
+
+*"Nothing,"* said Neil. *"That's what's wrong with it."*
+
+Tom had looked at the colours running into each other on the cheap machines and thought: somebody should put that right. A fourteen-year-old looked at the same thing and thought: I bet I can get round that. A maze game that hiccups and bleeds, on a computer that cannot do maze games, is something you have won. On Monday the whole school wants to know how. When everybody pushes against the same wall, the wall gives way, and that made the cheap machines better every year.
+
+The Aurora had walls too: four sprites on a line, sixteen colours, a ROM without a byte to spare. There were only 35,000 of them, mostly belonging to fathers, and hardly anybody was pushing.
+
+And it was 1984. You were fourteen, with spots, and behind the television there was suddenly a world where nobody had been yet: not your parents, not your teachers, not the man in the shop. There was no map, and whatever you found was yours. Tom sold a beautiful machine. They were not looking for a machine. They were looking for a door, and nobody minds that a door creaks, as long as it opens and you can pay for it.
+
+Years later somebody asked Neil which was the better computer. *"The Aurora. By a mile,"* he said. *"But I'd not have been let near one."*
+
+### The Dawn
+There was one more Aurora. After the order was turned down, Ray went home and built it, in the garage where he and Tom had built everything. One board. Ordinary memory. A keyboard like a pocket calculator. For the picture he used what nobody wanted: the crate of **revision 1** IRIS chips, scroll bug and all, running with half the memory speed. It showed two sprites on a line where the Aurora showed four, and when a third came along they took turns and flickered. If a program wrote to the screen at the wrong moment, it snowed. But it had the sixteen colours, and when you switched it on, there were the northern lights. By his sums it could be sold for £179.
+
+He called it the **Dawn**. An aurora as well, but the one that everybody gets, every morning, for nothing.
+
+Ray was ashamed of the flicker. Neil was the only one who saw it. He sat in the garage with it for an evening, found a way to hide the flicker behind the snow, and did not want to go home. *"Ray,"* he said, *"this is the one."*
+
+In the spring of 1986 Ray took it to Albion Works in a shopping bag. Tom was at the door that morning, happier than he had been for a year, with the first drawings of Solstice. More colours. More memory. Ray looked at the drawings, said they were lovely, and kept the bag shut.
+
+In November there was no company left to build it. After that there was always a reason to wait: first Tom was too sad for it, later he was happy again, and in the end it had been so long that Ray would have had to explain that as well. They saw each other nearly every week for thirty years. Tom died in 2017 and **never knew**.
+
+In 2019, when Ray had explained the last of Tom's notebooks to the fans, he put an old shopping bag on the table. *"There's this, as well."* It still worked. Somebody asked what Tom had thought of it. Ray watched the northern lights go round for a while. *"He'd have wanted to change something,"* he said.
+
+*(The Amstrad and its prices are real; what Tom and Ray say about it is made up, and so is the chain of shops. How a Dawn would work exactly has not been worked out yet: it has to follow [the golden rule](#the-golden-rule) like everything else.)*
 
 ---
 
@@ -168,6 +280,39 @@ Harold's own verdict, in a letter in 1987: *"We sold it to the fathers. The sons
 The extended dossier on the ads, the target groups and the British computer press of 1984 is in [Albion_Aurora_Advertenties_Doelgroep_Uitgebreid.docx](Albion_Aurora_Advertenties_Doelgroep_Uitgebreid.docx) (in Dutch).
 
 ---
+
+### The Spare Room, No. 7
+*The Spare Room*, "for people with a computer in it", was a monthly for the whole house (95p). For the issue of November 1984 its reporter **Pauline Raistrick** spent a wet day in September at Albion Works. The whole piece is in [manual/magazine.html](manual/magazine.html), with the advertisements around it.
+
+- Nobody could tell her which games there would be. *"There is a fox,"* said Tom.
+- She asked whether they could make a cheaper one. Ray opened his mouth, and Tom said no. That was four months before the order for 20,000.
+- *"We waited until there was nothing wrong with it,"* said Tom. Ray looked at the ceiling. When the magazine was in the shops, the scroll bug had just been found.
+- The verdict in the same issue is the one everybody remembers: *"A magnificent machine. But who, exactly, is going to buy it?"* Picture 10, keyboard 10, BASIC 9, games 1, price 4.
+- The copy that survived is **Keith Openshaw's**: the newsagent wrote his name on the cover in pencil. Keith put a ring round the dealer in Stalybridge, and did a sum beside the advertisement: £349 ÷ £2.80 = 125 weeks. The spring of 1987. The ring of a mug on page 22 is his father's.
+- Harold kept every advertisement in a scrapbook, and wrote underneath what he thought of it.
+
+---
+
+### A letter from a reader
+
+From the letters page of a computer magazine, December 1984:
+
+> *Sir,*
+>
+> *I started on a ZX81 and now have a Spectrum, and I will not hear a word against either. On Saturday, though, I tried an Albion Aurora at a radio dealer's in Stalybridge. I typed for ten minutes and nothing wobbled. The gentleman in the shop asked if I could program. I said yes, and put in the first program I ever wrote:*
+>
+> `10 PRINT "KEITH"`<br>
+> `20 GOTO 10`
+>
+> *I have seen my name go up a screen many times, but never so beautifully. He let it run until closing time. I am now saving, and at my present rate I can afford one in the spring of 1987. Would you please ask Mr. Ashcroft to hold on?*
+>
+> *Keith Openshaw, Stalybridge*
+
+Harold cut it out and pinned it over his desk. Tom read it every morning on his way to the kettle, and never said anything about it.
+
+Albion Micro did not hold on: it went into liquidation in November 1986. The letter did not say so, but Keith was eleven. He had said the spring of 1987, and he kept his word. By then the mail-order firm had them for £99. He had saved up for the whole price, so he bought the machine, an FD-1, a DP-1, every tape in the list and a second Aurora *"in case"*. The first thing he typed on it had two lines.
+
+The second was longer. Keith was fourteen by then, the age for which the Aurora had always been too dear, and his first real game was a green block and a black block. You could steer the green one. His family looked at it from the sofa and said: *"Hmm. Yes. Very nice. And now?"* So he put something in, and showed it again, and they said it again. In the end he put the family in as well. ***And Now?*** (1987) begins with the two blocks and becomes a game while you play it, until nobody on the sofa says anything any more and his father asks if he can have a go. Keith wrote the inlay in felt tip on squared paper and gave the tape away. It is the last program known to have been written for the Aurora in the eighties, and it is in BASIC, so that everybody can look inside.
 
 ## The address
 
@@ -263,6 +408,7 @@ Everybody at Albion played the same maze game in the pub on Fridays, and Jude wa
 
 - **Bertie** goes straight for you. **Mabel** aims for where you are going to be. **Norris** works out where he and Bertie can have you between them. **Clive** comes at you too, until he gets close; then he remembers something he had to do at home.
 - After levels 2, 5 and 9 there is a **tea break**. The first prize under the boggarts' house is a cup of tea.
+- Jude's other program is **Low Tide** (1985), sixty lines of BASIC that she wrote for herself and did not show to anybody for a month. It has no tune, no beat and no end. Two low voices breathe in and out, the wind comes up, now and then there is a bell and a star. Harold asked what it was for. *"For when you have been adding up all day,"* said Jude. He took a copy home.
 - The sprite routines and the sound player are Neil's, from Space Attack!. Jude asked first; Neil asked for his name in the source, and got it. He also offered her his northern lights for the walls. She tried them for a week and took them out: *"You should be looking at the boggarts."*
 - Her one contribution to the theory of games, according to Mark: *"She squares the distance and never takes the root. Nobody needs the root."*
 
@@ -433,8 +579,16 @@ Few were made, and the SC-1 is now one of the most sought-after Aurora items.
 |---|---|
 | **1987–1995** | A small, loyal users' club (the **Aurora User Group**) keeps publishing a fanzine, *The Northern Light*, and writes its own software. |
 | **2000s** | Collectors discover the machine. Good boxed examples get expensive, revision 1 machines with the scroll bug even more so. |
-| **2019** | In a box in Tom Ashcroft's loft, **EPROMs, circuit diagrams and notebooks** for the successor Solstice are found. Ray Holden, by then in his seventies, helps the fans read Tom's handwriting and his shorthand. The fans start on a reconstruction... |
+| **2019** | In a box in Tom Ashcroft's loft, **EPROMs, circuit diagrams and notebooks** for the successor Solstice are found. Ray Holden, by then in his seventies, helps the fans read Tom's handwriting and his shorthand. The fans start on a reconstruction... On the last evening Ray shows them the **Dawn**. |
 | **Now** | We build the emulator. |
+
+### The last word
+
+Keith Openshaw came to that last evening in 2019 as well. He was forty-six and had brought one of his two Auroras. When the Dawn had been switched off, one of the younger fans asked him whether he had not been a little ashamed as a boy, with a cheap Spectrum, when there was a machine like this in the shop window.
+
+*"Ashamed?"* said Keith. *"I had gone without everything for that Spectrum. I never once thought it was the cheap one. My mum and dad asked what it was for, and I couldn't tell them. I didn't know. I only knew there was something coming, and that I could see it from my bedroom and they couldn't see it from the roof."*
+
+Ray nodded, and put the Dawn back in the bag.
 
 ---
 
@@ -447,6 +601,7 @@ Things from the story that can come back in the emulator:
 - **The LP-1 light pen** (with the mouse), the **FD-1** and the **GL-1** as add-ons.
 - **Aurora Studio** and **Borealis** as the cassettes in the box.
 - **Solstice**: the lost prototype, as a secret extra machine for later.
+- **The Dawn**: Ray's small Aurora, flicker, snow and all, as a machine to choose.
 - ~~**The SC-1 test card**~~: in the emulator, as a cartridge for the expansion slot.
 
 ---
