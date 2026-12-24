@@ -874,6 +874,16 @@ The Music disc had five tunes and now has thirteen (`tools/tunes.js`). Everythin
 
 **Checked** by playing every tune to its end on the emulator, and by looking for notes that rub on the beat. What was left are the sevenths that belong there. Nobody has listened yet; that is for the ears of the owner.
 
+## Chapter 45: Three for the band
+
+What people remember of *Hop It!* is one tune that comes back in other clothes. The Music disc now has three new ones made that way: *Duck Parade*, *Wellingtons* (with a skip in it) and *Saucepans*, which makes sixteen tunes in all.
+
+In `tools/tunes.js` a tune is four lines of four bars with their chords, and the clothes are a table: whistle, march, pub piano, tiptoe, island, disco, gallop, music box, everybody at once. Each says who plays, what the bass does, where the chords fall and what is hit. `parade()` puts the two together, so a new variation is one line.
+
+**Tiptoe** is the only one that touches the notes. The third and the sixth of the key go down, and every chord is changed for one that has those notes. **The pub piano** may not leave a long note alone: it adds the next note of the chord, but never above E6, where a square wave gets shrill.
+
+The melodies are new. They were compared with that of *Hop It!*, and share no more than a few steps in a row.
+
 ## Still to come
 
 Four more harbours for Ship Canal, if there is room; there are about 1,100 bytes left, so they would have to come from the tape or the disc.

@@ -156,7 +156,7 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `rom/carts/fd1.asm` | the FD-1's own ROM: the disc system in Z80 assembly |
 | `discs/blaise.afd` | **Blaise**, the Pascal, with its examples and `RUNTIME`, and room for your own |
 | `discs/office.afd` | **Back Office**, the business disc: Ledger, Copperplate, Pigeonhole and Wallchart with their examples, how to print from BASIC, and room for your own |
-| `discs/games.afd`, `music.afd`, `forge.afd` | the games on one disc, Bandstand with thirteen tunes, and Forge with its examples and the text of the game *Lamplighter* (F4, L, `LAMPS`, then F3); the last two have room for your own. Set the slot to FD-1, take one with **Discs...**, then `CAT` or `LOAD ""` |
+| `discs/games.afd`, `music.afd`, `forge.afd` | the games on one disc, Bandstand with sixteen tunes, and Forge with its examples and the text of the game *Lamplighter* (F4, L, `LAMPS`, then F3); the last two have room for your own. Set the slot to FD-1, take one with **Discs...**, then `CAT` or `LOAD ""` |
 | `tools/make-discs.js` | makes those discs from the tapes |
 | `tools/tunes.js` | the five tunes on the Music disc: Grieg, Strauss, Arne and two of our own |
 | `PRINTER.md` | the DP-1 dot printer: printing from BASIC, special characters, how it works |

@@ -2,7 +2,8 @@
 // Nothing here belongs to anybody else: Grieg (1875), Strauss (1866), Arne
 // (1740), Bach (1700s), Beethoven (1810) and Pachelbel (1600s) are long out of
 // copyright and arranged here anew; Night Run, Pennine Way, Turbo Lane, Sea
-// Front, Clockwork and Last Bus were made for this disc.
+// Front, Clockwork, Last Bus, Duck Parade, Wellingtons and Saucepans were made
+// for this disc.
 // Used by tools/make-discs.js.
 'use strict';
 const fs = require('fs');
@@ -281,10 +282,71 @@ function lastBus() {
   return t;
 }
 
+// ===========================================================================
+//  Three for the band: a tune to whistle, and then the same tune in one set
+//  of clothes after another. All our own.
+// ===========================================================================
+// a line of the tune is four bars of eight steps: [chords, melody]
+const JACKETS = {
+  whistle: { snd: 'FLUTE', bass: [0, null, null, null, 7, null, null, null], pad: [2, 6], drums: '....h.......h.......h.......h.h.' },
+  march: { snd: 'CORNET', bass: [0, null, null, null, 7, null, null, null], pad: [2, 6], drums: 'k.h.s.h.k.h.s.h.k.h.s.h.k.hss.ss' },
+  piano: { snd: 'PUB', strum: 'PUB', bass: [0, 4, 7, 9, 10, 9, 7, 4], pad: [], drums: 'k.h.s.hhk.h.s.hhk.h.s.hhk.h.s.ss', trill: 1 },     // boogie
+  tiptoe: { snd: 'TUBA', low: 'TUBA', bass: [0, null, null, null, null, null, null, null], pad: [3, 7], drums: '..h...h...h...h...h...h...h.h.hh', minor: 1, down: 12 },
+  island: { snd: 'CORNET', strum: 'ORGAN', bass: [0, null, null, 0, 7, null, 12, null], pad: [1, 3, 5, 7], drums: 'k.h.s.h.k.hks.h.k.h.s.h.k.hks.tt' },
+  disco: { snd: 'CORNET', strum: 'ORGAN', low: 'BUZZ', bass: [0, 12, 0, 12, 0, 12, 0, 12], pad: [2, 3, 6], drums: 'k.h.c.h.k.h.c.h.k.h.c.h.k.h.c.cc' },
+  gallop: { snd: 'PUB', bass: [0, null, 7, null, 0, null, 7, null], pad: [1, 3, 5, 7], drums: 'k.sskkssk.sskkssk.sskkssk.ssssss', trill: 1 },
+  music: { snd: 'BELL', strum: 'FLUTE', bass: [0, null, null, null, null, null, null, null], pad: [], arp: [0, 2, 3, 2, 4, 2, 3, 2], arpSnd: 'BANJO', drums: '' },   // the box on the piano
+  all: { snd: 'CORNET', low: 'BUZZ', bass: [0, 0, 12, 0, 7, 7, 12, 7], pad: [2, 4, 6], drums: 'k.hss.hkk.hss.hkk.hss.hkk.ssssss', trill: 1 },
+};
+function parade(name, tempo, swing, key, T, order, end) {
+  const t = new Score(name, tempo, {}, swing), home = NAMES.indexOf(key);
+  // in the minor the third and the sixth of the key go down, and the chords with them
+  const dark = (n) => (n > 1 && [4, 9].includes(((n - 2 - home) % 12 + 12) % 12) ? n - 1 : n);
+  const darker = (c) => { const k = chordOf(c), d = (k.root - home + 12) % 12, r = (x) => NAMES[(home + x) % 12]; return { 0: r(0) + 'm', 2: r(10) + '7', 4: r(7), 5: r(5) + 'm', 7: c, 9: r(8) }[d]; };
+  for (const [jacket, up, lines] of order) for (const l of lines.split(' ')) {
+    const j = JACKETS[jacket], ch = T[l][0].split(' ').map((c) => (j.minor ? darker(c) : c)); let lead = line(T[l][1]); if (lead.length !== 32 || ch.length !== 4) throw new Error(`${name} ${l}: ${lead.length} steps`);
+    if (j.minor) lead = lead.map(dark);
+    // a note of two steps gets a neighbour from the chord, the way a pianist cannot leave it alone
+    if (j.trill) lead = lead.map((n, s) => { if (n || s < 1 || !(s & 1) || lead[s - 1] < 2) return n; const k = chordOf(ch[s >> 3]), p = lead[s - 1]; for (let d = 3; d < 10; d++) if ([0, k.third, 7].includes(((p - 2 + d - k.root) % 12 + 12) % 12) && p + d + up <= K.noteNo('E6')) return p + d; return n; });   // (higher is shrill)
+    const shift = (n) => (n > 1 ? n + up - (j.down || 0) : n), wave = [0, 0, 7, 12, 0, 19];
+    t.cells((s) => {
+      const k = chordOf(ch[s >> 3]), i = s & 7, b = j.bass[i], n = [0, k.third, 7, 12, 12 + k.third];
+      const mid = j.arp ? [at(k.root, 4) + up + n[j.arp[i]], 0, j.arpSnd] : j.pad.includes(i) ? [at(k.root, 4) + up, k.kind, j.strum || 'BANJO'] : [0, 0, 'BANJO'];
+      return [[shift(lead[s]), 0, j.snd], mid, b === null ? [0, 0, 'TUBA'] : [at(k.root, 2) + up + (b === 4 ? k.third : b), 0, j.low || 'TUBA']];
+    }, j.drums);
+  }
+  t.cells((s) => { const c = end[s >> 3]; const l = line(c[1])[s & 7], k = chordOf(c[0]); return [[l, 0, 'CORNET'], [s & 7 ? 0 : at(k.root, 4), k.kind, 'BANJO'], [s & 7 ? 0 : at(k.root, 2), 0, 'TUBA']]; }, 's.s.s.s.s.s.s.ssx.......x.......');
+  t.loop = order[0][2].split(' ').length; return t;
+}
+// they cross the road when they like, and in order of size
+const ducks = () => parade('DUCK PARADE', 6, 0, 'C', {
+  A: ['C Dm G7 C', 'E5:2 C5:1 E5:1 G5:2 E5:2 F5:2 D5:1 F5:1 A5:4 G5:1 F5:1 E5:1 D5:1 B4:2 D5:2 C5:2 G4:2 E4:2 .:2'],
+  Z: ['C Dm G7 C', 'E5:2 C5:1 E5:1 G5:2 E5:2 F5:2 D5:1 F5:1 A5:4 B5:2 A5:1 G5:1 F5:2 D5:2 C5:2 E5:2 C5:2 .:2'],
+  B: ['Am Em F C', 'A5:3 G5:1 E5:2 C5:2 G5:3 E5:1 B4:4 F5:1 F5:1 A5:2 C6:2 A5:2 G5:6 .:2'],
+  C: ['Am Em D7 G7', 'A5:3 G5:1 E5:2 C5:2 G5:3 E5:1 B4:2 E5:2 F#5:1 F#5:1 A5:2 D6:2 C6:2 B5:2 G5:2 D5:2 G4:2'],
+}, [['whistle', 0, 'A Z'], ['march', 0, 'A Z B C A Z'], ['tiptoe', 0, 'A Z B Z'], ['piano', 0, 'A Z B C A Z'], ['island', 5, 'A Z B Z'], ['music', 0, 'A Z'], ['all', 2, 'A Z B C A Z']],
+  [['F', 'A5:1 G5:1 F5:1 G5:1 A5:2 C6:2'], ['G7', 'B5:1 A5:1 G5:1 F5:1 D5:2 B4:2'], ['C', 'C5:2 .:6'], ['C', 'C5:2 .:6']]);
+// every puddle between the bus stop and school, with a skip in it
+const wellingtons = () => parade('WELLINGTONS', 6, 1, 'F', {
+  A: ['F F A# C7', 'C5:2 F5:1 F5:1 F5:2 A5:2 G5:1 F5:1 G5:1 A5:1 F5:4 D5:2 D5:1 F5:1 A#5:2 F5:2 E5:1 F5:1 G5:1 E5:1 C5:4'],
+  Z: ['F F C7 F', 'C5:2 F5:1 F5:1 F5:2 A5:2 G5:1 F5:1 G5:1 A5:1 F5:4 A#5:2 G5:1 E5:1 C5:2 E5:2 F5:2 C5:2 F5:2 .:2'],
+  B: ['Dm A7 A# F', 'D5:1 E5:1 F5:2 A5:2 F5:2 E5:1 F5:1 G5:2 E5:4 D5:1 F5:1 A#5:2 A5:2 G5:2 A5:4 C6:4'],
+  C: ['Dm G7 C C7', 'D5:1 E5:1 F5:2 A5:2 F5:2 D5:1 F5:1 B5:2 A5:2 G5:2 C6:2 G5:2 E5:2 G5:2 A#5:1 A5:1 G5:1 F5:1 E5:2 C5:2'],
+}, [['march', 0, 'A Z'], ['piano', 0, 'A Z B C A Z'], ['island', 0, 'A Z B Z'], ['tiptoe', 2, 'A Z B Z'], ['whistle', 5, 'A Z B C A Z'], ['all', 0, 'A Z B C A Z']],
+  [['A#', 'D6:2 A#5:1 A#5:1 F5:2 A#5:2'], ['C7', 'C6:1 A#5:1 G5:1 E5:1 C5:2 E5:2'], ['F', 'F5:2 .:6'], ['F', 'F5:2 .:6']]);
+// everybody has something to bang on
+const saucepans = () => parade('SAUCEPANS', 5, 0, 'G', {
+  A: ['G Em Am D7', 'D5:1 B4:1 D5:1 G5:3 D5:2 E5:1 D5:1 E5:1 B5:3 G5:2 C5:1 E5:1 A5:2 G5:1 E5:1 C5:2 D5:2 F#5:1 A5:1 D5:4'],
+  Z: ['G Em D7 G', 'D5:1 B4:1 D5:1 G5:3 D5:2 E5:1 D5:1 E5:1 B5:3 G5:2 C6:1 B5:1 A5:1 F#5:3 D5:2 G5:3 D5:1 G5:2 .:2'],
+  B: ['C G Am D', 'E5:1 G5:1 C6:3 B5:1 A5:2 G5:1 B5:1 D6:3 B5:1 G5:2 A5:1 C6:1 E6:2 D6:1 C6:1 A5:2 F#5:2 A5:2 D6:4'],
+  C: ['C G A7 D7', 'E5:1 G5:1 C6:3 B5:1 A5:2 G5:1 B5:1 D6:3 B5:1 G5:2 C#6:2 A5:1 G5:1 E5:2 A5:2 D6:1 C6:1 A5:1 F#5:1 D5:4'],
+}, [['island', 0, 'A Z'], ['gallop', 0, 'A Z B C A Z'], ['disco', -2, 'A Z B C A Z'], ['music', 0, 'A Z'], ['tiptoe', 0, 'A Z B Z'], ['gallop', 3, 'A Z B Z'], ['all', 0, 'A Z B C A Z']],
+  [['C', 'E6:1 C6:1 G5:1 C6:1 E6:2 C6:2'], ['D7', 'D6:1 A5:1 F#5:1 A5:1 D6:2 C6:2'], ['G', 'B5:2 .:6'], ['G', 'G5:2 .:6']]);
+
 // [name on the disc, bytes from &B600 on: the player and the tune]
 function all() {
   const engine = new Uint8Array(fs.readFileSync(path.join(__dirname, '..', 'tapes', 'bandstand', 'bandstand.bin'))).slice(0x3600, 0x4000);
-  return [mountain(), danube(), britannia(), nightRun(), pennine(), toccata(), prelude(), elise(), canon(), turbo(), seaFront(), clockwork(), lastBus()].map((t) => { const s = t.bytes(), b = new Uint8Array(0xa00 + s.length); b.set(engine); b.set(s, 0xa00); b[0xa0e] = b.length & 255; b[0xa0f] = b.length >> 8; return { name: t.name, bytes: b, seconds: t.song.length * 32 * t.tempo / 50, patterns: t.pats.length }; });
+  return [mountain(), danube(), britannia(), nightRun(), pennine(), toccata(), prelude(), elise(), canon(), turbo(), seaFront(), clockwork(), lastBus(), ducks(), wellingtons(), saucepans()].map((t) => { const s = t.bytes(), b = new Uint8Array(0xa00 + s.length); b.set(engine); b.set(s, 0xa00); b[0xa0e] = b.length & 255; b[0xa0f] = b.length >> 8; return { name: t.name, bytes: b, seconds: t.song.length * 32 * t.tempo / 50, patterns: t.pats.length }; });
 }
 module.exports = { all };
 if (require.main === module) for (const t of all()) console.log(`${t.name.padEnd(13)} ${t.patterns} patterns, ${t.bytes.length} bytes, ${t.seconds.toFixed(0)} s`);

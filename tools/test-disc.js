@@ -109,7 +109,7 @@ guard('games', () => {
 guard('music', () => {
   const d = shelf('music'), r = new Rig(d), m = r.m; const im = (n, max, what) => { let f = 0; while (m.cpu.im !== n) { r.run(1); if (++f > max) throw new Error(what + ': ' + r.text()); } r.run(40); };
   const key = (k) => { m.keyboard.press(k); r.run(4); m.keyboard.release(k); r.run(6); };
-  r.do('LOAD "BANDSTAND"'); r.type('RUN\n'); im(2, 1500, 'Bandstand starts'); m.ram[0xc400] = 33; key('F5'); key('KeyS'); im(2, 1500, 'S saves on the disc'); m.ram[0xc400] = 50; key('KeyL'); r.run(150);
+  r.do('LOAD "BANDSTAND"'); r.type('RUN\n'); im(2, 1500, 'Bandstand starts'); m.ram[0xc400] = 33; key('F5'); key('KeyS'); im(2, 1500, 'S saves on the disc'); m.ram[0xc400] = 50; key('KeyL'); r.run(150); if (r.text().includes('Any key for more')) { ok(!r.text().includes('Which one?'), 'a long list waits for a key'); key('Space'); r.run(100); }
   ok(r.text().includes('"HOP IT!"') && r.text().includes('Which one?'), 'L shows the tunes', r.text()); const n = /(\d+) "HOP IT!"/.exec(r.text())[1]; r.type(n + '\n'); im(2, 1500, 'L loads it'); ok(m.ram[0xc400] === 33, 'the tune is back', m.ram[0xc400]);
 });
 guard('office', () => {
