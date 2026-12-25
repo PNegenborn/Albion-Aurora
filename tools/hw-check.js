@@ -54,6 +54,14 @@ margin('AY-3-8910 read (tDA 500)', 2.5 * T - IORQF - SETUP_MX, 500 + 25 + 10 + 3
 margin('AY-3-8910 write pulse (500)', 2.5 * T - 65, 500);
 margin('VRAM 6264-15, one slot', 2 * 1000 / 7, 150 + 2 * 10 + 30);
 
+// ---- the right-hand side, inside, in mm: x from the inside of the case + the wall, y from the front (HARDWARE.md, chapter 8) ----
+// RESET is a 12 mm key switch (7.3 high, round cap) on a 1.6 mm board: 9.1 mm behind the wall, 10 with some room
+const WALL = 2.5, RESET = { x1: WALL + 10, y0: 154, y1: 166 }, WHEEL = { x1: 15.5, y0: 138.5, y1: 152.5 }, JOY2 = 137.3;
+const LIVE = { 'the inlet and its wires': [18.5, 171.6, 40.5, 183.3], 'the mains terminal J1': [23.5, 147.2, 37, 167.3] };
+const dist = (o, [x0, y0, , y1]) => Math.hypot(Math.max(0, x0 - o.x1), Math.max(0, y0 - o.y1, o.y0 - y1));
+for (const k in LIVE) { const a = dist(RESET, LIVE[k]), b = dist(WHEEL, LIVE[k]); check(`RESET and volume, 8 mm from ${k}`, a >= 8 && b >= 8, `${a.toFixed(1)} and ${b.toFixed(1)} mm`); }
+check('volume between joystick 2 and RESET', WHEEL.y0 - JOY2 >= 1 && RESET.y0 - WHEEL.y1 >= 1, `${(WHEEL.y0 - JOY2).toFixed(1)} and ${(RESET.y0 - WHEEL.y1).toFixed(1)} mm`);
+
 // ---- power at +5 V, mA: data sheet maxima at the real duty and wiring (HARDWARE.md, chapter 8) ----
 // estimates: the FPGA board, the slot, and the modulator in 'light, relay, sound, RF'
 const P5 = { Z80A: 200, '8 x 4164': 240, '27128': 105, 'AY-3-8910': 85, '2 x 6264': 192, 'FPGA board': 200, '74LS, 74S, PALs, delay line': 1132, picture: 109, 'light, relay, sound, RF': 178, 'pull-ups and bus': 50, 'expansion slot': 500 };

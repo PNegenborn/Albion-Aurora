@@ -1123,4 +1123,5 @@ The files for the board factory and the list of parts are there ([HARDWARE.md](H
 
 - **A shop found a mistake that no test could.** Looking for the delay line showed it has ten taps, where the schematic drew five. The simulation used the same wrong picture. The two taps in use happen to sit on the same pins.
 - **The zips are read back.** The number of holes and the outline must be those of the board.
+- **RESET moved 23 mm forward.** The mains inlet sat right behind it. The volume wheel had to move along, 12.5 mm: on a side that is full, nothing moves alone.
 - **A file that is ready looks like permission.** So the same chapter says what must happen first.

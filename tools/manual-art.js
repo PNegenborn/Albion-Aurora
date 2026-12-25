@@ -98,8 +98,9 @@ const BACK = [['1', 'MAINS', 82], ['2', 'POWER', 158], ['3', 'TV', 222], ['4', '
 }
 { const k = 34, x0 = 50, y0 = 150, S = (y, z) => [x0 + y * k, y0 - z * k];
   let b = poly([[0, 0], [0, zTop(0)], [RIDGE, zTop(RIDGE - 0.001)], [RIDGE + 0.25, zTop(RIDGE)], [D, zTop(D)], [D, 0]].map((p) => S(...p)), CASE) + rect(x0, y0, D * k, 6, '#b9bec1');
-  const [r, y] = S(9.6, 1.15), [v] = S(8.3, 0), [j1] = S(6.4, 0), [j2] = S(4.4, 0);
-  b += circ(r, y, 8, '#8d2f2a') + rect(v - 15, y - 9, 30, 18, '#23282c', 2) + Array.from({ length: 7 }, (_, i) => line([[v - 12 + i * 4, y - 8], [v - 12 + i * 4, y + 8]], 1, '#aab0b4')).join('') + dsub(j1, y + 14) + dsub(j2, y + 14);
+  const [r, y] = S(8.4, 1.15), [v] = S(7.64, 0),      // in front of the mains inlet, which is inside the corner (HARDWARE.md, chapter 8)
+     [j1] = S(6.4, 0), [j2] = S(4.4, 0);
+  b += circ(r, y, 8, '#8d2f2a') + rect(v - 13, y - 9, 26, 18, '#23282c', 2) + Array.from({ length: 6 }, (_, i) => line([[v - 10 + i * 4, y - 8], [v - 10 + i * 4, y + 8]], 1, '#aab0b4')).join('') + dsub(j1, y + 14) + dsub(j2, y + 14);
   b += ball('4', r, 22, r, y - 9) + ball('3', v, 22, v, y - 10) + ball('2', j1, 22, j1, y + 1) + ball('1', j2, 22, j2, y + 1);
   PICS.side = ['The right-hand side: 1 and 2 joysticks, 3 volume, 4 RESET', svg(455, 180, b, 'The right side of the Aurora')];
 }
