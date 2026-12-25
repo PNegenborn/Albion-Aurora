@@ -31,6 +31,7 @@
       // the box in the expansion slot (the FD-1): its disc survives as well
       this.device = opts.device || null;
       if (this.device) this.device.powerOn();
+      this.pen = opts.pen || null;           // the LP-1 light pen, between the slot and the rest
       this.printer = opts.printer || null;   // what is on the PRINTER socket
       this.printerData = 0;
       if (this.printer) { this.printer.powerOn(); this.printer.last = 0; }
@@ -66,6 +67,7 @@
       if (p === 0x31) return this.ay.readData();
       if (p === 0x40) { this.tape.sync(this.clock()); return 0x7f | (this.tape.level ? 0x80 : 0); }
       if (p === 0x50) { if (!this.printer) return 0xff; this.printer.sync(this.clock()); return this.printer.busy ? 0xff : 0xfe; }   // no printer: busy for ever
+      if (p >= 0x88 && p <= 0x8b && this.pen) return this.pen.input(p);
       if (p >= 0x80 && this.device) return this.device.input(p, this.clock());
       return 0xff;
     }

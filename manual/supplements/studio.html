@@ -1,0 +1,55 @@
+<page class="opener leaflet">
+<p class="lead">Albion Micro</p>
+<h1>Aurora<br>Studio</h1>
+<p class="lead">Sixteen pots of paint and a sheet that never runs out. This cassette came in the box with your Aurora.</p>
+<figure class="card">{art:pots}</figure>
+</page>
+
+<page>
+<h2>Begin</h2>
+<p>Put the cassette in, type <code>LOAD ""</code>, press PLAY, and when it says Ready, type <code>RUN</code>. On disc it is <code>LOAD "STUDIO"</code>.</p>
+{screen:panel}
+<p>You get a white sheet, a cross, and the panel over the bottom of it. The panel covers your picture but does not touch it. <b>TAB</b> puts it away and brings it back.</p>
+<p>Move the cross with the cursor keys. Hold one down and it hurries. <b>SPACE</b> is the button: on the sheet it draws, in the panel it presses.</p>
+<p class="tip"><b>U is undo.</b> Press it again and you have your mistake back. Some of them are better than what you meant.</p>
+</page>
+
+<page>
+<h2>With the light pen</h2>
+<p>The LP-1 goes in the expansion slot, and the disc drive in the back of the LP-1. Hold the pen against the glass and draw. That is all there is to learn.</p>
+<p>The button on its side opens the panel. In the panel, press a pot with the tip for the ink, and with the button on the side for the paper. Press on your picture, above the panel, and the panel goes away.</p>
+<p>The pen looks for light. It works best with the room a little dark and the television a little bright, and it cannot see a black screen that is switched off.</p>
+<h2>The ten tools</h2>
+<table class="keyt"><tr><td>D &nbsp; Pen</td><td>hold the button and draw</td></tr><tr><td>S &nbsp; Spray</td><td>the longer you stay, the thicker it gets</td></tr><tr><td>L &nbsp; Line</td><td>hold, move, let go</td></tr><tr><td>B K &nbsp; Box, block</td><td>from corner to corner; a block is filled</td></tr><tr><td>O J &nbsp; Oval, disc</td><td>the same, without corners</td></tr><tr><td>F &nbsp; Fill</td><td>everything of one colour that hangs together</td></tr><tr><td>T &nbsp; Letters</td><td>point, type, ESC. The size goes with 1 to 5</td></tr><tr><td>C &nbsp; Cut</td><td>choose a piece once, then stamp it as often as you like</td></tr></table>
+<p>With the keys you may also press SPACE at one corner, let go, and press it again at the other. ESC changes your mind.</p>
+</page>
+
+<page>
+<h2>Ink, paper and in between</h2>
+<table class="keyt"><tr><td>1 to 5</td><td>how thick</td></tr><tr><td>, and .</td><td>the pot to the left, or to the right</td></tr><tr><td>P</td><td>ink and paper change places</td></tr><tr><td>X</td><td>mix. Three parts ink and one part paper, half and half, one and three. Then the rainbow</td></tr><tr><td>M</td><td>a mirror: left and right, top and bottom, both</td></tr><tr><td>Z</td><td>the magnifying glass, four times. Everything works under it</td></tr><tr><td>N</td><td>a new sheet, in the colour of the paper</td></tr></table>
+<p>Two colours mixed look like a third one from the settee. With sixteen pots that makes a good many more.</p>
+<p><b>COLOURS</b> in the panel changes what is in a pot: how much red, green and blue, from 0 to 3. There are 64 to choose from. If you change a pot, everything you painted with it changes too. That is not a fault. It is how you turn day into evening.</p>
+<h2>Glow</h2>
+<p>Paint something with the pots 9 to 14, and press <b>G</b>. Those six go round, and what you painted begins to run: water, a neon sign, the steam from a teapot. Nothing is being drawn. Only the pots are moving, and that costs the Aurora nothing.</p>
+</page>
+
+<page>
+<h2>Keeping it</h2>
+{screen:pot}
+<p>SAVE in the panel asks for a name. The Aurora goes back to BASIC for a moment, saves, and returns with your picture. If something goes wrong there, a tape that ran out for instance, type <code>GOTO 150</code>. Your picture is still in the machine.</p>
+<p>LOAD fetches one. With a cassette you may leave the name empty: the next picture on the tape is the one. <code>MILL</code> and <code>POT</code> are on this cassette, behind the program. Paint over them. Ray has already given the mill a moustache.</p>
+<p>A picture takes just under a minute on cassette and a few seconds on disc. There is room for forty-nine of them on the disc, beside the program.</p>
+</page>
+
+<page>
+<h2>In your own programs</h2>
+<p>A picture shows itself. It brings its colours, too.</p>
+{listing:own}
+<p>In a game, that is a loading screen. The picture lives from <code>&amp;8F80</code> up to <code>&amp;BFFF</code>, and HIMEM keeps BASIC out of it.</p>
+<p>The light pen is there for you as well. This draws with it:</p>
+{listing:pen}
+<p><code>IN(&amp;88)</code> is how far to the right, from 0 to 255, and <code>IN(&amp;89)</code> how far down, from 0 to 191. <code>IN(&amp;8A)</code> gives 1 for the tip, 2 for the button and 128 if the pen sees the picture. Without a pen, <code>IN(&amp;8B)</code> is not 76.</p>
+<h2>What it cannot do</h2>
+<p>Fill keeps a list of corners, and the list is long but not endless. In a sheet full of loose dots it may stop with a hole left over. Fill the hole.</p>
+<p class="sign">Jude Ansell drew the mill. Tom Ashcroft asked for one more colour.</p>
+</page>

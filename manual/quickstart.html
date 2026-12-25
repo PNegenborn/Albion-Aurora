@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Albion Aurora: quick start</title><meta name="description" content="Switch on the Albion Aurora, load a game from disc or tape, and see the best of it.">
+<style>:root{--ink:#1d2327;--paper:#f5edd8;--night:#10151d;--spot:#00717a;--glow:#7fd6c2;--sans:Futura,"Century Gothic","Avenir Next","Trebuchet MS",sans-serif;--serif:"Century Schoolbook","New Century Schoolbook",Georgia,serif}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:1.125rem/1.6 var(--serif)}img{display:block;width:100%;height:auto}p{margin:0}h1,h2,h3{font-family:var(--sans);margin:0;text-wrap:balance}a{color:var(--spot)}a:focus-visible{outline:3px solid var(--spot);outline-offset:4px}.px{image-rendering:pixelated}footer{background:var(--night);color:#e9e2d0;font:1rem/1.6 var(--sans);padding:3rem 1.25rem}footer>div{max-width:46rem;margin:auto}footer p+p{margin-top:1em}footer a{color:var(--glow)}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.w{max-width:66rem;margin:auto;padding-inline:1.25rem}
+.top{background:var(--night);color:#f7f2e6;padding-block:clamp(2rem,5vw,4rem)}.top .w{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:center}
+h1{font-size:clamp(2.3rem,5.4vw,4.2rem);line-height:1;letter-spacing:-.03em}.top p{font-size:1.2rem;margin:1.2rem 0 1.6rem;max-width:26em}
+.on{display:inline-block;background:#f7f2e6;color:var(--night);font:700 1.15rem var(--sans);text-decoration:none;padding:.8em 1.3em;border-radius:.25em}.on:hover{background:var(--glow)}.on:focus-visible{outline-color:var(--glow)}
+.caps{background:var(--glow);color:var(--night);padding-block:1.1rem;font:1.1rem/1.45 var(--sans)}
+section{padding-top:clamp(2.8rem,7vw,5rem)}h2{font-size:clamp(1.8rem,3.8vw,2.7rem);line-height:1.08;letter-spacing:-.02em}h2+p{font-size:1.15rem;max-width:36em;margin-top:.8rem}h3{font-size:1.2rem;line-height:1.25}
+code,kbd{font-family:Consolas,"Courier New",monospace;font-size:1em}code{font-weight:700;overflow-wrap:anywhere}b.key,kbd{font:700 .95em var(--sans);border:2px solid currentColor;border-radius:.3em;padding:.05em .4em;white-space:nowrap}
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5rem 3.5rem;margin-top:1.8rem}.ways>div{border-top:.4rem solid var(--ink);padding-top:.9rem}
+ol.steps{padding-left:1.5em;margin:.9rem 0 0}.steps li{padding-left:.3em;margin-bottom:.7rem}.steps li::marker{font:700 1em var(--sans);color:var(--spot)}.aside{margin-top:1rem}section .w>.type{margin-top:1.2rem}
+.type{display:block;background:var(--night);color:var(--glow);padding:.55rem .9rem;margin-top:.4rem;border-radius:.2em}
+.picks{list-style:none;padding:0;margin:2rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 3rem}.picks li{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:1.2rem;align-items:start}.picks img{box-shadow:0 .25rem .9rem #0004}.picks p{margin:.3rem 0 .5rem;line-height:1.45}
+dl{margin:1.6rem 0 0}dl>div{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:.2rem 1.5rem;border-top:2px solid var(--ink);padding:.9rem 0}dt{font:700 1.1rem/1.5 var(--sans)}dd{margin:0}
+footer{margin-top:clamp(3rem,8vw,6rem)}footer>div{max-width:66rem}
+@media(max-width:48rem){.top .w,.ways,.picks{grid-template-columns:minmax(0,1fr)}dl>div{grid-template-columns:minmax(0,1fr)}}
+@media print{.on{display:none}.top,.caps,footer{background:none;color:#000}section{break-inside:avoid}}
+</style></head><body>
+<header class="top"><div class="w"><div><h1>Quick start</h1><p>One minute from here to a game. The two proper manuals can wait; they have waited since 1984.</p><a class="on" href="../emu/index.html" target="_blank">Open the Aurora in a new tab</a></div><img src="screens/aurora-plate.png" alt="A television with the start-up screen of the Aurora" width="1800" height="1350"></div></header>
+<div class="caps"><div class="w"><b>First of all: put Caps Lock on.</b> The Aurora only knows its commands in capitals. <code>LOAD</code> works; <code>load</code> is a Mistake. Press <kbd>Enter</kbd> after every line that you type. You need a real keyboard: a telephone will not do.</div></div>
+<main>
+<section><div class="w"><h2>Load a game</h2><p>Disc or tape, the games are the same. Wait for the coloured bands to finish and for the word Ready.</p>
+<div class="ways"><div><h3>From disc: the quick way</h3><ol class="steps">
+<li>Click <b class="key">Slot</b> and choose <b>FD-1 disc drive</b>. The Aurora starts again, with a drive underneath.</li>
+<li>At the drive, click <b class="key">Discs&hellip;</b> and choose <b>Games</b>.</li>
+<li>Type this. In a moment it says Ready.<code class="type">LOAD "HOP IT!"</code></li>
+<li>Then type<code class="type">RUN</code></li></ol><p class="aside"><code>CAT</code> shows everything that is on the disc.</p></div>
+<div><h3>From tape: the way it was</h3><ol class="steps">
+<li>At the recorder, click <b class="key">Real speed</b>, so that it says <b class="key">Fast loading</b>.</li>
+<li>Click <b class="key">Tapes&hellip;</b> and choose one. It goes in with PLAY already down.</li>
+<li>Type this, with nothing between the quotes.<code class="type">LOAD ""</code></li>
+<li>When it says Ready, type<code class="type">RUN</code></li></ol><p class="aside">Is the disc drive in the slot? Then type <code>TAPE</code> first.</p></div></div></div></section>
+<section><div class="w"><h2>About Fast loading</h2><p>At real speed most games take two to four minutes, with the stripes and the screeching and the picture that comes in line by line. You should do that once. It is lovely two or three times. After that, leave the button on <b>Fast loading</b>: the same tape is in within ten seconds. It is silent, and the Aurora does not notice.</p></div></section>
+<section><div class="w"><h2>Begin with these</h2><p>All six are on the disc Games, and on a tape of their own. Click an inlay for the rules and the keys.</p><ul class="picks">
+<li><a href="overdrive.html"><img src="covers/overdrive.jpg" alt="The inlay of Invader Overdrive" width="400" height="619" loading="lazy"></a><div><h3>Invader Overdrive</h3><p>Noise, stress and five bosses. The music gets more nervous as you do.</p><code>LOAD "OVERDRIVE"</code></div></li>
+<li><a href="hopit.html"><img src="covers/hopit.jpg" alt="The inlay of Hop It!" width="400" height="619" loading="lazy"></a><div><h3>Hop It!</h3><p>Five frogs, a road, a river, and a tune that will not leave.</p><code>LOAD "HOP IT!"</code></div></li>
+<li><a href="lockin.html"><img src="covers/lockin.jpg" alt="The inlay of Lock-In" width="400" height="619" loading="lazy"></a><div><h3>Lock-In</h3><p>A pub fruit machine. Watch the reels shiver when they land.</p><code>LOAD "LOCK-IN"</code></div></li>
+<li><a href="ninetables.html"><img src="covers/ninetables.jpg" alt="The inlay of Nine Tables" width="400" height="619" loading="lazy"></a><div><h3>Nine Tables</h3><p>Cards, dice and a wheel, for paper money.</p><code>LOAD "NINE TABLES"</code></div></li>
+<li><a href="lastone.html"><img src="covers/lastone.jpg" alt="The inlay of The Last One Out" width="400" height="619" loading="lazy"></a><div><h3>The Last One Out</h3><p>An adventure at midnight. Type what you want to do.</p><code>LOAD "LAST ONE"</code></div></li>
+<li><a href="astroman.html"><img src="covers/astroman.jpg" alt="The inlay of Astroman" width="400" height="619" loading="lazy"></a><div><h3>Astroman</h3><p>Put your rocket together before the neighbours object.</p><code>LOAD "ASTROMAN"</code></div></li>
+</ul></div></section>
+<section><div class="w"><h2>In the game</h2><dl>
+<div><dt>Nearly always</dt><dd><kbd>&larr;</kbd> <kbd>&rarr;</kbd> <kbd>&uarr;</kbd> <kbd>&darr;</kbd> to move and <kbd>Space</kbd> for everything else.</dd></div>
+<div><dt>To stop</dt><dd><kbd>Esc</kbd>, and once more on the title page. If that does not help, click <b class="key">Power</b>.</dd></div>
+<div><dt>Another game</dt><dd>Click <b class="key">Power</b>, and load the next one. The disc stays in.</dd></div>
+<div><dt>Too much snow?</dt><dd><b class="key">TV (RF)</b> is an aerial lead of 1984. Click it for a monitor.</dd></div>
+<div><dt>No sound?</dt><dd>Look whether the button says <b class="key">Sound off</b>, and click it.</dd></div></dl></div></section>
+<section><div class="w"><h2>It is not only games</h2><p>Four more discs, under <b class="key">Discs&hellip;</b>. Load, then <code>RUN</code>.</p><dl>
+<div><dt>Music</dt><dd><code>LOAD "BANDSTAND"</code><p>Write tunes on a stave, or listen to sixteen of ours. <code>LOAD "LOW TIDE"</code> is for the evening: only the sea. <a href="bandstand.html">The booklet</a></p></dd></div>
+<div><dt>Aurora Studio</dt><dd><code>LOAD "STUDIO"</code><p>Draw in sixteen colours. Switch the button <b class="key">Pen</b> to LP-1 and your mouse is a light pen. The button on its side opens the panel. <a href="studio.html">The booklet</a></p></dd></div>
+<div><dt>Back Office</dt><dd><code>LOAD "LEDGER"</code><p>A spreadsheet. <code>COPPER</code> is the word processor, <code>PIGEON</code> the card index and <code>CHARTS</code> draws the charts. <a href="backoffice.html">The booklet</a></p></dd></div>
+<div><dt>Forge</dt><dd><code>LOAD "FORGE"</code><p>Write machine code on the Aurora itself, and run it one step at a time. <a href="forge.html">The booklet</a></p></dd></div>
+<div><dt>Blaise</dt><dd><code>LOAD "BLAISE"</code><p>Pascal, with a compiler that makes real machine code. <a href="blaise.html">The booklet</a></p></dd></div>
+</dl></div></section>
+<section><div class="w"><h2>Now you</h2><p>This is where everybody began. Type it in, and press <kbd>Esc</kbd> when you have seen enough.</p><code class="type">10 COLOUR RND(15)<br>20 PRINT "HELLO ";<br>30 GOTO 10<br>RUN</code><p class="aside">Want to go on? <a href="volume1.html">Volume 1: First Light</a> starts here and ends with a game of your own. <a href="magazine8.html">The Spare Room, No. 8</a> has a hedgehog to type in. Four people have checked it.</p></div></section>
+</main><footer><div><p>There was no Albion Aurora, but it works. Everything else is on <a href="../index.html">the front page</a>: the history, the people, the magazines and all the books.</p></div></footer></body></html>

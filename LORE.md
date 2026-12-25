@@ -180,24 +180,31 @@ Aurora BASIC was not the work of one person. It was written by a small team of t
 | ***Summer*** | *The Atari ST comes to Britain, with a 68000 and a mouse.* Neil goes to look at one, and is quiet all afternoon. |
 | **Summer** | **Blue Jax** and **Chip Shop Panic**. The regional studios buy Auroras for their weather maps. |
 | **Autumn** | Everything at once: **Forge**, Volume 2 of the manual, **Back Office**, **Blaise**, **Bandstand**. The shelf is full, a year after people stopped looking at it. |
-| **November–December** | **Under Glass**, **Night Shift**, **Astroman** and **Ship Canal**: four of the best games the Aurora ever had, in six weeks. **Sold this year: 17,000**, which is fewer than the order. |
+| **Summer** | In Oldham a mill is about to close. Kevin is its night watchman, and begins to see things. |
+| **November** | **Under Glass**, by a wallpaper printer in Darwen, **Halliwell & Daughter**. Tom has the pond on his bench for an evening, because he does not believe it. |
+| **December** | **Night Shift** by **Loose Ends** of Oldham, **Astroman**, and **Ship Canal**, of which the last tapes are copied on the 19th. With Under Glass that makes four of the best games the Aurora ever had, in six weeks. **Sold this year: 17,000**, which is fewer than the order. |
 
 ### 1986: the end
 | When | What |
 |---|---|
 | **January** | Tom begins to draw a successor, code name **Solstice**: more colours, more memory, a faster video chip. He tells Ray and Harold. He does not tell Pennine Ventures. |
 | **Spring** | Ray brings the **Dawn** to work in a shopping bag, and takes it home again. |
+| **Easter** | **Nine Tables** by **Golden Mile Software**, written in a boarding house in Blackpool because it rained all winter. For it Trevor Pickup makes **Penny**, a language that had to be cheap. It gets further than the game. |
 | ***7 April*** | *Amstrad buys Sinclair's computers for five million pounds.* Harold reads it out in the kitchen. Nobody says anything. |
 | **Summer** | *"Still a beautiful machine."* The advertisements have become small. The money for the large ones has gone into samples of a chip that nobody outside the building knows about. |
 | **September** | Pennine Ventures sends an accountant. He works in **Ledger**, which he likes very much, and finds Solstice on the second day. |
+| **October** | **Lock-In** by **Two Pint Software**, from a corner table in a pub in Wigan, in Penny, borrowed for a crate of beer. It is the last new program that Albion Works sees. The kitchen plays it for a week. |
 | **28 November** | **Albion Micro goes into liquidation.** It is a Friday. Harold writes his letters to the dealers by hand. Mark takes the ROM map off the wall and rolls it up. The heating has been off since Tuesday, so they stand around the prototypes for the last time. Ray turns off the lights, one bench after the other, and leaves one Aurora on. The liquidator finds it on Monday, with the colours still going round, and needs ten minutes to find the switch. **Sold this year: 7,500.** |
 | **December** | Mark writes **[The Last One Out](#the-last-one-out)** and posts twelve cassettes, two days before Christmas. |
 
 ### 1987: the clearance
 | When | What |
 |---|---|
-| **Spring** | A mail-order firm buys the stock and sells the last **4,500** Auroras for **£99**. One boy buys two. |
-| **Later** | Keith Openshaw writes **And Now?** The first issue of *The Northern Light* comes out, eight pages, stapled. |
+| **March** | **Brenda Cartwright**, school secretary, puts a card in the window of the post office in Todmorden: *"Who else has one of these?"* Nine people ring. That is the **Aurora User Group**. |
+| **Spring** | A mail-order firm buys the stock and sells the last **4,500** Auroras for **£99**. For the first time they go to people of fourteen and fifteen. **Keith Openshaw** in Stalybridge buys two. **Craig Butterworth** in Rochdale buys one, with a paper round and a grandmother. |
+| **Summer** | **Invader Overdrive** by **Wet Weekend**: Craig, and Nasreen Akhtar from the same class. Sixty-one copies, with an inlay from the school's photocopier. Number 40 goes to Neil, who rings up. *"This is what it was for."* |
+| **Later** | Keith writes **And Now?** In Darwen the print room of Halliwell & Daughter closes. |
+| **Autumn** | *The Northern Light* No. 1: eight pages, stapled, typed by Brenda and printed on a DP-1. The club has 41 members. |
 
 What came after that is in [After Albion](#after-albion-the-fans).
 
@@ -405,6 +412,11 @@ A separate box beside the computer, about 160 mm wide, 225 mm deep and 90 mm hig
 | **Aurora Toolkit** | ROM cartridge with what no longer fitted in the BASIC ROM: `RENUM`, `PLAY`, `FILL`, `TRACE` and an assembler | 1985 |
 | **SC-1** | Service cartridge for dealers and engineers: the Albion test card (see below) | 1985 |
 
+### Aurora Studio
+The other cassette in the box. Tom wanted people to paint before they programmed, so that they would see what the machine was for. He designed the panel himself, with the sixteen pots in the middle and everything else as small as it could be. Jude wrote the quick half: she timed a fill of the whole sheet with a kitchen timer, and kept going until it was done before the kettle clicked. The two pictures on the tape are hers. One is Albion Works on a December afternoon, with the lights on where people were still working. The other is the teapot, because it was in front of her.
+
+The **LP-1** light pen came in the spring of 1985. Ray wound the first one into the barrel of a felt-tip pen. It never sold well on its own, but the art colleges bought them by the half dozen, and those pens are the reason that there are Aurora pictures at all.
+
 ### Space Attack!
 Neil thought Borealis was "very pretty", and that a computer needed something to shoot at. So he wrote **Space Attack!** (November 1984): eleven columns of space creatures, four shields, one gun, and not a line of BASIC in it except the loader. It took him five weeks of evenings, and he rewrote the interrupt routine four times.
 
@@ -608,6 +620,21 @@ Norman had only one condition. The machines he looked after were set to keep par
 - The door on the title page stays shut. People have tried every key.
 - Two pints is what it cost: he bought one, she bought one, and by the second they had agreed.
 
+### Wet Weekend
+**Wet Weekend** of **Rochdale** was two people of fifteen in the same class, 4B, with one Aurora between them. They made **Invader Overdrive** (summer 1987).
+
+- **Craig Butterworth** bought the machine from the clearance, £99, with a paper round and a grandmother. He did the invaders. He could not draw hands or legs, so nothing in the game has any.
+- **Nasreen Akhtar** did the music and the speed. She had read that a machine could show four sprites on a line and took it as an insult. What marches and what rains is not made of sprites at all. She plays the bass line of the first level on her desk when she is waiting for something, still.
+- **The bosses** are people they knew. Gerald was a caretaker, and proud of it. Kevin was in 4C. Mother is Craig's; she was asked first, and was disappointed.
+- They wrote the rules in Penny, which had reached Rochdale on a tape with somebody's holiday photographs written on the label.
+
+The inlay came off the photocopier of the school, on yellow paper, on a Tuesday after four. They sold sixty-one, for £1.50 or a swap.
+
+Neil Barraclough got number 40 in the post. He rang the number on the back, and Craig's mother said that they were at school. *"This is what it was for,"* he told her. She wrote it down, and it hung next to the telephone for years. It came two and a half years too late, from two people who had never been able to pay for it new.
+
+- The two of them did not know what the Aurora could not do. That is in the magazine that never wrote about it, under "faults".
+- Nobody has ever sent in a photograph of wave 50.
+
 ### The Last One Out
 
 Mark had nothing to do in December 1986, for the first time in five years, and still had an Aurora on the kitchen table. So Mark wrote down the building: fourteen places in Albion Works, on the last night, with every smell and every biscuit in it. You wake up behind the boxes when everybody has gone. A note from Ray is pinned to your sleeve: *"Last one out does the lights. Leave one machine on. She does not like the dark."*
@@ -632,6 +659,7 @@ Mark had seen Ray carry that bag in and out again, in the spring, and had never 
 | **1987–1995** | A small, loyal users' club (the **Aurora User Group**) keeps publishing a fanzine, *The Northern Light*, and writes its own software. |
 | **2000s** | Collectors discover the machine. Good boxed examples get expensive, revision 1 machines with the scroll bug even more so. |
 | **2019** | In a box in Tom Ashcroft's loft, **EPROMs, circuit diagrams and notebooks** for the successor Solstice are found. Ray Holden, by then in his seventies, helps the fans read Tom's handwriting and his shorthand. The fans start on a reconstruction... On the last evening Ray shows them the **Dawn**. |
+| **November 2025** | A wall comes down in the old building of **Fellside Television** in Kendal. Behind it is an Aurora. It is on. |
 | **Now** | We build the emulator. |
 
 ### The Aurora User Group
@@ -650,6 +678,30 @@ Keith Openshaw came to that last evening in 2019 as well. He was forty-six and h
 *"Ashamed?"* said Keith. *"I had gone without everything for that Spectrum. I never once thought it was the cheap one. My mum and dad asked what it was for, and I couldn't tell them. I didn't know. I only knew there was something coming, and that I could see it from my bedroom and they couldn't see it from the roof."*
 
 Ray nodded, and put the Dawn back in the bag.
+
+### The one behind the wall
+
+**Fellside Television** in Kendal bought its Aurora in the summer of 1985, with a GL-1, for the weather map. It did the weather every evening for almost six years. In February 1991 the studio got something newer. The Aurora stood in an alcove with its own socket, and nobody was sure what else hung on that cable. So somebody put a card on it, *DO NOT SWITCH OFF*, and the builders were told to go round it. They did. They put a wall in front.
+
+The studio closed in 2009. The building became offices, then nothing, then flats. In **November 2025** an electrician called **Samina Yusuf** was looking for a circuit that used a little current day and night and was on no drawing. She took out a sheet of plasterboard. Behind it was a small television, very brown, with the weather for Thursday 14 February 1991: rain, clearing later.
+
+Under the case was a sticker: *Repairs, R. Holden, Bolton*, and a number. She rang it.
+
+*"Is it still on?"* said Ray.
+
+She said that it was.
+
+*"Then don't touch it, love. I'm coming."*
+
+The map was only in the memory. It had never been saved, and without current it would be gone. Ray was over eighty and came with Keith, who drove, and with a shopping bag. There was a battery in it, and two clips. The Aurora has 5 and 12 volts on its expansion slot, to feed the add-ons. Ray had always said that a thing that can go out can also come in. He fastened the clips, looked at his watch for no reason, and pulled the plug out of the wall.
+
+It went on raining in Lancashire.
+
+The Aurora rode to Todmorden on the back seat with the belt on. She stands in the reading room now, on the first of the three sockets. A cloth goes over the television at night, but nobody switches her off. The last one out does the lights.
+
+Keith sat looking at the map that evening for a long time. *"Somebody ought to write down how she works,"* he said. *"All of it. While we can still ask."*
+
+*(Fellside Television, its building and Samina Yusuf are made up. That the slot carries 5 and 12 volts is in [SYSTEM.md](SYSTEM.md), section 5.)*
 
 ---
 

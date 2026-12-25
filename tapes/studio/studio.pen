@@ -1,0 +1,289 @@
+// AURORA STUDIO: the slow half. Penny, see tools/penny.js.
+// The picture is 128 dots wide and 192 high; a dot is twice as wide as it is high.
+extern frame(); extern key(); extern down(row); extern pen(n); extern rnd(n); extern click(n);
+extern pix(x, y); extern dot(x, y, c); extern ghost(x, y, on); extern span(x0, x1, y); extern flood(x, y);
+extern fresh(y0, y1); extern keep(); extern swap(); extern wipe(c);
+extern tiny(col, y, text); extern bar(col, y, w, h, c); extern icon(col, y, n); extern cross(); extern at(x, y);
+var ink, paper, mix, mirror, glow, zoom, zx, zy, bow, lite, dark, dark2, fg, bg, first;
+var tool, size, cx, cy, ux, uy, panel, tip, was, side, sideup, k, penx, peny, going, how, trail, have, sw, sh, leave, pick;
+var n_;
+byte one[2];
+const PEN = 0, SPRAY = 1, LINE = 2, BOX = 3, BLOCK = 4, OVAL = 5, DISC = 6, FILL = 7, WORDS = 8, CUT = 9;
+
+func abs(n) { if (n < 0) return 0 - n; return n; }
+func within(n, top) { if (n < 0) return 0; if (n > top) return top; return n; }
+
+// ---- which colours can always be seen: the lightest and the darkest there are ----
+func shades() {
+  var i, v, s, most = 0, least = 99, least2 = 99;
+  for (i = 0; i < 16; i++) {
+    v = peek(PALV + i); s = (v / 16 & 3) * 3 + (v / 4 & 3) * 5 + (v & 3) + 1;
+    if (s > most) { most = s; lite = i; } if (s < least) { least = s; dark = i; } if (i && s < least2) { least2 = s; dark2 = i; }
+  }
+  fg = lite; bg = dark; cross();
+}
+
+// ---- where is the pen? ----
+func pointer() {
+  if (panel) at(ux * 2 + 1, uy);
+  else if (zoom) at((cx - zx) * 8 + 4, (cy - zy) * 4 + 2);
+  else at(cx * 2 + 1, cy);
+}
+func look() { // the glass follows the cross
+  var a = zx, b = zy;
+  if (cx < zx) zx = within(cx - 8, 96); if (cx > zx + 31) zx = within(cx - 23, 96);
+  if (cy < zy) zy = within(cy - 12, 144); if (cy > zy + 47) zy = within(cy - 35, 144);
+  if (a != zx || b != zy) fresh(0, 191);
+}
+func shift(dx, dy) {
+  if (panel) { ux = within(ux + dx, 127); uy = within(uy + dy, 191); }
+  else { cx = within(cx + dx, 127); cy = within(cy + dy, 191); if (zoom) look(); }
+}
+func sense() {
+  var a, s, x, y;
+  frame(); was = tip; tip = 0; a = side; side = 0; k = key(); s = down(9);
+  if (s & 1) tip = 1;
+  s = s & 30;
+  if (s) {
+    going++;
+    if (going == 1 || going > 8) {
+      x = 1; if (going > 30) x = 2; if (going > 55) x = 3; y = x; if (!zoom && going > 8) y = x * 2;
+      if (s & 8) shift(0 - x, 0); if (s & 16) shift(x, 0); if (s & 2) shift(0, 0 - y); if (s & 4) shift(0, y);
+    }
+  } else going = 0;
+  if (pen(3) == 76) {
+    s = pen(2); if (s & 1) tip = 1; if (s & 2) side = 1;
+    if (s & 128) { x = pen(0); y = pen(1); if (x != penx || y != peny || s & 3 && !was) {
+      penx = x; peny = y; if (panel) { ux = x / 2; uy = y; } else if (zoom) { cx = zx + x / 8; cy = zy + y / 4; } else { cx = x / 2; cy = y; } } }
+  }
+  sideup = side && !a;
+  pointer();
+}
+
+// ---- drawing: how 0 = with the brush, 1 = a dashed line on the glass, 2 = that line away ----
+byte round[] = { 0,1,1,1,0,  0,1,2,2,2,2,2,1,0,  1,2,3,3,3,4,4,4,4,4,3,3,3,2,1 };
+func brush(x, y) {
+  var i, r, t, w;
+  if (size < 2) { span(x, x, y); if (size) span(x, x, y + 1); return; }
+  if (size == 2) { r = 2; t = 0; } if (size == 3) { r = 4; t = 5; } if (size == 4) { r = 7; t = 14; }
+  for (i = 0; i <= r * 2; i++) { w = round[t + i]; span(x - w, x + w, y + i - r); }
+}
+func point(x, y) { if (how) ghost(x, y, how == 1); else brush(x, y); }
+func line(x0, y0, x1, y1) {
+  var dx, dy, sx = 1, sy = 1, e, f, gap = 1, n = 0;
+  dx = abs(x1 - x0); dy = 0 - abs(y1 - y0); if (x0 > x1) sx = -1; if (y0 > y1) sy = -1;
+  if (!how && size > 2) gap = size - 1;
+  e = dx + dy;
+  while (1) {
+    if (!how) { trail++; if (trail > 47) trail = 0; bow = trail / 8; }
+    if (n % gap == 0 || x0 == x1 && y0 == y1) point(x0, y0); n++;
+    if (x0 == x1 && y0 == y1) return;
+    f = e + e; if (f >= dy) { e = e + dy; x0 = x0 + sx; } if (f <= dx) { e = e + dx; y0 = y0 + sy; }
+  }
+}
+func box(x0, y0, x1, y1) { line(x0, y0, x1, y0); line(x1, y0, x1, y1); line(x1, y1, x0, y1); line(x0, y1, x0, y0); }
+func part(r, s) { if (s < 0) return 0 - (r * (0 - s) + 64) / 128; return (r * s + 64) / 128; }
+func oval(x0, y0, x1, y1) {
+  var i, ox, oy, rx, ry, px, py, x, y;
+  ox = (x0 + x1) / 2; oy = (y0 + y1) / 2; rx = abs(x1 - x0) + 1; ry = abs(y1 - y0) + 1;
+  px = ox + part(rx, sines[8]); py = oy;
+  for (i = 1; i <= 32; i++) { x = ox + part(rx, sines[(i + 8) & 31]); y = oy + part(ry, sines[i & 31]); line(px, py, x, y); px = x; py = y; }
+}
+func plane(x0, y0, x1, y1, curved) {
+  var y, w, ox, r, d, t; bow = 255;
+  if (x0 > x1) { t = x0; x0 = x1; x1 = t; } if (y0 > y1) { t = y0; y0 = y1; y1 = t; }
+  ox = x0 + x1; r = y1 - y0 + 1;
+  for (y = y0; y <= y1; y++) {
+    if (curved) { d = abs(y + y - y0 - y1) * 64 / r; w = ((x1 - x0 + 1) * roots[d] + 32) / 64; span((ox - w + 2) / 2, (ox + w) / 2, y); }
+    else span(x0, x1, y);
+  }
+}
+func shape(x0, y0, x1, y1) {
+  if (!how && tool == BLOCK) plane(x0, y0, x1, y1, 0); else if (!how && tool == DISC) plane(x0, y0, x1, y1, 1);
+  else if (tool == LINE) line(x0, y0, x1, y1); else if (tool == OVAL || tool == DISC) oval(x0, y0, x1, y1); else box(x0, y0, x1, y1);
+}
+
+// ---- the tools ----
+func stroke() {
+  var x, y; keep(); how = 0; x = cx; y = cy;
+  while (tip) { line(x, y, cx, cy); x = cx; y = cy; sense(); }
+  if (x != cx || y != cy) line(x, y, cx, cy);
+}
+func spray() {
+  var i, r, a, b, x, y; keep(); r = 4 + size * 4;
+  while (tip) {
+    for (i = 0; i < 4 + size * 4; i++) {
+      a = rnd(r + 1); b = rnd(r * 2 + 1); x = a * 2 - r; y = b - r; bow = rnd(6);
+      if (x * x + y * y <= r * r) span(cx + a - r / 2, cx + a - r / 2, cy + y);
+    }
+    sense();
+  }
+}
+// from here to there: hold the button down and let go, or press twice
+var ax, ay, ex, ey;
+func drag() {
+  var on = 1, held = 1; ax = cx; ay = cy; ex = cx; ey = cy; how = 1; shape(ax, ay, ex, ey);
+  while (on) {
+    sense();
+    if (cx != ex || cy != ey) { how = 2; shape(ax, ay, ex, ey); ex = cx; ey = cy; how = 1; shape(ax, ay, ex, ey); }
+    if (held && !tip) { held = 0; if (abs(ex - ax) + abs(ey - ay) > 2) on = 0; } else if (!held && tip) { on = 0; while (tip) sense(); }
+    if (k == 27 || sideup) { how = 2; shape(ax, ay, ex, ey); while (side) sense(); sideup = 0; return 0; }
+  }
+  how = 2; shape(ax, ay, ex, ey); how = 0; return 1;
+}
+func letter(x, y, c) {
+  var i, j, v, a, h = 1, t = 1, rows = 8, cols = 8; bow = 255;
+  if (!size) { rows = 6; cols = 4; if (c > 96 && c < 123) c -= 32; a = tinyfont + (c - 32) * 6; } else { a = LETTERS + (c - 32) * 8; if (size > 1) t = 2; if (size > 2) { h = 2; t = 4; } if (size > 3) { h = 3; t = 6; } }
+  for (j = 0; j < rows; j++) { v = peek(a + j); for (i = 0; i < cols; i++) { if (v & 128) for (t = t; t; t--) span(x + i * h, x + i * h + h - 1, y + j * tall() + t - 1); t = tall(); v = v + v & 255; } }
+  return cols * h;
+}
+func tall() { if (size < 2) return 1; return (size - 1) * 2; }
+func words() {
+  var x, y, left, on = 1; x = cx; y = cy; left = x; keep(); while (tip) sense(); k = key(); while (k) k = key();
+  while (on) {
+    if (zoom) { cx = within(x, 127); cy = within(y, 191); look(); at((cx - zx) * 8 + 4, (cy - zy) * 4 + 2); } else at(within(x, 127) * 2 + 1, within(y, 191));
+    frame(); k = key();
+    if (k == 27) on = 0; if (k == 13) { x = left; y = y + 1 + 8 * tall(); if (y > 190) on = 0; }
+    if (k > 31 && k < 127) x = x + letter(x, y, k);
+    if (x > 127) on = 0;
+  }
+  k = 0; tip = 1;
+}
+func cut() { // the first time it cuts out, after that it pastes: the paper colour stays clear
+  var i, j, a, t, c;
+  if (!have) {
+    if (!drag()) return; if (ax > ex) { t = ax; ax = ex; ex = t; } if (ay > ey) { t = ay; ay = ey; ey = t; }
+    sw = within(ex - ax + 1, 64); sh = within(ey - ay + 1, 60); a = STAMP;
+    for (j = 0; j < sh; j++) for (i = 0; i < sw; i++) { poke(a, pix(ax + i, ay + j)); a++; } have = 1; click(60); return;
+  }
+  keep(); a = STAMP; t = cy - sh / 2;
+  for (j = 0; j < sh; j++) { for (i = 0; i < sw; i++) { c = peek(a); a++; if (c != paper) dot(cx - sw / 2 + i, t, c); } t++; }
+  while (tip) sense();
+}
+func undo() { swap(); fresh(0, 191); }
+func glass() { zoom = !zoom; if (zoom) { zx = within(cx - 16, 96); zy = within(cy - 24, 144); } fresh(0, 191); }
+
+// ---- the panel, over the lowest 64 lines ----
+word names[] = { "PEN", "SPRAY", "LINE", "BOX", "BLOCK", "OVAL", "DISC", "FILL", "LETTERS", "CUT" };
+word hints[] = { "HOLD THE BUTTON AND DRAW", "HOLD IT, AND STAY AWHILE", "HOLD, MOVE, LET GO", "FROM CORNER TO CORNER", "FROM CORNER TO CORNER, FILLED", "FROM CORNER TO CORNER", "FROM CORNER TO CORNER, FILLED", "LEAKS THROUGH EVERY HOLE", "POINT, TYPE, ESC", "CUT ONE OUT, THEN STAMP IT" };
+word mixes[] = { "INK", "3+1", "2+2", "1+3", "RAINBOW" };
+func plain() { fg = lite; bg = dark; }
+func inverse(on) { if (on) { fg = dark; bg = lite; } else plain(); }
+func number(col, y, n) { if (n > 9) { one[0] = 49; tiny(col, y, one); n -= 10; } one[0] = 48 + n; tiny(col + 1, y, one); }
+func swatches(y) {
+  var i; for (i = 0; i < 16; i++) { bar(i * 2, y, 2, 11, i); bg = i; fg = lite; if (i == lite || peek(PALV + i) & 42) fg = dark; if (i == ink) tiny(i * 2, y + 3, "I"); if (i == paper) tiny(i * 2 + 1, y + 3, "P"); }
+  plain();
+}
+func draw() {
+  var i; plain(); bar(0, 128, 32, 64, bg); bar(0, 128, 32, 1, fg);
+  tiny(0, 131, names[tool]); tiny(9, 131, "SIZE"); number(13, 131, size + 1); tiny(17, 131, "MIX"); tiny(21, 131, mixes[mix]);
+  for (i = 0; i < 10; i++) { inverse(i == tool); icon(i * 3, 140, i); } plain();
+  if (mirror & 1) tiny(30, 140, "<>"); if (mirror & 2) tiny(30, 146, "^V");
+  swatches(153);
+  tiny(0, 167, "SIZE"); tiny(5, 167, "MIX"); inverse(mirror); tiny(9, 167, "MIRROR"); inverse(glow); tiny(16, 167, "GLOW"); inverse(zoom); tiny(21, 167, "ZOOM"); plain(); tiny(26, 167, "UNDO");
+  tiny(0, 176, "COLOURS"); tiny(8, 176, "SAVE"); tiny(13, 176, "LOAD"); tiny(18, 176, "NEW"); tiny(22, 176, "HELP"); tiny(28, 176, "QUIT");
+  tiny(0, 185, hints[tool]);
+}
+func ask(text) { // a line at the bottom; 1 if it ends with RETURN
+  var n = 0, x; plain(); bar(0, 184, 32, 8, bg); tiny(0, 185, text); x = 0; while (peek(text)) { text++; x++; }
+  while (1) {
+    one[0] = 95; tiny(x + n, 185, one); frame(); k = key();
+    if (k == 27) { k = 0; return 0; } if (k == 13) { poke(ANSWER + 1 + n, 0); k = 0; return n + 1; }
+    if ((k == 8 || k == 127) && n) { one[0] = 32; tiny(x + n, 185, one); n--; }
+    if (k > 32 && k < 127 && k != 34 && n < 12) { if (k > 96) k -= 32; poke(ANSWER + 1 + n, k); one[0] = k; tiny(x + n, 185, one); n++; }
+  }
+}
+func sure(text) { plain(); bar(0, 184, 32, 8, bg); tiny(0, 185, text); k = 0; while (!k) { frame(); k = key(); } if (k > 96) k -= 32; n_ = k == 'Y'; k = 0; return n_; }
+func save() { if (ask("SAVE. NAME: ") > 1) { poke(ANSWER, 1); leave = 1; } }
+func load() { if (ask("LOAD. NAME: ")) { poke(ANSWER, 2); leave = 1; } }
+func quit() { if (sure("LEAVE THE STUDIO? Y N")) { poke(ANSWER, 0); leave = 1; } }
+
+// ---- mixing the sixteen pots ----
+word pots[] = { "RED", "GREEN", "BLUE" }; byte weigh[] = { 16, 4, 1 };
+func level(n) { return peek(PALV + ink) / weigh[n] & 3; }
+func set(n, v) { poke(PALV + ink, peek(PALV + ink) + (v - level(n)) * weigh[n]); shades(); }
+func pots_() {
+  var i, j; plain(); bar(0, 128, 32, 64, bg); bar(0, 128, 32, 1, fg); tiny(0, 131, "COLOUR"); number(7, 131, ink); swatches(139);
+  for (i = 0; i < 3; i++) { tiny(0, 153 + i * 8, pots[i]); for (j = 0; j < 4; j++) { inverse(level(i) == j); bar(8 + j * 5, 152 + i * 8, 4, 7, bg); one[0] = 48 + j; tiny(9 + j * 5, 153 + i * 8, one); } plain(); }
+  tiny(0, 178, "AS NEW"); tiny(9, 178, "DONE"); tiny(0, 185, "9 TO 14 GO ROUND WITH GLOW");
+}
+func colours() {
+  var on = 1, i, j; pots_();
+  while (on) {
+    sense(); i = -1; if (k > 96) k -= 32; if (k == 'R') i = 0; if (k == 'G') i = 1; if (k == 'B') i = 2; if (i >= 0) { set(i, level(i) + 1 & 3); pots_(); }
+    if (k == ',') { ink = ink - 1 & 15; pots_(); } if (k == '.') { ink = ink + 1 & 15; pots_(); }
+    if (k == 27 || k == 13 || sideup) on = 0;
+    if (tip && !was) {
+      if (uy > 138 && uy < 151) { ink = ux / 8; pots_(); }
+      else if (uy > 151 && uy < 176) { j = ux / 4; if (j > 7 && j < 28) { set((uy - 152) / 8, (j - 8) / 5); pots_(); } }
+      else if (uy > 176 && uy < 185) { if (ux < 28) { for (i = 0; i < 16; i++) poke(PALV + i, peek(PALV0 + i)); shades(); pots_(); } else if (ux < 56) on = 0; }
+      else if (uy < 128) on = 0;
+    }
+  }
+  k = 0; sideup = 0;
+}
+
+word lines[] = { "AURORA STUDIO", "", "CURSOR KEYS  MOVE THE CROSS", "SPACE        DRAW", "TAB          THE PANEL", "", "D S L        PEN SPRAY LINE", "B K          BOX, FILLED BLOCK", "O J          OVAL, FILLED DISC", "F T C        FILL LETTERS CUT", "1 TO 5       SIZE", ", .          OTHER INK", "P            SWAP INK AND PAPER", "X            MIX: 3+1 2+2 1+3", "M            MIRROR", "Z            MAGNIFYING GLASS", "G            GLOW", "U            UNDO, AND BACK", "N            NEW SHEET", "ESC          STOP THIS", "", "WITH THE LIGHT PEN: PRESS TO", "DRAW. THE BUTTON ON THE SIDE", "IS THE PANEL, AND IN THE PANEL", "IT PICKS THE PAPER.", "", "A PICTURE SHOWS ITSELF. MODE 3:", "LOAD <NAME> CODE:CALL &8F80" };
+func help() { var i, z; z = zoom; zoom = 0; plain(); at(0, 255); bar(0, 0, 32, 192, bg); for (i = 0; i < 28; i++) tiny(0, 5 + i * 6 + i / 2, lines[i]); k = 0; while (!k && !tip) { frame(); k = key(); if (pen(3) == 76) tip = pen(2) & 3; } while (tip) sense(); k = 0; zoom = z; fresh(0, 191); }
+
+// what a key or a button does; 1 if the panel has to be drawn again
+func command(c) {
+  if (c > 96 && c < 123) c -= 32;
+  if (c >= '1' && c <= '5') { size = c - '1'; return 1; }
+  if (c == ',') { ink = ink - 1 & 15; return 1; } if (c == '.') { ink = ink + 1 & 15; return 1; }
+  if (c == 'P') { c = ink; ink = paper; paper = c; return 1; }
+  if (c == 'X') { mix++; if (mix > 4) mix = 0; return 1; }
+  if (c == 'M') { mirror = mirror + 1 & 3; return 1; }
+  if (c == 'G') { glow = !glow; return 1; }
+  if (c == 'D') { tool = PEN; return 1; } if (c == 'S') { tool = SPRAY; return 1; } if (c == 'L') { tool = LINE; return 1; }
+  if (c == 'B') { tool = BOX; return 1; } if (c == 'K') { tool = BLOCK; return 1; } if (c == 'O') { tool = OVAL; return 1; } if (c == 'J') { tool = DISC; return 1; }
+  if (c == 'F') { tool = FILL; return 1; } if (c == 'T') { tool = WORDS; return 1; } if (c == 'C') { tool = CUT; have = 0; return 1; }
+  if (c == 'Z') { glass(); return 1; } if (c == 'U') { undo(); return 1; }
+  if (c == 'N') { keep(); wipe(paper); fresh(0, 191); return 1; }
+  if (c == 'H') { help(); return 1; }
+  return 0;
+}
+// row one and row two: which button is in this column?
+func button(c, low) {
+  if (!low) {
+    if (c < 5) { size++; if (size > 4) size = 0; } else if (c < 9) command('X'); else if (c < 16) command('M'); else if (c < 21) command('G'); else if (c < 26) command('Z'); else command('U');
+  } else {
+    if (c < 8) colours(); else if (c < 13) save(); else if (c < 18) load(); else if (c < 22) command('N'); else if (c < 27) help(); else quit();
+  }
+}
+func open() {
+  var c, z; z = zoom; panel = 1; draw(); while (tip) sense(); sideup = 0;
+  while (panel && !leave) {
+    sense();
+    if (k == 9 || k == 13 || k == 27) panel = 0; else if (k) { if (command(k)) draw(); }
+    if (sideup) { if (uy > 151 && uy < 165) { paper = ux / 8; draw(); } else panel = 0; }
+    if (tip && !was) {
+      if (uy < 128) panel = 0; else {
+        click(90 + uy);
+        if (uy > 137 && uy < 152) { c = ux / 12; if (c < 10) { if (c == CUT) have = 0; tool = c; } else command('M'); }
+        else if (uy < 165 && uy > 151) ink = ux / 8;
+        else if (uy > 165 && uy < 175) button(ux / 4, 0); else if (uy > 174 && uy < 184) button(ux / 4, 1);
+        if (!leave) draw();
+      }
+    }
+  }
+  panel = 0; fresh(0, 191); while (tip || side) sense(); k = 0; sideup = 0;
+}
+
+func main() {
+  var i; ink = 0; paper = 15; size = 1; cx = 64; cy = 96; ux = 40; uy = 158; bow = 255; penx = 999;
+  if (first) { for (i = 0; i < 16; i++) poke(PALV + i, peek(PALV0 + i)); poke(GLOWV, 0); wipe(15); }
+  glow = peek(GLOWV) & 1; shades(); fresh(0, 191); keep(); pointer();
+  if (first) { open(); }
+  while (!leave) {
+    sense();
+    if (k == 9 || k == 13 || sideup) open(); else if (k && k != 32) { if (command(k)) k = 0; }
+    if (tip && !was && !leave) {
+      bow = 255;
+      if (tool == PEN) stroke(); else if (tool == SPRAY) spray(); else if (tool == WORDS) words(); else if (tool == CUT) cut();
+      else if (tool == FILL) { keep(); flood(cx, cy); while (tip) sense(); }
+      else if (drag()) { i = ink; keep(); shape(ax, ay, ex, ey); }
+    }
+  }
+  poke(GLOWV, glow);
+}

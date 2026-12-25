@@ -115,6 +115,10 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `tools/chipshop.js` | makes its people, pans, days, music and loading screen, assembles it and builds the tape |
 | `tools/test-chipshop.js` | loads that tape for real and tests the game, with a robot that cooks its way through the week |
 | `tools/magic.js`, `tapes/magic/stage.asm` | the stage of Manchester Magic: the title page of Hop It! |
+| `tapes/studio.atb`, `.wav` | **Aurora Studio**, the drawing program that came in the box: ten tools in sixteen colours, mirrors, a magnifying glass, undo, and colours that go round. `LOAD ""`, then `RUN`. Set **Pen** to LP-1 and the mouse is a light pen |
+| `tapes/studio/game.asm`, `studio.pen` | the fast half in Z80 assembly and the other half in Penny |
+| `tools/studio.js`, `test-studio.js` | builds it with its letters, buttons and two pictures; robots try every tool, with the keys and the pen, and save and load on disc |
+| `emu/js/pen.js` | the LP-1 light pen |
 | `tapes/bandstand.atb`, `.wav` | **Bandstand** by Manchester Magic: a music program with a piano roll, sixteen sounds of your own and everything the sound chip can do: `LOAD ""`, then `RUN`. Press F1 for the keys |
 | `tapes/bandstand/bandstand.asm`, `player.asm` | the editor and the player in Z80 assembly; the player goes on tape with every tune |
 | `tools/bandstand.js` | makes its pictures, sounds and first song (Hop It!), assembles it and builds the tape |
@@ -149,6 +153,7 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `tools/ninetables.js` | draws the cards, wheel, dice and pier, writes the music, compiles, assembles and builds the tape |
 | `tools/test-ninetables.js` | has the rules a second time: judges thousands of poker hands, counts the odds of every roulette bet, and lets robots play each table while it checks the purse |
 | `tapes/lockin/`, `tapes/lockin.atb` | **Lock-In**, a pub fruit machine by Two Pint Software: reels that lift, spin and shiver, hold, nudge, a ladder, darts, barrels and a game at the top. Play money only. `lockin.pen` holds the rules, `game.asm` the reels and the machine underneath |
+| `tapes/overdrive/`, `tapes/overdrive.atb` | **Invader Overdrive** by Wet Weekend: the Aurora version of our own web game. Waves that fly in, march and dive, a silly finale after each one, five bosses, a big shot, and music that gains a layer with every step of stress. `overdrive.pen` holds the rules (Penny), `engine.asm` the fast part, `sound.asm` the band. Built by `tools/overdrive.js` with the drawings of `tools/overdrive-art.js`; `tools/test-overdrive.js` measures the speed of every wave, beats all bosses and plays it with robots |
 | `tools/lockin.js` | draws the symbols, lamps and pub, writes the piano music, compiles, assembles and builds the tape |
 | `tools/test-lockin.js` | compares the reels dot by dot, tries all 4,096 positions, and lets a careful and a careless robot play and count the money |
 | `tapes/lastone/`, `tapes/lastone.atb` | **The Last One Out**, an adventure in Albion Works by Mark Doyle: type what you want to do. Fourteen places with pictures, two endings |
@@ -157,6 +162,7 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `tools/lastone.js` | packs both, writes the music, paints the loading screen, assembles the game and builds the tape |
 | `tools/test-lastone.js` | types the whole story into an emulated Aurora and reads the answers, with both endings |
 | `index.html` | the front door for the website: the machine, its history, people, magazines, advertisements, club, books and games; made by `tools/landing.py`, with the pictures of `tools/covers.py` |
+| `manual/quickstart.html` | The quick start for visitors of the website: Caps Lock, a game from disc or tape, Fast loading, and the highlights. Written by `tools/landing.py`; first in the Manual menu |
 | `manual/magazine8.html` | *The Spare Room*, No. 8, December 1984, with a hedgehog to type in. It has one misprint. `tools/hedgehog.js` tests it, and knows the answer |
 | `manual/northernlight.html` | *The Northern Light*, No. 1: the club paper of 1987, printed on the emulated DP-1 by `tools/northernlight.js` |
 | `manual/people.html` | the nineteen people, with portraits by `tools/portraits.py` |
@@ -164,7 +170,7 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `manual/volume1.html` | the manual, Volume 1: *First Light*, complete: seven chapters, 72 pages; it prints as an A5 book |
 | `manual/fd1.html`, `manual/supplements/fd1.html` | the supplement about the FD-1, a leaflet of 12 pages, and its text. `tools/manual-fd1.js` makes it |
 | `manual/<name>.html` | the cassette inlays of the games and the small cards (demonstration, Kaleidoscope, SC-1): `tools/leaflets.js` makes them from the texts in `tools/leaflet-games.js`. With `--pictures` the test robots play first and new photographs of the screen are made, for the booklets too |
-| `manual/forge.html`, `blaise.html`, `backoffice.html`, `dp1.html`, `bandstand.html` | the booklets of the big programs and the printer, 5 to 8 pages. `tools/booklets.js` makes them from `manual/supplements/`, and runs every listing first |
+| `manual/forge.html`, `blaise.html`, `backoffice.html`, `dp1.html`, `bandstand.html`, `studio.html` | the booklets of the big programs and the printer, 5 to 8 pages. `tools/booklets.js` makes them from `manual/supplements/`, and runs every listing first |
 | `tools/leaflet-style.js` | what the four houses look like in print: Albion's sky and five lines, the stage of Manchester Magic, the time card of Loose Ends, and the pattern book of Halliwell & Daughter |
 | `manual/volume2.html`, `manual/text2/*.html` | the manual, Volume 2: *Under the Bonnet*, about machine code with Forge, and its text. Complete: the cover, all nine chapters and the coupon, 139 pages |
 | `tools/manual-two.js`, `tools/manual-two-listings.js`, `tools/manual-two-lamp.js`, `tools/manual-two-basic.js`, `tools/manual-two-tables.js` | make Volume 2: every program goes through Forge on an emulated Aurora, runs with F3 or step by step, and its results and times are checked |
@@ -179,6 +185,7 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `rom/carts/fd1.asm` | the FD-1's own ROM: the disc system in Z80 assembly |
 | `discs/blaise.afd` | **Blaise**, the Pascal, with its examples and `RUNTIME`, and room for your own |
 | `discs/office.afd` | **Back Office**, the business disc: Ledger, Copperplate, Pigeonhole and Wallchart with their examples, how to print from BASIC, and room for your own |
+| `discs/studio.afd` | Aurora Studio with its two pictures, and room for forty-nine of your own |
 | `discs/games.afd`, `music.afd`, `forge.afd` | the games on one disc, Bandstand with sixteen tunes and *Low Tide*, and Forge with its examples and the text of the game *Lamplighter* (F4, L, `LAMPS`, then F3); the last two have room for your own. Set the slot to FD-1, take one with **Discs...**, then `CAT` or `LOAD ""` |
 | `tools/make-discs.js` | makes those discs from the tapes |
 | `tools/tunes.js` | the five tunes on the Music disc: Grieg, Strauss, Arne and two of our own |

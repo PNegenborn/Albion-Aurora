@@ -77,6 +77,13 @@
   "text": "A gardener, a copper kettle and a glasshouse. What lifts you is what the flowers drink"
  },
  {
+  "file": "studio",
+  "name": "Aurora Studio",
+  "by": "Albion Micro",
+  "year": 1984,
+  "text": "Draw in sixteen colours, with the keys or with the mouse (switch Pen to LP-1)"
+ },
+ {
   "file": "bandstand",
   "name": "Bandstand",
   "by": "Manchester Magic",
@@ -173,6 +180,13 @@
   "by": "Two Pint Software",
   "year": 1986,
   "text": "A fruit machine from the pub: hold, nudge, and do not go home"
+ },
+ {
+  "file": "overdrive",
+  "name": "Invader Overdrive",
+  "by": "Wet Weekend",
+  "year": 1987,
+  "text": "They fly in, they march, they rain. And then comes Gerald"
  },
  {
   "file": "kaleido",

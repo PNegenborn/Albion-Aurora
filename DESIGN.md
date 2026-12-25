@@ -988,3 +988,38 @@ A British pub fruit machine, asked for by the user: reels that really move, that
 - **Honest odds.** Every stop is as likely as any other, and a step up the ladder succeeds as often as is fair for the prize. The reels alone give back 17%; the rest is in holding, nudging and the small games. The first version gave back 173%. Now a careful robot gets about 123% and a careless one about 110%, over some four thousand goes each. That is more than any real machine would, and it is meant to be: this is for fun, with play money.
 - **Penny again.** The language made for Nine Tables did the rules here too, which is why there was time for the reels.
 - **Found by looking and by robots:** all bulbs blinked together instead of running, the squares at the top ran into each other, and a robot threw no dart because it was waiting for a machine that was waiting for it.
+
+## Chapter 61: Invader Overdrive
+
+The first game here that began as a web game of our own (`spacexxxl`). Name, waves, finales, bosses and jokes came along. The invaders and bosses were drawn again, and the music is new.
+
+- **Not everything is a sprite.** IRIS shows four on a line, and a wave has forty invaders. So the ranks, the flood and the rain are tiles, made ready in four shifted places: 24 tiles for each kind and direction. Divers, bombs, gifts and the ship are sprites. When an invader leaves the ranks it changes from one into the other, and back when it comes home.
+- **The ranks walk one after the other,** the lowest first, two in each picture. That spreads the work, and it looks like a march.
+- **The boss glides by the scroll register.** Two line interrupts give lines 16 to 79 their own HSCROLL. The boss itself never moves in the map, and costs nothing.
+- **Measure first.** The first version was late in a quarter of the pictures. The profile gave one culprit: twelve bullets each looking at sixteen sprites, 12,000 T-states. Now there is a short list of what can be hit, and a bullet looks at the sprites in one picture and at the rain in the next. It moves 8 lines and they are 16 high, so nothing slips through; the test fires at 24 different places to be sure. With every weapon at once in wave 9, at most 7% of the pictures are late, and on other waves 4% or fewer.
+- **An empty list is not a hit.** That short list brought a bug along. With nobody in the picture the routine came back with the carry still set, and carry means hit: so in an empty sky every bullet vanished at once. The tests always had something to shoot at. The user saw it in the first evening. Now a robot fires into nothing as well.
+- **The music listens.** The rules work out the stress twice a second or so: the wave, how few are left, the chain, a finale. Bass, drums, chords, tune, cymbals, and from 137 to 180 beats a minute. After losing a ship it falls back to half, so there is something to build up again.
+- **What rains stops at the roofs.** A tile has no see-through colour, and the first rain punched black holes in the houses. The town became lower, the moon went, and now they burst on the roofs.
+- The town does not scroll in layers, as it does on the web. With swarms made of tiles there is only one map.
+
+## Chapter 62: One minute
+
+The website had two manuals, twenty booklets and no answer to the first question of every visitor: how do I start a game? So there is a quick start now.
+
+- **It was played before it was written.** Every step was done in the browser first. The very first command failed: `load` in small letters is a Mistake, and a PC usually has Caps Lock off. That is now the first thing on the page, before any button.
+- **Fast loading has a place of its own.** Real speed is a memory, and it is nice two or three times. The page says so, and then says which button to press: Hop It! is in after six seconds instead of two minutes and twenty.
+- **Six games, not twenty-seven tapes.** Somebody who has just arrived wants a recommendation, not a catalogue.
+
+## Chapter 65: A pen for the mouse
+
+Aurora Studio had been in the box since the first version of the lore, and nobody had ever made it. Its light pen had ports but no pen.
+
+- **The picture is kept twice**, on the screen and in memory. The memory copy is the real one. So the panel may cover the picture, the magnifying glass can show a piece of it, and undo is a third copy that changes places with it.
+- **Two languages.** Dots, lines of dots and filling are in assembly. The tools, the panel and the keys are in Penny, where a mistake is easier to see. Together 14 KB.
+- **Filling took seventeen seconds** for a whole sheet. Every dot went to memory and to the screen by itself, and a map kept what had been done. Now a row goes to the screen in one piece, and with a single colour the map is not needed: what is done has the new colour. Nine seconds.
+- **The list of corners is finite.** A sheet of loose dots has more corners than it holds. Then a hole is left, and the booklet says so.
+- **The end of a stroke was missing.** A quick hand lifts the pen before the line has caught up. The pen now remembers where the tip came down and where it left the glass, until somebody has read it.
+- **A picture is a program.** The file starts with 60 bytes that set the colours and copy the picture, so it needs no explanation in BASIC: load it, call it.
+- **The robot had no patience.** Several tests failed because the program was still drawing when the next key came. The robot now waits until the program asks for a new frame.
+
+The history got its missing people at the same time: the small software houses, Brenda and her card in the post office window, and a year 1987 in which something happens. The last Aurora got a place too, chosen by the owner of the project: behind a wall in a television studio, and still on. She could be moved without switching her off because the slot carries 5 and 12 volts. The machine was specified long before the story needed it.

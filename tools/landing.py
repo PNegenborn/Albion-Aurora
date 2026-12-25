@@ -1,4 +1,5 @@
-"""Writes index.html (everything of the Aurora in one place) and manual/people.html.
+"""Writes index.html (everything of the Aurora in one place), manual/people.html
+and manual/quickstart.html.
 Pictures: tools/covers.py, tools/portraits.py, tools/northernlight.js.
   python tools/landing.py
 """
@@ -62,8 +63,8 @@ h3{font-size:1.3rem;line-height:1.2}.what{font:700 .92rem/1.4 var(--sans);color:
 ''' % (BASE, out))
 
 BOOKS = [('volume1', 'Volume 1: First Light', 'From the plug to your own game'), ('volume2', 'Volume 2: Under the Bonnet', 'Machine code, with a whole game in it'), ('fd1', 'The FD-1', 'The disc drive'), ('dp1', 'The DP-1', 'The dot printer'),
-         ('backoffice', 'Back Office', 'For the work that has to be done'), ('forge', 'Forge', 'Editor, assembler, monitor'), ('blaise', 'Blaise', 'Pascal'), ('bandstand', 'Bandstand', 'Winifred plays along')]
-GAMES = [('borealis', 'Borealis'), ('spaceattack', 'Space Attack!'), ('hopit', 'Hop It!'), ('chipshop', 'Chip Shop Panic'), ('albyman', 'Albyman'), ('bluejax', 'Blue Jax'), ('astroman', 'Astroman'), ('xversion', 'X-Version'), ('underglass', 'Under Glass'), ('nightshift', 'Night Shift'), ('shipcanal', 'Ship Canal'), ('ninetables', 'Nine Tables'), ('lockin', 'Lock-In'), ('lastone', 'The Last One Out'), ('andnow', 'And Now?')]
+         ('backoffice', 'Back Office', 'For the work that has to be done'), ('forge', 'Forge', 'Editor, assembler, monitor'), ('blaise', 'Blaise', 'Pascal'), ('bandstand', 'Bandstand', 'Winifred plays along'), ('studio', 'Aurora Studio', 'Sixteen pots of paint')]
+GAMES = [('borealis', 'Borealis'), ('spaceattack', 'Space Attack!'), ('hopit', 'Hop It!'), ('chipshop', 'Chip Shop Panic'), ('albyman', 'Albyman'), ('bluejax', 'Blue Jax'), ('astroman', 'Astroman'), ('xversion', 'X-Version'), ('underglass', 'Under Glass'), ('nightshift', 'Night Shift'), ('shipcanal', 'Ship Canal'), ('ninetables', 'Nine Tables'), ('lockin', 'Lock-In'), ('overdrive', 'Invader Overdrive'), ('lastone', 'The Last One Out'), ('andnow', 'And Now?')]
 
 def index():
     item = lambda f, t, s='': '<a class="thing" href="manual/%s.html">%s<b>%s</b>%s</a>' % (f, cover(f, ''), esc(t), '<span>%s</span>' % esc(s) if s else '')
@@ -77,6 +78,7 @@ def index():
 .hero{background:var(--night);color:#f7f2e6;padding-top:clamp(1.5rem,4vw,3.5rem)}.hero .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:center}
 h1{font-size:clamp(2.4rem,5.6vw,4.6rem);line-height:.98;letter-spacing:-.03em}.hero p{font-size:1.25rem;max-width:25em;margin:1.4rem 0 1.8rem}
 .on{display:inline-block;background:#f7f2e6;color:var(--night);font:700 1.2rem var(--sans);text-decoration:none;padding:.85em 1.4em;border-radius:.25em}.on:hover{background:var(--glow)}.on:focus-visible{outline-color:var(--glow)}
+.hero .go{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;align-items:center;margin:0}.how{color:var(--glow);font:700 1.1rem var(--sans);text-underline-offset:.3em}
 .desk{background:linear-gradient(var(--night) 38%%,var(--paper) 38%%)}.desk img{width:min(100%%,62rem);margin:auto}
 nav{font:700 1.05rem var(--sans);display:flex;flex-wrap:wrap;gap:.4rem 1.8rem;justify-content:center;padding:1.5rem 1.25rem 0}nav a{padding:.5rem 0;color:var(--ink);text-underline-offset:.3em}
 section{padding:clamp(3rem,8vw,6rem) 0 0;scroll-margin-top:0}h2{font-size:clamp(2rem,4.4vw,3.2rem);line-height:1.05;letter-spacing:-.02em}h2+p{font-size:1.2rem;max-width:34em;margin:.9rem 0 0}.more{font:700 1.1rem var(--sans);margin-top:1.3rem}
@@ -92,7 +94,7 @@ footer{margin-top:clamp(3.5rem,9vw,7rem)}
 @media(max-width:34rem){.wall .ad-1985,.wall .ad-1984{grid-column:span 12}.shelf.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.thing img{transition:none}}
 </style></head><body>
-<div class="hero"><div class="w"><div><h1>The Albion Aurora.<br>You must have missed it.</h1><p>The most beautiful home computer of 1984 came too late, cost too much, and never existed. It works all the same.</p><a class="on" href="emu/index.html">Switch it on</a></div>
+<div class="hero"><div class="w"><div><h1>The Albion Aurora.<br>You must have missed it.</h1><p>The most beautiful home computer of 1984 came too late, cost too much, and never existed. It works all the same.</p><p class="go"><a class="on" href="emu/index.html">Switch it on</a> <a class="how" href="manual/quickstart.html">Quick start: a game in one minute</a></p></div>
 <img src="manual/screens/aurora-plate.png" alt="A television with the start-up screen of the Aurora: slow bands of green, turquoise and violet" width="1800" height="1350"></div></div>
 <div class="desk"><div class="w"><img src="manual/pictures/aurora.svg" alt="The Albion Aurora, seen from the front: a wedge-shaped case with a full keyboard" width="900" height="440"></div></div>
 <nav aria-label="On this page"><a href="#history">History</a><a href="#people">People</a><a href="#magazines">Magazines</a><a href="#ads">Advertisements</a><a href="#club">The club</a><a href="#books">Books</a><a href="#games">Games</a></nav>
@@ -103,7 +105,7 @@ footer{margin-top:clamp(3.5rem,9vw,7rem)}
 <section id="ads" class="ads"><div class="w"><h2>The advertisements</h2><p>Harold Whitlam kept them all in a scrapbook. You will see how it went.</p><div class="wall">%s</div></div></section>
 <section id="club"><div class="w club"><a href="manual/northernlight.html"><img class="sheet" src="manual/covers/northern-light.jpg" alt="The first page of The Northern Light: a newsletter printed on green-barred computer paper under a handwritten title" width="700" height="993" loading="lazy"></a><div><h2>The Aurora User Group</h2><p>It began with a card in the window of the post office in Todmorden: &ldquo;Who else has one of these?&rdquo; Nine people rang. One of them wanted a hamster.</p><p class="more"><a href="manual/northernlight.html">Read The Northern Light, No. 1</a></p></div></div></section>
 <section id="books"><div class="w"><h2>The books</h2><p>Two volumes, and a booklet for everything that you could plug in or load. They are complete, and they are correct.</p><div class="shelf">%s</div></div></section>
-<section id="games"><div class="w"><h2>The games</h2><p>All of them run. The inlays tell you how. The tapes are beside the machine, under Tapes.</p><div class="shelf games">%s</div></div></section>
+<section id="games"><div class="w"><h2>The games</h2><p>All of them run. The inlays tell you how. The tapes are beside the machine, under Tapes, and the <a href="manual/quickstart.html">quick start</a> shows how to load one.</p><div class="shelf games">%s</div></div></section>
 </main>
 <footer><div><p><b>There was no Albion Aurora.</b> There was no Albion Micro, hardly anybody on this page is real, and The Spare Room was never printed. Everything the machine does could have been done with the parts of 1984. That was the only rule.</p><p>The snapshot was made from a photograph of a <a href="https://commons.wikimedia.org/wiki/File:Computerplatine_Wire-wrap_backplane_detail_Z80_Doppel-Europa-Format_1977.jpg">wire-wrapped Z80 computer of 1977</a> by Wikinaut, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, which we cropped, faded and wrote on. Our version has the same licence.</p></div></footer></body></html>
 ''' % (BASE, faces,
@@ -112,4 +114,68 @@ footer{margin-top:clamp(3.5rem,9vw,7rem)}
        ad('ad-1984', 'magazine.html#telly', '1984', 'The large one. It hung in dentists.', 'Advertisement: Your telly has never looked this good') + ad('ad-wait', 'magazine.html#wait', '1984', "Tom's favourite. Nobody else's.", 'Advertisement: No waiting. Ever.') + ad('ad-tree', 'magazine8.html#tree', '1984', 'For Christmas. It was a lovely Christmas.', 'Advertisement: Put it under the tree. Then try to get it back.')
        + ad('ad-1985', 'magazine.html#book', '1985', 'I was against "Now".'.replace('"Now"', '&ldquo;Now&rdquo;').replace('&', '&'), 'Advertisement: The Aurora. Now 249 pounds.').replace('&amp;ldquo;', '&ldquo;').replace('&amp;rdquo;', '&rdquo;') + ad('ad-1986', 'magazine.html#book', '1986', 'My own words, and I meant them.', 'Advertisement: Still a beautiful machine') + ad('ad-1987', 'magazine.html#book', '1987', 'Not ours.', 'Clearance advertisement: 99 pounds'),
        ''.join(item(*b) for b in BOOKS), ''.join(item(*g) for g in GAMES)))
-people(); index(); print(len(IDS), 'people')
+
+# name on the disc, page, name, what
+PICKS = [('OVERDRIVE', 'overdrive', 'Invader Overdrive', 'Noise, stress and five bosses. The music gets more nervous as you do'),
+         ('HOP IT!', 'hopit', 'Hop It!', 'Five frogs, a road, a river, and a tune that will not leave'),
+         ('LOCK-IN', 'lockin', 'Lock-In', 'A pub fruit machine. Watch the reels shiver when they land'),
+         ('NINE TABLES', 'ninetables', 'Nine Tables', 'Cards, dice and a wheel, for paper money'),
+         ('LAST ONE', 'lastone', 'The Last One Out', 'An adventure at midnight. Type what you want to do'),
+         ('ASTROMAN', 'astroman', 'Astroman', 'Put your rocket together before the neighbours object')]
+OTHERS = [('Music', 'bandstand', 'BANDSTAND', 'Write tunes on a stave, or listen to sixteen of ours. <code>LOAD "LOW TIDE"</code> is for the evening: only the sea.'),
+          ('Aurora Studio', 'studio', 'STUDIO', 'Draw in sixteen colours. Switch the button <b class="key">Pen</b> to LP-1 and your mouse is a light pen. The button on its side opens the panel.'),
+          ('Back Office', 'backoffice', 'LEDGER', 'A spreadsheet. <code>COPPER</code> is the word processor, <code>PIGEON</code> the card index and <code>CHARTS</code> draws the charts.'),
+          ('Forge', 'forge', 'FORGE', 'Write machine code on the Aurora itself, and run it one step at a time.'),
+          ('Blaise', 'blaise', 'BLAISE', 'Pascal, with a compiler that makes real machine code.')]
+def quickstart():
+    picks = ''.join('<li><a href="%s.html">%s</a><div><h3>%s</h3><p>%s.</p><code>LOAD "%s"</code></div></li>\n' % (f, cover(f, 'The inlay of ' + n, ''), esc(n), esc(t), d) for d, f, n, t in PICKS)
+    others = ''.join('<div><dt>%s</dt><dd><code>LOAD "%s"</code><p>%s <a href="%s.html">The booklet</a></p></dd></div>\n' % (n, d, t, f) for n, f, d, t in OTHERS)
+    open('manual/quickstart.html', 'w', encoding='utf8', newline='\n').write('''<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Albion Aurora: quick start</title><meta name="description" content="Switch on the Albion Aurora, load a game from disc or tape, and see the best of it.">
+<style>@BASE@
+.w{max-width:66rem;margin:auto;padding-inline:1.25rem}
+.top{background:var(--night);color:#f7f2e6;padding-block:clamp(2rem,5vw,4rem)}.top .w{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:center}
+h1{font-size:clamp(2.3rem,5.4vw,4.2rem);line-height:1;letter-spacing:-.03em}.top p{font-size:1.2rem;margin:1.2rem 0 1.6rem;max-width:26em}
+.on{display:inline-block;background:#f7f2e6;color:var(--night);font:700 1.15rem var(--sans);text-decoration:none;padding:.8em 1.3em;border-radius:.25em}.on:hover{background:var(--glow)}.on:focus-visible{outline-color:var(--glow)}
+.caps{background:var(--glow);color:var(--night);padding-block:1.1rem;font:1.1rem/1.45 var(--sans)}
+section{padding-top:clamp(2.8rem,7vw,5rem)}h2{font-size:clamp(1.8rem,3.8vw,2.7rem);line-height:1.08;letter-spacing:-.02em}h2+p{font-size:1.15rem;max-width:36em;margin-top:.8rem}h3{font-size:1.2rem;line-height:1.25}
+code,kbd{font-family:Consolas,"Courier New",monospace;font-size:1em}code{font-weight:700;overflow-wrap:anywhere}b.key,kbd{font:700 .95em var(--sans);border:2px solid currentColor;border-radius:.3em;padding:.05em .4em;white-space:nowrap}
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5rem 3.5rem;margin-top:1.8rem}.ways>div{border-top:.4rem solid var(--ink);padding-top:.9rem}
+ol.steps{padding-left:1.5em;margin:.9rem 0 0}.steps li{padding-left:.3em;margin-bottom:.7rem}.steps li::marker{font:700 1em var(--sans);color:var(--spot)}.aside{margin-top:1rem}section .w>.type{margin-top:1.2rem}
+.type{display:block;background:var(--night);color:var(--glow);padding:.55rem .9rem;margin-top:.4rem;border-radius:.2em}
+.picks{list-style:none;padding:0;margin:2rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 3rem}.picks li{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:1.2rem;align-items:start}.picks img{box-shadow:0 .25rem .9rem #0004}.picks p{margin:.3rem 0 .5rem;line-height:1.45}
+dl{margin:1.6rem 0 0}dl>div{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:.2rem 1.5rem;border-top:2px solid var(--ink);padding:.9rem 0}dt{font:700 1.1rem/1.5 var(--sans)}dd{margin:0}
+footer{margin-top:clamp(3rem,8vw,6rem)}footer>div{max-width:66rem}
+@media(max-width:48rem){.top .w,.ways,.picks{grid-template-columns:minmax(0,1fr)}dl>div{grid-template-columns:minmax(0,1fr)}}
+@media print{.on{display:none}.top,.caps,footer{background:none;color:#000}section{break-inside:avoid}}
+</style></head><body>
+<header class="top"><div class="w"><div><h1>Quick start</h1><p>One minute from here to a game. The two proper manuals can wait; they have waited since 1984.</p><a class="on" href="../emu/index.html" target="_blank">Open the Aurora in a new tab</a></div><img src="screens/aurora-plate.png" alt="A television with the start-up screen of the Aurora" width="1800" height="1350"></div></header>
+<div class="caps"><div class="w"><b>First of all: put Caps Lock on.</b> The Aurora only knows its commands in capitals. <code>LOAD</code> works; <code>load</code> is a Mistake. Press <kbd>Enter</kbd> after every line that you type. You need a real keyboard: a telephone will not do.</div></div>
+<main>
+<section><div class="w"><h2>Load a game</h2><p>Disc or tape, the games are the same. Wait for the coloured bands to finish and for the word Ready.</p>
+<div class="ways"><div><h3>From disc: the quick way</h3><ol class="steps">
+<li>Click <b class="key">Slot</b> and choose <b>FD-1 disc drive</b>. The Aurora starts again, with a drive underneath.</li>
+<li>At the drive, click <b class="key">Discs&hellip;</b> and choose <b>Games</b>.</li>
+<li>Type this. In a moment it says Ready.<code class="type">LOAD "HOP IT!"</code></li>
+<li>Then type<code class="type">RUN</code></li></ol><p class="aside"><code>CAT</code> shows everything that is on the disc.</p></div>
+<div><h3>From tape: the way it was</h3><ol class="steps">
+<li>At the recorder, click <b class="key">Real speed</b>, so that it says <b class="key">Fast loading</b>.</li>
+<li>Click <b class="key">Tapes&hellip;</b> and choose one. It goes in with PLAY already down.</li>
+<li>Type this, with nothing between the quotes.<code class="type">LOAD ""</code></li>
+<li>When it says Ready, type<code class="type">RUN</code></li></ol><p class="aside">Is the disc drive in the slot? Then type <code>TAPE</code> first.</p></div></div></div></section>
+<section><div class="w"><h2>About Fast loading</h2><p>At real speed most games take two to four minutes, with the stripes and the screeching and the picture that comes in line by line. You should do that once. It is lovely two or three times. After that, leave the button on <b>Fast loading</b>: the same tape is in within @FAST@ seconds. It is silent, and the Aurora does not notice.</p></div></section>
+<section><div class="w"><h2>Begin with these</h2><p>All six are on the disc Games, and on a tape of their own. Click an inlay for the rules and the keys.</p><ul class="picks">
+@PICKS@</ul></div></section>
+<section><div class="w"><h2>In the game</h2><dl>
+<div><dt>Nearly always</dt><dd><kbd>&larr;</kbd> <kbd>&rarr;</kbd> <kbd>&uarr;</kbd> <kbd>&darr;</kbd> to move and <kbd>Space</kbd> for everything else.</dd></div>
+<div><dt>To stop</dt><dd><kbd>Esc</kbd>, and once more on the title page. If that does not help, click <b class="key">Power</b>.</dd></div>
+<div><dt>Another game</dt><dd>Click <b class="key">Power</b>, and load the next one. The disc stays in.</dd></div>
+<div><dt>Too much snow?</dt><dd><b class="key">TV (RF)</b> is an aerial lead of 1984. Click it for a monitor.</dd></div>
+<div><dt>No sound?</dt><dd>Look whether the button says <b class="key">Sound off</b>, and click it.</dd></div></dl></div></section>
+<section><div class="w"><h2>It is not only games</h2><p>Four more discs, under <b class="key">Discs&hellip;</b>. Load, then <code>RUN</code>.</p><dl>
+@OTHERS@</dl></div></section>
+<section><div class="w"><h2>Now you</h2><p>This is where everybody began. Type it in, and press <kbd>Esc</kbd> when you have seen enough.</p><code class="type">10 COLOUR RND(15)<br>20 PRINT "HELLO ";<br>30 GOTO 10<br>RUN</code><p class="aside">Want to go on? <a href="volume1.html">Volume 1: First Light</a> starts here and ends with a game of your own. <a href="magazine8.html">The Spare Room, No. 8</a> has a hedgehog to type in. Four people have checked it.</p></div></section>
+</main><footer><div><p>There was no Albion Aurora, but it works. Everything else is on <a href="../index.html">the front page</a>: the history, the people, the magazines and all the books.</p></div></footer></body></html>
+'''.replace('@BASE@', BASE).replace('@PICKS@', picks).replace('@OTHERS@', others).replace('@FAST@', 'ten'))
+people(); index(); quickstart(); print(len(IDS), 'people')

@@ -11,7 +11,7 @@
     ['testcard', 'SC-1 test card', 'The service cartridge: a test card with a clock. SPACE switches a tone on and off, T goes to the tests of the machine'],
     ['bench', 'Bench ROM', 'Not in the slot but in the socket of the BASIC ROM: the tests for a board that does nothing yet'],
   ];
-  const settings = Object.assign({ revision: 2, video: 'rf', sound: true, cart: null, printer: false, fastTape: false, keys: 'pc' },
+  const settings = Object.assign({ revision: 2, video: 'rf', sound: true, cart: null, printer: false, pen: false, fastTape: false, keys: 'pc' },
     JSON.parse(localStorage.getItem('aurora.settings') || '{}'));
   const save = () => localStorage.setItem('aurora.settings', JSON.stringify(settings));
 
@@ -39,7 +39,8 @@
   const paper = new Paper($('paper'));
   dp1.strike = (y, x, pins, bold) => paper.strike(y, x, pins, bold);
   const socket = () => settings.printer ? dp1 : null;
-  let machine = new Aurora(basicSocket(), { revision: settings.revision, cartridge: cartridge(), device: device(), printer: socket(), tape });
+  const lp1 = new LightPen(), penSocket = () => settings.pen ? lp1 : null;
+  let machine = new Aurora(basicSocket(), { revision: settings.revision, cartridge: cartridge(), device: device(), printer: socket(), pen: penSocket(), tape });
 
   // ---- screen ----
   const canvas = $('screen');
@@ -217,7 +218,7 @@
 
   // ---- controls ----
   function power() {
-    machine = new Aurora(basicSocket(), { revision: settings.revision, cartridge: cartridge(), device: device(), printer: socket(), tape });
+    machine = new Aurora(basicSocket(), { revision: settings.revision, cartridge: cartridge(), device: device(), printer: socket(), pen: penSocket(), tape });
   }
   const resetBtn = $('reset');
   const pressReset = (e) => { e.preventDefault(); startAudio(); machine.pressReset(); resetBtn.classList.add('down'); };
@@ -237,6 +238,17 @@
     settings.video = settings.video === 'rf' ? 'rgb' : 'rf';
     save(); applyVideo(); e.currentTarget.blur();
   });
+
+  // ---- the light pen: the mouse on the glass ----
+  const glass = canvas.parentElement;
+  const aim = (e) => { const r = canvas.getBoundingClientRect(); lp1.move((e.clientX - r.left) / r.width * Iris.WIDTH - 32, (e.clientY - r.top) / r.height * Iris.HEIGHT - 24); };
+  function applyPen() { $('pen').textContent = 'Pen: ' + (settings.pen ? 'LP-1' : 'none'); glass.style.cursor = settings.pen ? 'crosshair' : ''; glass.style.touchAction = settings.pen ? 'none' : ''; }
+  glass.addEventListener('pointermove', aim);
+  glass.addEventListener('pointerdown', (e) => { if (!settings.pen) return; aim(e); if (lp1.seen) lp1.press(e.button === 2, true); glass.setPointerCapture(e.pointerId); e.preventDefault(); });
+  for (const t of ['pointerup', 'pointercancel']) glass.addEventListener(t, (e) => { if (t === 'pointercancel') { lp1.press(false, false); lp1.press(true, false); } else lp1.press(e.button === 2, false); });
+  glass.addEventListener('contextmenu', (e) => { if (settings.pen) e.preventDefault(); });
+  $('pen').addEventListener('click', (e) => { settings.pen = !settings.pen; lp1.lift(); machine.pen = penSocket(); save(); applyPen(); e.currentTarget.blur(); });
+  applyPen();
 
   function applyRevision() { $('revision').textContent = 'IRIS rev ' + settings.revision; }
   $('revision').addEventListener('click', (e) => {
@@ -288,6 +300,7 @@
   // The manual lies next to emu/, on a web server and on the disk alike.
   const BOOKS = [
     'The machine',
+    ['quickstart', 'Quick start', 'A game in one minute, from disc or tape'],
     ['history', 'The history', 'Who made it, and why it came too late'],
     ['people', 'The people', 'Nineteen of them, drawn by Kevin'],
     ['magazine', 'The Spare Room, No. 7', 'A magazine of 1984: an interview, a verdict, and the advertisements'],
@@ -299,6 +312,7 @@
     ['dp1', 'The DP-1', 'The dot printer, and how to print from BASIC'],
     ['sc1', 'The SC-1', 'The service cartridge, the test card and the tests'],
     'Programs by Albion Micro',
+    ['studio', 'Aurora Studio', 'Drawing, with the keys or the light pen'],
     ['backoffice', 'Back Office', 'Ledger, Copperplate, Pigeonhole and Wallchart'],
     ['forge', 'Forge', 'The editor, the assembler and the monitor'],
     ['blaise', 'Blaise', 'Pascal'],
@@ -323,6 +337,8 @@
     ['ninetables', 'Nine Tables', 'It is only paper money, love'],
     'A program by Two Pint Software',
     ['lockin', 'Lock-In', 'Last orders were hours ago'],
+    'A program by Wet Weekend',
+    ['overdrive', 'Invader Overdrive', 'They come in peace. (They don\'t)'],
     'A program by Mark Doyle',
     ['lastone', 'The Last One Out', 'An adventure in Albion Works'],
     'A program by Keith Openshaw, aged 14',

@@ -212,6 +212,18 @@ An extension puts seven bytes at `HOOK` (`&42C1`): `LD A,3 : OUT (0),A : JP &C00
 
 The 16 KB of RAM under the BASIC ROM is the work space of the FD-1.
 
+### The LP-1 light pen
+It passes the slot on, so the FD-1 fits behind it.
+
+| Port | Read |
+|---|---|
+| `&88` | X, 0–255 |
+| `&89` | Y, 0–191. Reading Y lets go of a position that was kept |
+| `&8A` | bit 0 the tip against the glass, bit 1 the button on the side, bit 7 the pen sees the picture. A short press is kept until this port is read, and so are the places where the tip came down and where it left the glass |
+| `&8B` | `&4C`: there is a pen |
+
+In the emulator the mouse is the pen (`emu/js/pen.js`): the left button is the tip, the right button the one on the side.
+
 ### What existed
 | Add-on | Ports | How |
 |---|---|---|
