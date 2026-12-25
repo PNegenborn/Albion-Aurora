@@ -77,13 +77,11 @@ fa_store:
 fb_from_fa:
         ld hl,FA
         ld de,FB
-        ld bc,7
-        ldir
-        ret
+        jr fa_from_fb.copy
 fa_from_fb:
         ld hl,FB
         ld de,FA
-        ld bc,7
+.copy:  ld bc,7
         ldir
         ret
 
@@ -111,11 +109,15 @@ fa_zero:
         ret
 
 ; FA = -FA
-fa_neg: ld a,(FA+5)
+fa_neg: ld b,&80
+        jr fa_xsign.go
+fa_xsign:
+        ld b,c
+.go:    ld a,(FA+5)
         or a
         ret z
         ld a,(FA+6)
-        xor &80
+        xor b
         ld (FA+6),a
         ret
 
@@ -397,18 +399,7 @@ fmul:   ld a,(FA+5)
         rr e
         exx
         jr nc,.shift            ; (carry clear: a 0 comes in)
-        ld a,e
-        add a,(ix+1)
-        ld e,a
-        ld a,d
-        adc a,(ix+2)
-        ld d,a
-        ld a,l
-        adc a,(ix+3)
-        ld l,a
-        ld a,h
-        adc a,(ix+4)
-        ld h,a
+        call add_ix
 .shift: rr h
         rr l
         rr d
@@ -422,6 +413,21 @@ fmul:   ld a,(FA+5)
         pop ix
         pop bc
         jps fa_fin
+
+; HLDE = HLDE + the number at IX
+add_ix: ld a,e
+        add a,(ix+1)
+        ld e,a
+        ld a,d
+        adc a,(ix+2)
+        ld d,a
+        ld a,l
+        adc a,(ix+3)
+        ld l,a
+        ld a,h
+        adc a,(ix+4)
+        ld h,a
+        ret
 
 ; FA = FA / FB
 fdiv:   ld a,(FB+5)
@@ -458,18 +464,7 @@ fdiv:   ld a,(FB+5)
         ld a,c
         or a
         jr nz,.one              ; it was more than 32 bits: it did go
-        ld a,e                  ; it did not go: put it back
-        add a,(ix+1)
-        ld e,a
-        ld a,d
-        adc a,(ix+2)
-        ld d,a
-        ld a,l
-        adc a,(ix+3)
-        ld l,a
-        ld a,h
-        adc a,(ix+4)
-        ld h,a
+        call add_ix
         or a
         jr .bit
 .one:   scf
@@ -1210,12 +1205,7 @@ fa_sin: ld a,(FA+6)             ; sin(-x) = -sin(x): that keeps all
         ld hl,sin_coef
         call poly_odd
         pop bc
-        ld a,(FA+5)
-        or a
-        ret z
-        ld a,(FA+6)
-        xor c
-        ld (FA+6),a
+        jp fa_xsign
 .zero:  ret
 
 fa_tan: call pushfa
@@ -1281,12 +1271,8 @@ fa_atn: ld a,(FA+6)
         ld hl,fp_pi2
         call fb_load
         call fadd
-.sign:  pop af
-        ld b,a
-        ld a,(FA+6)
-        xor b
-        ld (FA+6),a
-        ret
+.sign:  pop bc
+        jp fa_xsign.go
 
 ; FA = LOG(FA), the natural logarithm.
 fa_log: ld a,(FA+5)
@@ -1385,14 +1371,12 @@ ret_int: xor a
 ret_num: ld a,1
         ld (VTYPE),a
         ret
+fp_one: db &00,&00,&00,&00,&81   ; 1
+fp_half: db &00,&00,&00,&00,&80   ; 0.5
 ; ===========================================================================
 ;  Constants of the floating point routines. Made by tools/fpconst.js:
 ;  do not change by hand.
 ; ===========================================================================
-fp_one:     db &00,&00,&00,&00,&81   ; 1
-fp_half:    db &00,&00,&00,&00,&80   ; 0.5
-fp_ten:     db &00,&00,&00,&20,&84   ; 10
-fp_1e8:     db &00,&20,&BC,&3E,&9B   ; 100000000
 fp_1e9:     db &00,&28,&6B,&6E,&9E   ; 1000000000
 fp_pi:      db &A2,&DA,&0F,&49,&82   ; pi
 fp_pi2:     db &A2,&DA,&0F,&49,&81   ; pi / 2
@@ -1405,10 +1389,10 @@ fp_tan15:   db &F5,&A2,&30,&09,&7F   ; tan 15 degrees
 fp_rhalf:   db &34,&F3,&04,&35,&80   ; root 1/2
 ; 10^1, 10^2, 10^4, 10^8, 10^16, 10^32: one for each bit of a power
 pow10_tab:
-        db &00,&00,&00,&20,&84   ; 1E1
+fp_ten: db &00,&00,&00,&20,&84   ; 1E1
         db &00,&00,&00,&48,&87   ; 1E2
         db &00,&00,&40,&1C,&8E   ; 1E4
-        db &00,&20,&BC,&3E,&9B   ; 1E8
+fp_1e8: db &00,&20,&BC,&3E,&9B   ; 1E8
         db &BF,&C9,&1B,&0E,&B6   ; 1E16
         db &A8,&AD,&C5,&1D,&EB   ; 1E32
 ; SIN: sin(u * pi/2) = u * P(u^2) for u in 0..1

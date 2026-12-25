@@ -147,7 +147,7 @@
     }
   }
 
-  const caps = new Keyboard.CapsFollower();
+  const caps = new Keyboard.CapsFollower(), typist = new Typist();
 
   // ---- main loop: 50.08 frames per second ----
   const frameMs = 1000 / Aurora.FPS;
@@ -158,13 +158,20 @@
     if (acc > 200) acc = frameMs;       // tab was hidden: don't race to catch up
     let ran = 0;
     while (acc >= frameMs && ran < 4) {
-      if (!paused) { caps.frame(machine); machine.runFrame(); playFrame(); }
+      if (!paused) { if (typist.busy) typist.frame(machine); else caps.frame(machine); machine.runFrame(); playFrame(); }
       acc -= frameMs;
       ran++;
     }
     // fast tape: while the tape moves, run up to 25 frames at a time, silently
     if (settings.fastTape && !paused && tape.running) {
       for (let i = 0; i < 25 && tape.running; i++) machine.runFrame();
+      nextTime = 0;
+      ran++;
+    }
+    // a listing is typed in as fast as this computer can run the Aurora
+    if (typist.busy && !paused) {
+      const until = performance.now() + 11;
+      while (typist.busy && performance.now() < until) { typist.frame(machine); machine.runFrame(); }
       nextTime = 0;
       ran++;
     }
@@ -198,6 +205,10 @@
     if (e.code === 'CapsLock') return;
     seeCaps(e);
     if (isTyping(e) || e.metaKey) return;
+    // In BASIC, Ctrl+V and Ctrl+C are the PC's. Anywhere else they are keys of
+    // the Aurora (Copperplate has its own); Ctrl+Shift+V always pastes.
+    if (e.ctrlKey && !e.altKey && ((e.code === 'KeyV' && (e.shiftKey || Typist.ready(machine))) || (e.code === 'KeyC' && Typist.ready(machine)))) { machine.keyboard.releaseAll(); return; }
+    if (typist.busy) { if (e.code === 'Escape') typist.stop(machine); if (Keyboard.MAP[e.code]) e.preventDefault(); return; }
     startAudio();
     if (e.repeat) { if (Keyboard.MAP[e.code] || machine.keyboard.down.has(e.code)) e.preventDefault(); return; }
     // PC layout: the character on the PC key, typed on the Aurora with or
@@ -214,14 +225,47 @@
     if (held >= 70) machine.keyboard.release(code);
     else setTimeout(() => machine.keyboard.release(code), 70 - held);
   });
-  window.addEventListener('blur', () => machine.keyboard.releaseAll());
+  window.addEventListener('blur', () => { if (!typist.busy) machine.keyboard.releaseAll(); });
+
+  // ---- a listing in, a listing out ----
+  const listing = () => Typist.ready(machine) ? Typist.listing(machine, machine.rom) : '';
+  const elsewhere = (e) => isTyping(e) || document.querySelector('dialog[open]');
+  window.addEventListener('paste', (e) => {
+    const t = e.clipboardData && e.clipboardData.getData('text/plain');
+    if (elsewhere(e) || !t) return;
+    e.preventDefault(); typist.type(t);
+  });
+  window.addEventListener('copy', (e) => {
+    if (elsewhere(e) || String(getSelection())) return;
+    const t = listing(); if (!t) return;
+    e.preventDefault(); e.clipboardData.setData('text/plain', t);
+  });
+  const box = $('text-box'), note = (s) => { $('text-note').textContent = s; };
+  $('listing').addEventListener('click', (e) => {
+    e.currentTarget.blur(); if (typist.busy) typist.stop(machine);
+    box.value = listing(); $('text-new').checked = !!box.value; $('text-new').parentElement.hidden = !box.value;
+    note(box.value ? 'This is the program in the Aurora. Change it, or paste another over it.' : ''); $('text').showModal(); box.focus(); box.select();
+  });
+  $('text-type').addEventListener('click', () => {
+    if (!box.value.trim()) { note('There is nothing to type yet.'); return; }
+    startAudio(); const lost = typist.type(($('text-new').checked ? 'NEW\n' : '') + box.value);
+    if (lost) { typist.stop(machine); note(lost + (lost === 1 ? ' character has' : ' characters have') + ' no key on the Aurora. They are gone from the listing now: look at it, and click again.'); box.value = Typist.clean(box.value).text; return; }
+    $('text').close();
+  });
+  $('text-copy').addEventListener('click', async () => {
+    box.select(); let done = false;
+    try { await navigator.clipboard.writeText(box.value); done = true; } catch (err) { done = document.execCommand('copy'); }
+    note(done ? 'Copied.' : 'This browser does not allow it. The text is selected: press Ctrl+C.');
+  });
+  $('text-close').addEventListener('click', () => $('text').close());
 
   // ---- controls ----
   function power() {
+    typist.stop(machine);
     machine = new Aurora(basicSocket(), { revision: settings.revision, cartridge: cartridge(), device: device(), printer: socket(), pen: penSocket(), tape });
   }
   const resetBtn = $('reset');
-  const pressReset = (e) => { e.preventDefault(); startAudio(); machine.pressReset(); resetBtn.classList.add('down'); };
+  const pressReset = (e) => { e.preventDefault(); typist.stop(machine); startAudio(); machine.pressReset(); resetBtn.classList.add('down'); };
   const releaseReset = () => { machine.releaseReset(); resetBtn.classList.remove('down'); };
   resetBtn.addEventListener('mousedown', pressReset);
   resetBtn.addEventListener('touchstart', pressReset);
@@ -302,6 +346,7 @@
     'The machine',
     ['quickstart', 'Quick start', 'A game in one minute, from disc or tape'],
     ['history', 'The history', 'Who made it, and why it came too late'],
+    ['fathers-computer', 'My Father\'s Computer', 'The whole story, by somebody who was allowed to dust it'],
     ['people', 'The people', 'Nineteen of them, drawn by Kevin'],
     ['magazine', 'The Spare Room, No. 7', 'A magazine of 1984: an interview, a verdict, and the advertisements'],
     ['magazine8', 'The Spare Room, No. 8', 'December 1984: the hedgehog, to type in yourself'],
@@ -316,6 +361,7 @@
     ['backoffice', 'Back Office', 'Ledger, Copperplate, Pigeonhole and Wallchart'],
     ['forge', 'Forge', 'The editor, the assembler and the monitor'],
     ['blaise', 'Blaise', 'Pascal'],
+    ['basicode', 'BASICODE', 'Programs out of the wireless'],
     ['borealis', 'Borealis', 'The game in the box'],
     ['spaceattack', 'Space Attack!', 'Fifty-five of them, and they are in a hurry'],
     ['albyman', 'Albyman', 'He only wanted his tea'],
@@ -408,7 +454,12 @@
     if (!f) return;
     const data = new Uint8Array(await f.arrayBuffer());
     try {
-      if (/\.wav$/i.test(f.name)) tape.loadWAV(data); else tape.loadATB(data);
+      if (/\.wav$/i.test(f.name)) tape.loadWAV(data);
+      else if (/\.(mp3|ogg|oga|flac|m4a|aac)$/i.test(f.name)) {   // a recording, of the radio perhaps
+        const rate = 44100, all = await new OfflineAudioContext(1, 1, rate).decodeAudioData(data.buffer), x = new Float32Array(all.length);
+        for (let c = 0; c < all.numberOfChannels; c++) { const y = all.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] += y[i] / all.numberOfChannels; }
+        tape.loadSamples(x, rate);
+      } else tape.loadATB(data);
       tape.changed = true;
       keepTape();
     } catch (err) { alert('That tape will not play: ' + err.message); }

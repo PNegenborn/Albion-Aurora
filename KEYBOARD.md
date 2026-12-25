@@ -35,6 +35,7 @@ A **real mechanical keyboard** with a soft, clear click: the part the press wrot
 |---|---|
 | **ESC** | stops a BASIC program (`Escape`). For a machine that has hung there is the RESET button on the side. |
 | **DEL** | deletes the character left of the cursor |
+| **cursor left, right** | walk through the line you are typing; what you type goes in between |
 | **CTRL** | with a letter: control codes (CTRL+G = beep, CTRL+L = clear screen) |
 | **AURORA** + **0–9, A–F** | puts a **colour change** (colour 0–15) in a string or on the screen. That way you make coloured text simply while typing. |
 | **AURORA** + cursor key | scrolls the screen in the editor |
@@ -90,6 +91,13 @@ In both, these keys stay at their place: ENTER, the cursor keys, ESC, TAB, DEL (
  A key with CTRL or AURORA held also goes by its place, so AURORA+0–F gives the colour codes.
 
 ---
+
+### Pasting a listing
+
+- **Ctrl+V** in BASIC types the text on the clipboard, **Ctrl+C** in BASIC copies the program in memory. In other programs these are keys of the Aurora, and **Ctrl+Shift+V** pastes there.
+- The button **Listing…** shows the program as text, to change, copy or replace. This also works in a browser that keeps its clipboard shut.
+- `emu/js/typist.js` presses the real keys of the matrix, a few frames each, and waits when the Aurora is behind. Meanwhile the emulator runs as fast as it can. ESC stops it.
+- Curly quotes, long dashes and hard spaces from web pages become the plain ones. Commands must be in capitals, as always.
 
 ## 5. Still open
 

@@ -25,7 +25,7 @@ function maths() {
   const cut = (a, b) => { const i = s.indexOf(a), j = b ? s.indexOf(b) : s.length; if (i < 0 || j < i) throw new Error('float.asm has changed: ' + a); s = s.slice(0, i) + s.slice(j); };
   cut('; FA = a random number', '; ---- keeping numbers'); cut('; ---- keeping numbers', null);
   return '; Made by tools/blaise.js from rom/float.asm and rom/fpconst.asm. Do not edit.\n' + s.replace(/rst RST_FB_LOAD/g, 'call fb_load').replace(/call push_fa\b/g, 'call pushfa').replace(/call pop_fa\b/g, 'call popfa') +
-    '\nabs_hl: bit 7,h\n        ret z\nneg_hl: xor a\n        sub l\n        ld l,a\n        sbc a,a\n        sub h\n        ld h,a\n        ret\nret_int: xor a\n        ld (VTYPE),a\n        ret\nret_num: ld a,1\n        ld (VTYPE),a\n        ret\n' + read('rom', 'fpconst.asm');
+    '\nabs_hl: bit 7,h\n        ret z\nneg_hl: xor a\n        sub l\n        ld l,a\n        sbc a,a\n        sub h\n        ld h,a\n        ret\nret_int: xor a\n        ld (VTYPE),a\n        ret\nret_num: ld a,1\n        ld (VTYPE),a\n        ret\n' + require('./fpconst.js').ONE_HALF + read('rom', 'fpconst.asm');
 }
 
 // ---- the language ----

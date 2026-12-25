@@ -132,6 +132,7 @@ LY1     equ &40EA       ; 2 bytes                      (CIRCLE: the centre y)
 LDX     equ &40EC       ; 2 bytes                      (CIRCLE: x)
 LDY     equ &40EE       ; 2 bytes                      (CIRCLE: y)
 LERR    equ &40F0       ; 2 bytes: the error term (DRAW: &FF = along x)
+EDP     equ &40FF       ; where in LINEBUF outc puts its characters (0: the screen)
 LINEBUF equ &4100       ; the line being typed / the direct command (240 bytes)
 FORLIM5 equ &41F0       ; 5 bytes: the limit of the FOR being set up
 FORSTEP5 equ &41F5      ; 5 bytes: its step
@@ -341,6 +342,8 @@ warm:   db 0
 ; ===========================================================================
 
 ; Set IRIS register A to value C. Keeps the copy in REGSEL up to date.
+mode_a: ld c,a                  ; IRIS register 0 = A
+mode_c: xor a                   ; ... or C
 set_reg:
         ld (REGSEL),a
         out (VREG),a
@@ -377,9 +380,8 @@ vaddr:  push bc
 
 ; Initialise IRIS: registers, palette, empty VRAM, font, empty screen.
 iris_init:
-        ld a,R_MODE             ; picture off while we work
-        ld c,0
-        call set_reg
+        ld c,0             ; picture off while we work
+        call mode_c
         ld hl,iris_regs
 .regs:  ld a,(hl)
         cp &FF
@@ -394,9 +396,8 @@ iris_init:
         ld (ATTR),a
         ld a,BORDER_DEFAULT
         ld (BORDERV),a
-        ld a,R_MODE             ; picture still off, frame interrupt on
-        ld c,&20
-        call set_reg
+        ld c,&20             ; picture still off, frame interrupt on
+        call mode_c
         xor a                   ; text mode: font, empty screen, picture on
         jr set_mode
 
@@ -479,9 +480,7 @@ set_mode:
         ld (SMODE),a
         ld a,(MODEREG)          ; picture off; the interrupts stay as they are
         and &60
-        ld c,a
-        ld a,R_MODE
-        call set_reg
+        call mode_a
         ld hl,0                 ; all 16 KB of video RAM to 0
         call vaddr_w
         ld de,&4000
@@ -549,9 +548,7 @@ set_mode:
         ld c,a
         ld a,(SMODE)
         or c
-        ld c,a
-        ld a,R_MODE
-        call set_reg
+        call mode_a
         jr cls
 
 ; HL = the sprite table of this mode.
@@ -1029,7 +1026,11 @@ pop_key:
 ; Read a line into the buffer at HL, at most RLMAX characters. Returns
 ; its length in B; the line ends with 0. ESC gives an empty line.
 read_line:
-        ld b,0
+        ld (hl),0
+; The same with a text in the buffer already.
+read_more:
+        ld bc,0                 ; B = its length, C = characters before the cursor
+        call .rest
 .key:   push hl
         push bc
         call get_key
@@ -1041,52 +1042,116 @@ read_line:
         jr z,.done
         cp K_DEL
         jr z,.del
-        cp &90                  ; colour codes are kept and shown
-        jr c,.plain
-        cp &A0
-        jr c,.store
-        jr .key
-.plain: cp ' '
+        cp K_LEFT
+        jr z,.left
+        cp K_RIGHT
+        jr z,.right
+        cp ' '
         jr c,.key
         cp &80
+        jr c,.store
+        cp &90                  ; colour codes are kept and shown
+        jr c,.key
+        cp &A0
         jr nc,.key
-.store: ld c,a
+.store: ld e,a
         ld a,(RLMAX)
         dec a
         cp b
         jr c,.key               ; the line is full
-        ld (hl),c
-        inc hl
         inc b
-        ld a,c
         push hl
-        push bc
-        call print_char
-        pop bc
+.ins:   ld a,(hl)
+        ld (hl),e
+        ld e,a
+        inc hl
+        or a
+        jr nz,.ins
+        ld (hl),a
         pop hl
-        jr .key
-.del:   ld a,b
+        call .step
+        ld a,(hl)
         or a
         jr z,.key
+.tail:  push bc                 ; the rest again, a space, and back
+        ld e,l
+        call .rest
+        call outsp
+        call .back
+.b:     ld a,l
+        cp e
+        jr z,.tdone
         dec hl
+        call .over
+        jr .b
+.tdone: pop bc
+        jr .key
+.right: ld a,(hl)
+        or a
+        call nz,.step
+        jr .key
+.left:  call .prev
+        jr .key
+.del:   call .prev
+        jr z,.key
         dec b
         push hl
-        push bc
-        ld a,K_DEL
-        call print_char
-        pop bc
-        pop hl
-        jr .key
-.esc:   ld e,b                  ; forget the line
-        ld d,0
+.sh:    inc hl
+        ld a,(hl)
+        dec hl
+        ld (hl),a
+        inc hl
         or a
-        sbc hl,de
-        ld b,0
-.done:  ld (hl),0
-        push bc
+        jr nz,.sh
+        pop hl
+        jr .tail
+.esc:   ld b,0                  ; forget the line
+        or a
+        sbc hl,bc
+        ld (hl),b
+.done:  push bc
+        call .rest
         ld a,K_RET
         call print_char
         pop bc
+        ret
+
+; Print from the cursor to the end of the text; count along in B and C.
+.rest:  ld a,(hl)
+        or a
+        ret z
+        inc b
+        call .step
+        jr .rest
+.step:  ld a,(hl)
+        inc hl
+        inc c
+        jps outc
+; One back in the text; Z if there is nothing before the cursor.
+.prev:  ld a,c
+        or a
+        ret z
+        dec c
+        dec hl
+        call .over
+        or 1
+        ret
+.over:  ld a,(hl)               ; back over (HL): a colour code has no width
+        and &F0
+        cp &90
+        ret z
+.back:  push hl
+        ld hl,CURX
+        ld a,(hl)
+        dec (hl)
+        or a
+        jr nz,.o
+        ld a,(TCOLS)
+        dec a
+        ld (hl),a
+        inc hl
+        dec (hl)
+.o:     pop hl
         ret
 
 ; Scan the keyboard (called 50 times a second from the frame interrupt).
@@ -1244,8 +1309,11 @@ key_event:
         jr z,.put
         sub 32
         jr .put
-.other: bit 0,b
+.other: ld a,e
+        cp 51
         ld a,c
+        jr nc,.put
+        bit 0,b
         jr z,.put
         ld hl,keytab_shift
         add hl,de
@@ -1295,14 +1363,13 @@ keytab:
 keytab_shift:
         db "!\"",&60,"$%^&*"
         db "()_+",K_DEL,K_ESC,K_TAB,"{"
-        db "QWERTYUI"
-        db "OP}",K_RET,"ASDF"
-        db "GHJKL:@~"
-        db "|ZXCVBNM"
-        db "<>?",&81,&82,&83,&84,&85
-        db "01234567"
-        db "89.",K_RET,"+-",0,&86
-        db " ",K_UP,K_DOWN,K_LEFT,K_RIGHT,0,0,0
+ready_msg: db "Ready",K_RET,0,0       ; (letters never look here)
+        db 0,0,"}",K_RET
+mix_bits: db 1,2,4,0
+fp_one: db 0,0,0,0,&81          ; 1
+        db ":@~|"
+fp_half: db 0,0,0,0,&80         ; 0.5
+        db 0,0,"<>?"
 
 ; ===========================================================================
 ;  Interrupt routines
@@ -1451,9 +1518,8 @@ aurora_effect:
         call set_reg
         ld a,1
         ld (FXON),a
-        ld a,R_MODE             ; line interrupts on as well
-        ld c,&64
-        call set_reg
+        ld c,&64             ; line interrupts on as well
+        call mode_c
         ld b,150                ; frames (the line interrupts also end a HALT)
 .wait:  ld a,(FRAMES)
         ld c,a
@@ -1468,9 +1534,8 @@ aurora_effect:
         djnz .wait
 .done:  xor a
         ld (FXON),a
-        ld a,R_MODE
         ld c,&24
-        jps set_reg
+        jps mode_c
 .skip:  ld a,(KBHEAD)           ; swallow the key
         ld (KBTAIL),a
         jr .done

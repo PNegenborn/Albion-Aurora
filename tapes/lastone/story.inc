@@ -1,7 +1,7 @@
 ; Made by tools/lastone.js from lastone-story.js and lastone-art.js. Do not edit.
-KB_SCAN equ &05D7
-FONT_R equ &3D5C
-FONT_ROW equ &045A
+KB_SCAN equ &0636
+FONT_R equ &3D5B
+FONT_ROW equ &0452
 V_GO equ 9
 V_LOOK equ 10
 V_EXAM equ 11

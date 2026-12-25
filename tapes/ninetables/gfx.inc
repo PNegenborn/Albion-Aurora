@@ -1,5 +1,5 @@
 ; Made by tools/ninetables.js. Do not edit.
-KB_SCAN equ &05D7
+KB_SCAN equ &0636
 T_FONT equ 1
 sets:   dw set0,set1,set2,set3
 set0:   dw 0,7968

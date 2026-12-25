@@ -72,6 +72,7 @@ Because of its picture, the Aurora turned up where you would not expect it:
 - A perfectionist with a feeling for design. He could talk beautifully about his machine, could not say no to an improvement, and was bad with money.
 - Designed most of the IRIS video chip himself.
 - Never designed alone if he could help it: almost everything he built, he built with Ray Holden.
+- Taught electronics at the technical college in Salford from 1987 until 2011 (see [The evening class](#the-evening-class)), and never told a class what he had made.
 - Died in 2017. In his loft was a box that later turned out to matter (see *After Albion*).
 
 ### Ray Holden, Tom's friend and the man who made it work
@@ -80,7 +81,7 @@ Because of its picture, the Aurora turned up where you would not expect it:
 - Where Tom drew the beautiful idea, Ray made it buildable: the circuit board, the power supply, the RF modulator, the cassette interface, the keyboard matrix and the expansion slot were his. He also built the test rigs in the warehouse and the first hand-wired prototype of IRIS, in 74-series logic, that ran a year before the gate array existed.
 - Down to earth, careful with money and the only one who could tell Tom "no" and be heard. People at Albion said: *"Tom dreams it. Ray makes it work."*
 - He did not go along with every dream. When Tom started on Solstice in 1986, Ray thought the company could not afford it, and said so. They stayed friends, but there were two things Ray never told him: what he had thought in the room where the big order was turned down, and what was in his bag one morning in 1986 (see [Too late, too dear and too good](#too-late-too-dear-and-too-good)).
-- After Albion he ran a repair business in Bolton for twenty years, and repaired a fair number of Auroras.
+- After Albion he ran a repair business in Bolton for twenty years, until 2007, and repaired a fair number of Auroras.
 - In 2019 he was the one who could explain Tom's notebooks to the fans (see *After Albion*).
 
 ### Harold Whitlam, sales and campaigns
@@ -102,13 +103,13 @@ Aurora BASIC was not the work of one person. It was written by a small team of t
 - Went into the games industry after Albion.
 
 **Jude Ansell, numbers.**
-- A mathematics graduate from UMIST who had never written a line of assembler before Albion, and learned the Z80 in a month.
+- Born in 1959 in Rochdale, the daughter of a man who made bus timetables. A mathematics graduate from UMIST who had never written a line of assembler before Albion, and learned the Z80 in a month.
 - Wrote the floating-point package: the five-byte numbers, the arithmetic, and `SIN`, `LOG`, `EXP` and `SQR`. Quiet, exact and stubborn about accuracy: she would rather lose a week than a last digit.
 - Her rule, pinned above her desk: *"Round once, round right."*
 - After Albion she went to work on flight simulators.
 
 **Neil Barraclough, the machine underneath.**
-- A self-taught programmer from Huddersfield who had written games for the ZX81 in his bedroom. The youngest of the three.
+- Born in 1964. A self-taught programmer from Huddersfield who had written games for the ZX81 in his bedroom. The youngest of the three.
 - Wrote everything that talks to the hardware: the interrupt code, the keyboard scan, the sound queue and envelopes, `BAND`, and the cassette loader with its blocks.
 - The fastest coder in the building, and the untidiest; Mark went through his code with a red pen. He knew every T-state of IRIS's timing, because Ray let him sit next to the prototype with an oscilloscope.
 - After Albion he went into game programming and wrote several hits for other machines.
@@ -120,7 +121,7 @@ Aurora BASIC was not the work of one person. It was written by a small team of t
 - The team's joke was that "Kev found the bugs and Neil wrote them".
 
 ### Pennine Ventures, investor
-- A group of businessmen from Leeds who saw the home computer craze and wanted to get rich quick.
+- Five businessmen from Leeds (two in carpets, one in quarries, a car dealer and a solicitor) who wanted their tax back, saw the home computer craze and thought they could get rich as well. See [The money](#the-money).
 - Cared nothing for computers, a great deal for sales figures.
 - Kept putting money in while the story was good, and pulled the plug in 1986.
 
@@ -134,81 +135,441 @@ Aurora BASIC was not the work of one person. It was written by a small team of t
 | When | What |
 |---|---|
 | **1946–1947** | Tom Ashcroft is born in Salford, Ray Holden in Bolton. |
-| **1950s** | Harold Whitlam sells wireless sets to Tom's father, and notices a boy with a soldering iron behind the counter. On a holiday in the Highlands the boy sees the northern lights. |
-| **1967** | Tom and Ray meet on the test benches of a colour television factory. |
-| **1970s** | Weekends in Ray's garage. They build a colour test-pattern generator and sell a few hundred to repair shops. Tom goes to Ferranti and learns to design gate arrays. |
+| ***21 June 1948*** | *At the university in Manchester a computer runs the first program that was ever kept in a memory.* Two miles away, in Salford, Tom is two and has a cold. |
+| ***12 October 1951*** | *Television reaches the North, from a mast on Holme Moss.* Harold Whitlam has sold Frank Ashcroft one set, for the window. That evening [the pavement is full](#the-window-1951). |
+| **1950s** | Harold keeps calling, and notices that the boy behind the counter has a soldering iron. |
+| ***1956*** | *Ferranti moves its computers into a factory in West Gorton, Manchester. For some years it is the largest computer works in Europe.* Frank Ashcroft sells televisions to people who work there. |
+| ***September 1957*** | *One of the greatest magnetic storms ever measured.* Tom is eleven, in the Highlands, and ought to have been [back at school](#the-paintbox-1957). |
+| ***December 1962*** | *The first Atlas, one of the most powerful computers in the world, is switched on at the university.* Tom, sixteen, comes with his school and [asks a question](#the-cupboards-1962). |
+| ***1 July 1967*** | *BBC2 begins in colour, with the tennis. A set costs more than 250 pounds.* |
+| **1967** | Tom and Ray meet on the test benches of a colour television factory, over [a green that is wrong](#the-green-1967). |
+| ***15 November 1969*** | *BBC1 and ITV go over to colour.* Harold has the best Christmas of his life. |
+| ***February 1972*** | *The miners are on strike, and the electricity goes off by turns.* In Ray's garage [the light stays on](#the-battery-1972). |
+| **1970s** | The colour test-pattern generator: a few hundred sold, to repair shops. Tom goes to Ferranti and learns to design gate arrays. |
+| ***1973*** | *VAT comes in, and colour sets suddenly sell very well.* Harold learns [what people do with the knobs](#too-much-colour-1973). |
+| ***1976*** | *For the first time there are more colour sets in Britain than black and white ones.* Tom buys a paper to read it again. |
+| ***1978 and 1979*** | *First the BBC and then ITV explain to the country that the microprocessor is coming, and that Britain is late.* |
+| **1981** | Jude Ansell finishes her degree at UMIST and goes to work in [an insurance office](#the-last-digit-1981). |
 
 ### 1982: a mill and a name
 | When | What |
 |---|---|
-| ***April*** | *Sinclair announces the ZX Spectrum. Tom buys one, admires the price, and cannot look at the colours.* |
+| ***All year*** | *It is Information Technology Year, by order of the Government. Schools can buy a computer for half the money.* |
+| ***April*** | *Sinclair announces the ZX Spectrum. Tom buys one, admires the price, and cannot look at the colours.* Ray takes the lid off. The biggest custom chip in it says **Ferranti** (see [The chip in the Spectrum](#the-chip-in-the-spectrum)). |
 | **Summer** | Tom draws a video chip on the back of a wallpaper sample. Ray reads it for an evening and finds one mistake. He has been waiting for this, he says, since 1967. |
+| ***July*** | *Some 30,000 people have paid for a Spectrum and are waiting for it.* Tom's own took eleven weeks. "You wait for a good thing," he says. Ray says that you wait for a cheap one as well. |
 | **October** | Tom leaves Ferranti. He and Ray rent one floor of **Albion Works** in Ancoats, and the machine gets its first name: **Albion Micro Ltd**. |
 | **December** | **Mark Doyle** is the first person they hire. There is no computer yet to write a BASIC for, so Mark begins on squared paper. |
 
 ### 1983: the wires
 | When | What |
 |---|---|
+| ***January*** | *The BBC teaches the country to program, on Monday evenings.* |
 | **January** | **Jude Ansell** joins, and learns the Z80 in a month. |
+| ***15 March*** | *The Budget. Whoever puts money into a small new company gets the tax on it back.* Nobody at Albion Works notices. In Leeds they do. |
 | **March** | **The first picture.** Ray's prototype of IRIS is a table full of 74-series logic, wired by hand. At twenty to three at night it shows its first colours, and they will not stand still: a counter has been wired the wrong way round, and green, turquoise and violet drift slowly down the screen. Ray reaches for the soldering iron. Tom takes hold of his sleeve. *"Leave it. I've seen that before."* That night the machine is called **Aurora**, and Ray's mistake is still what you see when you switch one on. |
-| **April** | **Neil Barraclough** joins, the youngest. Ray lets him sit beside the prototype with an oscilloscope, and he hardly leaves. |
+| **April** | **Neil Barraclough** joins, the youngest, with [a carrier bag](#the-carrier-bag). Ray lets him sit beside the prototype with an oscilloscope, and he hardly leaves. |
 | ***May*** | *The 48K Spectrum goes down to £129.95.* |
-| **May** | **Pennine Ventures** puts in the first money, for a computer that will be ready at Christmas. |
+| **May** | **Pennine Ventures** puts in [the first money](#the-money), for a computer that will be ready at Christmas. |
+| ***September*** | *Another British computer with chips of its own is announced: the Elan, later called the Enterprise. It is meant to be in the shops in the spring.* Tom reads it twice and is cheered up. |
 | **September** | **Harold Whitlam**, 62 and three weeks into his retirement, walks in wearing a three-piece suit. |
+| ***November*** | *Jupiter Cantab, a handful of people in Cambridge with a clever little computer, goes under. The big shops had ordered, and then not taken them.* Harold starts his folder. |
 | **November** | It will not be ready at Christmas. Tom has thought of something better for the sprites. Pennine pays a second time, and asks for a date in writing. |
+| ***Christmas*** | *Some 300,000 Acorn Electrons are on order and about a tenth of them can be delivered. The custom chip was not ready in time.* Tom gets [a telephone call](#the-christmas-they-missed). |
 
 ### 1984: the machine
 | When | What |
 |---|---|
+| ***12 January*** | *Sinclair presents the QL, with delivery in 28 days. There is no finished machine. The first ones arrive in April, with a piece of the ROM hanging out at the back.* Tom hangs the report in the kitchen, as a warning. |
 | **January** | **Kevin Ostler** starts his placement year, by typing in magazines. |
 | ***April*** | *Amstrad announces the CPC464.* |
 | **May** | The first IRIS chips come back from the foundry. The table of wires goes under a sheet. |
-| **14–17 June** | Shown at the **Earls Court Computer Fair** in London. The Aurora effect on a big RGB monitor draws queues: the hit of the show. Tom talks about IRIS, Mark demonstrates BASIC, and every journalist asks which games there are. |
-| **Late June** | The Amstrad is in the shops. Ray buys one and opens it on the bench. Tom decides that the Aurora must be better still, and it misses the summer. |
+| **14–17 June** | Shown at the **Earls Court Computer Fair** in London. The Aurora effect on a big RGB monitor draws queues: the hit of the show. Tom talks about IRIS, Mark demonstrates BASIC, and every journalist asks which games there are. Harold [counts](#the-queue-at-earls-court). |
+| ***21 June*** | *The first Amstrads are sold, four days after the fair has closed.* |
+| **Late June** | Ray buys one and opens it on the bench. Tom decides that the Aurora must be better still, and it misses the summer. |
 | **August** | The machine is finished. The tea sheet in the kitchen shows it. |
-| **September** | The first ad, in *Personal Computer World*: **"No Waiting. Ever."**, a page about the architecture for readers who understand why separate video RAM matters. Shown again at the Personal Computer World Show. |
-| **October** | Launched at **£349**, with a colour page in *Your Computer*: **"Your telly has never looked this good."** The press raves about the picture, the keyboard and the build quality. One review asks: *"A magnificent machine. But who, exactly, is going to buy it?"* One of the first goes to a magic shop in Stockport, paid for out of the till. |
-| **November** | The first batch turns out to have the **scroll bug**. Tom does not come home for four days. **IRIS revision 2** follows in December. A crate of revision 1 chips goes under Ray's bench. Neil finishes **Space Attack!** |
+| **September** | The first ad, in *Personal Computer World*: **"No Waiting. Ever."**, a page about the architecture for readers who understand why separate video RAM matters. Shown again at the Personal Computer World Show, which has moved to Olympia. |
+| **October** | Launched at **£349**, with a colour page in *Your Computer*: **"Your telly has never looked this good."** The press raves about the picture, the keyboard and the build quality. One review asks: *"A magnificent machine. But who, exactly, is going to buy it?"* One of the first goes to a magic shop in Stockport, paid for out of the till. Harold does his round of [the dealers](#the-window-1984). |
+| ***Autumn*** | *BBC radio sends out computer programs, as noise, in a language called BASICODE. It comes from Hobbyscoop, a programme in the Netherlands.* Kevin [sits up with a cassette recorder](#the-noise-at-night). |
+| ***1984*** | *Memory chips are scarce all over the world.* Ray counts his every evening and takes the box home. |
+| ***1984*** | *On the other side of the city centre, in Central Street, Ocean Software is growing into one of the biggest names in games.* None of them is for the Aurora. |
+| **November** | The first batch turns out to have the **scroll bug**. Tom does not come home for [four days](#four-days). **IRIS revision 2** follows in December. A crate of revision 1 chips goes under Ray's bench. Neil finishes **Space Attack!** |
+| ***Christmas*** | *Of every three home computers sold in the last rush, two are a Sinclair or a Commodore.* |
 | **Christmas** | Sales disappoint. In the shops the Aurora stands next to a Spectrum at £129 and the new Amstrad with its monitor. A boy in Stalybridge writes a letter. **Sold this year: 6,000.** |
 
 ### 1985: the full shelf
 | When | What |
 |---|---|
-| **January** | A chain of shops offers to take **20,000 Auroras**, if they are made cheaper. Tom says no. Ray says nothing. |
-| **Spring** | **Albyman**, and **Hop It!** by Manchester Magic, the one everybody has. The **LP-1** light pen, the **FD-1** disc drive and the **DP-1** printer. In his garage, Ray starts on something of his own. |
-| **June** | The price drops to £249: **"The Aurora. Now £249."** |
-| ***Summer*** | *The Atari ST comes to Britain, with a 68000 and a mouse.* Neil goes to look at one, and is quiet all afternoon. |
-| **Summer** | **Blue Jax** and **Chip Shop Panic**. The regional studios buy Auroras for their weather maps. |
-| **Autumn** | Everything at once: **Forge**, Volume 2 of the manual, **Back Office**, **Blaise**, **Bandstand**. The shelf is full, a year after people stopped looking at it. |
+| ***January*** | *Christmas has left the shops with more computers than customers. Acorn cuts the Electron to £129.* |
+| **January** | A chain of shops offers to take **20,000 Auroras**, if they are made cheaper. Tom says no. Ray says nothing. [Everybody remembers it differently.](#what-they-remember-january-1985) |
+| ***February*** | *The boom is over. The receivers come to Oric on the 2nd. On the 20th Olivetti buys nearly half of Acorn.* Harold cuts the reports out and puts them in his folder. It has been getting thicker since November 1983, and still has no name on it. |
+| ***18 February*** | *The BBC takes the magnetic symbols off its weather map and lets a computer draw it.* By the end of the week two regional studios have rung Albion. |
+| **Spring** | **Albyman**, and **Hop It!** by Manchester Magic, the one everybody has. The **LP-1** light pen, the **FD-1** disc drive and the **DP-1** printer. In his garage, Ray starts on [something of his own](#the-light-under-the-door). |
+| ***25 April*** | *Amstrad brings out the CPC664: £339 with a green screen, and a disc drive in the case.* |
+| **June** | The price drops to £249: **"The Aurora. Now £249."** Harold [writes some letters](#a-hundred-pounds). |
+| ***Summer*** | *The Atari ST comes to Britain, with a 68000 and a mouse.* |
+| **Summer** | **Blue Jax** and **Chip Shop Panic**. The regional studios buy Auroras for their weather maps. Ray drives to [Kendal](#two-greys) with one. |
 | **Summer** | In Oldham a mill is about to close. Kevin is its night watchman, and begins to see things. |
+| ***August*** | *Dixons takes 160,000 Spectrums off Sinclair's hands in one deal.* That is nearly five times all the Auroras there will ever be. |
+| ***September*** | *Memory has become cheap. One kind of chip has lost two thirds of its price since January.* Ray does his sums again, in the garage, and says nothing about it. |
+| ***September*** | *Atari shows the ST to the public at the PCW Show in London.* Neil goes to look at one, and is [quiet all the way home](#none). |
+| **Autumn** | Everything at once: **Forge**, Volume 2 of the manual, **Back Office**, **Blaise**, **Bandstand**. The shelf is full, a year after people stopped looking at it. |
 | **November** | **Under Glass**, by a wallpaper printer in Darwen, **Halliwell & Daughter**. Tom has the pond on his bench for an evening, because he does not believe it. |
+| ***November*** | *Winter comes early.* |
+| **28 November** | [A small fire](#the-fire-1985) in the passage. Nobody is hurt. Two filing cabinets are lost, and with them a good part of what we should like to know. |
 | **December** | **Night Shift** by **Loose Ends** of Oldham, **Astroman**, and **Ship Canal**, of which the last tapes are copied on the 19th. With Under Glass that makes four of the best games the Aurora ever had, in six weeks. **Sold this year: 17,000**, which is fewer than the order. |
 
 ### 1986: the end
 | When | What |
 |---|---|
 | **January** | Tom begins to draw a successor, code name **Solstice**: more colours, more memory, a faster video chip. He tells Ray and Harold. He does not tell Pennine Ventures. |
-| **Spring** | Ray brings the **Dawn** to work in a shopping bag, and takes it home again. |
+| ***31 March*** | *Greater Manchester abolishes its own county council; the Government has decided it.* The letterhead of Albion Micro is out of date again. |
 | **Easter** | **Nine Tables** by **Golden Mile Software**, written in a boarding house in Blackpool because it rained all winter. For it Trevor Pickup makes **Penny**, a language that had to be cheap. It gets further than the game. |
+| **Spring** | Ray brings the **Dawn** to work in a shopping bag, and takes it home again. |
 | ***7 April*** | *Amstrad buys Sinclair's computers for five million pounds.* Harold reads it out in the kitchen. Nobody says anything. |
+| ***2 to 4 May*** | *Heavy rain over Cumbria, a week after the accident at Chernobyl.* In Kendal [the Aurora draws it](#the-rain-1986). |
 | **Summer** | *"Still a beautiful machine."* The advertisements have become small. The money for the large ones has gone into samples of a chip that nobody outside the building knows about. |
-| **September** | Pennine Ventures sends an accountant. He works in **Ledger**, which he likes very much, and finds Solstice on the second day. |
+| ***August*** | *The first Spectrum by Amstrad: a real keyboard, and the cassette recorder in the case.* |
+| **September** | Pennine Ventures sends an accountant. He works in **Ledger**, which he likes very much, and finds Solstice [on the second day](#the-accountant). |
 | **October** | **Lock-In** by **Two Pint Software**, from a corner table in a pub in Wigan, in Penny, borrowed for a crate of beer. It is the last new program that Albion Works sees. The kitchen plays it for a week. |
-| **28 November** | **Albion Micro goes into liquidation.** It is a Friday. Harold writes his letters to the dealers by hand. Mark takes the ROM map off the wall and rolls it up. The heating has been off since Tuesday, so they stand around the prototypes for the last time. Ray turns off the lights, one bench after the other, and leaves one Aurora on. The liquidator finds it on Monday, with the colours still going round, and needs ten minutes to find the switch. **Sold this year: 7,500.** |
+| ***November*** | *The BBC brings out its Domesday discs. A million people, most of them schoolchildren, have written down what their neighbourhood looks like.* One of the schools is Brenda Cartwright's, in Todmorden. |
+| **28 November** | **Albion Micro goes into liquidation.** It is [a Friday](#the-last-friday). Harold writes his letters to the dealers by hand. Mark takes the ROM map off the wall and rolls it up. The landlord has had the heating off since Tuesday, so they stand around the prototypes for the last time. Ray turns off the lights, one bench after the other, and leaves one Aurora on. The liquidator finds it on Monday, with the colours still going round, and needs ten minutes to find the switch. **Sold this year: 7,500.** |
+| ***End of the year*** | *The Enterprise, which came out a year late as well, is finished too.* |
 | **December** | Mark writes **[The Last One Out](#the-last-one-out)** and posts twelve cassettes, two days before Christmas. |
 
 ### 1987: the clearance
 | When | What |
 |---|---|
 | **March** | **Brenda Cartwright**, school secretary, puts a card in the window of the post office in Todmorden: *"Who else has one of these?"* Nine people ring. That is the **Aurora User Group**. |
-| **Spring** | A mail-order firm buys the stock and sells the last **4,500** Auroras for **£99**. For the first time they go to people of fourteen and fifteen. **Keith Openshaw** in Stalybridge buys two. **Craig Butterworth** in Rochdale buys one, with a paper round and a grandmother. |
+| **Spring** | A mail-order firm buys the stock and sells the last **4,500** Auroras for **£99**. For the first time they go to people of fourteen and fifteen. **Keith Openshaw** in Stalybridge [buys two](#the-parcel). **Craig Butterworth** in Rochdale buys one, with a paper round and a grandmother. |
+| ***June*** | *Acorn's Archimedes, with a processor they drew themselves.* |
 | **Summer** | **Invader Overdrive** by **Wet Weekend**: Craig, and Nasreen Akhtar from the same class. Sixty-one copies, with an inlay from the school's photocopier. Number 40 goes to Neil, who rings up. *"This is what it was for."* |
+| **September** | Tom [stands in front of a class](#the-evening-class). |
 | **Later** | Keith writes **And Now?** In Darwen the print room of Halliwell & Daughter closes. |
 | **Autumn** | *The Northern Light* No. 1: eight pages, stapled, typed by Brenda and printed on a DP-1. The club has 41 members. |
 
 What came after that is in [After Albion](#after-albion-the-fans).
 
-**Sold in all: about 35,000.**
+**Sold in all: about 35,000.** The books that would have told us exactly were in [the wrong passage](#the-fire-1985).
+
+---
+
+## Before there was an Aurora
+
+### The window, 1951
+Frank Ashcroft had put the set in the window of the shop on the Eccles New Road, facing out, with the sound turned up as far as it would go. It was Harold Whitlam's idea. Harold had driven over with it on the back seat, wrapped in his own overcoat.
+
+By eight o'clock you could not get past on the pavement. Men had put children on their shoulders. The picture was grey and about the size of a tea tray, and nobody said a word.
+
+Tom was five. He was inside, behind the set, where he could see nothing but the back of it: the valves glowing orange, and through the glass all those faces, lit up blue. He told it often, later. *"Everybody was looking at the picture. I was looking at the people."*
+
+Harold sold Frank eleven sets before Christmas. He learned that evening what he believed for the rest of his life: put it in a window, switch it on, and let them see it. In 1984 he did exactly the same with the Aurora. But by then they all had a television, and nobody stood on the pavement any more.
+
+### The paintbox, 1957
+They should have been home. The van had broken down near Lairg, the part had to come from Inverness, and school had started without him.
+
+He was woken by his father, who said only: *"Come outside. Put your coat on."* It was green first, low over the hill, and then it was everywhere, and it moved. There was turquoise in it, and a violet that he had never seen on anything. Frank Ashcroft, who could explain how a wireless worked to anybody, stood in a field in his pyjamas and explained nothing.
+
+The next day Tom tried to paint it. He had a tin with twelve colours. He put the green next to the violet while both were still wet, and they ran into each other and turned brown.
+
+He kept the sheet. It was in the box in the loft, among the drawings of Solstice, and the fans did not know what it was. Ray did.
+
+### The cupboards, 1962
+The school had been allowed to send twelve boys to the university, to see the new computer. It was called Atlas, and it was one of the fastest in the world.
+
+It filled a building. There were rows of grey cupboards, taller than the teacher, and it was warm, and it hummed. A man in a white coat told them what it could do in one second. The other boys wrote down the number.
+
+Tom had walked round the back, where the doors were open. Then he put up his hand.
+
+*"Where do you look?"* he asked.
+
+*"What do you mean, look?"*
+
+*"When it's working. What do you see?"*
+
+The man showed him a typewriter that wrote by itself, and a strip of paper with holes. He was proud of it, and he was right.
+
+*"All that,"* said Tom to his father that evening, *"and it's got nothing to look at."*
+
+### The green, 1967
+The colour service had started that week, and the factory was behind with everything. Tom was new. He had been putting the sets right at the end of the line, and sending every third one back.
+
+Ray Holden came over from the next bench to see who was holding up the work.
+
+*"What's wrong with it?"*
+
+*"The green."*
+
+Ray looked. *"It's in tolerance."*
+
+*"I know it's in tolerance,"* said Tom. *"It's still wrong."*
+
+Ray got out his meter, because he meant to prove it. It took him most of the dinner hour. One resistor in the whole batch had been drawn wrongly, and the green was out by so little that the meter hardly moved. He looked at the needle, and then at this boy of twenty-one who had seen it from a chair.
+
+*"How did you know?"*
+
+*"I've seen the real one,"* said Tom.
+
+They changed the drawing that afternoon. Neither of them ever ate his dinner alone again.
+
+### The battery, 1972
+That February the electricity went off by turns, and the paper printed whose turn it was. In Bolton it was often a Saturday, and Saturday was the garage.
+
+The test-pattern generator had just begun to work. It had no memory for its settings: it took an hour to set, and when the current went, the hour went as well. After the second time Tom sat down on a crate in the dark and said something about miners that he took back at once, because Ray's uncle was one.
+
+Ray took the battery out of his Morris. The generator had a socket at the back that fed a small meter. He looked at it for a while with a torch, and put two clips on the wrong side of it.
+
+*"That's an output,"* said Tom.
+
+*"A thing that can go out can also come in,"* said Ray.
+
+The next Saturday at ten past three the whole street went dark. In the garage eight bars of colour stood quite still on a screen, with a portable television hanging from the same battery. The woman from next door came to ask if she could boil an egg on it.
+
+He did it once more, fifty-three years later, [in a building in Kendal](#the-one-behind-the-wall).
+
+### Too much colour, 1973
+In the seventies Harold sold colour sets faster than he could get them. He went to see the customers as well, some weeks later. He said that it was service. He was curious.
+
+It was the same everywhere. The dealer had set the picture properly, with Tom and Ray's little box, and as soon as the van was round the corner somebody had turned the colour knob all the way up. The newsreaders were orange. The football pitch hurt your eyes.
+
+*"Doesn't it look a bit strong?"* he asked a woman in Rochdale.
+
+*"We've paid for colour,"* she said. *"We're having it."*
+
+Harold told Tom about it as something funny. Tom did not laugh. He was quiet for a while, and then he said that they were right. They had been looking at grey for twenty years. If you gave people a machine that began with every colour it had, and moved, nobody would need to touch the knob.
+
+That was ten years before the first picture of IRIS. Harold thought of it when he saw it.
+
+### The last digit, 1981
+Jude Ansell came from Rochdale, where her father made the timetables for the buses. He did it at the kitchen table, with a pencil, and when she was nine she found a bus in it that arrived before it had left. He bought her a slide rule.
+
+At UMIST you punched your program on cards and handed it in, and the next morning you got a sheet of paper back. One answer of hers was wrong in the ninth digit. She was told that nobody needed nine. She handed the cards in again, and again, for most of a term, until she had found it: the machine rounded, then rounded what it had rounded. She wrote on the bottom of the last sheet: *Round once, round right.*
+
+After that she worked for a year and a half in an insurance office in Manchester, where she was the only one who read the tables. In December 1982 there was a card on the notice board of her old department. Mark had written it, and it was a short one.
+
+> *Wanted: someone who can count. No experience of computers needed. There is no computer yet. A. Works, Pollard St.*
+
+She came on foot, in her dinner hour, and asked Mark how he meant to round.
+
+*"What do you mean?"* said Mark.
+
+*"I'll start in January,"* said Jude.
+
+*(The dates of the broadcasts, the storm, the strike and the first computer are real. Where the green was wrong, and what Ray took out of his Morris, only we know.)*
+
+---
+
+## The year of the wires
+
+### The carrier bag
+Neil Barraclough was eighteen and came from Huddersfield on the bus, with a carrier bag. The advertisement had asked for a letter with experience. He had thought that it would be quicker to bring it.
+
+Out of the bag came a ZX81. It had been opened so often that the screws were in a matchbox. The extra memory at the back was held on with a hair ribbon of his sister's, because if you breathed on it everything was gone. He put it on Mark's desk, asked for a television, and said that nobody was to walk about.
+
+The tape loaded at the fourth attempt. It was a game with a lorry, on a mountain road, at night. The road moved. Every few seconds there was an oncoming car, and you could see its headlights before you saw the car.
+
+*"That can't be done,"* said Mark, who had read the manual.
+
+*"I know,"* said Neil. *"It said so in the magazine. That's why I did it."*
+
+Mark asked to see how it was written. It was eleven sheets of paper without one word of explanation, and on the seventh it said *DON'T TOUCH*. Mark took out the red pen, there and then, and they were still at it when the last bus had gone. Ray drove him home. When they went past the table with the prototype, Neil stopped and asked what it was. Ray told him.
+
+He was there at seven the next morning. Nobody had said yet that he had the job.
+
+### The money
+The two cars from Leeds came in the first week of May. Out of them got five gentlemen: carpets, carpets, quarries, a car dealer, and a solicitor to look after the others.
+
+None of them had ever owned a computer. They had an accountant who had read the Budget. If you put your money into a small new company, the Government now gave you the tax on it back, and it had to be a company that made something. They had seen a bakery that morning.
+
+Tom talked for forty minutes. He talked about bandwidth. The quarries looked out of the window. Then Ray went over to the table, pulled the sheet off, and switched it on without a word.
+
+It took a while to warm up. Then there were the lights, green and turquoise and violet, down the whole height of the screen, in a hall with no heating. Nobody said anything until the car dealer took off his hat.
+
+*"What does it do?"* he asked.
+
+*"That,"* said Tom.
+
+They signed on the Thursday. They called themselves **Pennine Ventures**, because it had to have a name for the form. The solicitor asked when it would be ready. Ray opened his mouth, and Tom said: *"Christmas."*
+
+*"You didn't say which one,"* said Ray, on the stairs.
+
+### The Christmas they missed
+On the Monday before Christmas the telephone rang. It was somebody Tom had worked with at Ferranti, who should not have been calling.
+
+*"Have you been in a shop this week?"*
+
+Tom had not. The whole country wanted an Electron, said the voice. Acorn had orders for ten times what there was. There were mothers standing at counters with the money in their hands. Everything was ready, the cases, the keyboards, the boxes with the picture on them, and it was all waiting for one chip that would not come right.
+
+*"I just thought,"* said the voice, *"you'd be glad you're late."*
+
+Tom was glad. He told everybody at tea. He said that this was what you got when you promised a machine before the chip worked, and that they would never do it like that.
+
+Harold Whitlam stirred his cup for a long time.
+
+*"Mothers with the money in their hands,"* he said. *"I've been in this trade since the war, Tom. There's not many Christmases like that. You get one, if you're lucky."*
+
+He was right. The next year there were computers enough, on every counter in the country, and the mothers had already bought one.
+
+*(Real: the tax relief of 1983, the shortage of Electrons and the reason for it, and the end of Jupiter Cantab. The telephone call is ours, and so are the gentlemen from Leeds.)*
+
+---
+
+## The year of the machine
+
+### The queue at Earls Court
+It was the longest queue in the hall. Ray had hung a big monitor above the stand and taken care that nothing else was lit. People came round the corner, saw the lights going down the screen, and stood still, so that the next ones walked into them.
+
+Tom explained bandwidth to anybody who wanted to know, and to several who did not. Mark typed. By Saturday afternoon neither of them had a voice left.
+
+Harold did not explain anything. He stood to one side in his three-piece suit, with a pencil and the back of an envelope, and made little strokes in two rows. On the last evening, when the stand was being taken down, Tom asked him what they were.
+
+*"This is how many stopped,"* said Harold. That row went over the edge and on to the front. *"And this is how many asked where they could buy one."*
+
+There were thirty-one.
+
+*"It isn't for sale yet,"* said Tom.
+
+*"No,"* said Harold. *"That's what I told them."*
+
+There had been a boy as well, on the Sunday, eleven or twelve, with a carrier bag full of leaflets. He had looked at the lights longer than anybody. Then he had read the card with the price, very carefully, and had thanked Ray and gone. Harold had not known in which row to put him.
+
+### The window, 1984
+Harold still had the overcoat, but no longer the Anglia. In October he drove round the dealers in the North with an Aurora on the back seat, as he had done with a television in 1951, and he put it in the window himself.
+
+In Oldham the shop belonged to a man whose father Harold had sold wireless sets to. They faced the screen to the street and switched off the lamps. It was a quarter to six, and dark, and it rained a little. The green came up, and the turquoise, and the violet. It was the loveliest window in the street.
+
+A man with a briefcase stopped. He came in, asked what it was and what it cost, typed his name, and said that it was a proper keyboard. He came back on the Saturday with his wife and bought it. That was one.
+
+Two boys had stopped as well. They stayed outside.
+
+*"What is it?"* said the first.
+
+*"Computer."*
+
+*"What's it got?"*
+
+The other one looked for a while. *"Colours,"* he said, and they went on to the shop at the corner, where there was a Spectrum you were allowed to play on.
+
+Harold had heard it through the letter box. He told Tom about the man with the briefcase, and kept the boys to himself.
+
+### The noise at night
+The BBC had a programme about computers on the radio, and in the autumn it did something that made Kevin sit up. It sent out a program. First somebody said that you had to press the button now, and then there was a minute of screeching, for the whole country.
+
+It was in BASICODE. That was a sort of Esperanto. A radio programme in the Netherlands had thought of it, Hobbyscoop, because its listeners had thirty kinds of computer and could not read each other's tapes. Every machine only needed one small program of its own to translate.
+
+Nobody had written one for the Aurora. Kevin did it in two weekends. The tones were different from ours, so he had to listen to them with a program of his own, and he taped the wireless in his mother's kitchen, where the reception was best. The first time there was a sheep in the listing. It turned out to be next door's fridge.
+
+He sent a copy to Hilversum, because it seemed polite. In the new year an answer came from somebody called Wim, in Zwolle, who must have been the only person in his town with an Aurora. He had bought it on holiday, and carried it home on the ferry in a duvet cover. It worked at once, he wrote, except for one thing. British and Dutch televisions put the sound in a different place, so the picture was there and the television was dumb.
+
+*"But she has a little speaker of her own,"* he wrote. *"So she talks to me directly. I find that she has an accent."*
+
+Tom had put that speaker in against everybody's advice. He read the letter out at tea, twice.
+
+In March there was a cassette in the post. Wim had written something himself, in BASICODE, so that it would run on every computer in the country. It was called *The Leak*. A dike, nine holes, and one pair of hands. The whole kitchen stood round it. Neil, who had written *Space Attack!*, let Zwolle drown four times.
+
+*"It's only hashes,"* he said. *"It's nothing but hashes. Give it here."*
+
+The next year BASICODE learned to draw, and there was another one: a row of houses along a canal, never the same twice. Kevin taught the Aurora the new words in an evening. Wim had put one line of explanation at the bottom: *for people who live on a hill.*
+
+### Four days
+Neil found it on a Monday, and thought that it was his own fault. He was making stars drift behind the saucer in *Space Attack!*, and every so often there was a flash along the right-hand edge, a strip of rubbish eight pixels wide. He looked for it in his program until the evening. Then he made a program that did nothing but scroll, one pixel at a time, and counted.
+
+*"It's one in eight,"* he told Ray. *"It's when it gets to seven."*
+
+Ray went to fetch Tom.
+
+When a picture is shifted sideways by a few pixels, a piece of a thirty-third tile comes into view on the right. The chip has to fetch that one too. It did, for a shift of one, two, three, four, five and six. In June, in the week after the Amstrad, Tom had made the scrolling better and drawn that corner again. Seven was not in it.
+
+He did not believe it. He got out the drawings, all of them, and laid them on the floor of the hall in the order in which he had made them. On Tuesday he was still on his knees between them. He knew by then where it was. He was looking for how he could have missed it.
+
+It was not in the prototype. The table of wires had scrolled perfectly for more than a year, and stood under a sheet, ten yards away.
+
+Ray brought sandwiches and took away the ones from the day before. On Wednesday night he sat down on the floor as well, and said that nobody would see it, that it was one in eight, at the edge, and only if you scrolled.
+
+*"I'll see it,"* said Tom.
+
+On Thursday morning Mark found him asleep under the workbench with the last sheet beside him. The correction was drawn on it in pencil, very small and very neat: two gates. He had written underneath: *Seven is also a number.*
+
+The new chips came in December. Whoever wrote to Albion Works got one by post, with a drawing of how to put it in and a letter in which Tom apologised himself. Two hundred and twelve people wrote. The others had never noticed.
+
+*(Real: the QL and what was said about it, the fair, and what was sold that Christmas. The bug works exactly as it does here: see [IRIS.md](IRIS.md).)*
+
+---
+
+## The year of the full shelf
+
+### What they remember, January 1985
+Mark took the minutes, and the minutes burned. So this is put together from what people still knew.
+
+Harold remembered the biscuits. The two buyers from [the chain](#too-dear) had come a long way, and he had got the good ones. Nobody took any.
+
+Mark remembered the clock. After *"Then it isn't an Aurora"* there was nothing to write down, so Mark looked at the clock above the door and wrote the time instead: ten to four. When Mark looked up again it was six minutes to.
+
+Tom remembered that it had not taken long.
+
+Ray remembered his jacket. It was hanging over his chair, and in the inside pocket was a sheet of squared paper, folded in four, with the sums on it. He could feel it against his back. He thought: if Tom asks me, I shall give it to him. Tom did not ask. He looked round once, the way you look at somebody who has always agreed with you.
+
+On the way out one of the buyers shook hands with Harold and said that it was a lovely machine. Harold went back in and ate a biscuit.
+
+### The light under the door
+The crate of old chips stood under Ray's bench, with a list on the lid. One evening in March he wrote on it: *1, for testing.* It was true, as far as it went.
+
+He had never built anything without Tom. For the first week he kept putting things down on the left side of the bench, where Tom would have picked them up. There was nobody to say that it was ugly. It *was* ugly. The keys came out of a box of rejected pocket calculators, and wherever Tom would have used the better part, Ray took the one that he could get anywhere.
+
+It took him until May. The first time he switched it on there was snow, and nothing else. He turned one wire round. Then the green came up through the snow, and the turquoise, and the violet, a little unsteady, on a board that had cost less than Tom's keyboard.
+
+He sat and looked at it until the tea was cold. Then he put a cloth over it, because it was Sunday, and Tom usually looked in on Sundays.
+
+### A hundred pounds
+In June the price went down by a hundred pounds. The advertisement was cheerful. Harold was not. He had the names of a good many people who had paid the hundred pounds.
+
+He could not give it back. There was no money for it, and he had asked. So he wrote to them. Every evening for two weeks he sat down with his fountain pen and wrote that the price had changed, that he was sorry they had to read it in a magazine, and that he had sold them the machine for what he honestly thought it was worth.
+
+Eleven people wrote back angrily. One of the others was the man with the briefcase, from Oldham.
+
+*"Dear Mr. Whitlam,"* he wrote. *"I have had it for eight months. My daughter has written a program that knows all our birthdays. I should not have wanted to wait."*
+
+Harold did not put that one in the scrapbook. He carried it in his wallet.
+
+### Two greys
+In July Ray drove to Kendal, to Fellside Television, with an Aurora and a [GL-1](SYSTEM.md) on the back seat. The studio had a weather map made of steel, and a biscuit tin full of magnetic clouds, of which three no longer stuck.
+
+He was there until the evening. Neil had drawn the map, the lakes and all, with a cloud, a sun, and rain that really fell. The weatherman pressed the keys himself, carefully, with one finger. He made it rain in Penrith. He made it stop. He did that a few times.
+
+*"How many colours has it got?"* he asked.
+
+*"Sixty-four."*
+
+*"And how many of them are grey?"*
+
+Ray worked it out. *"Two."*
+
+The weatherman thought about it. *"That will do for most of June,"* he said, *"but November is going to be difficult."*
+
+Before he left, Ray turned the machine over and put a sticker underneath. The firm had stickers for that, with the address in Pollard Street. He used one of his own, with his name on it, and Bolton. He could not have said why.
+
+### None
+In September Neil took the train to London, to see the Atari ST. He stood in the queue for an hour, held the mouse for four minutes, and drew a square. On the way back he looked out of the window until Stockport.
+
+Tom was still at work. *"Well?"* he said. *"How many colours?"*
+
+*"Sixteen."*
+
+*"We've got sixteen. Out of how many?"*
+
+*"Five hundred and twelve."*
+
+Tom was silent for a moment. *"And how many sprites?"*
+
+*"None."*
+
+*"None?"* Tom began to smile. He took a pencil. *"It can't do sprites?"*
+
+*"It doesn't need them, Tom,"* said Neil. *"It's just fast."*
+
+Tom looked at him, and then at the paper. He had already written down *none*. He left it there, and under it he wrote a new word, and underlined it: *Solstice*.
+
+*(Real: the Amstrad with its disc drive, the ST with sixteen colours out of 512 and no sprites in its hardware, and the show. The Aurora has two bits for each of red, green and blue, so between black and white there are exactly two greys. The studio, the letters and all the rest are ours.)*
 
 ---
 
@@ -216,10 +577,29 @@ What came after that is in [After Albion](#after-albion-the-fans).
 
 The Aurora was not beaten by a better machine. It was beaten by one that was there first, and in the end by the thing Tom was proudest of.
 
+### The chip in the Spectrum
+In the summer of 1982 Tom had his new Spectrum on Ray's workbench. He was explaining what was wrong with it: two colours to a square, and as soon as something moves they run into each other. Ray let him talk and undid five screws.
+
+*"Who makes this one?"* he asked. He had his finger on the big chip in the middle, the one that draws the picture.
+
+Tom did not need to look. *"We do."*
+
+It was a Ferranti gate array. Tom had not worked on it; it had been drawn in Cambridge, for a customer who counted every penny. But it came from the firm where he clocked in every morning, and he knew to a gate how full it was.
+
+*"It's very clever,"* he said after a while. *"There's no room in it for anything else."*
+
+*"So what would you want?"*
+
+*"A bigger one,"* said Tom. He tore a piece off the wallpaper sample. In October he handed in his notice.
+
+*(Real: Ferranti made the custom chips for the ZX81 and the Spectrum, and its semiconductor works was Gem Mill in Chadderton, near Oldham, a cotton mill as well. That Tom worked there is ours.)*
+
 ### Too late
 In June 1984 Ray bought an Amstrad CPC464 out of his own pocket, put it on the bench and took the lid off. It had a Z80 and 64 KB, like theirs. The recorder was built in, and it came with a monitor: £359 with a colour one, ten pounds more than the Aurora was going to cost with nothing. Tom looked at it for a quarter of an hour. Twenty-seven colours to choose from and no sprites. *"It's a compromise in a box."*
 
 *"Aye,"* said Ray. *"It's also in the shops."*
+
+That was hardly a week after Earls Court, where the Aurora had been the hit of the show and nobody could buy one.
 
 The Aurora could have been in the shops that summer. But now that Tom had seen the other one he wanted the difference to be bigger, and IRIS went back to the drawing board for one more change to the scrolling. That made it October. It also made it a rush, and in the rush the **scroll bug** got in. The man who could not send out anything that was not right had waited too long, and then sent out something that was wrong.
 
@@ -263,6 +643,89 @@ In November there was no company left to build it. After that there was always a
 In 2019, when Ray had explained the last of Tom's notebooks to the fans, he put an old shopping bag on the table. *"There's this, as well."* It still worked. Somebody asked what Tom had thought of it. Ray watched the northern lights go round for a while. *"He'd have wanted to change something,"* he said.
 
 *(The Amstrad and its prices are real; what Tom and Ray say about it is made up, and so is the chain of shops. How a Dawn would work exactly has not been worked out yet: it has to follow [the golden rule](#the-golden-rule) like everything else.)*
+
+---
+
+## The year of the end
+
+### The rain, 1986
+On a Saturday at the end of June the telephone rang at Ray's house. It was the weatherman from Kendal.
+
+There was nothing wrong with the machine, he said. He only wanted to know if you could take something off the map again, once it had been on. In the first days of May it had rained very hard, all over the fells. He had drawn it himself, with one finger, as he always did, and had said that it would be good for the gardens. Now the farmers had been told that they could not sell their sheep, and people were ringing up to ask why he had not said what was in it. He had not known. Nobody had.
+
+Ray said that he could wipe the map with one key. The weatherman knew that.
+
+*"I don't think I want to wipe it,"* he said. *"I think I just wanted to ring somebody."*
+
+The sheep on some of those hills were not allowed to be sold for twenty-six years. He never said again on the air that rain was good for the gardens. But when he pressed the keys he still made it stop, at the end, before he said good night.
+
+### The accountant
+His name was Mr. Lomax. He came on a Monday in September with a sandwich box and asked for a quiet table. Harold gave him his own, and an Aurora with Ledger on it, because all the books were in Ledger.
+
+He had meant to use a pencil. By eleven o'clock he had found out that if you changed a figure at the top, the one at the bottom changed as well. He did it a few times. He asked Mark if it would do that with a page of any size, and Mark told him exactly where it would stop.
+
+*"It's very good, this,"* said Mr. Lomax.
+
+On Tuesday he came to the advertisements. A sum of £41,600 had been spent on them since January. He asked if he might see one, and Harold, who was proud of them, fetched the scrapbook. Every advertisement they had ever placed was in it, with the date, the magazine and the price, in fountain pen.
+
+Mr. Lomax turned the pages. He went through 1986 twice. Then he typed in what was in the scrapbook, and looked at the bottom of the column.
+
+*"There is £33,000 here,"* he said, *"that did not advertise anything."*
+
+Harold understood it a moment before he did. He had kept that book for three years, neatly, and never left anything out.
+
+Tom told Mr. Lomax everything. He even showed him the drawings. He talked for an hour, about more colours and more memory, and Mr. Lomax listened to all of it and said that it looked very fine. Then he went back to the quiet table and wrote his report, in Copperplate.
+
+In the last week of November a letter came from Leeds with a cheque for £24.95. He would like to keep the copy of Ledger, if that was in order.
+
+### The last Friday
+They had known for ten days. On the Friday everybody came in at nine, because nobody knew what else to do.
+
+Jude finished the thing she had been working on. It was a faster square root. There was no ROM left for it to go into. She tested it all the same, and wrote the date on it.
+
+Harold wrote letters. There were a hundred and eighty-three dealers, and he did not want any of them to read it in the paper. Kevin came over from Oldham and stuck on the stamps.
+
+In the afternoon Mr. Grimshaw came up. They thought that it was about the rent. He stood in the doorway with his hat in his hand, looked at the benches, and asked if it was true. Then he went round and picked up the four buckets, one after the other, and emptied them, which he had never done before.
+
+Mark took the ROM map off the wall. There was a pale square behind it, with one pencil note that nobody had known about: *0 bytes left. M.D.*
+
+Tom said very little. He shook hands with everybody. When he got to Neil, he said: *"Four sprites on a line. I could have got you six."*
+
+*"I know,"* said Neil. *"I got eight. They take turns."*
+
+It was dark by then, and cold. Ray went along the benches. He pulled a hundred and thirteen plugs. At the last one he stood still for a moment, with his hand on it, and then he put on his coat.
+
+*(Real: the rain of May 1986, and how long the last farms had to wait. Real as well: the end of the county council, the Amstrad Spectrum and the Domesday discs. The quarrel, the accountant and the plugs are ours.)*
+
+---
+
+## The clearance, 1987
+
+### The parcel
+Keith Openshaw had worked it out in the winter of 1984, on the back of an exercise book: £349, at what he got for washing cars, was the spring of 1987. He had not reckoned with the company. In December he read in a magazine that it had gone. He went on washing cars, because he could not think what else to do.
+
+In April there was an advertisement, one column wide, between a printer ribbon and a joystick. *Albion Aurora. Last ones. £99.*
+
+He read it on the stairs. He had £346.
+
+The postman needed the trolley. There were two Auroras, a disc drive, a printer, a light pen, and every tape on the list. His mother asked why there were two. *"In case,"* said Keith.
+
+He did not switch it on at once. He took it out of the box and put his hands on the keys, and nothing wobbled. Then he typed:
+
+`10 PRINT "KEITH"`
+
+He knew what line 20 was. He waited a bit before he typed it.
+
+### The evening class
+Tom did not work that spring. He repaired nothing, drew nothing, and watched programmes in which people bought houses.
+
+In August Ray, who had said nothing for eight months, put a cutting on the kitchen table. The technical college in Salford needed somebody for a class on Tuesday evenings, *Electronics for Beginners*, from seven to nine. Tom said that he was not a teacher. *"No,"* said Ray. *"But you can't stop talking."*
+
+There were eleven of them: a bus driver, two sisters, a man who had lost his job at the docks, and some boys who had been sent. In the first lesson Tom drew a television on the blackboard, seen from behind. He asked what people looked at when they looked at a television. *"The picture,"* said somebody.
+
+*"I'll tell you what I looked at,"* said Tom.
+
+He stayed for twenty-four years. The Tuesday became the whole week. He was a wonderful teacher, always over time and never at the end of the book. He never told them about the Aurora. In 1993 a boy brought one in, from a jumble sale, and asked if he knew anything about it. Tom took the lid off, looked at it for a while, and said that whoever had made this could not have been thinking about the money.
 
 ---
 
@@ -339,6 +802,52 @@ A Victorian mill of brick by the canal, later a warehouse, then a factory again.
 In 1982 Ray had a list of three buildings, with the rent, the power supply and the loading bay of each. Pollard Street was at the bottom. Tom saw the old name on the front and did not ask about the rent any more. Things that lasted had been made in there for a hundred years, and that was where his computer belonged. It settled the name of the company as well: until that day it was called "the machine" in all his notes.
 
 Harold thought it a present. *"Albion Micro, Albion Works. It sounds as if we have been here since 1890. You can't buy that."* The drawbacks came later. It was draughty, the goods lift worked on most days, and in winter the prototypes were the warmest thing in the building. Tom had chosen it for the same reason as the steel base plate: because it was right, not because it was needed.
+
+### The neighbourhood
+Ancoats had been one of the first places in the world to be built for factories: mill beside mill, along the canals. When Tom and Ray came, that was long over. The cotton had gone before they were born, and since the sixties one mill after another had been left to the pigeons. Between them stood small firms that needed a floor and could not pay for a better one.
+
+In the daytime you heard a press somewhere, and a radio. After six there was nobody. From the back window you looked out on the Ashton Canal, which volunteers had dug out of its own rubbish ten years earlier, and in the evening the only light in the street was on the second floor. The night bus driver called it the disco.
+
+Tom thought it the most beautiful street in Manchester. Pennine Ventures parked under a lamp and asked if the cars would still be there.
+
+Nobody put a penny into the buildings, because nobody believed in them any more. In June 1989, two and a half years after Albion, the city decided that Ancoats was worth keeping. *"Now they tell us,"* said Ray.
+
+### The landlord
+Harold never let a visitor use the back stairs. It was a filthy old building. The cellar had an inch of canal in it. There were pigeons above the ceiling, and on wet days something came down the walls that had been in them since the last tenant but three. Four buckets had a fixed place, and Jude had numbered them.
+
+The landlord was called **Mr. Grimshaw**. He had let the floor to *two gentlemen, light assembly*, and thought of a table with a lamp on it. There was one electricity meter for the whole building, and the bill was divided by the number of floors.
+
+In the autumn of 1984 he came upstairs with that bill in his hand, and began to count. He counted soldering irons, oscilloscopes, televisions, nineteen Auroras that had been left on for a week to see which would fail, and three kettles. He got to a hundred and fourteen plugs. There were thirty-one sockets.
+
+He was not a bad man. He had inherited the place, it cost him more than it brought in, and he was waiting for somebody to knock it down.
+
+*"What do you make here?"* he asked.
+
+*"Northern lights,"* said Neil, which did not help.
+
+After that there were letters. Mr. Grimshaw wanted a meter of their own, more rent, and fewer kettles. Ray wrote back that the wiring was older than both of them, and offered to renew it himself, in his own time, for the price of the cable. Mr. Grimshaw answered that nobody was going to touch his wiring. Ray kept a copy of that letter at home.
+
+### The fire, 1985
+The winter came early that year. By the last week of November every electric fire they owned was on, and behind the stairs stood twenty-four cassette recorders in a rack, copying for Christmas.
+
+It was a Thursday, the twenty-eighth, a little after seven. Kevin had looked in to collect something, smelled it first, and said: *"Is that toast?"*
+
+It was the passage by the back stairs, where the cables came up. There was more smoke than fire. Ray pulled the big switch, Mark got everybody down to the street and counted them twice, and Tom went back in for the drawings of IRIS and was fetched out again by Harold, by the collar, with the drawings. The fire brigade needed twenty minutes. Nobody was hurt. The buckets had been full, for once, and Jude had known which was nearest.
+
+The machines were all right. What had stood in the passage were two filing cabinets, because there had been no room for them anywhere else. What the fire had left, the water had. Gone were:
+
+- **the delivery books** of 1984 and most of 1985, with the numbers of the machines and where they went. That is why nobody can say more than *about* 35,000;
+- **the minutes**, and with them what was said in January about the order for 20,000. There is no paper on which Ray says nothing. He had to remember it by himself;
+- the first drawings of the case, and the sheets on which Kevin had drawn the letters;
+- the file with Mr. Grimshaw's correspondence.
+
+The drawings of IRIS have brown edges, and a thumb.
+
+Mr. Grimshaw said that it was the hundred and fourteen plugs. Ray said that it was the wiring. The officer from the fire brigade looked at both for a long time and wrote down: *both*. Ray went home and fetched his copy of the letter.
+
+It made nothing better. From then on they had one circuit for the whole floor. Whoever wanted tea called out *"Kettle!"*, and everybody took their iron off. A year later, to the day, it was over, and on the last Tuesday it was Mr. Grimshaw who had turned off the heating.
+
+*(The landlord, the quarrel and the fire are made up, like everything we tell about the inside of this building. The early winter of 1985 is real.)*
 
 *(Albion Works and Pollard Street are real; the building now holds flats and offices. Everything we tell about it is made up, and Albion Micro never sat there. People live there today, so we give no number. The postcode cannot exist, because British postcodes never end in those letters, and the telephone number is from the range that Ofcom keeps free for drama.)*
 
@@ -657,8 +1166,23 @@ Mark had seen Ray carry that bag in and out again, in the spring, and had never 
 | When | What |
 |---|---|
 | **1987–1995** | A small, loyal users' club (the **Aurora User Group**) keeps publishing a fanzine, *The Northern Light*, and writes its own software. |
+| ***13 March 1989*** | *A great magnetic storm. The northern lights are seen as far south as Norfolk.* In Bolton [it is cloudy](#winter-hill-1989). |
+| ***June 1989*** | *Ancoats becomes a conservation area.* Mr. Grimshaw, who has waited for years for somebody to knock his building down, [may not knock it down](#the-neighbourhood). |
+| ***September 1993*** | *The last number of Your Sinclair. The Spectrum has had its time as well.* The Northern Light goes on. |
+| ***1 December 1993*** | *Ferranti goes into receivership, brought down by a fraud in a firm it had bought.* Tom gets [another telephone call](#the-voice-1993). |
+| **1994** | [Neil shows the club](#a-spectrum-in-a-window) a computer that thinks it is another one. The shop in Stockport closes. |
+| **Autumn 1995** | *The Northern Light* No. 33, the last one. The ribbons for the DP-1 are finished, and the last page is so pale that people think it is meant to be. |
+| ***15 June 1996*** | *A bomb destroys the middle of Manchester. Some 80,000 people have been led away in time, and nobody is killed.* It is a Saturday. Tom rings everybody he knows, one after the other, until they have all answered. |
+| **1998** | [Harold dies](#the-wallet). |
 | **2000s** | Collectors discover the machine. Good boxed examples get expensive, revision 1 machines with the scroll bug even more so. |
+| **The 2000s** | *The mills in Ancoats become flats.* |
+| ***October 2004*** | *UMIST ceases to exist; it becomes a part of the University of Manchester.* Jude still has the sheet with the ninth digit. |
+| ***2 December 2009*** | *Analogue television goes off at Winter Hill, above Bolton.* Ray [stays up for it](#snow-2009). |
+| ***February 2012*** | *The Raspberry Pi: a small British computer, for children, to program, cheap.* Neil sends one to Tom, with a note: *"Somebody did it."* Tom rings him up. He thinks that it is wonderful. He wonders about the connectors. |
+| ***5 December 2015*** | *Storm Desmond. Kendal is under water, and Lancaster is dark for days. The substation in Kendal holds.* Behind a wall, and nobody knows it, [a light stays on](#the-one-behind-the-wall). |
+| **2017** | Tom dies. |
 | **2019** | In a box in Tom Ashcroft's loft, **EPROMs, circuit diagrams and notebooks** for the successor Solstice are found. Ray Holden, by then in his seventies, helps the fans read Tom's handwriting and his shorthand. The fans start on a reconstruction... On the last evening Ray shows them the **Dawn**. |
+| ***10 May 2024*** | *The strongest magnetic storm in twenty years. The northern lights stand over Manchester.* [Ray looks](#the-green-2024). |
 | **November 2025** | A wall comes down in the old building of **Fellside Television** in Kendal. Behind it is an Aurora. It is on. |
 | **Now** | We build the emulator. |
 
@@ -669,7 +1193,93 @@ It began in March 1987 with a card in the window of the post office in **Todmord
 - *The Northern Light* No. 1 (autumn 1987, eight pages, 30p or a stamp) is in [manual/northernlight.html](manual/northernlight.html), or at least four of its pages. There were 41 members then. They met on the first Saturday of the month in the reading room, which had three sockets.
 - Ray mended their machines and wrote nothing himself. When Brenda asked him if there had ever been plans for a cheaper Aurora, he said that the kettle was boiling. They were on the telephone.
 - The members voted on whether to print the mistake in the hedgehog. It was 14 to 2 against.
+- The member **J. S., Halifax**, who had an Aurora in No. 1 and did not want to swap it, is [Jonathan Sugden](#my-fathers-computer).
 - The portraits on [the page of the people](manual/people.html) are Kevin's: 24 dots wide, drawn on an Aurora, begun for the Christmas card of 1984 and never really finished.
+
+### My father's computer
+**Jonathan Sugden** (born 1972) of **Halifax** has written the whole history down as he knows it: [manual/fathers-computer.html](manual/fathers-computer.html). He was one of the sons.
+
+- **His father**, Geoffrey, sold bathrooms. In November 1984 he bought an Aurora because it was heavy, put it on the sideboard next to the hi-fi, and switched it on for guests. He never touched a key.
+- **The train.** Jonathan's first program of any size was a train on a viaduct. It showed him the [scroll bug](#four-days), and he is one of the two hundred and twelve who wrote. He was twelve, and put the new chip in on the dining table with a butter knife. The old one is on his key ring.
+- **The question.** In his letter Tom had asked what he was scrolling. Jonathan never answered. The whole history is his answer.
+- **The folder.** Harold's [letter about the hundred pounds](#a-hundred-pounds) went to Halifax as well. After his father's death in 2016 Jonathan found the carbon copy of the reply: *"I do not use the computer. (...) It is my lad who is on it."* He had never said a word about it.
+- He studied computer science at the University of Manchester from 1990, a mile from Pollard Street, and did not know that. His father called it information technology. He looks after the programs that decide who is next in the hospitals of the North.
+- In the summer of 1998 he stood next to a man in a raincoat, at the rebuilt Baby, who said: *"There. That's where you look."* Compare [The cupboards, 1962](#the-cupboards-1962). Whether it was Tom, nobody knows, and it should stay that way.
+- He was at the table in 2019. Ray told them there about the [meeting in January 1985](#what-they-remember-january-1985), and what he had had in his pocket.
+
+### Winter Hill, 1989
+Ray rang at half past one in the night. *"It was on the wireless,"* he said. *"They've got them in Norfolk."*
+
+Tom had his coat on over his pyjamas when the van came. They drove up Winter Hill, above Bolton, where the big television mast is, and stood next to each other with their backs against the bonnet. There was cloud from one side of the world to the other. The red lights went up the mast and into it.
+
+They stayed until four. Now and then one of them said that it was getting lighter on that side.
+
+*"It's behind there,"* said Tom. *"It's going on right now. All of it."*
+
+*"Aye,"* said Ray. He had brought a flask, and after a while he poured.
+
+Tom had seen it once, when he was eleven, and had been trying to show it to people ever since. Ray had never seen it at all. He had only built it.
+
+### The voice, 1993
+In the first week of December the telephone rang, and Tom knew the voice at once, although it was ten years older.
+
+*"Have you seen the paper?"*
+
+Tom had. Ferranti had been a name in Manchester for a hundred years. They had made one of the first computers you could buy, and the chip in the Spectrum. Now there were men with lists walking through the works.
+
+*"I told you once you'd be glad you were late,"* said the voice.
+
+*"You did."*
+
+*"I've been here twenty-six years, Tom. I always thought you were mad to go."*
+
+Tom looked at the clock. It was Wednesday, and he had a class at seven.
+
+*"Can you explain a transistor?"* he asked. *"To somebody who drives a bus?"*
+
+There was a new name on the notice board of the college in January, for the Thursdays.
+
+### A Spectrum in a window
+In 1994 Neil came to the reading room with a grey computer from work, and said that they had to see something. He started a program. A window opened, and in it stood the Spectrum: the black letters at the bottom, the border, the noise of the tape. It was not a picture of one. You could type.
+
+*"Somebody wrote down everything it does,"* he said, *"every instruction, and now this thing thinks that it is one."*
+
+The members stood round it for a long time. Then somebody asked if there was one of those for the Aurora.
+
+*"No,"* said Neil. *"There were five million of these. Somebody would have to be mad."*
+
+Brenda typed that into the minutes, because it was a motion. It was never put to the vote.
+
+### The wallet
+Harold died in the spring of 1998. He was seventy-seven. The church in Oldham was full of men in good overcoats who had once had a shop.
+
+In his wallet his niece found a driving licence, a photograph of a Ford Anglia, and a letter about birthdays. There was an address on it. She thought that somebody ought to know.
+
+The man with the briefcase had died himself by then. It was his daughter who came. She was a programmer, at an airline. She sat at the back, and afterwards she told Tom that the program with the birthdays was still in use, that she had moved it to four different computers since, and that every year it reminded her of her father's.
+
+*"Which computer was it written on?"* asked Tom, who knew.
+
+*"Oh, you won't have heard of it,"* she said. *"It had the most beautiful colours."*
+
+### The disc and the lists
+Brenda's school had taken part in the great Domesday project of 1986. Class 5 had counted the shops and the dogs, and had drawn the town hall, which stands exactly on the old border of Lancashire and Yorkshire. It went on a silver disc the size of a dinner plate, to be kept for a thousand years.
+
+After fifteen there was hardly a machine left in the country that could play it. People at two universities worked for years to get it out again.
+
+In the office next to the hall the Aurora printed the lists of who was absent, as it had every morning since 1986, from a cassette with a rubber band round it.
+
+*"It isn't that it's better,"* said Brenda. *"It's that nobody told it to stop."*
+
+### Snow, 2009
+The transmitter on Winter Hill was switched off in the night of the second of December, one channel after the other. Digital was better, and it was free, and everybody had had a leaflet.
+
+Ray had closed the workshop two years before. He had one set left with a round dial, and he had sat up to see the end. There was a programme, and then in the middle of a word there was snow.
+
+He let it snow for a while. Then he fetched an Aurora from the back room and pushed the plug into the aerial socket, and turned the dial to channel 36.
+
+She did not need a transmitter. She had always been one.
+
+All over the country that month the old televisions were standing at the side of the road, and most Auroras had never talked to anything else. The next morning he drove round Bolton with the van and picked up nine.
 
 ### The last word
 
@@ -679,11 +1289,24 @@ Keith Openshaw came to that last evening in 2019 as well. He was forty-six and h
 
 Ray nodded, and put the Dawn back in the bag.
 
+### The green, 2024
+On a Friday evening in May Keith rang, out of breath. *"Go outside,"* he said. *"Put your coat on."*
+
+Ray was seventy-seven. He did not go up the hill any more. He went into the yard behind the house, in his slippers, and looked over the roof of the garage.
+
+It was green first, low down. Then it was everywhere, and it moved. There was turquoise in it, over Bolton, over the whole of Lancashire, and a violet that ran up to the top of the sky and went out and came back. In every street people had come out and stood with their heads back, and nobody said a word.
+
+He had seen it every working day for four years, sixteen lines at a time, on a bench in Pollard Street. He had always thought that Tom had made it a bit prettier than it was.
+
+He stayed until it faded, about two. When Keith rang back to ask what he had thought of it, it took him some time to answer.
+
+*"He'd got the green right,"* said Ray.
+
 ### The one behind the wall
 
 **Fellside Television** in Kendal bought its Aurora in the summer of 1985, with a GL-1, for the weather map. It did the weather every evening for almost six years. In February 1991 the studio got something newer. The Aurora stood in an alcove with its own socket, and nobody was sure what else hung on that cable. So somebody put a card on it, *DO NOT SWITCH OFF*, and the builders were told to go round it. They did. They put a wall in front.
 
-The studio closed in 2009. The building became offices, then nothing, then flats. In **November 2025** an electrician called **Samina Yusuf** was looking for a circuit that used a little current day and night and was on no drawing. She took out a sheet of plasterboard. Behind it was a small television, very brown, with the weather for Thursday 14 February 1991: rain, clearing later.
+The studio closed in 2009. The building became offices, then nothing, then flats. In December 2015 the river came into the streets of Kendal. Twenty miles to the south, Lancaster was without electricity for days. In Kendal the flood wall round the substation held, and the current stayed on. In **November 2025** an electrician called **Samina Yusuf** was looking for a circuit that used a little current day and night and was on no drawing. She took out a sheet of plasterboard. Behind it was a small television, very brown, with the weather for Thursday 14 February 1991: rain, clearing later.
 
 Under the case was a sticker: *Repairs, R. Holden, Bolton*, and a number. She rang it.
 
@@ -693,7 +1316,7 @@ She said that it was.
 
 *"Then don't touch it, love. I'm coming."*
 
-The map was only in the memory. It had never been saved, and without current it would be gone. Ray was over eighty and came with Keith, who drove, and with a shopping bag. There was a battery in it, and two clips. The Aurora has 5 and 12 volts on its expansion slot, to feed the add-ons. Ray had always said that a thing that can go out can also come in. He fastened the clips, looked at his watch for no reason, and pulled the plug out of the wall.
+The map was only in the memory. It had never been saved, and without current it would be gone. Ray was seventy-eight and came with Keith, who drove, and with a shopping bag. There was a battery in it, and two clips. The Aurora has 5 and 12 volts on its expansion slot, to feed the add-ons. Ray had done it before, in a garage in 1972 (see [The battery](#the-battery-1972)). *"A thing that can go out can also come in,"* he told Keith. He fastened the clips, looked at his watch for no reason, and pulled the plug out of the wall.
 
 It went on raining in Lancashire.
 
@@ -718,6 +1341,71 @@ Things from the story that can come back in the emulator:
 - ~~**The SC-1 test card**~~: in the emulator, as a cartridge for the expansion slot.
 
 ---
+
+## Real facts, and where they come from
+Looked up in December 2026. The story may be made up, but what it leans on should hold.
+
+| Fact | Source |
+|---|---|
+| The Manchester "Baby" runs the first stored program, 21 June 1948 | [University of Manchester](https://www.manchester.ac.uk/about/news/the-moment-computing-became-real/) |
+| Holme Moss brings television to the North, 12 October 1951 | [Wikipedia](https://en.wikipedia.org/wiki/Holme_Moss_transmitting_station) |
+| The magnetic storm of September 1957 | [Kyoto University](https://repository.kulib.kyoto-u.ac.jp/dspace/bitstream/2433/278451/1/gdj3.140.pdf) (that it was seen from the Highlands is likely, but not looked up) |
+| Colour on BBC2, 1 July 1967; on BBC1 and ITV, 15 November 1969 | [Science Museum](https://blog.sciencemuseum.org.uk/how-the-1967-wimbledon-championships-made-broadcasting-history), [Wikipedia](https://en.wikipedia.org/wiki/List_of_early_colour_TV_shows_in_the_UK) |
+| Power cuts by rota, February 1972 | [Wikipedia](https://en.wikipedia.org/wiki/1972_United_Kingdom_miners%27_strike) |
+| More colour sets than black and white, 1976 | [National Science and Media Museum](https://blog.scienceandmediamuseum.org.uk/the-decline-of-black-and-white-tv/) |
+| Ferranti made the custom chips (ULAs) for the ZX81, Spectrum, Electron and BBC Micro | [Wikipedia, Gate array](https://en.wikipedia.org/wiki/Gate_array) |
+| Gem Mill, Chadderton: cotton mill, then Ferranti's semiconductor works | [Grace's Guide](https://gracesguide.co.uk/Gem_Mill,_Oldham) |
+| BBC2's *Making the Most of the Micro*, from Monday 10 January 1983 | [Wikipedia](https://en.wikipedia.org/wiki/Making_the_Most_of_the_Micro) |
+| The Business Expansion Scheme: tax relief for private investors in small companies, Budget of 15 March 1983 | [Hansard](https://api.parliament.uk/historic-hansard/commons/1983/mar/15/enterprise) |
+| Jupiter Cantab goes under, November 1983; large orders not taken up or not paid for | [Personal Computer News](https://www.jupiter-ace.co.uk/news_pcnews831103_2.html), [the Jupiter Ace archive](https://www.jupiter-ace.co.uk/what_is_jupiter_cantab.html) |
+| Electron, Christmas 1983: about 300,000 ordered, some 30,000 to be had, because of the chip. Other sources give a lower number of orders | [Wikipedia](https://en.wikipedia.org/wiki/Acorn_Electron), [The Register](https://www.theregister.co.uk/2013/08/23/acorn_electron_history_at_30?page=4) |
+| 48K Spectrum to £129.95, May 1983 | [Timex Sinclair User](https://timexsinclair.com/article/british-prices-fall-again/index.html) |
+| Earls Court Computer Fair, 14 to 17 June 1984 | [the exhibition guide](https://archive.org/download/EarlsCourtComputerFair1984/EarlsCourtComputerFair1984_text.pdf) |
+| Sinclair QL: presented 12 January 1984, delivery promised in 28 days, first ones in April, with an external ROM "dongle" | [Wikipedia](https://en.wikipedia.org/wiki/Sinclair_QL) |
+| Large crowds at the Earls Court Computer Fair | [Popular Computing Weekly](https://www.retroisle.com/sinclair/ql/Articles/pcw_21jun_27jun_1984.php) |
+| Ocean Software, Central Street, Manchester | [Science and Industry Museum](https://blog.scienceandindustrymuseum.org.uk/ocean-software/) |
+| Sinclair and Commodore about 65 per cent of the last-minute sales, Christmas 1984 | [Personal Computer News](https://everygamegoing.com/larticle/monitor-spectrum-c64-top-xmas-micro-sales/6763) |
+| Amstrad CPC464: £249 green, £359 colour; first sold 21 June 1984 | [Wikipedia](https://en.wikipedia.org/wiki/Amstrad_CPC_464), [Computing Today](https://cpcrulez.fr/people-cpc-the_amstrad_arrives.htm) |
+| PCW Show moves to Olympia, September 1984 | [Crash](https://crashonline.org.uk/46/pcw_kean.htm) |
+| Electron to £129, January 1985; Oric in receivership, 2 February 1985 | [The Register](https://www.theregister.co.uk/2013/08/23/acorn_electron_history_at_30?page=5), [The Register](https://www.theregister.co.uk/2013/01/28/the_oric_1_is_30_years_old?page=5) |
+| Amstrad CPC664, 25 April 1985, £339 green, £449 colour | [Wikipedia](https://en.wikipedia.org/wiki/Amstrad_CPC) |
+| The Atari 520ST at the PCW Show, 1985 | [Page 6](https://page6.org/archive/issue_16/page_40.htm), [Atari User](https://www.archive.org/download/AtariUser08Dec85/AtariUser/AtariUser06-Oct85.pdf) |
+| BBC weather by computer, 18 February 1985 | [Wikipedia](https://en.wikipedia.org/wiki/BBC_Weather) |
+| Olivetti buys 49 per cent of Acorn, 20 February 1985 | [Centre for Computing History](https://www.computinghistory.org.uk/cgi/computing-timeline.pl?year=1985) |
+| Dixons takes 160,000 Spectrums (some of the deal was televisions), 1985 | [Sinclair User](https://sinclairuser.com/043/news.htm) |
+| An early start to winter, November 1985 | [Wikipedia](https://en.wikipedia.org/wiki/Winter_of_1985%E2%80%9386_in_Great_Britain_and_Ireland) |
+| Ancoats: cotton spinning over by the thirties, mills neglected and empty from the sixties, conservation area in June 1989 | [Historic England](https://historicengland.org.uk/images-books/publications/ancoats/ancoats), [Manchester City Council](https://www.manchester.gov.uk/info/511/conservation_areas/1216/ancoats_conservation_area/2) |
+| The Ashton Canal, restored with the help of volunteers, reopened 1 April 1974 | [Pennine Waterways](https://penninewaterways.co.uk/ashton/ac2.htm) |
+| Enterprise: announced 1983, on sale 1985, out of business by the end of 1986 | [The Register](https://www.theregister.com/2013/10/24/elan_flan_enterprise_micro_is_30_years_old/) |
+| Amstrad buys Sinclair's computers for £5 million, 7 April 1986 | [Wikipedia](https://en.wikipedia.org/wiki/Amstrad) |
+
+| Ferranti's computer works in West Gorton, 1956, by the end of the fifties the largest in Europe; the first Atlas, December 1962 | [S. Lavington](https://ieeemilestones.ethw.org/w/images/5/53/Lavington_2012b.pdf), [Science Museum Group](https://archives.sciencemuseumgroup.ac.uk/Details/archive/110059854) |
+| VAT gives colour television a great push, 1973 | [The Press, May 1973](https://paperspast.natlib.govt.nz/newspapers/CHP19730521.2.38.5) |
+| *Now the Chips Are Down* (BBC, 1978) and *The Mighty Micro* (ITV, 1979) | [Wikipedia](https://en.wikipedia.org/wiki/Now_the_Chips_Are_Down) |
+| Information Technology Year 1982, and half the price for schools | [Centre for Computing History](https://computinghistory.org.uk/det/49343/Information-Technology-Year-1982), [Hansard](https://api.parliament.uk/historic-hansard/written-answers/1984/jul/25/micros-in-schools-scheme) |
+| 30,000 Spectrums on order in July 1982 and not delivered | [The Register](https://www.theregister.com/Print/2012/04/23/retro_week_sinclair_zx_spectrum_at_30/), [Sinclair User](https://retroisle.com/sinclair/zxspectrum/Articles/sinclairuser_aug1982.php) |
+| BASICODE, by the Dutch NOS for *Hobbyscoop*; on BBC radio in 1984, in *The Chip Shop* | [Hobbyscoop](https://hobbyscoop.nl/?p=92), [Wikipedia](https://en.wikipedia.com/wiki/BASICODE), [Personal Computer News](https://everygamegoing.com/larticle/monitor-chop-falls-on-bbc-radios-chip-shop/7087) |
+| Television sound at 6.0 MHz in Britain and 5.5 MHz in the Netherlands | [Elektor](https://elektormagazine.com/magazine/elektor-199103/32337) |
+| Memory scarce in 1984; prices tumble in 1985 (a 256K chip from $8.95 in January to $2.95 in September) | [Vice](https://motherboard.vice.com/read/the-year-that-the-entire-computer-industry-ran-out-of-memory) and [Tedium](https://tedium.co/2016/11/24/1988-ram-shortage-history/) |
+| Rain over the uplands, 2 to 4 May 1986; the last limits on Cumbrian sheep lifted in 2012 | [Food Standards Agency](https://food.gov.uk/sites/default/files/media/document/fsa120306.pdf), [NERC](https://nora.nerc.ac.uk/511719/1/N511719JA.pdf) |
+| Raspberry Pi, February 2012 | [University of Cambridge](https://www.cam.ac.uk/stories/raspberrypi) |
+| Storm Desmond, December 2015: Lancaster without current, the substation in Kendal holds | [Lancaster University](https://www.lancaster.ac.uk/news/articles/2016/learning-from-lancasters-power-cuts/index.php), [Electricity North West](https://www.enwl.co.uk/about-us/news/case-studies/storm-desmond/) |
+| The mills of Ancoats become flats, from about 2006 | [Wikipedia, Royal Mill](https://wikipedia.com/wiki/Royal_Mill) |
+| Greater Manchester Council abolished, 31 March 1986 | [Wikipedia](https://en.wikipedia.org/wiki/Greater_Manchester_County_Council) |
+| Spectrum +2, summer 1986, cassette recorder built in | [Spectrum Computing](https://spectrumcomputing.co.uk/entry/1000489/Hardware/ZX_Spectrum_128_2) |
+| BBC Domesday, 1986; within some fifteen years hardly readable; rescued by emulation (Leeds and Michigan) and by the National Archives and the BBC | [Wikipedia](https://en.wikipedia.org/wiki/BBC_Domesday_Project), [Ariadne](https://ariadne.hosting.lboro.ac.uk/issue/36/tna), [The Register](https://www.theregister.co.uk/2003/07/11/bbc_domesday_project_saved/) |
+| Acorn Archimedes, June 1987 | [The Register](https://www.theregister.com/Print/2012/06/01/acorn_archimedes_is_25_years_old/) |
+| Northern lights seen as far south as Norfolk, March 1989 | [Wikipedia](https://www.wikipedia.org/wiki/March_1989_geomagnetic_storm), [Orwell Astronomical Society](https://oasi.org.uk/Obsvns/aurora/aurora.php) |
+| Ferranti in receivership, 1 December 1993, after the fraud at ISC | [Hansard](https://api.parliament.uk/historic-hansard/written-answers/1993/dec/10/ferranti), [Science Museum Group](https://collection.sciencemuseumgroup.org.uk/people/ap11208) |
+| The Manchester bomb, 15 June 1996 | [Wikipedia](https://en.wikipedia.org/wiki/1996_Manchester_bombing) |
+| UMIST merges into the University of Manchester, October 2004 | [University of Manchester](https://www.manchester.ac.uk/about/history-heritage/history/) |
+| Last *Your Sinclair*, September 1993 | [Spectrum Computing](https://spectrumcomputing.co.uk/x-issue/314/Your_Sinclair/93) |
+| The rebuilt Baby, 1998, in the museum in Manchester; a tube shows the dots and dashes of its memory | [BCS](https://www.bcs.org/content/conWebDoc/59512), [Wikipedia](https://en.wikipedia.org/wiki/Manchester_Baby) |
+| Computer science at the University of Manchester, with a degree course since 1965 | [the department](https://www.cs.manchester.ac.uk/about/history-and-heritage/) |
+| Spectrum emulators on the Amiga (1993) and the PC (1994) | [World of Spectrum](https://worldofspectrum.org/faq/emulators/emulators.htm) |
+| The old county border ran through Todmorden Town Hall | [Wikipedia](https://en.wikipedia.org/wiki/Todmorden) |
+| Analogue television off at Winter Hill, 4 November and 2 December 2009 | [What Hi-Fi](https://www.whathifi.com/news/analogue-tv-switched-granada-region-today-paving-way-freeview-hd), [Wikipedia](https://en.wikipedia.com/wiki/Digital_switchover_dates_in_the_United_Kingdom) |
+| Northern lights over Manchester, 10 May 2024, the first storm of that class since 2003 | [Royal Astronomical Society](https://ras.ac.uk/news-and-press/news/northern-lights-why-uk-may-get-repeat-surprise-show), [The Manc](https://themanc.com/news/mancs-stunned-as-northern-lights-glow-above-greater-manchester-in-rare-solar-storm) |
 
 ## Still open
 

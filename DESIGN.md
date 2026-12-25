@@ -1109,6 +1109,75 @@ The user agreed: POWER is now 15 mm higher on the back, with its rocker lying do
 - **A module that protects itself is not enough.** It steps in at 7.5 V or later, and old TTL stands 7. So there is a cut-off of our own at about 6 V.
 - **It stays unproven until somebody qualified has looked at it.** The documents say so in every place where it matters.
 
+## Chapter 68: Checking the real world
+
+The timeline has lines in italics for the world outside. In December 2026 they were looked up one by one, and the sources went into a table at the end of LORE.md. No date of the real world turned out to be wrong. One of ours was: Ray, born in 1947, was "over eighty" in 2025. He was seventy-eight. The search gave more than it corrected:
+
+- **Ferranti made the chip in the Spectrum.** Tom worked at Ferranti, so the colours he could not look at came from his own firm. That scene was lying ready in two facts we already had.
+- **The BBC let a computer draw its weather map in February 1985.** We had sold Auroras to regional studios for their weather maps that summer, without knowing why they would want them just then.
+- **The Enterprise** was a real British machine with two chips of its own, a year late, and gone by the end of 1986. The Aurora is less of an invention than we thought.
+- **The boom ended in the weeks after the big order was turned down.** Whether Tom's refusal was a mistake is an open question, and the owner of the project decided that the story leaves it open. The dates are there for anyone who wants to do the sum.
+
+After that the history is being walked through from the beginning, a few years at a time: look up what really happened, see what it does to our people, and write only what follows from both. **Round one, 1946 to 1982:** the shop window of 1951, the paintbox, the green that was in tolerance, the battery of 1972 and a card on a notice board. The battery explains how Ray could move an Aurora without switching her off in 2025. That trick was written first and got its reason afterwards.
+
+**Round two, 1983:** Neil and his carrier bag, the gentlemen from Leeds, and the Christmas they missed. Pennine Ventures used to be five people who wanted to get rich quick; the Budget of 1983 gave them a reason to look at a mill in Ancoats at all. The Electron, stuck behind its own custom chip, is a warning that Tom hears and does not understand.
+
+**Round three, 1984:** two rows of strokes on an envelope, a window in Oldham, and the four days in November, which had been one sentence. The scroll bug in the story is the one in the emulator: fine scroll 7, the 33rd tile, the right eight pixels.
+
+**The fire** was the idea of the owner of the project: a filthy old building, trouble with the landlord about the electricity, and a small fire in which papers were lost. It turned out to be useful as well. It explains why the lore has always said *about* 35,000, and why nobody can look up what was said about the big order. The date is a year to the day before the end.
+
+**Round four, 1985:** the meeting about the big order, told by people who each remember something else, because the minutes burned; Ray alone in his garage; Harold's letters about the hundred pounds; the weather in Kendal; and Neil at the Atari ST. The joke about the two greys is arithmetic: two bits per colour leave two steps between black and white. The sticker that Samina Yusuf finds in 2025 is put on here.
+
+**Three times round, 1986 to now and back again.** First forward to the present: the accountant and the scrapbook, the last Friday, Tom as a teacher, Winter Hill, Harold's wallet, the end of analogue television. Then again from the beginning, with more facts, and once more for the gaps.
+
+- **The best fact of all** was waiting at the end. On 10 May 2024 the northern lights really stood over Manchester. Tom had been dead for seven years, but Ray could look, and give the answer to a quarrel of 1967.
+- **A fact that could have spoiled the story**: did the current in Kendal really never fail between 1991 and 2025? In December 2015 the town was flooded and Lancaster went dark for days. The substation in Kendal held. That there was never any other cut in thirty-four years we have not been able to check; that is the one thing the story asks you to believe.
+- **BASICODE** came from the Netherlands, which is where this project comes from too. An Aurora on a Dutch television would have had a picture and no sound, because the sound sits at 5.5 MHz there and at 6.0 in Britain. The speaker in the case saves it. BASICODE for the Aurora was only a story when this was written; the next chapter puts that right.
+
+## Chapter 69: Programs out of the wireless
+
+Kevin's translator existed only in the lore. Now it is on tape, and an Aurora can read BASICODE from its cassette socket. ([BASICODE.md](BASICODE.md))
+
+**Small letters.** Aurora BASIC only knows its own words in capitals. So the reader turns every name into small letters, and `IN$`, `HO` or `VE` can never be mistaken for a word of ours. That took one decision from 1983 and saved a table of exceptions.
+
+**The ROM types it in.** The reader does not build program lines itself. It writes a line into the ROM's own line buffer and calls the same routine that runs when you press RETURN. The subroutines of BASICODE are lines 20 to 962 of the loader. They stay, so the result is an ordinary program that needs no reader any more.
+
+**Powers.** BASICODE has `^` and we have not. `a^b` becomes `FN power(a,b)`, and that means going back through what has been written to find where `a` began. `a^2` becomes a multiplication, because `EXP(2*LOG(3))` is not quite 9.
+
+**The eighth bit.** The sources do not agree whether it counts in the checksum. The reader compares seven, and has no opinion.
+
+**The sound** is measured from edge to edge, as the ROM does. The tests play it too fast, too slow, with wow, hum and hiss, upside down and at the sampling rate of a small MP3. We have had no recording of the real broadcasts to try.
+
+**What the tests found:** a subroutine that used a variable before it had a value; a file of a tape with nothing in it, because the leader was taken for the end; and one test that was itself wrong, and drew canal houses for three minutes without noticing that they were finished.
+
+**The two programs** are ours, by Wim of Zwolle. Everything else in BASICODE belongs to the people who wrote it, and none of it is here.
+
+## Chapter 70: The boy in the next room
+
+The history was complete, and it was told from inside the mill. The owner of the project wanted it once more, from outside: by a fan whose father had bought a *real* computer, as a status symbol, and never used it, and whose life went another way because it stood there. ([manual/fathers-computer.html](manual/fathers-computer.html))
+
+**He was already there.** The Northern Light No. 1 has had a small advertisement since it was made: *"HAVE an Aurora. Do not want to swap it. Only wanted to say so. J. S., Halifax."* So he became Jonathan Sugden, of Halifax.
+
+**What can he know?** Only what a member of the club could have heard: from Ray in 2019, from the paper, from the machine. Thoughts that nobody ever spoke are left out. What he cannot know he leaves open, such as who the man in the raincoat was, and whether Tom was right about the big order.
+
+**The train is real.** A boy of twelve had to be able to find the scroll bug in BASIC, so the program was written first and the story after it. It runs on both revisions of IRIS. The two photographs differ in the last eight dots on the right, one frame in eight, and `tools/train.js` checks that.
+
+**One question holds it together.** Tom writes: *I should be interested to know what you were scrolling.* The answer is the last line of the page, forty-one years late.
+
+**The headings** are in the letters of the ROM. The font is packed: the eighth row of every letter hides in the spare bits of the first three. The first version of the page did not know that, and every *y* had a crumb next to it.
+
+## Chapter 71: Copy and paste
+
+There was a listing on a web page and no way to get it into the machine but typing. That is how it was in 1984, and it is fun once.
+
+**The keys, not the memory.** The quick way would be to put the program straight into RAM. Instead the emulator presses the keys, so the Aurora does the work: she reads the line, finds the words and gives her own *Mistake*. It also works for INPUT. Programs with keyboard code of their own, such as Forge and Blaise, should take it too, but that has not been tried yet.
+
+**The Aurora sets the pace.** A key counts after two scans, and a long line takes time to store. The typist watches the keyboard buffer and waits after RETURN until it is empty. *And Now?*, 13,389 characters, arrives without one wrong byte. It would be twenty-seven minutes of typing at the real speed.
+
+**The other way** is a small LIST in JavaScript that takes its words from the ROM. The test takes a program out, types it in again and compares the bytes.
+
+**Two owners of Ctrl+C.** Copperplate and Ledger use it themselves. So it belongs to the PC only when BASIC says Ready.
+
 ## Chapter 72: Paper before copper
 
 The boards can be printed at true size, and the metal plate for the keys is drawn ([HARDWARE.md](HARDWARE.md), chapters 16 and 17).
@@ -1125,3 +1194,27 @@ The files for the board factory and the list of parts are there ([HARDWARE.md](H
 - **The zips are read back.** The number of holes and the outline must be those of the board.
 - **RESET moved 23 mm forward.** The mains inlet sat right behind it. The volume wheel had to move along, 12.5 mm: on a side that is full, nothing moves alone.
 - **A file that is ready looks like permission.** So the same chapter says what must happen first.
+
+## Chapter 74: EDIT, and a fourth look at a full ROM
+
+*"Can you edit a line?"* No. You typed it again. The specification had promised a screen editor, and there were 4 bytes left.
+
+**Where 163 bytes were found.** Nothing was given up but one message.
+
+| | Bytes |
+|---|---|
+| The table of shifted keys: its letters were never read, so *Ready*, two numbers and the mixer bits live there now, and the number pad is out of it. Also gone: the message `Not in this ROM` | about 75 |
+| A text between quotes was read by two equal routines | 26 |
+| One adder for `*` and `/` | 13 |
+| 10 and 1E8 stood in the ROM twice | 10 |
+| One way to set register 0 of IRIS, and one way to say true, false and "a pair of numbers" | 37 |
+
+**What was not done.** The words can be packed in 6 bits a letter. By the sums that would save some 85 bytes and cost a quarter of a second for every line with commands in it. Mark's team would have said no.
+
+**How it works.** `EDIT` lets `LIST` write into the line buffer instead of on the screen, and then reads a line as always, with a text in it already. So the cursor keys work everywhere: at *Ready*, in `AUTO` and in `INPUT`. The rest of the line is printed again after every change, and the cursor walks back over it, also from one row to the row above.
+
+**The place of a word.** `KEY` looked free, because `KEY 1,"RUN"` had never been made. But `KEY(n)` is in half the games. `MERGE` really did nothing, so its token is now `EDIT`.
+
+**Eight programs had to be made again**: BASICODE, Blaise, Studio, *Lock-In*, *Nine Tables* and *The Last One Out* use addresses in the ROM, and Ledger, Wallchart and Blaise take its sums with them. On a real machine this could not have been done after June 1984.
+
+**Checked:** 64 new tests in `tools/test-edit.js`. Lines and strings are as fast as before; long sums are 4% slower, for the shared adder. The picture after editing is compared with the picture of the finished line, in all four modes, and a robot edited 25 lines with random keys. `RENUM` was written as a trial: 195 bytes more. There are 5.

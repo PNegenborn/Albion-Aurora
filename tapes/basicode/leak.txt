@@ -1,0 +1,71 @@
+1000 A=300:GOTO 20:REM THE LEAK
+1010 DIM L(9)
+1020 HS=0
+1030 GOSUB 100:REM a new night
+1040 PRINT "THE LEAK":PRINT
+1050 PRINT "It is night. Behind the dike is the sea"
+1060 PRINT "and in front of it is Zwolle, asleep."
+1070 PRINT
+1080 PRINT "When a hole springs, press its number."
+1090 PRINT "Press a number where there is no hole,"
+1100 PRINT "and you have made one."
+1110 PRINT
+1120 PRINT "The water stands at 0. At 100 you may"
+1130 PRINT "go and wake the mayor."
+1140 PRINT:PRINT "Press a key."
+1150 GOSUB 210
+1200 FOR I=1 TO 9:L(I)=0:NEXT I
+1210 W=0:S=0:H=0:T=0
+1220 GOSUB 100
+1230 PRINT "THE LEAK"
+1240 HO=0:VE=5:GOSUB 110
+1250 FOR I=1 TO 3
+1260 PRINT "#######################################"
+1270 NEXT I
+1280 FOR I=1 TO 9
+1290 HO=I*4-1:VE=9:GOSUB 110:PRINT I;
+1300 NEXT I
+1400 REM -- one tick --
+1410 T=T+1
+1420 GOSUB 260
+1430 IF RV>.12+T/2500 THEN 1500
+1440 GOSUB 260:I=INT(RV*9)+1
+1450 IF L(I)=1 THEN 1500
+1460 L(I)=1:H=H+1:GOSUB 3000:GOSUB 250
+1500 GOSUB 200
+1510 IF IN$="" THEN 1600
+1520 IF IN$<"1" OR IN$>"9" THEN 1600
+1530 I=VAL(IN$)
+1540 IF L(I)=0 THEN L(I)=1:H=H+1:GOSUB 3000:GOTO 1600
+1550 L(I)=0:H=H-1:S=S+1:GOSUB 3000
+1600 W=W+H*.35:IF H=0 AND W>0 THEN W=W-.1
+1610 SR=W:CT=5:CN=1:GOSUB 310
+1620 HO=0:VE=2:GOSUB 110
+1630 PRINT "WATER ";SR$;"   STOPPED ";S;"   BEST ";HS;
+1640 IF W<100 THEN 1400
+1700 REM -- the mayor --
+1710 HO=0:VE=12:GOSUB 110
+1720 PRINT "The mayor stands on his table"
+1730 PRINT "and asks who was on duty."
+1740 PRINT:PRINT "You stopped ";S;" holes."
+1750 IF S>HS THEN HS=S:PRINT "Nobody ever stopped more."
+1760 PRINT:PRINT "Another night? (Y/N)"
+1770 GOSUB 210
+1780 IF IN$="Y" OR IN$="y" THEN 1200
+1790 IF IN$<>"N" AND IN$<>"n" THEN 1770
+1800 GOSUB 100:PRINT "Good night.":END
+3000 REM -- hole I: open or shut --
+3010 HO=I*4-1:VE=6:GOSUB 110
+3020 IF L(I)=1 THEN PRINT "O";
+3030 IF L(I)=0 THEN PRINT "#";
+3040 HO=I*4-1:VE=7:GOSUB 110
+3050 IF L(I)=1 THEN PRINT "!";
+3060 IF L(I)=0 THEN PRINT "#";
+3070 HO=I*4-1:VE=8:GOSUB 110
+3080 IF L(I)=1 THEN PRINT "!";
+3090 IF L(I)=0 THEN PRINT " ";
+3100 RETURN
+30000 REM A night at the dike, for one player.
+30010 REM Quick fingers help. So does sleep.
+32000 REM Wim, Zwolle, March 1985.
+32010 REM Written on an Aurora, for every computer.

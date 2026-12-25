@@ -81,6 +81,10 @@ body[data-video="rgb"] .scan { opacity: .6; }
 .led.power { background: #42d77d; box-shadow: 0 0 6px #42d77d; }
 .led.on { background: #ffb347; box-shadow: 0 0 6px #ffb347; }
 
+#text-box { display: block; box-sizing: border-box; width: 100%; height: 40vh; font: 14px/1.4 "Courier New", monospace; color: #e8e6df; background: #14181b; border: 1px solid #5b6268; padding: 10px; margin: 0 0 10px; resize: vertical; white-space: pre; }
+#text label.note { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+#text label.note[hidden] { display: none; }
+#text small.note { display: block; margin: 8px 0 10px; }
 .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 button {
   font: inherit; font-size: 12px; color: #dfe1e5; cursor: pointer;
@@ -166,6 +170,7 @@ dialog small.text { grid-column: 1 / -1; }
     <button id="revision" title="Revision 1 has the scroll bug"></button>
     <button id="sound"></button>
     <button id="keys"></button>
+    <button id="listing" title="Paste a BASIC listing, or take yours out. In BASIC, Ctrl+V and Ctrl+C do it at once" aria-haspopup="dialog">Listing&hellip;</button>
     <button id="cart" title="Choose what is in the expansion slot" aria-haspopup="dialog"></button>
     <button id="printer" title="Put the DP-1 printer on the PRINTER socket"></button>
     <button id="pen" title="Put the LP-1 light pen on: the mouse draws on the glass, for Aurora Studio"></button>
@@ -184,11 +189,11 @@ dialog small.text { grid-column: 1 / -1; }
   <button id="t-fast" title="Let the Aurora run fast while the tape moves"></button>
   <span class="spacer"></span>
   <button id="t-shelf" title="Choose one of the tapes on the web server">Tapes&hellip;</button>
-  <button id="t-insert" title="Put an .ATB or .WAV tape in">Insert&hellip;</button>
+  <button id="t-insert" title="Put a tape in: .ATB, .WAV, or a recording such as .MP3">Insert&hellip;</button>
   <button id="t-save" title="Take the tape out as an .ATB file">Save .ATB</button>
   <button id="t-wav" title="Take the tape out as sound">.WAV</button>
   <button id="t-eject" title="A new, empty tape">New tape</button>
-  <input type="file" id="t-file" accept=".atb,.wav" hidden>
+  <input type="file" id="t-file" accept=".atb,.wav,.mp3,.ogg,.oga,.flac,.m4a,.aac" hidden>
 </div>
 
 <div class="deck drive" id="drive" aria-label="Disk drive" hidden>
@@ -229,6 +234,16 @@ dialog small.text { grid-column: 1 / -1; }
   <button id="slot-close">Cancel</button>
 </dialog>
 
+<dialog id="text" aria-labelledby="text-title">
+  <h2 id="text-title">LISTING</h2>
+  <textarea id="text-box" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="The listing" placeholder="Paste a listing here. The Aurora gets it typed in, on her own keys."></textarea>
+  <label class="note"><input type="checkbox" id="text-new"> Type NEW first: the program that is in there now goes</label>
+  <small class="note" id="text-note" role="status"></small>
+  <button id="text-type">Type it in</button>
+  <button id="text-copy">Copy</button>
+  <button id="text-close">Close</button>
+</dialog>
+
 <dialog id="shelf" aria-label="The shelf on the web server">
   <h2 id="shelf-title">TAPES</h2>
   <div class="tapes" id="shelf-list"></div>
@@ -236,17 +251,18 @@ dialog small.text { grid-column: 1 / -1; }
 </dialog>
 
 <script src="js/z80.js?v=746beed8"></script>
-<script src="js/iris.js?v=68b418bb"></script>
+<script src="js/iris.js?v=c62bf28c"></script>
 <script src="js/ay.js?v=c72cfed2"></script>
-<script src="js/keyboard.js?v=6c6909ef"></script>
+<script src="js/keyboard.js?v=a6826c4b"></script>
+<script src="js/typist.js?v=ba73ad1e"></script>
 <script src="js/disc.js?v=0019fe87"></script>
 <script src="js/printer.js?v=8fa1ba2b"></script>
 <script src="js/paper.js?v=100562fa"></script>
-<script src="js/tape.js?v=0562e770"></script>
+<script src="js/tape.js?v=2f6e46b9"></script>
 <script src="js/pen.js?v=1318404e"></script>
 <script src="js/aurora.js?v=2c9a4176"></script>
-<script src="js/rom.js?v=ee1538bd"></script>
-<script src="js/carts.js?v=9a87f158"></script>
-<script src="js/main.js?v=8a3c2ee2"></script>
+<script src="js/rom.js?v=95a43d8b"></script>
+<script src="js/carts.js?v=dbd5bdad"></script>
+<script src="js/main.js?v=067d0bf4"></script>
 </body>
 </html>

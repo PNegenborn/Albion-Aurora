@@ -10,7 +10,7 @@ const Aurora = require('../emu/js/aurora.js');
 const Iris = require('../emu/js/iris.js');
 const Tape = require('../emu/js/tape.js');
 const { photo, matrix, SPOT, plate } = require('./press.js');
-const { WORDS, LATER, MESSAGES } = require('./manual-words.js');
+const { WORDS, MESSAGES } = require('./manual-words.js');
 const { PICS, ADDRESS, PHONE, INK } = require('./manual-art.js');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'manual');
 const rom = new Uint8Array(fs.readFileSync(path.join(ROOT, 'rom', 'aurora.rom')));
@@ -163,11 +163,11 @@ function tryWords(n) {
   const run = (ex, keys) => { const m = new Aurora(rom); frames(m, 230); type(m, 'CLS\n' + ex + (/^\d/.test(ex) ? '\nCLS\nRUN\n' : '\n')); if (keys) { frames(m, 20); type(m, keys); } frames(m, 70); return rows(m); };
   const says = (r, t) => r.some((l) => l.startsWith(t));
   WORDS.filter((_, i) => i % 4 === n).forEach(([, form, , ex, want, keys]) => { if (ex === '-') return; const r = run(ex, keys); if (want ? !r.includes(want.trimEnd()) : MESSAGES.some(([t]) => says(r, t))) throw new Error(`${form}: not ${want || 'quiet'}:\n${r.filter(Boolean).join('\n')}`); });
-  [...LATER.map(([, ex]) => ['Not in this ROM', '', ex]), ...MESSAGES].filter((_, i) => i % 4 === n).forEach(([t, , ex]) => { if (ex && !says(run(ex), t)) throw new Error('no message ' + t); });
+  MESSAGES.filter((_, i) => i % 4 === n).forEach(([t, , ex]) => { if (ex && !says(run(ex), t)) throw new Error('no message ' + t); });
 }
 // The words and the messages fill as many pages as they need.
 function tables() {
-  const tok = [...fs.readFileSync(path.join(ROOT, 'rom', 'basic.asm'), 'utf8').matchAll(/strbit7 "([^"]+)"/g)].map((x) => x[1]), all = ` ${LATER.map((l) => l[0]).join(' ')} ${WORDS.map((w) => w[0] + ' ' + w[1]).join(' ').replace(/[(,.=)]/g, ' ')} `;
+  const tok = [...fs.readFileSync(path.join(ROOT, 'rom', 'basic.asm'), 'utf8').matchAll(/strbit7 "([^"]+)"/g)].map((x) => x[1]), all = ` ${WORDS.map((w) => w[0] + ' ' + w[1]).join(' ').replace(/[(,.=)]/g, ' ')} `;
   const gone = tok.filter((k) => !all.includes(` ${k} `)); if (gone.length) throw new Error('not in chapter 7: ' + gone);
   const lines = (t, n) => Math.ceil(t.replace(/\{.*?\}/g, '00').length / n);
   const split = (list, title, id) => { let out = '', used = 1e9, first = true; for (const [html, h] of list) { if (used + h > 158) { out += (first ? '' : '</table></page>\n') + `<page${first && id ? ` id="${id}"` : ''}><h2>${title}${first ? '' : ', continued'}</h2><table class="words">`; used = 0; first = false; } out += html; used += h; } return out + '</table></page>\n'; };

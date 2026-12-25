@@ -35,10 +35,10 @@
 
 <page>
 <h2>When you make a mistake</h2>
-<p><b>Before RETURN</b> it is simple. DEL takes away one letter at a time. ESC forgets the whole line.</p>
-<p><b>After RETURN</b>, in a program, type the line again with the same number. The new one takes its place. Here is a program with a mistake in it:</p>
+<p><b>Before RETURN</b> it is simple. Walk through the line with the left and right cursor keys, and type what is missing. DEL takes away the letter before the cursor. ESC forgets the whole line.</p>
+<p><b>After RETURN</b>, in a program, ask for the line back. Here is one with a mistake in it:</p>
 {listing:wrong}
-<p>Type line 10 once more, and ask for the program with <code>LIST</code>:</p>
+<p>Type <code>EDIT 10</code>. There it is again, with the cursor at the end. Put it right, press RETURN, and look at the program with <code>LIST</code>:</p>
 {listing:right}
 {screen:right}
 <p>To take a line out, type only its number and press RETURN. To take out several, say from 10 to 50, type <code>DELETE 10,50</code>. And <code>NEW</code> takes out everything. It does not ask whether you are sure.</p>

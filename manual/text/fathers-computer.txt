@@ -1,0 +1,215 @@
+# The box
+My father bought an Albion Aurora on the third Saturday of November 1984, for £349, and carried it in from the Jaguar himself.
+
+He sold bathrooms. He sold them to half of Halifax and most of the good end of Huddersfield, and he believed that you can tell a thing by its weight. The man in the shop had put the Aurora in his arms, and that was that. It had a steel plate underneath.
+
+He cleared the decanters off the sideboard in the front room and set it down between the hi-fi and the photograph of him with the Mayor. He plugged it in, because the shop had shown him how. The lights came up, green and turquoise and violet, slowly down the screen. Then it said *Ready*.
+
+> “There,” said my father. “It’s ready.”
+
+He never asked what for. As far as I know he never touched the keyboard in his life. But whenever people came to dinner he went in first and switched it on, and shut the door, and let them find it.
+
+He had looked at the others. A Sinclair, he said, was half a computer, and they had left the other half for the customer. He had read that their new one had been sold with a piece hanging out at the back because it would not fit in the case. *“I couldn’t sell a bath like that,”* he said. Rubber keys he would not discuss.
+
+I was twelve. I was allowed to dust it.
+
+@front
+# Two men and a green
+It took me thirty-five years to find out who had made it, so let me tell you now.
+
+**Tom Ashcroft** was born over a radio shop in Salford. When he was eleven he saw the northern lights, on a holiday in the Highlands, and the next day he tried to paint them, and the colours ran together and turned brown. I think he spent the rest of his life trying to get that picture right.
+
+**Ray Holden** came from Bolton and had never seen the northern lights at all. They met in 1967 at the test benches of a factory for colour televisions, where Tom was sending back every third set because the green was wrong. Ray got his meter out to prove that it wasn’t. It was. From then on Tom had the ideas, and Ray made them into something you could plug in.
+
+In 1982 Tom bought a Spectrum and could not look at it. Every little square had room for two colours, and when anything moved they bled into one another. The chip that did it came from Ferranti, where he worked. So he drew a better one, on the back of a wallpaper sample, handed in his notice, and rented a floor with Ray in an old mill in Ancoats. It said *Albion Works* on the front. That saved them thinking of a name.
+
+They built the first one out of loose parts, on a table, and in March 1983, in the middle of the night, it gave a picture. One wire was the wrong way round, and the colours would not stand still. Ray went for the soldering iron. Tom held his sleeve.
+
+> “Leave it. I’ve seen that before.”
+
+So what my father switched on for his guests was a mistake. I have never told anybody at the golf club.
+
+There was **Mark Doyle**, who wrote a BASIC that spoke to you in whole sentences. There was **Jude Ansell**, who did the numbers and could not bear a wrong last digit, and **Neil Barraclough**, who was twenty and knew what the machine was doing at every tick of its clock. **Kevin Ostler** was a student and made the tea, the letters, and the game in the box. And there was **Harold Whitlam**, who had sold televisions to Tom’s father and thought that you could sell a computer the same way: put it in a good window, and let the man of the house see it.
+
+He was right about one of them, anyway.
+
+# Ready
+For two weeks I dusted. Then my father was at a trade fair in Birmingham, and my mother was at her sister’s, and it was raining.
+
+There were two cassettes in the box, still in their wrappers. One of them was a fox in the snow, called *Borealis*. I played it until the light went. But it was written in BASIC, and Mark Doyle’s BASIC let you look. I typed `LIST`, because the manual said that I could, and there it all was: the fox, the snow, the stars, in lines with numbers in front. I found the one that said how fast the fox ran. I changed it.
+
+I should like to be able to say that I felt like a god. I felt as if I had opened a door in our house that I had never noticed, and there was a light on.
+
+@fox
+
+I had better explain about Dougie. Dougie Barker lived at the bottom of our road and had a Spectrum, and Dougie had *everything*. He had a shoebox of games, and so had everybody else in our class, and on Monday mornings the shoeboxes went round. I had the best keyboard in the West Riding, sixty-four colours, and a fox.
+
+When he came to see mine he put his hands on it and was quiet for a bit. *“It’s brilliant,”* he said. *“What do you do with it?”*
+
+It was a fair question, and I went home with him to play on his. His colours ran. His keys felt like chewing gum. We laughed until his mother came up. I have read a great many clever explanations of why the Aurora lost, and they are all true, but the shortest one was in that shoebox.
+
+It did mean one thing. If I wanted a game, I had to write it.
+
+# Seven
+I wrote a train. It went over a viaduct, at night, with the smoke going the wrong way, because I had drawn the engine facing left and could not be bothered to do it again. The listing is below. The spelling was better than the smoke.
+
+@listing
+
+And every so often, at the right-hand edge, the train stopped short. It was only for an instant. There was a strip missing, as if somebody had shut a door on it.
+
+I was quite sure that it was me. I took the program apart four times. Then I made it go one step at a time, and counted, and wrote the numbers down on the back of a bathroom catalogue. It was every eighth step. It was always seven.
+
+@bug
+
+There was an address on the last page of the manual. I wrote to it, in my best handwriting, and said that I was sorry to trouble them, but that seven did not work.
+
+Just before Christmas a small box came, with my name on it. *Mr. J. Sugden.* Nobody had ever called me that. In the box, stuck in a piece of black foam, was a chip with sixty-four legs, and a drawing, and this.
+
+@letter
+
+My father was playing golf. I did it on the dining table, with the drawing propped against the fruit bowl, and a butter knife. I turned over £349 worth of computer and took out seven screws, and my hands shook so much that I had to stop and eat an apple.
+
+He came in when it was open. He stood in the doorway with his cap on. He looked at the lid, and the screws in a saucer, and the knife, and me.
+
+*“Do you know what you’re doing?”* he said.
+
+I said I thought so.
+
+He went out again and shut the door, very quietly, the way he did when there were guests.
+
+I put the lid on and switched it on, and the train went over the viaduct from one side of the world to the other, and nothing was missing. You will have worked out by now what I do for a living. That was when it started. It wasn’t the machine. It was that a grown man had made a mistake, and had written to tell me that I was right.
+
+There were two hundred and twelve of us, I know now, who wrote. Tom had lain on the floor of the mill for four days between his own drawings, looking for how he could have missed it. The first machines had gone out in a hurry. He had held them back all summer to make the scrolling better, and that was how the fault got in.
+
+I never answered him. I was twelve. I thought that he was only being polite.
+
+@train
+
+# The full shelf
+In January Dougie got four new games, and Tom Ashcroft turned down an order for twenty thousand Auroras.
+
+A chain of shops wanted them, with a cheaper keyboard and cheaper memory. *“Then it isn’t an Aurora,”* said Tom. Ray had done the sums the night before and had them in his pocket, and he said nothing. He told us so himself, much later. He wasn’t proud of it. I have thought about it a good deal, and I still don’t know what I should have wanted. A cheaper one would have been in Dougie’s house. It would not have been on our sideboard.
+
+But 1985! I wish you could have had 1985 with an Aurora. Nobody else was looking, and it all came at once.
+
+There was *Hop It!*, by a conjuror’s daughter in Stockport, with a tune that my mother hummed all summer. There was *Albyman*, in which a gentleman in a bowler hat is chased by four boggarts, and each of the four thinks in a different way. There was *Blue Jax*. There was *Night Shift*, which I was not allowed to play after nine, and *Under Glass*, which was made by a wallpaper printer in Darwen and has a pond in it. If you ever get the chance, look into the pond. Then remember that it is 1985, and that it can’t be done.
+
+At Christmas there was a disc drive under the tree, which cost nearly as much as the computer did by then. I had not asked for one. My father said that it had come with a job lot of taps.
+
+With it I got *Forge*, which is what you write machine code with, and *Under the Bonnet*, the second volume of the manual. I read it in bed, like other people read about submarines. It had an order form in the back and a dry sort of joke on every fourth page, and I believed that whoever had written it was talking to me.
+
+@forge
+
+By then there had been a fire at Albion Works, and we didn’t know that either. It was a small one, in a passage. It took the delivery books, and so nobody can tell you exactly how many Auroras there were. People say about thirty-five thousand. I can vouch for one.
+
+# The card in the window
+I found out in the dentist’s waiting room, in January 1987, in a magazine from the month before. It was over, in six lines. Albion Micro had gone into liquidation on the twenty-eighth of November. It did not say why. I thought that it must be a mistake, like the seven, and that somebody would write in.
+
+I have pieced the reasons together since. It came too late: that same June when everybody queued to see it in London, Amstrad was in the shops with one that had its own screen. It was too dear. And it was too good, which sounds like boasting and isn’t. Dougie and his friends had a machine that could hardly do anything, or so people like my father said, and they spent the whole of their youth finding out that it could. When ours ran into a wall there was nobody on the other side, knocking.
+
+Harold Whitlam put it best. *“We sold it to the fathers,”* he said. *“The sons had already chosen.”*
+
+Well. Mostly.
+
+That spring they were selling the last ones for £99, and I didn’t tell my father. In summer I took the bus to Todmorden to buy a rucksack. In the window of the post office there was a card, yellow by then, typed, with a drawing of a wedge.
+
+> WHO ELSE HAS ONE OF THESE?
+
+I missed two buses, standing there.
+
+Brenda Cartwright was a school secretary and ran the Aurora User Group out of a biscuit tin. The first Saturday of the month there were a dozen of us in the reading room, round three sockets: a farmer, two sisters, a man who repaired clocks, and a boy from Stalybridge called Keith who was fourteen and had bought two, “in case”. At the back sat a quiet man from Bolton who mended things. He looked at mine, turned it over, and said: *“That’s been opened.”*
+
+I said that I had put the new chip in myself.
+
+*“With a knife,”* said Ray Holden, looking at the socket. *“Neat, though.”* He told us that he repaired radios. He never said what else he had done.
+
+That autumn there was a paper, eight pages, stapled. If you look on page eight of [the first number](northernlight.html), under *Swaps*, between a lady who wants her manual back and a free hamster, you will find me.
+
+@swap
+
+# Manchester
+In October 1990 I went to the university in Manchester, to do Computer Science. My father told people that it was *Information Technology*, because the Government had once had a year for that, and he felt it had more class.
+
+He drove me there in the Jaguar, with a trunk, a kettle, and the Aurora on the back seat with the belt on. The others in my corridor had Ataris and Amigas, with a mouse. They came in to laugh at it, and I switched it on and let the lights come down, and they sat on my bed.
+
+In the second week a lecturer drew a box on the board, and two arrows going into it. The processor wants the memory, he said, and the picture wants the memory, and they want it at the same moment. What do you do? He meant it as a question with no good answer.
+
+I knew. I had known since I was thirteen. It’s in *Under the Bonnet*, chapter 4. You give the picture a memory of its own, and the fast expensive kind, and you tell the man from the bank that it can’t be helped.
+
+I put my hand up. I had never done that before. *“And which machine did that?”* asked the lecturer when I had finished.
+
+I said that he wouldn’t have heard of it.
+
+I have been in the trade for more than thirty years now. I look after the programs that decide who is next: which patient, which bed, which ambulance, in hospitals all over the North. Nobody sees them, and that’s how you know that they work. I round once. I write my messages in whole sentences. When somebody rings to say that a thing goes wrong every eighth time, I believe them, and I write back.
+
+It’s a mile from that lecture room to Pollard Street. In three years I never went to look. I had no idea that it was there.
+
+# Where you look
+In 1948 the first computer that ever kept its program in a memory was switched on at that same university. They called it the Baby. By the nineties there was nothing left of it. Some engineers built it again, for its fiftieth birthday, out of old valves and iron racks, and in the summer of 1998 it was in the museum in Manchester and I went to see it.
+
+It’s an ugly great thing, and I loved it. In the middle there is a small round screen, green, with rows of dots and dashes. I thought that it was a decoration. But the Baby kept its memory on tubes like that. It wrote its numbers on the glass, in light, and that screen shows you what is there. You can see it think.
+
+There was a man beside me, about fifty, in a raincoat, though it was June. He had been there when I came and he was there when I left. He wasn’t looking at the racks at all. After a long time he said, not to me:
+
+> “There. That’s where you look.”
+
+I said that it was marvellous, and he said that it was, wasn’t it. Then I went for my train.
+
+I’ll come back to him.
+
+# The folder
+My father died in the spring of 2016. We cleared the house in a week. The sideboard went to my sister. The Aurora had been in my study for twenty years, but the round marks of the rubber feet were still in the polish, and she has never let anybody take them out.
+
+He kept his papers as he kept his bathrooms. Under *A* there was a folder, and in it was the receipt: *1 Albion Aurora, £349.00, paid cash.* Behind that was a letter in fountain pen, from a Mr. H. Whitlam, of Manchester. When the price came down in June 1985, he had sat down and written by hand to everybody who had paid the hundred pounds too much, to say that he was sorry. I knew nothing about it.
+
+Behind that was my father’s answer. It was the carbon copy. He had dictated it at the office.
+
+@father
+
+I read it sitting on the stairs. He had lived for thirty-one years after that, and we had talked about cricket, and taps.
+
+I had always told it as a funny story: my dad, who bought the best computer in England and never pressed a key. I told it at his seventieth birthday, and he laughed louder than anyone. He could have said something then.
+
+*It’s ready.* I had never asked him what for, either.
+
+# A shopping bag
+Tom Ashcroft died the year after. I read it in an e-mail from Keith, two lines long, and only then did I learn that he had been a teacher: twenty-four years, in Salford, electronics, on Tuesday evenings to begin with. He never told his classes what he had made. I could have been in that room by half past seven.
+
+In his loft was a box with the drawings of a second Aurora, *Solstice*, which there had been no money for. In 2019 a few of us sat round a table with it, and the quiet man from Bolton was there to read Tom’s handwriting to us. He was seventy-two. That’s when I found out that the man who had been mending my computer had built the first one.
+
+He told us about the window, and the green, and the wire. He told us how Tom had been taken to the university when he was sixteen, to see the great Atlas, one of the fastest computers in the world, a whole building full. And how Tom had gone round the back and put up his hand, and had asked the man in the white coat:
+
+> “Where do you look?”
+
+I asked Ray if Tom had owned a raincoat.
+
+*“Everybody’s got a raincoat,”* said Ray. He thought about it. *“He’d have gone, though. To see the Baby. He’d not have missed that.”* He couldn’t swear to it. Nobody can. I’ve decided not to look any further.
+
+At the end of the evening he put an old shopping bag on the table and took another computer out of it. He had built it by himself in 1985, after the big order was refused: a small, ugly, cheap Aurora, with the keys of a pocket calculator. The picture snowed. When three things moved at once they took turns. And there were the lights, green, turquoise, violet. It could have been in the shops for £179, by his sums. He called it the **Dawn**, and in thirty years of seeing Tom nearly every week he had never dared to tell him.
+
+It had the old chips in it, the ones that were wrong at seven, because nobody else had wanted them. I took out my keys. I’ve had mine on the ring since I was twelve, with the legs filed down. It is as long as a finger and has ruined every pair of trousers I ever owned. I held it next to the board, and Ray laughed until he had to sit.
+
+I looked at that thing for a long time. It was the one that Dougie would have had. We’d have had shoeboxes.
+
+# Put your coat on
+On the tenth of May 2024 I was locking the back door when I saw that the sky over Halifax was the wrong colour.
+
+I got my daughter out of bed. She was seventeen, and she did not get out of bed for anybody. *“Put your coat on,”* I said, and I didn’t know then that I was quoting anybody. We stood on the lawn. It was green first, low down over the Calder valley, and then it went all the way up, and it moved. Turquoise. Violet. All along the road people had come out in their slippers.
+
+She looked for a while with her head back. I was waiting for her to take a picture of it.
+
+> “Dad,” she said. “It’s your computer.”
+
+And in November 2025 an electrician in Kendal took down a sheet of plasterboard, in a building that had once been a television studio, and behind it was an Aurora, still on. It had been showing the weather for a Thursday in February 1991 for thirty-four years, because somebody had put a card on it that said not to switch it off, and then somebody else had built a wall. Ray went to fetch it. He was seventy-eight. He took a battery, two clips and Keith, and got it to Todmorden without its ever going dark.
+
+It’s in the reading room now, on the first of the three sockets. I went to see it on the first Saturday I could. It’s raining in Lancashire, clearing later.
+
+Neil Barraclough once told the club that there would never be a program that pretends to be an Aurora, because somebody would have to be mad. Somebody was. You’ll find it [here](../emu/index.html), and it is right down to the last line of the picture. I looked for a mistake for a whole weekend. It even has a switch for the seven.
+
+They asked me to write something down as well. The others have done the [dates](history.html) and the [people](people.html) better than I could. So this is only what it was like, from the next room, for one of the sons.
+
+Mine is on the desk beside me. My father’s fingerprints aren’t on it anywhere. But I switched it on before I started, and shut the door, and let myself find it.
+
+It’s ready.
+
+@reply

@@ -111,6 +111,7 @@
   Keyboard.CapsFollower = CapsFollower;
   Keyboard.charFor = charFor;
   Keyboard.MAP = MAP;
+  Keyboard.CHARS = CHARS;
 
   if (typeof module !== 'undefined' && module.exports) module.exports = Keyboard;
   else root.Keyboard = Keyboard;

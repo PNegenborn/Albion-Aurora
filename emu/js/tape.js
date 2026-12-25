@@ -17,6 +17,9 @@
   const PILOT_HEADER = 10000, PILOT_BLOCK = 625; // 4 s and 0.25 s
   const GAP = 3500000;                            // a second of silence after a file
   const CLOCK = 3500000;
+  // BASICODE: 1200 bits a second. A 0 is one wave of 1200 Hz, a 1 is two
+  // waves of 2400 Hz. A letter is a 0, eight bits (the lowest first), 1, 1.
+  const SHORT = CLOCK / 4800, LONG = CLOCK / 2400, BC_LEADER = 24000, BASICODE = 2;
 
   class Tape {
     constructor() {
@@ -98,10 +101,20 @@
     }
 
     // ---- .ATB: "ATB" 1, then per record: speed, length (2 bytes), the bytes ----
+    // (speed 2: a BASICODE text as it goes on the air, STX to checksum)
     static encode(records) {
       const p = [];
       const half = (n, len) => { for (let i = 0; i < n; i++) p.push(len); };
       for (const r of records) {
+        if (r.speed === BASICODE) {
+          let t = 0, done = 0;     // whole T-states, without drifting away
+          const wave = (n, len) => { while (n--) { t += len; const w = Math.round(t) - done; done += w; p.push(w); } };
+          wave(BC_LEADER, SHORT);
+          for (const b of r.bytes) for (let i = 0, w = b << 1 | 0x600; i < 11; i++, w >>= 1) w & 1 ? wave(4, SHORT) : wave(2, LONG);
+          wave(BC_LEADER / 5, SHORT);
+          p.push(GAP);
+          continue;
+        }
         half(r.bytes[0] === 0xa5 ? PILOT_HEADER : PILOT_BLOCK, PILOT);
         p.push(SYNC1, SYNC2);
         for (const b of r.bytes) {
@@ -135,7 +148,18 @@
       let i = 0, speed = 0;
       while (i < n) {
         let run = 0;   // a pilot tone: 200 half waves of about 1400 T
-        while (i < n && run < 200) { run = pulses[i] > 1100 && pulses[i] < 1750 ? run + 1 : 0; i++; }
+        let high = 0;  // or the leader of BASICODE: 2000 of about 729 T
+        while (i < n && run < 200 && high < 2000) {
+          run = pulses[i] > 1100 && pulses[i] < 1750 ? run + 1 : 0;
+          high = pulses[i] > 500 && pulses[i] < 1000 ? high + 1 : 0;
+          i++;
+        }
+        if (high === 2000) {
+          const r = Tape.basicode(pulses, i);
+          if (r.bytes.length > 3) records.push({ speed: BASICODE, bytes: r.bytes });
+          i = r.end;
+          continue;
+        }
         while (i < n && pulses[i] >= 700) i++;
         i += 2;        // the sync
         for (const sp of [speed, 0]) {
@@ -154,6 +178,28 @@
       return records;
     }
 
+    // The letters of a BASICODE text, from half wave i to the silence after it.
+    static basicode(pulses, i) {
+      const out = [], n = pulses.length, wide = (k) => k + 1 < n && pulses[k] + pulses[k + 1] > 2187;
+      for (;;) {
+        const from = i;
+        while (i < n && pulses[i] < 1094) i++;
+        if (i >= n || pulses[i] > 4000 || out.length && i - from > 2000) return { bytes: out, end: i };
+        i += 2;
+        let b = 0;
+        for (let j = 0; j < 8; j++) if (wide(i)) i += 2; else { b |= 1 << j; i += 4; }
+        out.push(b);
+        if (out.length > 65000) return { bytes: out, end: i };
+      }
+    }
+
+    // A BASICODE text as bytes for the tape: bit 7 is always 1, except perhaps
+    // in the last one, the checksum.
+    static basicodeBytes(text) {
+      const b = [0x82, ...[...text.replace(/\r?\n/g, '\r')].map((c) => c.charCodeAt(0) & 127 | 128), 0x83];
+      return [...b, b.reduce((x, y) => x ^ y, 0)];
+    }
+
     toATB() {
       const recs = Tape.decode(this.pulses);
       const out = [0x41, 0x54, 0x42, 1];
@@ -166,11 +212,11 @@
       const recs = [];
       for (let i = 4; i + 3 <= data.length;) {
         const len = data[i + 1] | (data[i + 2] << 8);
-        recs.push({ speed: data[i] & 1, bytes: Array.from(data.subarray(i + 3, i + 3 + len)) });
+        recs.push({ speed: data[i] & 3, bytes: Array.from(data.subarray(i + 3, i + 3 + len)) });
         i += 3 + len;
       }
       // a gap after the last block of every file
-      recs.forEach((r, k) => { r.last = k === recs.length - 1 || recs[k + 1].bytes[0] === 0xa5; });
+      recs.forEach((r, k) => { r.last = k === recs.length - 1 || recs[k + 1].bytes[0] === 0xa5 || recs[k + 1].speed === BASICODE; });
       this.eject();
       this.pulses = Tape.encode(recs);
     }
@@ -211,12 +257,25 @@
       if (!start) throw new Error('not a WAV file');
       const step = (bits / 8) * ch, count = Math.floor(len / step);
       const sample = (i) => bits === 8 ? data[start + i * step] - 128 : dv.getInt16(start + i * step, true) / 256;
-      const pulses = [];
-      let lvl = sample(0) > 0 ? 1 : 0, last = 0;
-      for (let i = 1; i < count; i++) {
-        const v = sample(i);
-        const l = v > 4 ? 1 : v < -4 ? 0 : lvl;   // a little hysteresis against hiss
-        if (l !== lvl) { pulses.push(Math.round((i - last) * CLOCK / rate)); last = i; lvl = l; }
+      const all = new Float32Array(count);
+      for (let i = 0; i < count; i++) all[i] = sample(i) / 128;
+      this.loadSamples(all, rate);
+    }
+
+    // Sound of any kind, -1 to 1: a real recording, from a WAV or an MP3. What
+    // the comparator behind the socket does: take away the hum and the slope,
+    // follow how loud it is, and note where the signal goes through the middle.
+    loadSamples(x, rate) {
+      const pulses = [], slow = Math.exp(-1 / (rate * 0.0005)), fall = Math.exp(-1 / (rate * 0.3));
+      let mean = 0, loud = 0.05, lvl = (x[0] || 0) > 0 ? 1 : 0, last = 0, before = 0, cross = 0;
+      for (let i = 0; i < x.length; i++) {
+        mean = mean * slow + x[i] * (1 - slow);
+        const v = x[i] - mean;
+        loud = Math.max(Math.abs(v), loud * fall, 0.01);
+        if (before <= 0 !== v <= 0) cross = i - (v === before ? 0 : v / (v - before));
+        const l = v > loud * 0.2 ? 1 : v < -loud * 0.2 ? 0 : lvl;
+        if (l !== lvl) { pulses.push(Math.max(1, Math.round((cross - last) * CLOCK / rate))); last = cross; lvl = l; }
+        before = v;
       }
       this.eject();
       this.pulses = pulses;

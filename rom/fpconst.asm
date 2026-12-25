@@ -2,10 +2,6 @@
 ;  Constants of the floating point routines. Made by tools/fpconst.js:
 ;  do not change by hand.
 ; ===========================================================================
-fp_one:     db &00,&00,&00,&00,&81   ; 1
-fp_half:    db &00,&00,&00,&00,&80   ; 0.5
-fp_ten:     db &00,&00,&00,&20,&84   ; 10
-fp_1e8:     db &00,&20,&BC,&3E,&9B   ; 100000000
 fp_1e9:     db &00,&28,&6B,&6E,&9E   ; 1000000000
 fp_pi:      db &A2,&DA,&0F,&49,&82   ; pi
 fp_pi2:     db &A2,&DA,&0F,&49,&81   ; pi / 2
@@ -18,10 +14,10 @@ fp_tan15:   db &F5,&A2,&30,&09,&7F   ; tan 15 degrees
 fp_rhalf:   db &34,&F3,&04,&35,&80   ; root 1/2
 ; 10^1, 10^2, 10^4, 10^8, 10^16, 10^32: one for each bit of a power
 pow10_tab:
-        db &00,&00,&00,&20,&84   ; 1E1
+fp_ten: db &00,&00,&00,&20,&84   ; 1E1
         db &00,&00,&00,&48,&87   ; 1E2
         db &00,&00,&40,&1C,&8E   ; 1E4
-        db &00,&20,&BC,&3E,&9B   ; 1E8
+fp_1e8: db &00,&20,&BC,&3E,&9B   ; 1E8
         db &BF,&C9,&1B,&0E,&B6   ; 1E16
         db &A8,&AD,&C5,&1D,&EB   ; 1E32
 ; SIN: sin(u * pi/2) = u * P(u^2) for u in 0..1

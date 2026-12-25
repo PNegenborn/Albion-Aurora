@@ -15,7 +15,7 @@ Aurora BASIC is a **structured BASIC in the style of BBC BASIC**, with a few ide
 - **Procedures and functions** with parameters and local variables: `DEF PROC`, `DEF FN`, `LOCAL`.
 - **Loops**: `FOR…NEXT`, `REPEAT…UNTIL`, `WHILE…WEND`. On one line there is a colon after `REPEAT`: `REPEAT:UNTIL TIME>t`.
 - **Events**, driven from the frame interrupt: `EVERY`, `AFTER`, `ON SPRITE`, `ON LINE`.
-- **A screen editor**: go to a line with the cursor keys, change something and press RETURN. (Not in this ROM, which is full; for now you type a line again.)
+- **A line editor**: `EDIT 120` gives a line back; walk through it with the cursor keys, change something and press RETURN. The same keys work in every line you type, and in `INPUT`. (The screen editor of the first plan did not fit.)
 - **Tidy error messages in plain English**, with the line number.
 - **Fast**: keywords are turned into one-byte tokens as you type, and whole numbers (`%`) work in 16 bits instead of floating point. The tokens are &80–&CD for statements and &D0–&FB for functions, in the order of the keyword table in `rom/basic.asm`.
 
@@ -39,7 +39,7 @@ Mark's starting point: *"BASIC should feel like the machine is on your side."*
 | Keyword table | 0.8 KB |
 | Error messages | 0.5 KB |
 | Font (96 characters × 8 bytes) | 0.75 KB |
-| **Together** | **about 16 KB** (4 bytes free at the end, 11 in small gaps) |
+| **Together** | **about 16 KB** (5 bytes free at the end, 11 in small gaps) |
 
 ### What no longer fitted
 Mark's team had to cut things. This list later appeared in the manual of the **Aurora Toolkit**, a ROM cartridge Albion brought out in 1985:
@@ -110,7 +110,7 @@ You call a procedure with `PROC name(1,"a")`, a function with `FN name(3)`.
 With the FD-1 disc drive in the slot these commands work on the disc, and `DISC`, `TAPE`, `ERASE`, `RENAME` and `FORMAT` come with it: see [DISC.md](DISC.md).
 
 ### Keyboard
-`KEY n,"text"` (set function key F1–F5) · `KEY REPEAT delay,rate` (in frames). See [KEYBOARD.md](KEYBOARD.md). (Not in this ROM: the answer is `Not in this ROM`.)
+`KEY n,"text"` (set function key F1–F5) · `KEY REPEAT delay,rate` (in frames). See [KEYBOARD.md](KEYBOARD.md). (Not in this ROM. `KEY(n)`, which looks at a key, is.)
 
 ### Memory and machine code
 `PEEK` · `POKE` · `DPEEK` / `DPOKE` (16 bits) · `VPEEK` / `VPOKE` (video RAM) · `IN` / `OUT` · `CALL address` · `USR(address)` · `HIMEM` (the top of BASIC's memory, to make room for machine code)
@@ -295,11 +295,12 @@ After an error the editor puts the cursor on the faulty line, ready to fix. Hard
 
 ## 12. The reconstruction: what is there so far
 
-The ROM is being rebuilt in phases. **Phase 1** (version 0.2) brought the interpreter with whole numbers. **Phase 2** (version 0.3) adds numbers with a decimal point and strings. **Phase 3** (version 0.4) adds procedures and functions. **Phase 4** (version 0.5) adds the four screen modes, tiles, sprites and drawing. **Phase 5** (version 0.6) adds the cassette. **Phase 6** (version 0.7) adds the events. Anything not there yet answers `Not in this ROM`. How it was built is told in [DESIGN.md](DESIGN.md).
+The ROM is being rebuilt in phases. **Phase 1** (version 0.2) brought the interpreter with whole numbers. **Phase 2** (version 0.3) adds numbers with a decimal point and strings. **Phase 3** (version 0.4) adds procedures and functions. **Phase 4** (version 0.5) adds the four screen modes, tiles, sprites and drawing. **Phase 5** (version 0.6) adds the cassette. **Phase 6** (version 0.7) adds the events. How it was built is told in [DESIGN.md](DESIGN.md).
 
 Choices made while building:
 
 - **`CONT`** carries on after `STOP`, or after ESC with the statement that was interrupted, with all loops, `GOSUB`s and variables as they were. You may look at and change variables in between. After an edit, `CLEAR`, `END` or an error in the program the answer is `Can't CONT`.
+- **`EDIT n`** puts line `n` on the screen with the cursor at the end. Left and right walk, typing inserts, DEL takes away the character before the cursor, RETURN enters all of the line wherever the cursor is, ESC leaves the program as it was. With another number in front you get a copy.
 - **`AUTO`** starts at 10 in steps of 10 unless you say otherwise. An empty line or ESC ends it. A line that exists already is replaced, without a warning.
 - **`PRINT`** puts no spaces before or after numbers: `PRINT "SCORE: ";s` gives `SCORE: 100`. A `,` jumps to the next column of 10.
 - **`/`** always divides with a decimal point: `7/2` is `3.5`. For whole numbers there is `DIV`. `MOD` has the sign of the number being divided, as on the BBC.

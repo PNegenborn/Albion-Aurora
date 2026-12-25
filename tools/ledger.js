@@ -16,7 +16,7 @@ function maths() {
   let c = fs.readFileSync(path.join(ROOT, 'rom', 'fpconst.asm'), 'utf8').replace(/\r/g, '');
   const i = c.indexOf('; SIN:'), j = c.indexOf('; LOG:'); c = c.slice(0, i) + c.slice(j);
   return '; Made by tools/ledger.js from rom/float.asm and rom/fpconst.asm. Do not edit.\n' + s.replace(/rst RST_FB_LOAD/g, 'call fb_load').replace(/call push_fa\b/g, 'call pushfa').replace(/call pop_fa\b/g, 'call popfa')
-    + `\nabs_hl: bit 7,h\n        ret z\nneg_hl: xor a\n        sub l\n        ld l,a\n        sbc a,a\n        sub h\n        ld h,a\n        ret\nret_int: xor a\n        ld (VTYPE),a\n        ret\nret_num: ld a,1\n        ld (VTYPE),a\n        ret\n` + c;
+    + `\nabs_hl: bit 7,h\n        ret z\nneg_hl: xor a\n        sub l\n        ld l,a\n        sbc a,a\n        sub h\n        ld h,a\n        ret\nret_int: xor a\n        ld (VTYPE),a\n        ret\nret_num: ld a,1\n        ld (VTYPE),a\n        ret\n` + require('./fpconst.js').ONE_HALF + c;
 }
 function build() {
   fs.writeFileSync(path.join(DIR, 'float.inc'), maths());
@@ -43,9 +43,10 @@ function sheet(cells, widths = {}, chart) {
 }
 
 const EXAMPLES = require('./ledger-sheets.js');
+let built = null;          // once is enough: a test asks for hundreds of sheets
 // Ledger itself works the formulas out, so that Wallchart finds the answers
 function worked(bytes) {
-  const Z80 = require('../emu/js/z80.js'), { program, symbols } = build(), mem = new Uint8Array(65536); mem.set(program, 0x5000); mem.set(bytes, 0x9400);
+  const Z80 = require('../emu/js/z80.js'), { program, symbols } = (built = built || build()), mem = new Uint8Array(65536); mem.set(program, 0x5000); mem.set(bytes, 0x9400);
   const cpu = new Z80({ read: (a) => mem[a], write: (a, v) => { mem[a] = v; }, input: () => 0xff, output: () => {}, intVector: () => 0xff });
   for (const n of ['findend', 'recalc']) { cpu.sp = 0x7efe; mem[0x7efe] = 0; mem[0x7eff] = 0x46; cpu.pc = symbols.get(n); while (cpu.pc !== 0x4600) cpu.step(); }
   return mem.slice(0x9400, 0x9400 + bytes.length);

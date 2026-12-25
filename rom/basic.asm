@@ -92,7 +92,7 @@ T_CALL  equ &C1
 T_SAVE  equ &C2
 T_LOCAL equ &C3
 T_VERIFY equ &C4
-T_MERGE equ &C5
+T_EDIT  equ &C5
 T_CAT   equ &C6
 T_SPEED equ &C7
 T_KEY   equ &C8
@@ -210,7 +210,7 @@ basic_loop:
         ld a,239
         ld (RLMAX),a
         call get_line
-        jr z,basic_loop
+.got:   jr z,basic_loop
         rst RST_SKIPSP
         call isdigit
         jr nc,.direct
@@ -224,8 +224,10 @@ basic_loop:
 ; Z if there is nothing on it.
 get_line:
         ld hl,LINEBUF
+        ld (hl),0
+get_more:
         push hl
-        call read_line
+        call read_more
         pop hl
         ld a,b
         or a
@@ -266,7 +268,6 @@ do_auto:
         jr z,.line
         jr basic_ready
 
-ready_msg: db "Ready",K_RET,0
 
 ; Make sure the cursor is at the start of a line.
 cursor_newline:
@@ -280,7 +281,20 @@ outsp:  ld a,' '                ; print a space
 outc:   push bc
         push de
         push hl
-        call print_char
+        ld hl,EDP
+        inc (hl)
+        dec (hl)
+        jr z,.scr
+        ld l,(hl)
+        inc h
+        ld (hl),a
+        ld a,l
+        cp 238
+        adc a,0
+        ld (EDP),a
+        jr .out
+.scr:   call print_char
+.out:
         pop hl
         pop de
         pop bc
@@ -924,8 +938,8 @@ stmt_table:                     ; by token, from &80
         dw do_sound, do_envelope, do_noise, do_beep ; B8 SOUND ENVELOPE NOISE BEEP
         dw do_wait, do_poke, do_dpoke, do_vpoke    ; BC WAIT POKE DPOKE VPOKE
         dw do_out, do_call, do_save, do_local      ; C0 OUT CALL SAVE LOCAL
-        dw do_verify, not_yet, do_cat, do_speed    ; C4 VERIFY MERGE CAT SPEED
-        dw not_yet, err_mistake, err_mistake, do_himem ; C8 KEY CODE SCREEN HIMEM
+        dw do_verify, do_edit, do_cat, do_speed    ; C4 VERIFY EDIT CAT SPEED
+        dw err_mistake, err_mistake, err_mistake, do_himem ; C8 KEY CODE SCREEN HIMEM
         dw do_time, err_mistake                    ; CC TIME FN
 
 ; ---- REM, DATA and ELSE: skip the rest of the line ----
@@ -1056,6 +1070,31 @@ list_line:
         pop af
         ld (ATTR),a             ; colour codes in strings end with the line
         ret
+
+; What outc prints goes into LINEBUF from here to cap_end.
+cap_start:
+        ld a,1
+        ld (EDP),a
+        ret
+cap_end:
+        ld hl,EDP
+        ld a,(hl)
+        ld (hl),0
+        inc h
+        ld l,a
+        ld (hl),0
+        ld l,1                  ; HL = the text
+        ret
+
+; ---- EDIT line ----
+do_edit:
+        call get_linenum
+        call need_line
+        call cap_start
+        call list_line
+        call cap_end
+        call get_more
+        jps basic_loop.got
 
 ; ---- DELETE from,to ----
 do_delete:
@@ -1781,7 +1820,7 @@ tile_addr:
 ; Column and row (0-31 each) after the keyword: C = column, A = row.
 tile_xy:
         ld c,31
-        rst RST_EXPR_MAX
+.max:   rst RST_EXPR_MAX
         push af
         ld c,31
         call comma_max
@@ -1880,9 +1919,7 @@ do_sprite:
         res 4,a
         jr nz,.small
         set 4,a                 ; every sprite pixel 2 x 2
-.small: ld c,a
-        ld a,R_MODE
-        jps set_reg
+.small: jps mode_a
 .one:   ld c,31
         rst RST_EXPR_MAX
         push af
@@ -1934,11 +1971,8 @@ do_sprite:
 ; ---- HIT(a,b): do the rectangles of sprites a and b overlap? ----
 fn_hit: ld a,'('
         rst RST_EXPECT
-        ld c,31
-        rst RST_EXPR_MAX
-        push af
-        ld c,31
-        call comma_max
+        call tile_xy
+        push bc
         push af
         call close_bracket
         pop af
@@ -1969,11 +2003,8 @@ fn_hit: ld a,'('
         jr nc,.dx
         neg
 .dx:    cp c
-        jr nc,.no
-        ld hl,-1
-        ret
-.no:    ld hl,0
-        ret
+        jps c,fn_true
+.no:    jps fn_false
 .off:   cp &C0                  ; carry if the sprite is below the picture
         ccf
         ret nc
@@ -2106,10 +2137,8 @@ fn_point:
         call get_xy
         call close_bracket
         call paddr
-        jr nc,.on
-        ld hl,-1
-        ret
-.on:    push bc
+        jps c,fn_true
+        push bc
         call vpeek
         pop bc
         inc b
@@ -4292,7 +4321,7 @@ factor: rst RST_SKIPSP
         cp '('
         jr z,.brack
         cp '"'
-        jr z,.str
+        jps z,data_str.quoted
         ld b,a
         xor a
         ld (VTYPE),a
@@ -4342,18 +4371,6 @@ factor: rst RST_SKIPSP
 .brack: inc ix
         call eval
         jps close_bracket
-.str:   inc ix                  ; the text in the program is the string
-        ld (STRPTR),ix
-        ld c,0
-.slen:  ld a,(ix+0)
-        or a
-        jr z,.send
-        inc ix
-        cp '"'
-        jr z,.send
-        inc c
-        jr .slen
-.send:  jps ret_strc
 .time:  inc ix
         di
         ld hl,(FRAMES)
@@ -5907,18 +5924,14 @@ band_on:
         ld (BANDON),a
         ld a,(MODEREG)
         or &40                  ; line interrupts on
-        ld c,a
-        ld a,R_MODE
-        jps set_reg
+        jps mode_a
 .off:   inc ix
         di
         xor a
         ld (BANDON),a
         ld a,(MODEREG)
         and &BF
-        ld c,a
-        ld a,R_MODE
-        call set_reg
+        call mode_a
         ei
         jps palette_load
 
@@ -6031,10 +6044,8 @@ note_rest:
 ; ---- NOISE ch,pitch,volume,frames ----
 do_noise:
         ld c,2
-        rst RST_EXPR_MAX
-        push af
-        ld c,31
-        call comma_max
+        call tile_xy.max
+        push bc
         ld h,&80
         push hl
         jr note_rest
@@ -6232,12 +6243,7 @@ snd_start:
         ld a,(MIXER)            ; noise on, tone off
         or b
         and c
-.mix:   ld (MIXER),a
-        ld b,a
-        ld a,7
-        out (AYSEL),a
-        ld a,b
-        out (AYDAT),a
+.mix:   call set_mixer
         pop hl                  ; volume, frames
         pop bc
         push bc
@@ -6285,16 +6291,19 @@ snd_quiet:
         ld b,a
         ld a,(MIXER)
         or b
+        call set_mixer
+        pop bc
+        ret
+
+set_mixer:
         ld (MIXER),a
         ld b,a
         ld a,7
         out (AYSEL),a
         ld a,b
         out (AYDAT),a
-        pop bc
         ret
 
-mix_bits: db 1,2,4
 
 ; ===========================================================================
 ;  Errors. Each entry loads A and skips the next (as the operand of a
@@ -6342,8 +6351,6 @@ err_baddim:     ld a,E_BADDIM
 err_strlong:    ld a,E_STRLONG
                 db &01
 err_complex:    ld a,E_COMPLEX
-                db &01
-not_yet:        ld a,E_NOTYET
                 db &01
 err_noproc:     ld a,E_NOPROC
                 db &01
@@ -6413,7 +6420,7 @@ err_msgs:
         db "Bad DIM",0
         db "String too long",0
         db "Too complex",0
-        db "Not in this ROM",0
+        db 0
         db "Not in a PROC",0
         db 2,"PROC or FN",0
         db "Wrong arguments",0
@@ -6496,7 +6503,7 @@ keywords:
         strbit7 "SAVE"        ; C2
         strbit7 "LOCAL"       ; C3
         strbit7 "VERIFY"      ; C4
-        strbit7 "MERGE"       ; C5
+        strbit7 "EDIT"        ; C5
         strbit7 "CAT"         ; C6
         strbit7 "SPEED"       ; C7
         strbit7 "KEY"         ; C8

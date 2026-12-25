@@ -1,6 +1,6 @@
 ; Made by tools/studio.js. Do not edit.
-KB_SCAN equ &05D7
-FONT equ &3D5C
+KB_SCAN equ &0636
+FONT equ &3D5B
 icons:
         db &00,&C0,&01,&E0,&03,&C0,&07,&80,&0F,&00,&1E,&00,&3C,&00,&38,&00,&60,&00,&00,&00
         db &44,&00,&10,&C0,&45,&E0,&11,&E0,&45,&E0,&01,&E0,&01,&E0,&01,&E0,&01,&E0,&00,&00

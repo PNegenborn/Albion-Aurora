@@ -76,13 +76,11 @@ fa_store:
 fb_from_fa:
         ld hl,FA
         ld de,FB
-        ld bc,7
-        ldir
-        ret
+        jr fa_from_fb.copy
 fa_from_fb:
         ld hl,FB
         ld de,FA
-        ld bc,7
+.copy:  ld bc,7
         ldir
         ret
 
@@ -110,11 +108,15 @@ fa_zero:
         ret
 
 ; FA = -FA
-fa_neg: ld a,(FA+5)
+fa_neg: ld b,&80
+        jr fa_xsign.go
+fa_xsign:
+        ld b,c
+.go:    ld a,(FA+5)
         or a
         ret z
         ld a,(FA+6)
-        xor &80
+        xor b
         ld (FA+6),a
         ret
 
@@ -396,18 +398,7 @@ fmul:   ld a,(FA+5)
         rr e
         exx
         jr nc,.shift            ; (carry clear: a 0 comes in)
-        ld a,e
-        add a,(ix+1)
-        ld e,a
-        ld a,d
-        adc a,(ix+2)
-        ld d,a
-        ld a,l
-        adc a,(ix+3)
-        ld l,a
-        ld a,h
-        adc a,(ix+4)
-        ld h,a
+        call add_ix
 .shift: rr h
         rr l
         rr d
@@ -421,6 +412,21 @@ fmul:   ld a,(FA+5)
         pop ix
         pop bc
         jps fa_fin
+
+; HLDE = HLDE + the number at IX
+add_ix: ld a,e
+        add a,(ix+1)
+        ld e,a
+        ld a,d
+        adc a,(ix+2)
+        ld d,a
+        ld a,l
+        adc a,(ix+3)
+        ld l,a
+        ld a,h
+        adc a,(ix+4)
+        ld h,a
+        ret
 
 ; FA = FA / FB
 fdiv:   ld a,(FB+5)
@@ -457,18 +463,7 @@ fdiv:   ld a,(FB+5)
         ld a,c
         or a
         jr nz,.one              ; it was more than 32 bits: it did go
-        ld a,e                  ; it did not go: put it back
-        add a,(ix+1)
-        ld e,a
-        ld a,d
-        adc a,(ix+2)
-        ld d,a
-        ld a,l
-        adc a,(ix+3)
-        ld l,a
-        ld a,h
-        adc a,(ix+4)
-        ld h,a
+        call add_ix
         or a
         jr .bit
 .one:   scf
@@ -1209,12 +1204,7 @@ fa_sin: ld a,(FA+6)             ; sin(-x) = -sin(x): that keeps all
         ld hl,sin_coef
         call poly_odd
         pop bc
-        ld a,(FA+5)
-        or a
-        ret z
-        ld a,(FA+6)
-        xor c
-        ld (FA+6),a
+        jp fa_xsign
 .zero:  ret
 
 fa_tan: call push_fa
@@ -1280,12 +1270,8 @@ fa_atn: ld a,(FA+6)
         ld hl,fp_pi2
         rst RST_FB_LOAD
         call fadd
-.sign:  pop af
-        ld b,a
-        ld a,(FA+6)
-        xor b
-        ld (FA+6),a
-        ret
+.sign:  pop bc
+        jp fa_xsign.go
 
 ; FA = LOG(FA), the natural logarithm.
 fa_log: ld a,(FA+5)

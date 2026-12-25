@@ -34,6 +34,7 @@ const WORDS = [
   ['DPEEK', 'DPEEK(address)', 'like PEEK, but two bytes together', 'DPOKE &F000,1984:PRINT DPEEK(&F000)', '1984'],
   ['DPOKE', 'DPOKE address,n', 'like POKE, but two bytes together', 'DPOKE &F000,1', ''],
   ['DRAW', 'DRAW x,y', 'a line from the last point to here, in MODE 2 and 3', 'DRAW 20,20', ''],
+  ['EDIT', 'EDIT line', 'gives you a line of the program back, to change it', '10 PRINT 5\nEDIT 10\n', '5'],
   ['ELSE', 'see IF', '', '-'],
   ['END', 'END', 'the program is finished', '10 END', ''],
   ['ENVELOPE', 'ENVELOPE shape,speed', 'how a note swells and fades: shape 0 to 15. For notes with loudness 16', 'ENVELOPE 8,500', ''],
@@ -125,8 +126,6 @@ const WORDS = [
   ['WAIT', 'WAIT n', 'waits n fiftieths of a second', 'WAIT 1', ''],
   ['WHILE', 'WHILE a ... WEND', 'does the lines in between as long as a is true, perhaps not even once', '10 n=1\n20 WHILE n<50\n30 n=n*2\n40 WEND\n50 PRINT n', '64'],
 ];
-// Words the Aurora knows but cannot do yet: the answer is "Not in this ROM".
-const LATER = [['MERGE', 'MERGE "A"'], ['KEY', 'KEY 1,"RUN"']];
 // Every message, what makes it, and what to do about it.
 const MESSAGES = [
   ['Bad DIM', 'a row of boxes with a strange size, or one that exists already', '10 DIM a(2)\n20 DIM a(3)'],
@@ -141,7 +140,6 @@ const MESSAGES = [
   ['No such PROC or FN', 'a name that you did not DEF, or spelt in another way', '10 PROC nobody'],
   ['No such variable', 'a box that was never filled', 'PRINT pears'],
   ['Not in a PROC', 'ENDPROC or LOCAL outside a procedure. Did you forget END?', '10 ENDPROC'],
-  ['Not in this ROM', 'the Aurora knows the word, but cannot do it yet', 'MERGE "A"'],
   ['Number too big', 'more than 32767 in a box with %, or a number with too many noughts', '10 a%=40000'],
   ['Out of DATA', 'READ wants more than there is. Count the commas', '10 READ a'],
   ['Out of memory', 'full. Usually it is a very large DIM', '10 DIM a(9000,9)'],
@@ -158,4 +156,4 @@ const MESSAGES = [
   ['WHILE without WEND', 'the end is missing', '10 WHILE 0'],
   ['Wrong arguments', 'too many or too few between the brackets of a PROC or FN', '10 PROC p(1,2)\n20 END\n30 DEF PROC p(a)\n40 ENDPROC'],
 ];
-module.exports = { WORDS, LATER, MESSAGES };
+module.exports = { WORDS, MESSAGES };

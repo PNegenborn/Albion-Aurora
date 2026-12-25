@@ -42,6 +42,7 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `emu/js/iris.js` | the IRIS video chip, line by line |
 | `emu/js/ay.js` | the AY-3-8910 |
 | `emu/js/keyboard.js` | the keyboard matrix (with ghosting) |
+| `emu/js/typist.js` | pastes text by pressing the keys, and takes the BASIC program out as text (Ctrl+V, Ctrl+C, the button Listing) |
 | `emu/js/aurora.js` | the machine: memory, ports, the time per line |
 | `emu/js/tape.js` | the cassette recorder, `.ATB` and `.WAV` |
 | `emu/js/main.js` | the web page: picture, sound, buttons |
@@ -66,6 +67,8 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `tools/headless.js` | runs the machine without a browser and saves the screen as a PNG |
 | `tools/make-tape.js` | puts a BASIC program on tape: types it into an emulated Aurora and `SAVE`s it |
 | `tools/test-keys.js` | tests for the PC keyboard layout |
+| `tools/test-edit.js` | tests for `EDIT` and the cursor keys in a line, with a robot |
+| `tools/test-paste.js` | types whole programs on the keys and compares them byte by byte; takes them out and types them in again |
 | `tools/program.js` | one Z80 source file to a tape with a loader, and a picture of it running |
 | `examples/kite.asm` | the smallest complete program: one sprite, keys and joystick |
 | `tapes/demo.bas` | the demonstration tape, as a listing; `demo.atb` and `demo.wav` are the tape |
@@ -97,6 +100,11 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `tapes/underglass.atb`, `.wav` | **Under Glass**, by Halliwell & Daughter of Darwen: a gardener with a kettle on her back, eight rooms of flowers, a sky that goes from noon to dark and a pond that mirrors all of it, in machine code with a loading screen: `LOAD ""`, then `RUN`. Up flies, SPACE is the hose, P pauses, M switches the music off |
 | `tapes/andnow.atb`, `.wav`, `.bas` | **And Now?**, by Keith Openshaw, aged 14: two blocks that become a game while a family watches from the sofa. All in BASIC, so `LIST` shows how it works: `LOAD ""`, then `RUN`. Cursor keys, SPACE starts |
 | `tools/test-andnow.js` | loads that tape for real and has a robot play the story and the game |
+| `BASICODE.md`, `tapes/basicode.atb`, `.wav` | **BASICODE**: reads programs that came over the radio, and makes Aurora BASIC of them: `LOAD ""`, `RUN`, then put in a BASICODE tape. Also on the disc *Forge* |
+| `tapes/leak.atb`, `tapes/houses.atb` | two programs in BASICODE, as sound: **The Leak** and **A Row of Houses** (not for `LOAD`) |
+| `tapes/basicode/` | the source: `reader.asm`, `loader.bas` with the standard subroutines, and the two programs as text |
+| `tools/basicode.js` | builds the reader and its tapes, and puts a BASICODE text of your own on tape |
+| `tools/test-basicode.js` | plays BASICODE to the Aurora, also with hum, hiss and wow, and looks at what stands in memory |
 | `tapes/lowtide.atb`, `.wav`, `.bas` | **Low Tide**, by Jude Ansell: no tune, no beat, no end. Two voices that breathe, wind, bells and stars, never the same twice. SPACE stops it |
 | `tools/test-lowtide.js` | listens to that tape at the sound chip for three minutes |
 | `tapes/underglass/` | its source: `game.asm`, `loader.bas`, and `gfx.inc` and `waves.inc` (made by the tool) |
@@ -151,6 +159,7 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `tools/test-wallchart.js` | lets four robots make sheets, measures every scale, bar, point and slice on the screen and compares it with a second calculation in JavaScript; reads the paper back; saves, loads, and opens the result with Ledger |
 | `manual/pictures.html`, `manual/pictures/*.svg` | the pictures for the manual: the machine from all sides, its sockets, the recorder, the FD-1 and the letterhead |
 | `manual/history.html` | the history of Albion Micro as a page for the website: the story year by year, with photographs of the screen. The button **Manual** opens it too. Written by hand, from [LORE.md](LORE.md) |
+| `manual/fathers-computer.html` | *My Father's Computer*: the whole history told by a fan, Jonathan Sugden of Halifax. The text is `manual/text/fathers-computer.txt`; `tools/fan.js` makes the page, with headings in the ROM's own letters. His train (`tools/train-listing.js`) is a real program: `tools/train.js` runs it on both revisions of IRIS and takes the two photographs |
 | `manual/magazine.html` | *The Spare Room*, No. 7, November 1984: an invented magazine with an interview at Albion Works, a verdict, small ads, and the four advertisements for the Aurora. Under **Manual** too; written by hand. The old paper is made by `tools/old-paper.py` |
 | `tapes/ninetables/`, `tapes/ninetables.atb` | **Nine Tables**, a casino by Golden Mile Software: pontoon, blackjack, roulette, punto banco, craps, five card draw, Texas hold 'em, four card poker, crown and anchor. Play money only. `tables.pen` holds the rules, `game.asm` the machine underneath |
 | `tools/penny.js` | Penny, a small language that becomes Z80 assembly; made for `tables.pen` |
@@ -271,10 +280,10 @@ In the emulator: **Tapes…** and pick it (or **Insert…**, `tapes/demo.atb`, a
 
 Works: start-up with the RAM test, the Aurora effect, the start-up chime, the text screen, the keyboard (Caps Lock, SHIFT, CTRL, AURORA colour codes, repeat, ESC), the RESET button (short: stop, hold: warm restart), TV or monitor picture, IRIS rev 1 or 2. The expansion slot with autostart: the **Slot** button puts the SC-1 test card in (and switches the Aurora off and on, as you should); SPACE switches its 1 kHz tone on and off.
 
-**Aurora BASIC, phases 1 to 6** (the 16 KB ROM is full: 4 bytes free at the end, 11 in small gaps): whole numbers, numbers with a decimal point (`SIN`, `SQR`, `LOG` and the rest) and strings with all the string functions, procedures and functions with parameters and `LOCAL` (`DEF PROC`, `PROC`, `ENDPROC`, `DEF FN`, `FN`), all four screen modes with text in each, tiles (`DEFTILE`, `TILE`, `SCROLL`), sprites (`SPRITE`, `HIT`) and drawing (`PLOT`, `DRAW`, `CIRCLE`, `POINT`). Typing programs in, `LIST`, `RUN`, `DELETE`, abbreviations with a full stop, all the loops, `GOSUB`, `IF…THEN…ELSE`, `ON`, arrays, `READ`/`DATA`, `INPUT`, `COLOUR`, `BORDER`, `PALETTE`, `BAND`, `SOUND` with a queue, `NOISE`, `ENVELOPE`, `BEEP`, `WAIT`, `TIME`, `PEEK`/`POKE`, `CALL`/`USR`, `STICK`, `FIRE`, `KEY(n)`, `GET` and the error messages. Anything not there yet answers `Not in this ROM`.
+**Aurora BASIC, phases 1 to 6** (the 16 KB ROM is full: 5 bytes free at the end, 11 in small gaps): whole numbers, numbers with a decimal point (`SIN`, `SQR`, `LOG` and the rest) and strings with all the string functions, procedures and functions with parameters and `LOCAL` (`DEF PROC`, `PROC`, `ENDPROC`, `DEF FN`, `FN`), all four screen modes with text in each, tiles (`DEFTILE`, `TILE`, `SCROLL`), sprites (`SPRITE`, `HIT`) and drawing (`PLOT`, `DRAW`, `CIRCLE`, `POINT`). Typing programs in, `EDIT` with the cursor keys, `LIST`, `RUN`, `DELETE`, abbreviations with a full stop, all the loops, `GOSUB`, `IF…THEN…ELSE`, `ON`, arrays, `READ`/`DATA`, `INPUT`, `COLOUR`, `BORDER`, `PALETTE`, `BAND`, `SOUND` with a queue, `NOISE`, `ENVELOPE`, `BEEP`, `WAIT`, `TIME`, `PEEK`/`POKE`, `CALL`/`USR`, `STICK`, `FIRE`, `KEY(n)`, `GET` and the error messages.
 
 The cassette: `SAVE`, `LOAD`, `VERIFY`, `CAT` and `SPEED`, for programs, bytes (`CODE`) and the screen (`SCREEN`), with the cassette recorder under the computer.
 
 Events: `EVERY`, `AFTER`, `ON SPRITE` and `ON LINE` call a subroutine between two statements.
 
-Not yet: the screen editor.
+Not in the ROM for want of room: `RENUM`, `MERGE` and text on the function keys.

@@ -53,10 +53,8 @@ out.push('; ====================================================================
 out.push(';  Constants of the floating point routines. Made by tools/fpconst.js:');
 out.push(';  do not change by hand.');
 out.push('; ===========================================================================');
-konst('fp_one:', 1);
-konst('fp_half:', 0.5);
-konst('fp_ten:', 10);
-konst('fp_1e8:', 1e8);
+// (fp_one and fp_half live between the keys, in keytab_shift of aurora.asm;
+// 10 and 1E8 are in the table of powers)
 konst('fp_1e9:', 1e9);
 konst('fp_pi:', Math.PI, 'pi');
 konst('fp_pi2:', Math.PI / 2, 'pi / 2');
@@ -69,7 +67,7 @@ konst('fp_tan15:', 2 - Math.sqrt(3), 'tan 15 degrees');
 konst('fp_rhalf:', Math.SQRT1_2, 'root 1/2');
 out.push('; 10^1, 10^2, 10^4, 10^8, 10^16, 10^32: one for each bit of a power');
 out.push('pow10_tab:');
-for (const p of [1, 2, 4, 8, 16, 32]) out.push(`        db ${hex(pack(Math.pow(10, p)))}   ; 1E${p}`);
+for (const p of [1, 2, 4, 8, 16, 32]) out.push(`${({ 1: 'fp_ten:', 8: 'fp_1e8:' }[p] || '').padEnd(8)}db ${hex(pack(Math.pow(10, p)))}   ; 1E${p}`);
 
 // sin(u pi/2) = u * P(u^2), u in [0,1]
 table('sin_coef', Array.from({ length: 8 }, (_, k) =>
@@ -91,4 +89,8 @@ if (require.main === module) {
   console.log('wrote', file);
 }
 
-module.exports = { pack, unpack };
+// For programs that take the maths of the ROM with them: the two numbers that
+// the ROM itself keeps in keytab_shift.
+const ONE_HALF = `fp_one: db ${hex(pack(1))}   ; 1\nfp_half: db ${hex(pack(0.5))}   ; 0.5\n`;
+
+module.exports = { pack, unpack, ONE_HALF };

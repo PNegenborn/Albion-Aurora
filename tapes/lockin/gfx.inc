@@ -1,5 +1,5 @@
 ; Made by tools/lockin.js. Do not edit.
-KB_SCAN equ &05D7
+KB_SCAN equ &0636
 T_FONT equ 1
 T_DIM equ 100
 T_LIT equ 143

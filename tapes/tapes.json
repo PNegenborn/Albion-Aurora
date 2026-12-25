@@ -194,5 +194,26 @@
   "by": "Albion Micro",
   "year": 1984,
   "text": "Colours for a quiet evening, in BASIC"
+ },
+ {
+  "file": "basicode",
+  "name": "BASICODE",
+  "by": "Albion Micro",
+  "year": 1984,
+  "text": "Reads programs from the radio: load this first, then a BASICODE tape"
+ },
+ {
+  "file": "leak",
+  "name": "The Leak (BASICODE)",
+  "by": "Wim, Zwolle",
+  "year": 1985,
+  "text": "A night at the dike. This tape is sound for the program BASICODE, not for LOAD"
+ },
+ {
+  "file": "houses",
+  "name": "A Row of Houses (BASICODE)",
+  "by": "Wim, Zwolle",
+  "year": 1986,
+  "text": "A Dutch canal, never the same twice. For the program BASICODE, not for LOAD"
  }
 ]

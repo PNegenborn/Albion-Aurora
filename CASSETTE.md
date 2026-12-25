@@ -153,12 +153,12 @@ Under the computer stands a **cassette recorder**: a window with what it is doin
 - **The sound.** The recorder's own little speaker: the tape is heard while it moves, in and out.
 - **The tape stays in** between visits (kept in the browser as `.ATB`), and survives the Power button.
 - **Tapes…** shows the tapes in the folder `tapes/` on the web server; the one you click goes in, with Play down.
-- **Insert…** takes an `.ATB` or a `.WAV`; **Save .ATB** and **.WAV** take the tape out as a file; **New tape** gives an empty one.
+- **Insert…** takes an `.ATB`, a `.WAV`, or a recording such as an `.MP3`; **Save .ATB** and **.WAV** take the tape out as a file; **New tape** gives an empty one.
 
-Two kinds of tape file:
+Tape files:
 
-- **`.ATB`** (*Aurora Tape, Blocks*): the records as bytes. `ATB`, a version byte (1), then for every record: its speed (0 or 1), its length (2 bytes, low first), and its bytes. Going in, the emulator makes the signal with the exact timings of section 2; going out, it reads the records back from the half waves by the same rules as the ROM.
-- **`.WAV`**: the sound, 8 bit at 44.1 kHz when it goes out; any PCM `.WAV` goes in (the edges are where the signal crosses the middle). This is the way for turbo loaders, once there are any.
+- **`.ATB`** (*Aurora Tape, Blocks*): the records as bytes. `ATB`, a version byte (1), then for every record: its speed (0 or 1; 2 for a text in [BASICODE](BASICODE.md)), its length (2 bytes, low first), and its bytes. Going in, the emulator makes the signal with the exact timings of section 2; going out, it reads the records back from the half waves by the same rules as the ROM.
+- **`.WAV`**: the sound, 8 bit at 44.1 kHz when it goes out; any PCM `.WAV` goes in (the edges are where the signal crosses the middle; hum and slow drift are taken off first, and soft recordings are no trouble). This is the way for turbo loaders, once there are any.
 
 ---
 

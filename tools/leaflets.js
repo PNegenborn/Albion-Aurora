@@ -80,8 +80,8 @@ function fleet() {
   const sea = (y, c) => `<path d="M0 ${y} ${Array.from({ length: 12 }, () => 'q2.75 -1.6 5.5 0').join(' ')} V102 H0Z" fill="${c}"/>`;
   return `<svg viewBox="0 0 66 102" aria-hidden="true"><rect width="66" height="102" fill="#f5b75c"/><rect width="66" height="26" fill="#e98a4b"/><circle cx="50" cy="36" r="6" fill="#fff3c4"/>${sea(38, '#3f7fc0')}${[...'SHIP'].map((c, i) => boat(c, 14 + i * 12.6, 36 + (i % 2))).join('')}${sea(39.5, '#336fb2')}${[...'CANAL'].map((c, i) => boat(c, 8.4 + i * 12.3, 55 + (i % 2))).join('')}${sea(58.6, '#245a9c')}</svg>`;
 }
-// What an inlay tells you to type must be on the Games disc.
-const GAMES_DISC = fs.readFileSync(path.join(ROOT, 'discs', 'games.afd')).toString('latin1');
+// What an inlay tells you to type must be on the Games disc (or, for BASICODE, on Forge).
+const GAMES_DISC = ['games', 'forge'].map((d) => fs.readFileSync(path.join(ROOT, 'discs', d + '.afd')).toString('latin1')).join('');
 function leaflet(g) {
   for (const p of g.panels) for (const [, n] of p.matchAll(/LOAD "([^"]+)"/g)) if (!GAMES_DISC.includes(n.padEnd(12))) throw new Error(`${g.file}: there is no ${n} on the disc`);
   const albion = g.house === 'albion', loose = g.house === 'loose', paper = g.house === 'paper', home = g.house === 'home', lot = g.house === 'lot', mile = g.house === 'mile', pint = g.house === 'pint', wet = g.house === 'wet', photo = g.front && `<img src="screens/${g.front}-plate.png" alt="${g.title} on the screen of the Aurora">`;
