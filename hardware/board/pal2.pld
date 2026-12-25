@@ -1,0 +1,30 @@
+Name pal2;
+Device p16l8;
+/* PAL16L8A, U27: ports. All outputs are active low.
+   Made by tools/netlist-board.js; the simulation uses the same equations. */
+
+Pin 1 = a0;
+Pin 2 = a1;
+Pin 3 = a2;
+Pin 4 = a3;
+Pin 5 = a4;
+Pin 6 = a5;
+Pin 7 = a6;
+Pin 8 = a7;
+Pin 9 = iorq_n;
+Pin 11 = m1_n;
+Pin 19 = iris_n;
+Pin 18 = sys_n;
+Pin 17 = kbd_n;
+Pin 16 = ay_n;
+Pin 15 = cas_n;
+Pin 14 = prd_n;
+Pin 13 = pst_n;
+
+!iris_n = !iorq_n & m1_n & !a7 & !a6 & !a5 & a4 & !a3 & !a2;
+!sys_n = !iorq_n & m1_n & !a7 & !a6 & !a5 & !a4 & !a3 & !a2 & !a1 & !a0;
+!kbd_n = !iorq_n & m1_n & !a7 & !a6 & a5 & !a4 & !a3 & !a2 & !a1 & !a0;
+!ay_n = !iorq_n & m1_n & !a7 & !a6 & a5 & a4 & !a3 & !a2 & !a1;
+!cas_n = !iorq_n & m1_n & !a7 & a6 & !a5 & !a4 & !a3 & !a2 & !a1 & !a0;
+!prd_n = !iorq_n & m1_n & !a7 & a6 & !a5 & a4 & !a3 & !a2 & !a1 & !a0;
+!pst_n = !iorq_n & m1_n & !a7 & a6 & !a5 & a4 & !a3 & !a2 & !a1 & a0;

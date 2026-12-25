@@ -82,17 +82,19 @@ The sprite work happens during blanking (96 slots):
 
 | What | Slots |
 |---|---|
-| Search all 32 Y positions (for the next line) | 16 |
-| For each sprite found: X, tile number, flags | 1 × 4 |
+| Search all 32 Y positions (for the next line); X is in the same word | 32 |
+| For each sprite found: tile number, flags | 1 × 4 |
 | For each sprite found: a pattern row of 16 pixels × 4 bits | 4 × 4 |
-| **Together** | **36** |
-| Left for the CPU | about 60 |
+| **Together** | **52** |
+| Left for the CPU | about 40 |
+
+*(Version 0.1 said 16 for the search, two Y positions at a time. But a sprite has four bytes in the table, so a word of 16 bits holds only one Y.)*
 
 ### Why only 4 sprites on a line?
-The bandwidth would allow 8. But each sprite needs its own shift register in the chip (16 pixels × 4 bits), an X counter and some logic: over 600 gates per sprite. Four sprites were all that fitted in the gate array. Tom's notebook: *"Eight would be lovely. Eight won't fit. Four it is."* (Solstice would have had 8.)
+The bandwidth would just allow 8 (72 of the 96 slots; the CPU needs the rest). But each sprite needs its own place in the chip for a row of the pattern (16 pixels × 4 bits), its X and some logic: 500 to 600 gates per sprite. Four sprites were all that fitted in the gate array. Tom's notebook: *"Eight would be lovely. Eight won't fit. Four it is."* (Solstice would have had 8.)
 
 ### The CPU and the video RAM
-The Z80 talks to IRIS through I/O ports and has no direct access to the video RAM. IRIS has a **one-byte write buffer**: the CPU writes, and IRIS stores the byte in the next free slot. Because even the fastest Z80 instruction (`OUTI`/`OTIR`, 16–21 T-states) is slower than the free slots, **the CPU never has to wait**. For reading, IRIS fetches the byte in advance (prefetch).
+The Z80 talks to IRIS through I/O ports and has no direct access to the video RAM. IRIS has a **one-byte write buffer**: the CPU writes, and IRIS stores the byte in the next free slot. Because even the fastest Z80 instruction (`OUTI`/`OTIR`, 16–21 T-states) is slower than the free slots, **the CPU never has to wait**. For reading, IRIS fetches the byte in advance (prefetch). For this to be true, IRIS keeps **every fourth slot free** for the CPU (every third in text mode), also while it searches for sprites: 52 slots in a row would be too long for `OUTI`.
 
 Because the memory is two separate chips (even and odd bytes), IRIS can write a single byte without touching the other byte of the word.
 
@@ -272,6 +274,8 @@ IRIS answers to ports `&10`–`&13` (the low 8 address bits).
 | 15 | REVISION | (read) 1 or 2 |
 | 16–31 | PALETTE | palette registers 0–15, each a colour code `00RRGGBB` |
 
+Bits and registers that are free are not kept: they read as 0.
+
 After a reset: mode 0, picture off, interrupts off, the default palette, all other registers 0.
 
 ---
@@ -279,9 +283,12 @@ After a reset: mode 0, picture off, interrupts off, the default palette, all oth
 ## 10. The chip itself
 
 - Design: Tom Ashcroft, 1983–1984; hand-wired prototype in 74-series logic and the board around it by Ray Holden
-- Made as: a CMOS gate array, 40-pin DIP
-- Size: around **3,500 gates**; large for a 1984 gate array, and one of the reasons the Aurora came half a year later than planned
+- Made as: a CMOS gate array, **64-pin DIP** (the size of a 68000): 58 signals and 6 pins for power and ground
+- Signals: video RAM 32 (13 address, 16 data, `/OE` and two `/WE`), processor 13 (8 data, A0, A1, `/CS`, `/RD`, `/WR`), `/INT`, `/RESET`, 14 MHz, RGB 6, HSYNC, VSYNC, CSYNC, pixel clock
+- Size: around **6,000 gates**; very large for a 1984 gate array, and one of the reasons the Aurora came half a year later than planned
 - Marking: `ALBION IRIS` with `AM8401` (rev 1) or `AM8401A` (rev 2) beneath it
+
+*(Version 0.1 said 3,500 gates in 40 pins. The Verilog of the chip, see [HARDWARE.md](HARDWARE.md), showed that neither is possible with four sprites and a bus of 16 bits to the video RAM.)*
 
 ---
 

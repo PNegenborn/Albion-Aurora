@@ -1,0 +1,72 @@
+# IRIS on the Olimex iCE40HX8K-EVB (rev. B1), four 40-way cables of 1.27 mm.
+# Signals are on odd contacts only. On the main board the even contacts from 8 on are ground, so
+# every signal has a ground wire on both sides (IRIS leaves those FPGA pins as inputs).
+# On every plug: 1 = +5 V, 3 and 5 = +3.3 V, 2, 4 and 8 = ground, 6 = EXTCLK (not connected).
+
+# EXT1
+set_io vd[0]     C14 # contact 7
+set_io vd[1]     B15 # contact 9
+set_io vd[2]     D13 # contact 11
+set_io vd[3]     B14 # contact 13
+set_io vd[4]     C12 # contact 15
+set_io vd[5]     E11 # contact 17
+set_io vd[6]     C13 # contact 19
+set_io vd[7]     A16 # contact 21
+set_io vd[8]     A15 # contact 23
+set_io vd[9]     B13 # contact 25
+set_io vd[10]    E10 # contact 27
+set_io vd[11]    C11 # contact 29
+set_io vd[12]    D11 # contact 31
+set_io vd[13]    B12 # contact 33
+set_io vd[14]    B10 # contact 35
+set_io vd[15]    B11 # contact 37
+
+# EXT2
+set_io va[0]     B6  # contact 7
+set_io va[1]     C6  # contact 9
+set_io va[2]     D7  # contact 11
+set_io va[3]     A6  # contact 13
+set_io va[4]     D6  # contact 15
+set_io va[5]     A5  # contact 17
+set_io va[6]     B5  # contact 19
+set_io va[7]     E6  # contact 21
+set_io va[8]     B4  # contact 23
+set_io va[9]     A2  # contact 25
+set_io va[10]    D5  # contact 27
+set_io va[11]    A1  # contact 29
+set_io va[12]    C5  # contact 31
+set_io vwe_n[0]  C4  # contact 33
+set_io vwe_n[1]  B3  # contact 35
+set_io voe_n     D4  # contact 37
+set_io vd_dir    E5  # contact 39
+
+# EXT3
+set_io d[0]      M15 # contact 7
+set_io d[1]      J11 # contact 9
+set_io d[2]      L16 # contact 11
+set_io d[3]      K13 # contact 13
+set_io d[4]      K14 # contact 15
+set_io d[5]      J15 # contact 17
+set_io d[6]      K15 # contact 19
+set_io d[7]      K16 # contact 21
+set_io a[0]      J14 # contact 23
+set_io a[1]      J12 # contact 25
+set_io cs_n      J13 # contact 27
+set_io rd_n      J16 # contact 29
+set_io wr_n      H13 # contact 31
+set_io clk14     H11 # contact 33
+set_io rst_n     H16 # contact 35
+set_io int_n     H14 # contact 37
+set_io d_dir     G16 # contact 39
+
+# EXT4
+set_io rgb[0]    C16 # contact 7
+set_io rgb[1]    F13 # contact 9
+set_io rgb[2]    B16 # contact 11
+set_io rgb[3]    E13 # contact 13
+set_io rgb[4]    D14 # contact 15
+set_io rgb[5]    M11 # contact 17
+set_io hsync_n   T13 # contact 19
+set_io vsync_n   N12 # contact 21
+set_io csync_n   J1  # contact 27
+set_io pclk      K1  # contact 29

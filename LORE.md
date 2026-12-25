@@ -370,7 +370,7 @@ At the back, from left to right as you look at the back:
 | Label | Socket | For |
 |---|---|---|
 | **MAINS** | three pins | the mains lead |
-| **POWER** | rocker switch, red | on and off |
+| **POWER** | rocker switch, red, on its side and higher than the sockets | on and off |
 | **TV** | phono, plain metal | the television, channel 36 (with the inevitable hiss) |
 | **VIDEO** | phono, yellow | a monitor, composite |
 | **RGB** | 6-pin DIN | a colour monitor |

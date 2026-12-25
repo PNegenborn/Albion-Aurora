@@ -1,0 +1,7 @@
+(kicad_sch (version 20250114) (generator "albion") (generator_version "9.0") (uuid "848dcfef-4ad2-4122-8be2-96723da8122f") (paper "A4")
+(title_block (title "Albion Aurora, keyboard board") (date "2026-12-24") (rev "0.1") (company "Albion Micro") (comment 1 "Drawn by tools/make-schematic.js from hardware/kicad/keyboard.js"))
+(lib_symbols)
+(sheet (at 40 30) (size 80 15) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (stroke (width 0.15) (type solid)) (fill (color 0 0 0 0)) (uuid "0f2655d6-a71e-4861-835a-288891ed2c51")
+  (property "Sheetname" "1 Keys" (at 40 29 0) (effects (font (size 1.5 1.5)) (justify left bottom))) (property "Sheetfile" "1-keys.kicad_sch" (at 40 46 0) (effects (font (size 1.27 1.27)) (justify left top)))
+  (instances (project "keyboard" (path "/848dcfef-4ad2-4122-8be2-96723da8122f" (page "2")))))
+(sheet_instances (path "/" (page "1"))) (embedded_fonts no))

@@ -23,7 +23,7 @@ Some decisions that shaped everything after:
 
 - **Z80A at 3.5 MHz**, from a 14 MHz crystal (÷ 4). A faster Z80B existed in 1984, but no home computer used one; the Aurora gains its speed elsewhere (see the next point). Overclocking stays an idea for a fan "turbo mod" later.
 - **IRIS has its own 16 KB of static RAM.** This is the single most important hardware choice. It doubles the video bandwidth (one 16-bit access every 286 ns), and it means the Z80 never waits for video: no memory contention. Expensive, which fits the £349 price and the story.
-- **Bandwidth sums decided the features.** 224 VRAM slots per line, of which 128 during the visible picture. Tiles need 3 of every 4 slots, sprites need 36 slots in blanking. That allows 8 sprites per line in bandwidth, but gate count limits it to 4 ("Eight would be lovely. Eight won't fit."). 256×192 in 16 colours would need 24 KB, so it is not there.
+- **Bandwidth sums decided the features.** 224 VRAM slots per line, of which 128 during the visible picture. Tiles need 3 of every 4 slots, sprites need 52 slots in blanking. That allows 8 sprites per line in bandwidth, but gate count limits it to 4 ("Eight would be lovely. Eight won't fit."). 256×192 in 16 colours would need 24 KB, so it is not there.
 - **64 colours, 16 at a time**, with palette changes per line: the Aurora effect. IBM's EGA did 16 of 64 the same year, so it is plausible.
 
 ## Chapter 2: the emulator core
@@ -860,6 +860,18 @@ There is a plan for a real Aurora ([HARDWARE.md](HARDWARE.md)), and a new board 
 
 **What it does not prove.** It has never seen a real board. Whether sprites and scrolling are right is for the test that compares IRIS with the emulator dot by dot.
 
+## Chapter 43: IRIS in Verilog
+
+The first real part of a real Aurora: the video chip, in Verilog, compared with the emulator dot by dot (`tools/test-iris.js`). Random memory in every mode, a processor that never rests, and scenes of six games of which every port access is played back at its own T-state.
+
+**The sum that was wrong.** IRIS.md searched 32 sprites in 16 slots. A word holds one Y, not two, so it takes 32. It still fits, but not in one go: `OUTI` comes back after 16 T-states, and the search and the patterns take 52 slots. So every fourth slot belongs to the processor, whatever IRIS is doing.
+
+**Sprite 31, alone.** One fault was left after the first full run, and only the noise showed it: one line in a whole picture. If the last sprite of the table is the only one on a line, its number is needed in the slot right after it was found, and it was not there yet. No game would have done that often enough to notice.
+
+**Half the gates.** The first version worked and was three times too big for the chip in the story. The second does the same with half: less waiting, less copying, and latches for whatever only has to be remembered. Every trick is one that was known in 1984. The free bits of the registers went as well, and read as 0 now, in the emulator too. It is still more than the 3,500 gates that IRIS.md gave, which four sprites and a palette simply do not fit in. So the document gave way this time: 6,000 gates, and 64 pins in place of 40.
+
+**What it does not prove.** A simulation has no noise, no bad solder and no FPGA. The chip still has to be fitted into a real part.
+
 ## Chapter 44: Eight more tunes, from Bach to the ring road
 
 The Music disc had five tunes and now has thirteen (`tools/tunes.js`). Everything is either long out of copyright and arranged here anew, or made for this disc.
@@ -910,6 +922,14 @@ The rest came out of a talk about real machines. The cheap computers were loved 
 
 The story also leaves a machine behind that we could build: the **Dawn**, an Aurora with walls in it.
 
+## Chapter 49: Ready, without a board
+
+The main board now exists in Verilog, every chip with its worst delays, and it starts the real ROM. There was no Z80 in Verilog at hand, so the emulator writes down each bus cycle and a model of the Z80's pins plays them back; the board must answer with the same bytes. The results are in [HARDWARE.md](HARDWARE.md), chapter 10.
+
+- **At first no mistake in the board was found.** All the faults on the way were in the test: an interrupt acknowledge one clock short, a keyboard without ghosting, an alarm in the sound chip that went off at the wrong edge.
+- **The emulator is a hair early with interrupts.** A Z80 looks at `/INT` when the last clock of an instruction starts; the emulator also lets it see one that comes during that clock. So a real Aurora is sometimes one instruction later. The test accounts for it; the emulator was left alone.
+- **Then the data books came out, and there were two.** An address multiplexer of 27 ns instead of 20 could put the column address behind `/CAS`; the simulation had missed it because there every chip was slow together. And the pull-ups on the data bus were too strong for the sound chip. A simulation knows only what you tell it.
+
 ## Chapter 50: The history as a page
 
 The timeline in [LORE.md](LORE.md) was a list of launches. It is now told by month, and the empty years 1982 and 1983 have people in them. Real events stand between the invented ones, in italics, and were looked up. The numbers sold per year add up to the 35,000 that was there already.
@@ -955,6 +975,14 @@ Hop It! and Chip Shop Panic shared the stage of Chapter 20: same curtains, same 
 - **The night** is palette register 0 in dark blue. It goes back to black when the page is left, or the whole shop would be blue.
 - **The inlay** has the same street on its front, and no stage.
 
+## Chapter 54: The drawing starts the ROM
+
+The main board is a schematic in KiCad now: the digital part, 188 parts on five sheets ([HARDWARE.md](HARDWARE.md), chapter 11).
+
+- **Drawn by a program.** A list of pins can be read, compared and checked; a drawing made by hand can only be looked at. The price is that it is not a pretty drawing: names instead of long wires.
+- **What is drawn is what is tested.** Chapter 49 proved a description of the board, and between that and a drawing lies every typing error. So KiCad's own netlist goes back into Verilog, pin by pin, and has to start the ROM again. Wires swapped on purpose show whether it would notice.
+- **Drawing found something as well.** Counting what hangs on each pin showed that the Z80 could not pull `/RD` and `/WR` low for everybody. They have a buffer now.
+
 ## Chapter 55: The last one out
 
 A text adventure, asked for by the user in one word. It is set in our own building, on the last night of the company.
@@ -966,6 +994,14 @@ A text adventure, asked for by the user in one word. It is set in our own buildi
 - **The story is data** (`tools/lastone-story.js`): a rule has a verb, two things, conditions and steps. The machine code knows nothing about kettles.
 - **Kind to the reader.** No deaths, no dead ends, hints that know how far you are, and OOPS for the last line. Several sentences on a line are fine. Adventures of 1986 were seldom like that; Mark was tired of bad news.
 - **Found by a robot** that types the whole walk of 60 lines: LIGHTS OFF was heard as the verb LIGHT, and GET IN THE VAN as TAKE. The first letters on the screen were nonsense, because the ROM keeps its font in seven bytes a letter and I had copied it as eight.
+
+## Chapter 56: A program through the ear
+
+Picture, sound and cassette are on the schematic now, and ngspice reads them from the same netlist ([HARDWARE.md](HARDWARE.md), chapters 6 and 11).
+
+- **The test of a cassette input is a cassette.** Levels and corner frequencies say little. So the ROM saves a program, a simulated recorder spoils it, the drawn circuit listens, and the ROM has to load it again. That showed that the comparator was a little deaf: on a soft tape it missed the short sync pulse.
+- **The simulator can be wrong too.** For a while a 5 V line reached 9 V and every edge came twice. That was the arithmetic, not the circuit. A fault only counts as found if the simulator itself did not stumble.
+- **Parts that cannot be bought** decided more than taste. One coil and a trimmer replace a transformer that is gone, and the modulator hangs on a plug, because nobody knows which one will turn up.
 
 ## Chapter 57: Nine tables
 
@@ -989,6 +1025,22 @@ A British pub fruit machine, asked for by the user: reels that really move, that
 - **Penny again.** The language made for Nine Tables did the rules here too, which is why there was time for the reels.
 - **Found by looking and by robots:** all bulbs blinked together instead of running, the squares at the top ran into each other, and a robot threw no dart because it was waiting for a machine that was waiting for it.
 
+## Chapter 59: Eighty-one switches
+
+The keyboard board is drawn ([HARDWARE.md](HARDWARE.md), chapters 2 and 11), and the ROM types on it.
+
+- **The cap is the truth.** A switch knows nothing but two wires, so a mistake in the matrix looks fine on paper. The test presses the switch that has a Q on it and asks the ROM what it got.
+- **ESC gives no character.** The test first called it broken. So it types `10 GOTO 10` on the switches, runs it, and presses ESC.
+- **Holding a whole column down is the slow case**: every row in it hangs on the same pull-up. It still fits, with 0.2 µs to spare.
+
+## Chapter 60: Sockets that exist
+
+Every socket on the boards now has a type, and holes from the maker's drawing ([HARDWARE.md](HARDWARE.md), chapter 12).
+
+- **A schematic does not know what can be bought.** The 3-pin DIN socket is discontinued. HI-FI gets the 5-pin one, which takes the same plug.
+- **The expansion slot got a key.** Turned round, a card would get +12 V on its clock and +5 V on CLKIN. One slot of 1.07 mm in the board prevents that, for a card whose socket has the key.
+- **The drawing of the printer socket has no pin numbers.** The numbers came from elsewhere, and one step of the reasoning is ours, so it is on the list of things to measure.
+
 ## Chapter 61: Invader Overdrive
 
 The first game here that began as a web game of our own (`spacexxxl`). Name, waves, finales, bosses and jokes came along. The invaders and bosses were drawn again, and the music is new.
@@ -1010,6 +1062,23 @@ The website had two manuals, twenty booklets and no answer to the first question
 - **Fast loading has a place of its own.** Real speed is a memory, and it is nice two or three times. The page says so, and then says which button to press: Hop It! is in after six seconds instead of two minutes and twenty.
 - **Six games, not twenty-seven tapes.** Somebody who has just arrived wants a recommendation, not a catalogue.
 
+## Chapter 63: Every part in its place
+
+The main board has a shape, places and tracks ([HARDWARE.md](HARDWARE.md), chapter 13).
+
+- **The case decides, not the circuit.** The mains part needs its own corner, so the board is an L. Under the front keys there is hardly any height, so only flat parts go there.
+- **A finished board was thrown away.** The first one was fully connected, but two cables of the FPGA board would have been 20 cm, twice what is allowed. Now the length of the cables is a rule for the placement.
+- **The router does not know everything.** It passed the key slot between the fingers too closely, and made some tracks too thin. The design rules of KiCad found both.
+- **The supply that was chosen does not fit.** That could only come out here, and it is still open.
+
+## Chapter 64: The keys get a board
+
+The keyboard board has its tracks ([HARDWARE.md](HARDWARE.md), chapter 14). It took the router seven seconds, against more than five minutes for the main board.
+
+- **Two boards that each fit can still collide.** The front joystick socket would have touched the keyboard board. It came out by laying the sums of both side by side, and gave the board a step in its edge.
+- **The plug first opened to the front**, into the board. A position on paper says nothing about a direction.
+- **Copies need numbers of their own.** KiCad blamed the AURORA key for a mistake at CAPS, because copied parts shared their inner numbers. The main board had the same fault and was made again, with the same tracks.
+
 ## Chapter 65: A pen for the mouse
 
 Aurora Studio had been in the box since the first version of the lore, and nobody had ever made it. Its light pen had ports but no pen.
@@ -1023,3 +1092,35 @@ Aurora Studio had been in the box since the first version of the lore, and nobod
 - **The robot had no patience.** Several tests failed because the program was still drawing when the next key came. The robot now waits until the program asks for a new frame.
 
 The history got its missing people at the same time: the small software houses, Brenda and her card in the post office window, and a year 1987 in which something happens. The last Aurora got a place too, chosen by the owner of the project: behind a wall in a television studio, and still on. She could be moved without switching her off because the slot carries 5 and 12 volts. The machine was specified long before the story needed it.
+
+## Chapter 66: What the wall socket has to give
+
+The supply is chosen, on paper ([HARDWARE.md](HARDWARE.md), chapter 8).
+
+- **"On the high side" was not.** The old estimate of 2.9 A came out about right as a realistic worst case, by luck: the logic was guessed too low and the FPGA board too high.
+- **One module on the mains, not two.** The 12 V is made from the 5 V.
+- **The module fits only if the POWER switch moves up**, which is a matter of looks, so it waits for a decision.
+
+## Chapter 67: The switch moves up
+
+The user agreed: POWER is now 15 mm higher on the back, with its rocker lying down. The drawing, the manual and LORE.md follow. Behind it there is room for the supply board ([HARDWARE.md](HARDWARE.md), chapter 15).
+
+- **The third board has the least on it and asks for the most care.** It has a check of its own that measures the distance between the mains and the rest on the copper itself.
+- **A module that protects itself is not enough.** It steps in at 7.5 V or later, and old TTL stands 7. So there is a cut-off of our own at about 6 V.
+- **It stays unproven until somebody qualified has looked at it.** The documents say so in every place where it matters.
+
+## Chapter 72: Paper before copper
+
+The boards can be printed at true size, and the metal plate for the keys is drawn ([HARDWARE.md](HARDWARE.md), chapters 16 and 17).
+
+- **Paper costs nothing, a board does.** The list on the first sheet starts with what was only worked out and never measured.
+- **The plate and the board come from the same list of keys**, and a script holds them against each other.
+- **The stabilisers are the weak spot.** Their openings are second-hand knowledge, so a small test piece comes before the whole plate.
+
+## Chapter 73: Ready to order, and not ordering
+
+The files for the board factory and the list of parts are there ([HARDWARE.md](HARDWARE.md), chapter 18).
+
+- **A shop found a mistake that no test could.** Looking for the delay line showed it has ten taps, where the schematic drew five. The simulation used the same wrong picture. The two taps in use happen to sit on the same pins.
+- **The zips are read back.** The number of holes and the outline must be those of the board.
+- **A file that is ready looks like permission.** So the same chapter says what must happen first.

@@ -1,0 +1,27 @@
+Name pal1;
+Device p16l8;
+/* PAL16L8A, U26: memory. All outputs are active low, so each line says when the pin is low.
+   Made by tools/netlist-board.js; the simulation uses the same equations. */
+
+Pin 1 = a14;
+Pin 2 = a15;
+Pin 3 = mreq_n;
+Pin 4 = rd_n;
+Pin 5 = rfsh_n;
+Pin 6 = rom;
+Pin 7 = exp;
+Pin 8 = present_n;
+Pin 19 = romcs_n;
+Pin 18 = exprom_n;
+Pin 17 = ramoe_n;
+Pin 16 = casen;
+
+!romcs_n = !mreq_n & !rd_n & !a15 & !a14 & rom;
+!exprom_n = !mreq_n & !rd_n & a15 & a14 & exp & !present_n;
+!ramoe_n = !mreq_n & !rd_n & !a15 & a14
+    # !mreq_n & !rd_n & a15 & !a14
+    # !mreq_n & !rd_n & !a15 & !a14 & !rom
+    # !mreq_n & !rd_n & a15 & a14 & !exp
+    # !mreq_n & !rd_n & a15 & a14 & present_n;
+!casen = mreq_n
+    # !rfsh_n;

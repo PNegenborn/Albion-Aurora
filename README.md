@@ -10,6 +10,10 @@ An emulator for a British home computer from 1984 that never existed, but could 
 | [IRIS.md](IRIS.md) | the video chip |
 | [SYSTEM.md](SYSTEM.md) | memory, bank switching, I/O ports |
 | [HARDWARE.md](HARDWARE.md) | building a real one: the design behind the circuit boards (`tools/hw-check.js` checks its sums) |
+| `hardware/iris/iris.v` | IRIS in Verilog, for the FPGA on a real board; `tools/test-iris.js` compares it with the emulator dot by dot, `tools/synth-iris.mjs` fits it into the FPGA, `tools/count-iris.mjs` counts its gates |
+| `hardware/board/board.v` | the digital part of the main board in Verilog; `tools/test-board.js` starts the real ROM on it, up to `Ready` |
+| `hardware/kicad/` | the schematic for KiCad, drawn by `tools/make-schematic.js` from `parts.js`: the whole main board, the keyboard board from `keyboard.js` in `keyboard/`, and the supply board from `supply.js` in `supply/` (mains: read HARDWARE.md, chapter 15, first; `tools/make-supply.py` makes it, `tools/test-supply.py` tests its cut-off). `hardware/fit-sheets.pdf` has everything at true size to print (`tools/fit-sheets.js`), and `hardware/key-plate.dxf` is the metal plate for the keys (`tools/make-plate.py`). `tools/make-footprints.js` makes the footprints of the sockets. `aurora.kicad_pcb` is the main board with its tracks, made by `tools/place-board.js` and `tools/make-board.py`; `tools/make-keyboard.py` makes the keyboard board. `tools/test-keyboard.js` presses every key, `tools/test-analog.js` tests picture, sound and cassette |
+| `hardware/order/` | files for a board factory and the list of parts, made by `tools/order-files.py`. Not to be ordered yet: HARDWARE.md, chapter 18 |
 | [BASIC.md](BASIC.md) | Aurora BASIC |
 | [KEYBOARD.md](KEYBOARD.md) | the keyboard and its matrix |
 | [CASSETTE.md](CASSETTE.md) | the cassette format |

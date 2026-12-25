@@ -18,6 +18,9 @@
 
   const DEFAULT_PALETTE = [0x00, 0x02, 0x20, 0x22, 0x08, 0x0a, 0x24, 0x2a, 0x15, 0x17, 0x35, 0x37, 0x1d, 0x1f, 0x3d, 0x3f];
 
+  // The bits of registers 0-15 that exist; the others read as 0.
+  const BITS = [0x7f, 0x0f, 0x38, 0x38, 0x7f, 0, 0xff, 0xff, 0xff, 0x03, 0, 0, 0, 0, 0, 0];
+
   class Iris {
     constructor(revision = 2) {
       this.revision = revision;
@@ -61,7 +64,7 @@
         default:
           if (this.regSel === 10) return this.sprNum;
           if (this.regSel === 15) return this.revision;
-          return this.regs[this.regSel];
+          return this.regs[this.regSel] & (this.regSel < 16 ? BITS[this.regSel] : 0x3f);
       }
     }
 

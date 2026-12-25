@@ -1,6 +1,6 @@
 # Albion Aurora: the real hardware
 
-*Version 0.1 (draft): the design behind the circuit boards. Nothing has been built or simulated yet.*
+*Version 0.1 (draft): the design behind the circuit boards. The digital part of the main board starts the real ROM in simulation, up to `Ready`; nothing has been built.*
 
 The other documents say what the Aurora does. This one says how to build one that really works. [SYSTEM.md](SYSTEM.md) and [IRIS.md](IRIS.md) lead: a program must not be able to tell the board from the emulator. The sums are in `tools/hw-check.js`; run it after every change here.
 
@@ -8,33 +8,34 @@ The other documents say what the Aurora does. This one says how to build one tha
 
 | Subject | Choice |
 |---|---|
-| IRIS | an **FPGA module in a socket**, with level shifters to 5 V |
+| IRIS | an **FPGA board on four short cables** (Olimex iCE40HX8K-EVB), with level shifters to 5 V |
 | Everything else | parts of 1984, in sockets: Z80A, eight 4164s, 27128, AY-3-8910, two 6264s, 74LS, PALs |
 | Shape | a main board and a separate keyboard board, for the case of 476 × 198 mm in [LORE.md](LORE.md#looks) |
-| Power | **approved, closed supply modules** inside the case. No mains voltage on any board of ours |
+| Power | **approved, closed supply modules** inside the case. Mains is only on a small board of its own, never on the main board |
 
 ### Where it differs from the story
 | Document | Says | Here | Why |
 |---|---|---|---|
-| IRIS.md 10 | 40-pin DIP | a module with at least 60 signals | the video RAM alone takes 32 (13 address, 16 data, 3 control) |
+| IRIS.md 10 | a gate array in a 64-pin DIP | a module with at least 60 signals | there is no gate array to buy; the two extra signals turn the level shifters round |
 | SYSTEM.md 1 | one PAL | two | one for memory, one for ports: one PAL has too few pins to decode ports exactly |
 | IRIS.md 2 | sync not worked out | section 5 | a television needs exact numbers |
 
 ## 2. The boards
 
 1. **Main board**: everything except keys and mains. Sockets along the back in the order of LORE.md; joysticks, volume and RESET on the right-hand side.
-2. **Keyboard board**: 81 switches on 80 matrix positions (two SHIFTs share one), at 19.05 mm. The key block is 23.25 keys = 443 mm wide. No diodes: the ghosting is authentic. The light in CAPS. A 20-way cable: 10 rows, 8 columns, light, ground.
-3. **Supply**: bought modules, screwed to the base plate.
+2. **Keyboard board**: 81 switches on 80 matrix positions (two SHIFTs share one), at 19.05 mm. The key block is 23.25 keys = 443 mm wide. No diodes: the ghosting is authentic. The light in CAPS. A 20-way flat cable with a plug that fits one way: 10 rows, 8 columns, light, ground. The board: chapter 14. The holes are for Cherry MX switches in a metal plate; the plate also holds the stabilisers under the wide keys. Deskthority dates the MX family to 1983, but the clicking one it can only show from July 1985, so the click of October 1984 is not proved. SPACE (8 keys wide) and the right SHIFT (2.5) are sizes nobody sells caps for today: those have to be made.
+3. **Supply**: bought modules, in the corner behind the joysticks (chapter 8). The main board leaves that corner free, so it is L-shaped (chapter 13).
 
 ## 3. Processor and memory
 
 - **Clock.** 14 MHz oscillator → 74HC counter → 7, 3.5 and 1.75 MHz. The Z80 clock needs a high level of at least Vcc − 0.6 V, which 74LS does not reach: it gets a 74HC driver of its own. The divider is on the board and not in IRIS, so that the processor can be tested before IRIS works. A clock on CLKIN takes over from the oscillator at power-on (genlock).
 - **Reset.** A supply monitor holds `/RESET` for some 200 ms; the slot can pull it low too. The RESET button goes through a debouncer to `/NMI`, and to bit 7 of port `&00`.
-- **DRAM.** Eight 4164-15. `/RAS` follows `/MREQ`; a delay line switches the address multiplexers (2 × 74LS157) after 40 ns and gives `/CAS` after 60 ns. No `/CAS` during refresh.
+- **DRAM.** Eight 4164-15. `/RAS` follows `/MREQ`; a delay line switches the address multiplexers (2 × 74LS157) after 40 ns and gives `/CAS` after 80 ns. The gates for `/RAS` and `/CAS` may take 15 ns at most (74LS00, 02, 04 or 10). No `/CAS` during refresh.
 - **DRAM data out** goes through a 74LS244 that is open only when RAM is really read. That gives "writes always go to RAM" under both ROMs, and it makes the late write of the Z80 harmless.
-- **Data bus** has 2.2 kΩ pull-ups: unused ports read `&FF`, and so does the interrupt acknowledge, as in the emulator.
+- **Control lines.** The Z80 can sink only 1.8 mA, and `/RD` and `/WR` go to more chips than that allows. Two gates of a 74LS244 make `/RDB` and `/WRB` for the port strobes. 74S inputs (2 mA) never hang directly on the Z80.
+- **Data bus** has 4.7 kΩ pull-ups: unused ports read `&FF`, and so does the interrupt acknowledge, as in the emulator. The AY can pull only 1.6 mA low and the Z80 1.8 mA. So the latches of the ports hang behind one 74LS244 of their own, and a card in the slot may load a data line with 0.2 mA: one 74LS244 or 245.
 
-> **Buy the right 4164.** The Z80 refreshes 7 address bits. Only the type with **128 rows in 2 ms** works. The Texas Instruments TMS4164 wants 256 rows in 4 ms and **will lose its memory**. Check the data sheet of the exact make; OKI M3764A-15 and Fujitsu MB8265-15 are listed as the 128-row type.
+> **Buy the right 4164.** The Z80 refreshes 7 address bits. Only the type with **128 rows in 2 ms** works. The Texas Instruments TMS4164 wants 256 rows in 4 ms and **will lose its memory**. **OKI MSM3764A-15** and **Fujitsu MB8265-15** are right by their data books. Pin 1 of the Fujitsu is `/RFSH` and must be high; on the OKI it is not connected. So the board ties pin 1 to +5 V through 1 kΩ, and both fit.
 
 ### PAL 1: memory
 | Output | Active when |
@@ -47,14 +48,14 @@ The other documents say what the Aurora does. This one says how to build one tha
 With an empty slot the RAM shows at `&C000` even with the expansion bit on, as in SYSTEM.md 5.
 
 ### PAL 2: ports
-Its ten inputs are A0–A7, `/IORQ` and `/M1` (high, so that an interrupt acknowledge selects nothing). Every port is decoded exactly, without mirrors.
+Both PALs are the fast PAL16L8A (25 ns). The ten inputs of this one are A0–A7, `/IORQ` and `/M1` (high, so that an interrupt acknowledge selects nothing). Every port is decoded exactly, without mirrors.
 
 | Select | Ports | Goes to |
 |---|---|---|
 | IRIS | `&10`–`&13` | FPGA module |
 | SYS | `&00` | latch: ROM bit (1 after reset), expansion bit, CAPS light. Read: bits 0–1, bits 2–5 = 1, `/PRESENT`, RESET button |
 | KBD | `&20` | 74LS175 → 74LS145 for the row; 74LS244 for the columns |
-| AY | `&30`–`&31` | BDIR = write; BC1 = (write and A0 = 0) or (read and A0 = 1) |
+| AY | `&30`–`&31` | BDIR = write; BC1 = (write and A0 = 0) or (read and A0 = 1); in 74S gates, because reading is tight |
 | CAS | `&40` | latch for level and motor; the comparator on bit 7, other bits 1 |
 | PRD, PST | `&50`, `&51` | 74LS374 for the data; a one-shot of 2 µs for the strobe |
 
@@ -67,14 +68,28 @@ At 3.5 MHz, with the worst values of the Z80A and an allowance for a heavily loa
 | What | There is | Needed | To spare |
 |---|---|---|---|
 | DRAM fetch, by `/RAS` | 309 ns | 223 ns | 86 ns |
-| DRAM fetch, by `/CAS` | 309 ns | 253 ns | 56 ns |
+| DRAM fetch, by `/CAS` | 309 ns | 273 ns | 36 ns |
+| DRAM column address before `/CAS` | 79 ns | 77 ns | **2 ns** |
 | DRAM precharge before refresh | 123 ns | 100 ns | **23 ns** |
 | DRAM refresh, all rows | 2 ms | 0.84 ms | |
 | 27128-25, from the address | 426 ns | 290 ns | 136 ns |
 | AY-3-8910 read | 589 ns | 565 ns | **24 ns** |
 | 6264-15, one IRIS slot | 286 ns | 200 ns | 86 ns |
 
-The Z80A values were read from the SGS Z8400 data sheet. **Those of the 4164, 27128, AY and 6264 are the usual ones for these types and still have to be checked** against the data sheets of the parts that are bought. So: 150 ns DRAM and no slower.
+The 2 ns look thin, but they are what is left when the slowest 74LS157, the quickest gate and both errors of the delay line come together. The next tap, at 100 ns, would leave only 16 ns for the fetch.
+
+### Checked against the data books
+| Part | Source | Result |
+|---|---|---|
+| Z80A | SGS Z8400 | as used |
+| 4164-15 | Fujitsu Memory Data Book 1982 (MB8265-15); OKI Memory Data Book 1983 (MSM3764A-15) | access, precharge and 128 rows in 2 ms confirmed; pin 1 found |
+| 27128-25 | Hitachi IC Memories Data Book 1984 (HN4827128G-25) | 250 and 100 ns confirmed; lets go of the bus in 85 ns, not 60 |
+| 6264-15 | the same (HM6264P-15) | confirmed |
+| AY-3-8910 | General Instrument data sheet | confirmed; it wants the register number 400 ns before the end of the write, and gets it |
+| 74LS157, 175, 244 | TI TTL Data Book, 2nd edition, 1981 | **74LS157: 27 ns from its select, not 20** |
+| PAL16L8A | MMI PAL Handbook, 3rd edition, 1983 | 25 ns |
+
+Two mistakes came out. `/CAS` used to come after 60 ns, which with a slow 74LS157 is before the column address. And the pull-ups were 2.2 kΩ, more than the AY or the Z80 can pull low. Both are changed above. The Intel 27128 table could not be read in the scan, so Hitachi's stands in for it. The 74LS145, 374 and 74S parts, the FPGA board and the level shifters still have the usual values.
 
 ## 5. IRIS
 
@@ -82,7 +97,42 @@ The Z80A values were read from the SGS Z8400 data sheet. **Those of the 4164, 27
 
 - Everything that can carry 5 V towards the FPGA goes through 74LVC245s. Its 3.3 V outputs are high enough for the Z80, LS and 6264 inputs.
 - `/INT` goes through an open-collector gate, because the slot uses it as well.
-- **The module is not chosen yet.** It needs 60 free I/Os at 3.3 V and must still be on sale. The Alchitry Cu gives 79 according to its maker, but a dealer lists it as retired. The socket on the main board waits for this choice.
+- **The module: Olimex iCE40HX8K-EVB, rev. B1.** On 24 December 2026 the maker had it in stock for €29.95. Its KiCad files are public, so the sizes and pins below come from the board itself.
+
+| | |
+|---|---|
+| Size | 65 × 67 mm; four 3.3 mm holes, 39 × 44 mm apart |
+| Connectors | EXT1–EXT4: 2 × 20 contacts, **1.27 mm**, for flat cable (so it is not a socket) |
+| Free FPGA pins | 191, all at 3.3 V; IRIS needs 60 |
+| Power | +5 V on contact 1 of each plug |
+
+- **Every signal between two grounds.** The plugs have only three ground contacts. So the signals are on odd contacts only, and the main board grounds the even ones from 8 on. Keep the cables short, 10 cm at most. The pins are in `hardware/iris/iris_olimex.pcf`.
+- **Reset waits for the FPGA.** It reads its program from flash at power-up; until its CDONE is high, `/RESET` must stay low.
+- **Programming** is over SPI at 3.3 V on the connector PGM1, with a separate programmer.
+- **Nothing extra is used**: not the fast SRAM on the module, not its 100 MHz clock, no PLL and no block RAM. IRIS stays a chip of 14 MHz with two 6264s.
+- The others: the Alchitry Cu V2 has 79 pins, but on 0.4 mm connectors. The QMTECH boards have 2.54 mm headers, but need the maker's own software, so IRIS was not tried on them.
+
+### The Verilog
+`hardware/iris/iris.v` is the whole chip, in plain Verilog-2001 with one 14 MHz clock. `node tools/test-iris.js` compares it with the emulator, in about a minute; it needs Icarus Verilog. The video RAM in the test is a 6264 of 150 ns behind level shifters that gives rubbish until its access time is over.
+
+- **What is proved**: all four modes, sprites, scrolling, both revisions, the interrupt flags and the ports, dot by dot on random memory and on scenes of six games.
+- **What may differ**: a line in which the program changes something while it is drawn. The emulator draws a whole line at once, the chip follows the beam.
+- **It fits** the FPGA of the Olimex, with its real pins: 23 % of the cells, and 46 to 50 MHz in two runs, where 14 is needed (`tools/synth-iris.mjs`). From clock to pin takes at most 14 ns and from pin to register 18 ns, inside the 50 ns that the 200 ns for the 6264 leaves for it.
+- **The reset must last at least 10 µs**: IRIS fills its registers one by one meanwhile.
+- **What is not proved**: the real board, its cables and its level shifters.
+
+### Could it have been made in 1984?
+The first Verilog came to some 10,800 to 12,400 gates. The second, which gives the same picture dot for dot, to **5,400 to 6,500** (`tools/count-iris.mjs`; the low figure counts transistors, the high one whole library cells, both with the usual sizes for CMOS and not those of one maker). What made the difference:
+
+- Fine scroll moves the moment of fetching, so there is no delay line of eight pixels.
+- Half a tile goes straight from the RAM into the shift register.
+- Mirroring is done once, on the way in, for tiles and sprites.
+- A sprite is fetched as soon as it is found, so there is no list of sprites.
+- Registers, palette and sprite patterns are latches (3 to 4 gates a bit) and not flip-flops (6 to 7). `node tools/test-iris.js --latches` tests it that way.
+- The palette has one way out, used by turns by the picture and the processor.
+- The default palette is written during the reset, one register at a time.
+
+IRIS.md first said 3,500 gates in 40 pins. A sprite takes 500 to 620 gates, so four take over 2,000, and what is left without any is already some 3,400. So IRIS.md now says 6,000 gates in a 64-pin DIP, which holds the 58 signals and 6 pins for power. LSI Logic's manual of 1985 has arrays of up to 10,000 gates; what could be ordered in 1984 has not been found yet. Until then the size is likely for 1984, but not proved.
 
 ### Sync, new
 One line of 448 pixel clocks = 64 µs:
@@ -95,11 +145,24 @@ Lines 0–191 picture, 192–247 border, 248–255 VSYNC, 256–272 black, 273�
 
 ## 6. Picture and sound out
 
-- **RGB**: three 2-bit resistor ladders, buffers, 75 Ω.
-- **VIDEO**: MC1377P encoder at 12 V with a 4.43 MHz crystal. Its maker stopped long ago: buy it before the board is final.
-- **TV**: a UHF modulator for channel 36. Many modern televisions no longer have an analogue tuner, so nothing else may depend on it.
-- **Sound**: the three AY channels and SOUNDIN mixed, to HI-FI, to the modulator, and through the volume control to an LM386 and the speaker.
-- **Cassette**: LM393 comparator for EAR, a divider for MIC, a relay for the motor.
+**RGB.** A 74HCT244 makes sharp levels of 0 and 5 V out of the six lines, a resistor ladder turns two bits into four levels, and an emitter follower drives the cable: 0.7 V from black to white in 75 Ω, on a black of about 0.2 V. All of it hangs on a filtered +5 V of its own. Sync on pin 4 is TTL, with 330 Ω in series: about 1 V in a 75 Ω input.
+
+**VIDEO.** The MC1377P with the circuit of its data sheet, at 12 V. Two things are different:
+- **The colour filter** is one 22 µH coil with a trimmer instead of the TOKO transformer, which nobody sells any more. It loses the 3 dB the data sheet wants.
+- **The brightness** goes through three small coils that delay it by about 150 ns, as long as the colour filter takes.
+
+Its maker stopped long ago: **buy the MC1377P before the board is final.** We could not confirm that it could already be ordered in 1984.
+
+**TV.** A UHF modulator for channel 36 is a bought box with its own socket, on a 4-way header: +5 V, ground, picture, sound. No data sheet was found for the Astec modulators of the time, so the level and the bias of the picture (RV1, RV2) and the level of the sound (RV3) are presets, to be set for the type that is bought. Many modern televisions no longer have an analogue tuner, so nothing else depends on it.
+
+**Sound.** 1 kΩ on each AY channel, then a mixer with SOUNDIN, a follower, and from there to HI-FI, to the modulator, and through the volume control to an LM386N-1 on +5 V and the speaker (8 Ω).
+
+**Cassette.**
+- **EAR**: a filter from about 100 Hz to 15 kHz, two diodes that cut the signal off at 0.7 V, and an LM393 with a little hysteresis. Good from 0.15 to 6 V.
+- **MIC**: about 20 mV.
+- **REM**: a relay with a 1 A contact, driven by a BC337. A snubber spares the contact.
+
+**Setting up**: CT1 for the exact 4.433619 MHz, CT2 for the strongest colour, RV1 to RV3 for the television.
 
 ## 7. The expansion slot
 
@@ -123,20 +186,234 @@ Lines 0–191 picture, 192–247 border, 248–255 VSYNC, 256–272 black, 273�
 
 `/EXPROM` comes from the computer: a cartridge can connect it straight to the chip select of its ROM. `/INT`, `/NMI`, `/RESET`, `/WAIT` and `/BUSRQ` have pull-ups; a card may only pull them down.
 
+The fingers are 1.40 mm wide and 8.89 mm deep, as the sheet of the EDAC 345 series asks. New here: a **slot for a key between 4 and 5**, so that a card with a key cannot go in the wrong way round. The board needs gold on the fingers and a 45° bevel.
+
 ## 8. Power
 
-- An estimate, on the high side: **2.9 A at +5 V**, of which 0.5 A for the slot.
-- Candidates: Mean Well **IRM-30-5** (5 V, 6 A) and **IRM-10-12** (12 V, about 0.85 A), in a version with screw terminals, so that no mains track is needed on a board. The board version of the IRM-30 is 69.5 × 39 × 24 mm. The size with terminals, and whether both fit beside the MAINS socket under the 41 mm ridge, still has to be checked.
-- MAINS is an IEC inlet with a fuse; the switch breaks both poles. **The steel base plate must be connected to mains earth**, with a screw used for nothing else.
-- Have the mains part looked at by somebody qualified before the plug goes in.
+### What it needs
+
+Added up chip by chip from data sheets, for +5 V:
+
+| | Without a card | With a card of 0.5 A |
+|---|---|---|
+| typical | 1.2 A | 1.7 A |
+| every chip at its maximum, at the real clock and wiring | 2.5 A | 3.0 A |
+| the bare maxima added | 3.0 A | 3.5 A |
+
+At +12 V: 70 mA at most for the MC1377 and the sound filter, and 100 mA allowed for the slot. Estimates, not from a data sheet: the FPGA board (200 mA), the UHF modulator (60 mA) and the card. No data sheet was found for the exact delay line. About 2,050 µF hangs on the +5 V.
+
+### The choice
+
+- **+5 V: RECOM RACM30-05SK/277**, 6 A, also at 60 °C in still air at 230 V (its data sheet, page 6). 52.5 × 40 × 25.5 mm. It may start into 10,000 µF, and it is specified with its output earthed.
+- **+12 V: TRACO TMR 3-0512**, a converter from the 5 V: 250 mA, 21.8 × 9.1 × 11.2 mm. So only one module is on the mains. It adds about 0.5 A at 5 V, which makes **3.5 A** in the worst realistic case.
+- The Mean Well modules considered before are out: the IRM-30-5 is too big, and the IRM-20-5 gives only 2.8 A at 60 °C.
+
+### Does it fit?
+
+By calculation only: **yes, because POWER moved up** (decided on 25 December 2026; the drawing in the manual shows it). At the old height, 27 mm above the base plate, the terminals of the switch would be inside the module. At 42 mm, with the rocker lying on its side, there are 4.5 mm between them. The TV socket must be a bare socket; the modulator then goes elsewhere. The RESET button may be no more than 8 mm deep, for the MAINS inlet is right beside it.
+
+### The mains part: to be checked by somebody qualified
+
+Nothing here has been checked against the standard (EN IEC 62368-1) itself; the figures come from application notes and test reports.
+
+- **The steel base plate is connected to mains earth**, with a screw used for nothing else. The 0 V goes to earth at one point, through a link that can be opened.
+- 8 mm between mains and low voltage. The pins under the board come closer than that to the plate, so an insulating sheet goes between them.
+- A fuse of T 2 A H 250 V in the inlet, a double-pole switch, covers over everything that is live.
+- **Too high a voltage.** The module only steps in between 7.5 and 9.75 V, and that can destroy the old chips. The supply board has a cut-off of its own at about 6 V (chapter 15).
+- First start with a dummy load and without the main board.
 
 ## 9. The road to a working board
 
 Each step must work before the next one costs money.
 
-1. **IRIS in Verilog**, compared with `emu/js/iris.js` pixel by pixel, in all four modes, on the pictures of the existing games.
-2. **The whole board in simulation**: a Z80, the PALs, a DRAM model that checks its own timing, and the real `aurora.rom`, up to `Ready`.
-3. **Choose the parts**: FPGA module, 4164s, MC1377, sockets, keys. Data sheets checked, sizes measured.
-4. **Schematic** in KiCad, electrical rules check without errors.
-5. **Layout**: four layers (ground and +5 V inside), a capacitor at every chip, short `/RAS`, `/CAS` and clock tracks. Design rules check without errors.
+1. ~~**IRIS in Verilog**~~ (done), compared with `emu/js/iris.js` pixel by pixel, in all four modes, on the pictures of the existing games.
+2. ~~**The whole board in simulation**~~ (done, see chapter 10): the pins of a Z80, the PALs, a DRAM model that checks its own timing, and the real `aurora.rom`, up to `Ready`.
+3. **Choose the parts**: FPGA module, 4164s, MC1377, keys, UHF modulator. Data sheets checked, sizes measured. The sockets on the boards are chosen (chapter 12).
+4. **Schematic** in KiCad, electrical rules check without errors. All three boards are done (chapters 11 and 15).
+5. **Layout**: four layers (ground and +5 V inside), a capacitor at every chip, short `/RAS`, `/CAS` and clock tracks. Design rules check without errors. Done for the main board (chapter 13) and the keyboard board (chapter 14) and the supply board (chapter 15).
 6. **Build in stages**, with a measurement at each: supply, clock and reset, Z80 with ROM, DRAM, IRIS, sound, cassette, printer, slot.
+
+## 10. The board in simulation
+
+`hardware/board/board.v` is the digital part of the main board in Verilog: each chip with its delays, wired as in chapters 3 to 5. The memories, the AY and the 74LS latches check their own timing. `tools/test-board.js` runs it.
+
+**How it works.** The emulator runs the ROM from power-on, with rubbish in both memories, and writes down every bus cycle. A model of the Z80A's pins, with the slowest times of its data sheet, plays them on the board. Every byte the board gives must be the byte the emulator read, and `/INT` must be low at exactly the right instructions. A Z80 that gets the same bytes at the same moments does the same thing next.
+
+**Result** (`--all`, 24 December 2026): from power-on to `Ready` in frame 192 and a little further, 196 frames in 28 stretches, plus a program of its own that uses every port and the RAM under the ROM. In all 3.4 million bus cycles, 3.2 million bytes read and 7,322 interrupts, with not one wrong byte and no complaint from any chip. At the end of each stretch RAM and video RAM are the same as in the emulator. The picture is too, except on lines a program changes while they are drawn.
+
+A short run (two frames in six places) is also right with every chip about four times as fast, with the worst mixture of slow address and quick `/CAS` (`--skew`), and in all four positions the slots of IRIS can have against the clock of the Z80. That position is chance at power-on.
+
+**Would it notice a mistake?** Fourteen deliberate faults were tried and found: among them a ROM that opens during writes, no writes under the ROM, a 4164 with 256-row refresh, no pull-ups, an EPROM of 450 ns, and `/CAS` back at 60 ns.
+
+**What it does not prove**
+- What happens **inside** the Z80: that comes from the emulator.
+- `/NMI` and the RESET button, a cartridge in the slot, the printer's strobe and the cassette signal.
+- Noise, reflections and the supply. Picture, sound and cassette have a test of their own (chapter 11).
+
+## 11. The schematic
+
+Open `hardware/kicad/aurora.kicad_pro` in KiCad 10. Seven sheets, 325 parts: processor and clock, memory, ports, IRIS, slot and supply, picture, sound and cassette.
+
+**How it is made.** `hardware/kicad/parts.js` lists every part and what is on each of its pins. `tools/make-schematic.js` draws the sheets from it, with the symbols of KiCad itself. **A change made by hand in KiCad is lost at the next run: change `parts.js`.** Wires are drawn as short stubs with a name; the same name is the same wire. The AY-3-8910, the delay line and the MC1377 are not in KiCad and have a symbol of our own (`albion.kicad_sym`).
+
+**The keyboard board** is a project of its own, `hardware/kicad/keyboard/keyboard.kicad_pro`, drawn by the same tool from `hardware/kicad/keyboard.js`. That file also says where every key sits, in millimetres, for the layout.
+
+**Checked**
+- `node tools/make-schematic.js --check`: KiCad's electrical rules give 0 errors, and the netlist KiCad exports is the same as `parts.js`. Eight warnings remain. Three are about U47, a 74LVC245A that is wired to work in one direction only, which KiCad cannot know. Five say that our copies of two transistor symbols are written down differently from KiCad's.
+- `node tools/test-board.js --schematic`: the real ROM on that netlist. `tools/netlist-board.js` turns it into Verilog, every chip by its pin numbers (`hardware/board/chips.v`), so a wire on the wrong pin is a fault in the test as it would be on the board. **Result** (`--schematic --all`, 24 December 2026, some 15 minutes): all 29 stretches right, 3.4 million bus cycles and 7,322 interrupts without a wrong byte. A short run is also right with fast chips, with `--skew` and in another position of the clock. Fourteen pairs of wires swapped on purpose (`--spoil U16.2=U17.2`) were all found. One of them only after the test itself was made stricter: it could not tell ROM from RAM behind bit 0 of port `&00`, because both held the same bytes.
+- `node tools/test-analog.js` (a minute or two): the picture, sound and cassette circuits in ngspice, taken from the same netlist. Levels with 1% resistors and the best and worst transistors, the filters with 10% coils, and the cassette for real: a program SAVEd by the ROM goes through a simulated recorder and the drawn EAR circuit, and the ROM must LOAD and RUN it. Right with six recorders, from very soft to very loud, one of them cheap, hissing and unsteady, at both speeds. Ten deliberate faults: all found, three of them only after the checks were made sharper.
+- `node tools/test-keyboard.js` (a few seconds): the real ROM on the drawn switches, through the cable and the plug of the drawn main board. All 81 give what is on their cap, also with each SHIFT, and with CTRL and AURORA; ESC stops a program that was typed on them. A column is high again in time for the next row, even with a whole column held down (2.6 µs of the 2.9 there are; the capacitance of cable and board is an estimate, so keep the cable under 30 cm). `test-board.js --schematic` has the drawn keyboard on the drawn main board too. Twelve pairs of wires swapped on purpose were all found.
+- The equations of the two PALs in `hardware/board/pal1.pld` and `pal2.pld` are the ones that were simulated.
+
+**Not checked by this**
+- The inside of the MC1377, the LM386 and the crystal oscillator. The parts around them were checked against the data sheet; the colours on a real television were not.
+- How loud the AY really is: 1 V per voice was assumed.
+- The pin numbers of the AY-3-8910 and the MC1377 come from their data sheets, typed in by hand, and the simulation uses the same numbers. Look at them once more with the part in hand.
+- **The delay line, U12.** The DDU7-100 has ten taps, not five as first drawn; the symbol is corrected. The board uses only pins 1, 4, 6, 7 and 14. In the Dallas data book of 1992 those are input, 40 ns, 80 ns, ground and +5 V on the 10-tap DS1010-100 as well as on the 5-tap DS1000-100, so either fits. Dallas calls both pin-compatible with the hybrid delay lines; a data sheet of the DDU7 itself was not found. The Dallas parts may be off by 5 % or 2 ns, whichever is more: 2 ns and 4 ns at these taps. The sums of chapter 4 allow 5 ns at both, so they still hold.
+- A wrong symbol in KiCad's library would be wrong in the test too.
+- The test treats resistors up to 100 Ω as wire, and leaves out the decoupling capacitors, the printer's strobe, RESET, CLKIN and the expansion slot.
+- The footprints KiCad does not have come from `tools/make-footprints.js`, from the drawings of the makers (chapter 12). They have not been laid on a real socket: print them 1:1 and do that before ordering.
+
+**Not of 1984** on these sheets: the FPGA board and its four 74LVC245A level shifters. A real IRIS would need neither.
+
+## 12. The sockets
+
+| Socket | Type | On the board | Remarks |
+|---|---|---|---|
+| VIDEO | Same Sky RCJ-014, yellow phono | J14 | |
+| RGB | Same Sky SDS-60J, 6-pin DIN | J13 | shell on pin 5, ground |
+| HI-FI | Same Sky SDS-50J, 5-pin DIN | J16 | the 3-pin SDS-30J is discontinued. A 3-pin plug fits; pins 4 and 5 are not connected |
+| CASSETTE | Same Sky SDS-50J, 5-pin DIN | J19 | shell on pin 2, ground |
+| PRINTER | Assmann A-57/36 FR/KL, 36-way Centronics with wire clips | J4 | RS no longer sells it. Abra Electronics listed a 57LE-40360, right angle, in stock: compare its drawing first. Others with 2.16 mm pitch, rows 4.29 mm apart and board locks 59.6 mm apart fit too |
+| EXPANSION | the edge of the board itself | J11 | a cartridge gets an EDAC 345-050-520-202 or the like |
+| Joysticks | 9-pin D, pins, right angle | J5, J6 | KiCad's own footprint; the shell is ground |
+| TV | on the UHF modulator | J15 | no modulator chosen yet. Astec UM1233-E36 (ZX Spectrum, BBC Micro) is still sold as old stock, for instance by Retro Revival; no data sheet was found, and it was not checked against J15 |
+| MAINS, POWER | panel parts: IEC inlet with fuse, double-pole red rocker | – | candidates: Schurter 6220 (hole 27.6 × 31.5 mm), Marquardt 1855 (hole 19.8 × 12.9 mm). The switch must stand the 30 A inrush of the supply: not checked |
+| Volume, RESET, speaker | panel parts on a cable | J17, J2, J18 | no 10 kΩ logarithmic wheel with a data sheet was found |
+
+**Checked** by `node tools/make-footprints.js`: every pin of every part on both boards has a pad (1,761 and 184 pins), and the sockets fit side by side at the places of the drawing in the manual. The narrowest gap is 3.4 mm, between CASSETTE and the folded-out clip of PRINTER.
+
+**Not certain**
+- **Which row of PRINTER is 1 to 18.** The order seen from outside comes from a guide by Winford. That the upper contacts go to the row farthest from the edge follows from the shape; the drawing does not say it. Measure it with a meter on the real socket: a mistake swaps every signal with its ground.
+- Whether these exact types are from 1984. The kinds of socket are; the drawings are younger.
+
+Drawings: Same Sky SDS-J and RCJ-01, Assmann ASS 0361 CO rev 04, EDAC 345/395.
+
+## 13. The main board
+
+`hardware/kicad/aurora.kicad_pcb`: 469 × 148.5 mm, L-shaped, four layers. Signals on the outside, ground and +5 V inside. All 325 parts are on it and every connection is made: 31.5 m of track and 341 holes between the layers.
+
+**Do not change it by hand**: scripts make it, in this order.
+
+1. `tools/place-board.js` looks for a place for every part and writes `placement.json`. Fixed are the sockets, the slot, the edge and the mounting holes.
+2. `tools/make-board.py dsn` (with the Python of KiCad) makes the board without tracks, and a file for the router.
+3. Freerouting 2.6.0 draws the tracks: `aurora.ses`.
+4. `tools/make-board.py ses` puts them on the board and fills the planes. It also widens eight pieces of track that the router made too thin, and moves one away from the key slot.
+5. `tools/make-board.py check` runs the design rules of KiCad, and compares the board with the schematic.
+
+After a new placement steps 2 to 5 have to be done again.
+
+### Checked
+
+- **Design rules: 0 errors, 0 connections missing, no difference with the schematic.** 207 warnings are left, all about printing: numbers that overlap an outline, and outlines of sockets that pass the edge.
+- **`/CAS` against the column address.** There are 2 ns to spare (chapter 4). Along the tracks the address travels at most 108 mm further than `/CAS` to the same chip, and the select of the 74LS157s 45 mm: together 1.1 ns. It fits, with about 1 ns left in the worst case of everything.
+- **The data bus** is long: up to 0.68 m a line. With the chips and a card that is about 190 pF, an estimate. The Z80A is meant for no more than 200, and the 30 ns in chapter 4 covers it. A card in the slot must therefore be light: one chip a line.
+- **The FPGA board** lies between the picture chips and the processor, so that its four flat cables stay under the 10 cm of chapter 5.
+
+### Not certain
+
+- **The height.** The board lies partly under the sloping keyboard. Tall parts are kept away from the front by a sum that takes walls of 2.5 mm and a height for the keyboard board. No case has been measured, for there is none. The power plug of the FPGA board clears the keyboard board by only about 1 mm.
+- **Noise and radiation** are not simulated.
+- **Before ordering**: lay the real parts on paper first (chapter 16).
+
+## 14. The keyboard board
+
+`hardware/kicad/keyboard/keyboard.kicad_pcb`: 460.9 × 124 mm, two layers, 8.5 m of track and 43 holes between the layers. Here too, scripts make it: `keyboard.js` says where everything sits, `tools/make-keyboard.py` (`dsn`, `ses`, `check`) does the same steps as in chapter 13, and the tracks are in `keyboard.ses`.
+
+- **The plug is under the board**, right of F5, and opens to the back. The chips under it on the main board leave 2.7 mm.
+- **A step in the right-hand edge.** By the sums the front joystick socket stands about 1.5 mm higher than this board hangs, so the board stays clear of it.
+- **Seven M3 holes**: four in the corners, one in the gap left of the number pad, two between the keys.
+- **The light sits inside the CAPS switch**, with its legs through it. KiCad calls that an overlap; the check knows it is meant.
+
+Checked: design rules 0 errors, 0 connections missing, the same as the schematic, every switch within 0.01 mm of its place. `tools/test-keyboard.js` still gets every key right. The longest column is 724 mm of track, about the 50 pF that test reckons with (an estimate).
+
+The metal plate that holds the switches: chapter 17. The trial on paper: chapter 16.
+
+## 15. The supply board
+
+**This is the only board with mains on it. Somebody qualified has to check it, and the wiring around it, before the plug goes in.** Everything below is calculation and simulation; nothing has been built or measured.
+
+`hardware/kicad/supply/supply.kicad_pcb`: 104.9 × 48.6 mm, two layers, 22 parts and five M3 holes. `supply.js` says what is on it and where, `tools/make-schematic.js supply` draws the schematic, and `tools/make-supply.py` (`dsn`, `ses`, `check`) makes the board. The tracks are in `supply.ses`; the mains tracks are drawn by the script, not by the router.
+
+- **J1**: N and L, from the switch. Mains earth does not come on this board but goes straight to the base plate. The fuse is in the inlet.
+- **PS1** makes the 5 V, **U1** the 12 V, with a coil and a capacitor before and after it.
+- **J2** is pin for pin the same as J12 on the main board. **J3** is the wire from 0 V to the earth screw.
+- **A corner is cut away** under the MAINS inlet and its wires.
+
+### The cut-off
+
+A TL431 watches the 5 V. Above the limit it fires a thyristor (BT151) that shorts the 5 V. `tools/test-supply.py` tries it in ngspice, from the netlist of the drawing:
+
+- It fires at 5.93 V; with the worst parts between 5.81 and 6.06 V. The module gives about 5.2 V at most, and old TTL stands 7.
+- If the voltage runs away at 6 V per millisecond, it stops at about 6.2 V.
+- Switching on does not fire it.
+- **Not simulated:** what the RACM30 does while it is shorted. Its data sheet promises protection against a short circuit. Test the cut-off with a bench supply before the main board is connected.
+
+### Checked
+
+Design rules: 0 errors, 0 connections missing, the same as the schematic. The distances, measured on the copper:
+
+| | There is | At least |
+|---|---|---|
+| mains to low voltage | 10.8 mm | 8 mm |
+| N to L | 4.0 mm | 4 mm |
+| mains to the edge of the board | 3.4 mm | 3 mm |
+
+These least distances are not from the standard itself (chapter 8). Deliberate faults were found: mains tracks too close together, and five wrong values in the cut-off. A sixth, 47 Ω for R3, was not found: the cut-off still works with it.
+
+### When building
+
+- Nylon screws and standoffs; an insulating sheet between the board and the steel plate.
+- Cut the legs under the board to 2 mm. There are 5 mm to the plate.
+- The coils are 12.7 mm high; about 2 mm stays free under the TV socket.
+- No coil or thyristor type has been checked for stock yet.
+
+## 16. On paper first
+
+`hardware/fit-sheets.pdf`: the three boards and the key plate at true size, on A4, with a list of what to lay on them. `node tools/fit-sheets.js` makes it again. The rulers in the PDF were measured: 100 mm. What the printer makes of it is another matter, so **measure both rulers on every sheet**.
+
+The most important line on the list is PRINTER: which row of pins is 1 to 18 (chapter 12). This trial shows whether parts fit on the boards. It says nothing about the height in the case.
+
+## 17. The key plate
+
+`hardware/key-plate.dxf`, for a laser shop: 460.9 × 124 mm, **1.5 mm steel**, seen from above, millimetres. `tools/make-plate.py` makes it from `keyboard.js` and checks it against the finished keyboard board: every stem and screw hole is in its place, no bridge is narrower than 3 mm, and nothing comes closer than 3 mm to the edge.
+
+- **77 openings of 14 × 14 mm**, tolerance +0.05 mm, corners rounded by 0.3 mm at most. The width of the laser cut is for the shop to correct: say so with the order.
+- **Four openings with room for a stabiliser**: DEL, 0 on the number pad, the right SHIFT and SPACE.
+- **Seven M3 holes** above those of the board. The top of the plate is 5 mm above the top of the board, so the spacers between them are 3.5 mm.
+- **No step at the right**, unlike the board: the plate is high enough to clear the joystick socket.
+
+**Not certain**
+- The measures of the switch are Cherry's, but read through Deskthority and the wiki of ai03. The stabiliser openings come from the plate generator of swill (`github.com/swill/kad`), not from Cherry. **Try a real switch and a real stabiliser in a small test piece first.**
+- A stabiliser wire for a bar of 8 keys (133.35 mm between the stems) exists: Divinikey lists one. It bends easily in the post. A **key cap** of 8 keys was not found.
+- The plate is bare metal under the user's fingers. Whether it needs a wire to mains earth is for the qualified person of chapter 8.
+- How the plate is held in the case is not drawn, for there is no case yet.
+
+## 18. Order files and parts
+
+`hardware/order/`: `main.zip`, `keyboard.zip` and `supply.zip` (Gerbers and drill files) and `parts.csv` (415 parts, 132 different ones, and 53 IC sockets). KiCad's Python with `tools/order-files.py` makes them, reads every zip back and compares the outline and the number of holes with the board. **Run it again after every change to a board.**
+
+**Do not order yet.** First the paper trial (chapter 16), the row order of PRINTER (chapter 12) and the check of the mains part by a qualified person (chapter 8).
+
+What to tell the factory: 1.6 mm thick; `main.zip` has four layers, in the order F, GND (`g1`), +5 V (`g2`), B; gold on the edge connector, bevelled at 45 degrees; the other two have two layers.
+
+**Hard to find**, looked up on 25 December 2026. Stock and prices are what the pages said, and old chips are often sold used or relabelled.
+
+| Part | Found | Mind |
+|---|---|---|
+| MC1377P | Futurlec $3.90, Tedss $5.75, eBay | buy it before the board is final, and one spare |
+| MB8265-15 | few left (ZDI listed two) | the one the sums are made for |
+| MB8265A-15 | Electronics Surplus $1.00, 48 left; eBay | another version than the MB8265: compare its data sheet with the sums of chapter 4 before buying |
+| DDU7-100 | Federal Connectors $31.28 | or DS1010-100, no longer made; fits too (chapter 11) |
+| volume wheel, 10 kΩ logarithmic | only an unbranded assortment (Keszoox), no drawing | an ordinary 16 mm potentiometer is easy to get, but needs a knob in the case instead of a wheel |
+| RESET button of at most 8 mm deep, red rocker for 30 A inrush | not looked up again | |

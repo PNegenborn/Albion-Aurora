@@ -89,11 +89,11 @@ const dsub = (x, y) => poly([[x - 26, y - 11], [x + 26, y - 11], [x + 21, y + 11
 const BACK = [['1', 'MAINS', 82], ['2', 'POWER', 158], ['3', 'TV', 222], ['4', 'VIDEO', 272], ['5', 'RGB', 326], ['6', 'HI-FI', 382], ['7', 'CASSETTE', 446], ['8', 'PRINTER', 550], ['9', 'EXPANSION', 725]];
 { const y = 118; let b = `<rect x="30" y="60" width="840" height="106" rx="6" fill="${CASE}" stroke="${INK}" stroke-width="1.4"/>` + rect(30, 166, 840, 7, '#b9bec1');
   b += rect(55, y - 17, 54, 34, '#23282c', 3) + [[-12, 4], [0, -6], [12, 4]].map(([a, c]) => rect(82 + a - 1.5, y + c - 4, 3, 9, '#d9dde0')).join('');
-  b += rect(144, y - 18, 28, 36, '#23282c', 2) + rect(148, y - 14, 20, 14, '#8d2f2a', 1) + text(158, y + 12, 'O', 9, mid + ' style="fill:#fff"');
+  b += rect(139.5, y - 40, 37, 27, '#23282c', 2) + rect(143, y - 36, 15, 19, '#8d2f2a', 1) + text(167, y - 23, 'O', 9, mid + ' style="fill:#fff"');      // 15 mm above the others: the supply is behind it (HARDWARE.md, chapter 8)
   b += phono(222, y, '#d9dde0') + phono(272, y, '#e2b93b') + din(326, y, 6) + din(382, y, 3) + din(446, y, 5);
   b += rect(494, y - 13, 112, 26, '#23282c', 5) + rect(502, y - 6, 96, 12, '#d9dde0', 2) + line([[506, y], [594, y]], 1, INK, 'stroke-dasharray="2 2"');
   b += rect(640, y - 15, 170, 30, '#23282c', 2) + rect(650, y - 5, 150, 10, '#3f7d58') + Array.from({ length: 25 }, (_, i) => `<rect x="${653 + i * 5.9}" y="${y - 5}" width="3.2" height="10" fill="#e2b93b"/>`).join('');
-  for (const [n, t, x] of BACK) b += text(x, 80, t, 9.5, mid + ' style="fill:#fff" letter-spacing=".8"') + ball(n, x, 28, x, 64);
+  for (const [n, t, x] of BACK) b += text(x, t === 'POWER' ? 119 : 80, t, 9.5, mid + ' style="fill:#fff" letter-spacing=".8"') + ball(n, x, 28, x, 64);
   PICS.back = ['The back: 1 mains lead, 2 on and off, 3 television, 4 composite video, 5 RGB monitor, 6 hi-fi, 7 cassette recorder, 8 printer, 9 expansion slot (with its cover off)', svg(900, 195, b, 'The back of the Aurora')];
 }
 { const k = 34, x0 = 50, y0 = 150, S = (y, z) => [x0 + y * k, y0 - z * k];
