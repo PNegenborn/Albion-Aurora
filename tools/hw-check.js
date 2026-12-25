@@ -36,7 +36,7 @@ check('line', total === 448, `${total} pixel clocks = ${total / 7} us; sync ${(3
 const T = 1e9 / 3.5e6, HALF = T / 2;
 const MREQF = 85, RDF = 95, ADDR = 110, IORQF = 75, SETUP_M1 = 35, SETUP_MX = 50;
 const LOAD = 10 + 30;                     // the bus is heavier than 50 pF: 10 ns control, 30 ns data
-// 4164-15, the worst of Fujitsu MB8265-15 (data book 1982) and OKI MSM3764A-15 (1983):
+// 4164-15, the worst of Fujitsu MB8265-15 (data book 1982), MB8265A-15 (1984) and OKI MSM3764A-15 (1983):
 // tRAC 150, tCAC 100, tRP 100, tRAH 20, tASC 0. 74LS157: 27 ns from its select (TI, 1981), 5 for the load.
 const GATE = 15, MUX_AT = 40, CAS_AT = 80, LINE_TOL = 5, BUF = 18, MUX = 27 + 5, GATE_MIN = 4;
 const mreqToData = 1.5 * T - MREQF - SETUP_M1;

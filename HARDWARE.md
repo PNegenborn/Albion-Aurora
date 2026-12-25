@@ -288,8 +288,8 @@ Open `hardware/kicad/aurora.kicad_pro` in KiCad 10. Seven sheets, 325 parts: pro
 | EXPANSION | the edge of the board itself | J11 | a cartridge gets an EDAC 345-050-520-202 or the like |
 | Joysticks | 9-pin D, pins, right angle | J5, J6 | KiCad's own footprint; the shell is ground |
 | TV | on the UHF modulator | J15 | no modulator chosen yet. Astec UM1233-E36 (ZX Spectrum, BBC Micro) is still sold as old stock, for instance by Retro Revival; no data sheet was found, and it was not checked against J15 |
-| MAINS, POWER | panel parts: IEC inlet with fuse, double-pole red rocker | – | candidates: Schurter 6220 (hole 27.6 × 31.5 mm), Marquardt 1855 (hole 19.8 × 12.9 mm). The switch must stand the 30 A inrush of the supply: not checked |
-| Volume, RESET, speaker | panel parts on a cable | J17, J2, J18 | no 10 kΩ logarithmic wheel with a data sheet was found |
+| MAINS, POWER | panel parts: IEC inlet with fuse, double-pole red rocker | – | candidates: Schurter 6220 (hole 27.6 × 31.5 mm), **Marquardt 1855.1102**, red (hole 12.9 mm wide, 19.2 to 19.8 mm long, by the thickness of the wall). It takes 50 A of capacitive inrush (its data sheet); the supply draws 30 A |
+| Volume, RESET, speaker | panel parts on a cable | J17, J2, J18 | see chapter 18 for the volume wheel and RESET |
 
 **Checked** by `node tools/make-footprints.js`: every pin of every part on both boards has a pad (1,761 and 184 pins), and the sockets fit side by side at the places of the drawing in the manual. The narrowest gap is 3.4 mm, between CASSETTE and the folded-out clip of PRINTER.
 
@@ -413,7 +413,8 @@ What to tell the factory: 1.6 mm thick; `main.zip` has four layers, in the order
 |---|---|---|
 | MC1377P | Futurlec $3.90, Tedss $5.75, eBay | buy it before the board is final, and one spare |
 | MB8265-15 | few left (ZDI listed two) | the one the sums are made for |
-| MB8265A-15 | Electronics Surplus $1.00, 48 left; eBay | another version than the MB8265: compare its data sheet with the sums of chapter 4 before buying |
+| MB8265A-15 | Electronics Surplus $1.00, 48 left; eBay | **fits.** Fujitsu's data book of 1984: `/RAS` 150 ns, `/CAS` 75 (was 100), precharge 100, row hold 15, 128 rows in 2 ms. Every time the sums use is as good as on the MB8265-15, or better. Only the set-up of `/WE` before `/CAS` is stricter (0 instead of -10 ns), and that is for early writes; here `/WE` comes after `/CAS`. Pin 1 must stay high, as the board does. Take ten: they are old stock |
 | DDU7-100 | Federal Connectors $31.28 | or DS1010-100, no longer made; fits too (chapter 11) |
-| volume wheel, 10 kΩ logarithmic | only an unbranded assortment (Keszoox), no drawing | an ordinary 16 mm potentiometer is easy to get, but needs a knob in the case instead of a wheel |
-| RESET button of at most 8 mm deep, red rocker for 30 A inrush | not looked up again | |
+| volume wheel, 10 kΩ logarithmic | Alps RK14J12R0A01 (Mouser: "not recommended for new designs"; stock not seen). Alps also makes the RK10J12E0A0A, with a 14 mm wheel, but sells 2,400 at a time | **still open.** Both are double: use one half. No drawing was read yet |
+| RESET button | Omron 12 × 12 mm key switch with a red cap, B32-1380, on a small board behind the wall | **still open.** The cap is square; Omron's round one does not come in red. With the wall of 2.5 mm assumed here, an ordinary B3F-4055 on a 1.6 mm board needs about 9 mm, and there are 8. The flat B3FS on a 1 mm board would need about 7.5: an estimate |
+| POWER switch | Marquardt 1855.1102, red; listed as a stock version by Marquardt | chapter 12 |
