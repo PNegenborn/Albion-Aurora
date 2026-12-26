@@ -1309,3 +1309,4 @@ Two pictures of the television have 139,776. Interrupts, music and the sprite ta
 - **The page before it says: leave the screws alone.** So this one says why you need not touch them. It stands after the fault report, for the lore says that is on page 59.
 - **Eight screws**, as Jack Hulme counted them.
 - **The heights are drawn, not measured.** There is no case yet.
+- **The UHF modulator is not in the picture.** Its place was found after it: under the lid, just past the air slots, where it is less warm.
