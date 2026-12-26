@@ -1323,6 +1323,31 @@ He stayed until it faded, about two. When Keith rang back to ask what he had tho
 
 *"He'd got the green right,"* said Ray.
 
+### It still can't, 2024
+A year after the first time, almost to the day, Roarrr!! were back. They had no tape with them. They had one floppy disc, and they asked whether the FD-1 was still any good.
+
+*"It should be,"* said Ray. *"I built that one."*
+
+Kettle was there in person this time, and turned out to be very tall. The disc went in and the light came on. There was a town at night, built out of chips and resistors, and they flew down the main road between the tracks. Then drops of quicksilver over a chequered floor. Then a spinning room, with the sun coming in. Ray did not look at the glass. He had his head on one side and was looking at the drive.
+
+*"It hasn't stopped,"* he said.
+
+*"No,"* said Wet Lettuce.
+
+*"It's still reading."*
+
+*"There's seven hundred K on there. She has sixty-four. So we don't keep it. A byte comes off the disc and goes to the glass, and then the next one's there."*
+
+*"There's a hundred and twelve T-states between two of those."*
+
+*"Yes,"* said Wet Lettuce. *"It's roomy, once you're used to it."*
+
+He made them play it again with the lid off, so that he could see the head move. One small step, a wait until it stood still, and the sector it wanted came round just then. It did that seventy-seven times and was never late. At the end a round purple thing with three eyes opened its mouth and roared at him from a foot away, and he laughed until he had to sit down.
+
+*"That's not a computer program,"* he said. *"That's a watch."*
+
+*(As before: the three are made up and the film is real. See [the player](tapes/stillcant/player.asm). The pictures were worked out beforehand on a modern computer, and the disc says so itself.)*
+
 ### The one behind the wall
 
 **Fellside Television** in Kendal bought its Aurora in the summer of 1985, with a GL-1, for the weather map. It did the weather every evening for almost six years. In February 1991 the studio got something newer. The Aurora stood in an alcove with its own socket, and nobody was sure what else hung on that cable. So somebody put a card on it, *DO NOT SWITCH OFF*, and the builders were told to go round it. They did. They put a wall in front.

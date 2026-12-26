@@ -1275,3 +1275,28 @@ Two pictures of the television have 139,776. Interrupts, music and the sprite ta
 **The moving text** says how each part works, and that it was made on a modern laptop, with a cross assembler and tools in JavaScript. In the last part it goes behind the solid.
 
 **Checked** in `tools/test-cantdo.js`, on both revisions: 25 pictures a second for 14 seconds, no holes in 700 drawings, a border that never changes, and two minutes without a hand in which the music does not miss a frame.
+
+## Chapter 77: A film from a floppy
+
+*"Can you make another demo, even madder? A year later? With a lot of precalculated data for extreme graphics?"*
+
+**The idea.** Precalculated data needs room, and the Aurora has 64 KB. A disc has 720. So: never load it. Play it from the disc while it turns, picture and sound, without a buffer.
+
+**The sum.** The FD-1 turns five times a second and gives a byte every 112 T-states. That is 23 KB a second at best, and a full picture of tiles is 24 KB. For twelve pictures a second there are four sectors each, 2 KB. The rest is packing.
+
+**Never miss a turn.** A step of the head takes 6 ms, and then it trembles for 15. Nine sectors a turn leave 22 ms each, so every track begins one sector further than the one before. Once round the film takes 33.08 seconds, and no turn is lost.
+
+**How a picture is packed.** Two maps, and some 440 tiles that they share. For every picture the tool looks for the new tiles that help most, and lets every cell choose the best tile that is there, also in a mirror. Then the interrupt changes maps. Tiles of two colours are sent as one bit a dot, and here is the trick: unpacking a row takes longer than one byte, so every second byte is a **rider**. It is only put in a buffer, costs no thinking, and carries the changes of the map. They are put in place in the gap before the next sector.
+
+**The music** is on the disc too: the values for the sound chip, between the pictures, at most 37 ms late.
+
+**What went wrong.**
+- The first films were a mess of loose blocks. The cause was dithering: a pattern of dots is a new tile everywhere, and it does not match its own mirror. Without it, and with sixteen colours chosen by hand for each scene, everything became calm.
+- The riders were fetched 14 T-states too late. That went well, until the interrupt that changes the picture came in between; then a byte was gone and the rest of the shot was rubbish. Now each is taken in the middle of a row.
+- The fifteen tiles of one colour got the wrong two colours. The sky was full of bricks.
+- The words were unreadable, because a wrong letter is a small fault to a computer. In the lowest rows a fault now counts eight times. The picture became wide screen, which also saves a quarter of the bytes.
+- After ESC the player waited for a sector that had already come, for ever. The test found it.
+
+**The scenes** are our own: a town on a circuit board, quicksilver, a spinning room, and the beast of Roarrr!!. They are worked out ray by ray on the big computer; the Aurora only shows them. That is said openly.
+
+**Checked** in `tools/test-stillcant.js`, on both revisions. A second unpacker, written separately, reads the disc, and after every one of 1,552 sectors the 16 KB of video memory must be the same. No byte late, no sector missed. ESC gives BASIC back with silence, and a SAVE does not touch the film. The catalogue calls the film 65,535 bytes long: the FD-1 cannot count further.
