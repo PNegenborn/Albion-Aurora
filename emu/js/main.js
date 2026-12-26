@@ -48,9 +48,11 @@
   canvas.height = Iris.HEIGHT;
   const ctx = canvas.getContext('2d');
   const image = ctx.createImageData(Iris.WIDTH, Iris.HEIGHT);
-  const pixels = new Uint8ClampedArray(image.data.buffer);
+  const seen = new Uint32Array(image.data.buffer);
   function draw() {
-    pixels.set(new Uint8ClampedArray(machine.iris.frame.buffer));
+    // a television mixes the colours of two lines, a monitor shows what it gets
+    if (settings.video === 'rf') Pal.decode(machine.iris.frame, seen, Iris.WIDTH, Iris.HEIGHT);
+    else seen.set(machine.iris.frame);
     ctx.putImageData(image, 0, 0);
     $('caps').classList.toggle('on', !!machine.capsLed);
   }
@@ -133,13 +135,15 @@
   }
 
   // The drive: a hum while it turns, a tick at every index hole and a knock
-  // for each step of the head.
-  let steps = 0, knock = 0, hum = 0, hiss = 0;
+  // for each step of the head. Many steps in a row are a tone.
+  let knock = 0, hum = 0, hiss = 0;
   function driveSound(buf, n) {
     if (!machine.device) return;
-    if (drive.steps !== steps) { knock = 1; steps = drive.steps; }
-    if (!drive.motor && knock < 0.001) return;
+    const knocks = drive.knocks.splice(0), start = machine.clock() - Aurora.T_FRAME;
+    if (!drive.motor && knock < 0.001 && !knocks.length) return;
+    let k = 0;
     for (let i = 0; i < n; i++) {
+      while (k < knocks.length && knocks[k] <= start + i * Aurora.T_FRAME / n) { knock = 1; k++; }
       hum += 100 * 2 * Math.PI / RATE;
       hiss += (Math.random() * 2 - 1 - hiss) * 0.08;
       if (drive.motor) buf[i] += Math.sin(hum) * 0.008 + hiss * (drive.disc ? 0.05 : 0.02);

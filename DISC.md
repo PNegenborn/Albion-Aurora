@@ -54,6 +54,8 @@ At 250 kbit/s a byte comes past every 32 microseconds: **112 T-states** of the A
 
 The emulator does this for real: the disc turns, sectors come by at their own place, and a program that is too late gets *lost data*. Not there: reading a whole raw track, reading the next address, and a second drive.
 
+The lowest two bits of a command that moves the head say how fast it steps, as in the data sheet of the WD1770: 0 = 6 ms, 1 = 12, 2 = 20, 3 = 30. The DOS always uses 6. Many steps in a row make a tone, of 167, 83, 50 or 33 hertz: about an E, the E below it, a G and a C. The emulator lets you hear every step at its own moment.
+
 ## 4. The format of the disc
 
 80 tracks, 2 sides, 9 sectors of 512 bytes: 720 KB. Sectors are counted 0–1439: side 0 of track 0, side 1 of track 0, side 0 of track 1, and so on.

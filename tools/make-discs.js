@@ -67,6 +67,7 @@ const DISCS = [
   { file: 'office', label: 'BACK OFFICE', name: 'Back Office', by: 'Albion Micro', year: 1985, text: 'Ledger, the spreadsheet, Copperplate, the word processor, Pigeonhole, the card index, and Wallchart, for charts, with examples; how to print from BASIC; and room for your own', put: [['ledger', 'LEDGER', 'LEDGER-1'], ['copper', 'COPPER', 'COPPER-1'], ['pigeon', 'PIGEON', 'PIGEON-1'], ['wallchart', 'CHARTS', 'CHARTS-1'], ['printer', 'PRINTER']] },
   { file: 'cantdo', label: 'ROARRR!!', name: "It Can't Do That", by: 'Roarrr!!', year: 2023, text: 'A demo from forty years later, with music: a plasma, two towers, a tunnel and a solid that bounces over a floor', put: [['cantdo', 'CANT']] },
   { file: 'stillcant', label: 'ROARRR!! 2', name: "It Still Can't", by: 'Roarrr!!', year: 2024, text: 'A film of half a minute with music, that plays straight from the disc while it turns. Only on disc: it is fifteen times as large as the memory', put: [], film: 'stillcant' },
+  { file: 'goon', label: 'ROARRR!! 3', name: 'Oh, Go On Then', by: 'Roarrr!!', year: 2025, text: 'A flight you steer yourself, through a valley worked out on the spot. The disc drive hums the bass, the printer is the drum, and the television makes the colours', put: [['goon', 'GO ON']] },
 ];
 function build(x) {
   const d = formatted(x.label);

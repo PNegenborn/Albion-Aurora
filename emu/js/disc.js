@@ -9,7 +9,7 @@
 
 (function (root) {
   const SIDES = 2, TRACKS = 80, SECTORS = 9, SIZE = 512;
-  const REV = 700000, BYTE = 112, STEP = 21000, SETTLE = 105000;
+  const REV = 700000, BYTE = 112, STEP = [21000, 42000, 70000, 105000], SETTLE = 105000;
   const FIRST = 146, APART = 658, ID = 60;       // in bytes: see DISC.md
   const DATA = (s) => (FIRST + (s - 1) * APART + ID) * BYTE;   // where the data of sector s starts
 
@@ -46,7 +46,7 @@
   }
 
   class FD1 {
-    constructor() { this.disc = null; this.head = 0; this.steps = 0; this.touched = false; this.powerOn(); }
+    constructor() { this.disc = null; this.head = 0; this.steps = 0; this.knocks = []; this.touched = false; this.powerOn(); }
     powerOn() {
       this.status = 0; this.track = 0; this.sector = 1; this.data = 0; this.side = 0;
       this.drq = this.intrq = false; this.cmd = null; this.motor = false; this.idle = 0; this.typeOne = true;
@@ -101,9 +101,9 @@
             c.at += SETTLE + (bad ? 5 * REV : REV / 9); c.run = (n) => { if (n >= c.at) this.done(c.at, bad ? 0x10 : 0); }; return c.run(t);
           }
           const d = Math.sign(left); left -= d; this.dir = d;
-          this.head = Math.max(0, Math.min(TRACKS - 1, this.head + d)); this.steps++;
+          this.head = Math.max(0, Math.min(TRACKS - 1, this.head + d)); this.steps++; if (this.knocks.length < 64) this.knocks.push(c.at);
           if (update) this.track = (this.track + d) & 255;
-          c.at += STEP;
+          c.at += STEP[v & 3];     // 6, 12, 20 or 30 ms
         }
       } };
     }

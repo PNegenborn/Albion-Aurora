@@ -153,7 +153,7 @@ Lines 0–191 picture, 192–247 border, 248–255 VSYNC, 256–272 black, 273�
 
 Its maker stopped long ago: **buy the MC1377P before the board is final.** We could not confirm that it could already be ordered in 1984.
 
-**TV.** A UHF modulator for channel 36 is a bought box with its own socket, on a 4-way header: +5 V, ground, picture, sound. No data sheet was found for the Astec modulators of the time, so the level and the bias of the picture (RV1, RV2) and the level of the sound (RV3) are presets, to be set for the type that is bought. Many modern televisions no longer have an analogue tuner, so nothing else depends on it.
+**TV.** A UHF modulator for channel 36 is a bought box with its own socket, on a 4-way header: +5 V, ground, picture, sound. The one to buy is the **Astec UM1286**: it carries sound, which the UM1233 of the Spectrum does not. The Memotech MTX used it. Its own data sheet was not found, but that of its sister UM1285-8 was: sync at 2.2 V, white at 2.68 V, so about 0.5 V of picture. RV1 gives from 0 to about 1.2 V and RV2 a bias from 0 to 5 V, so both reach it (by hand calculation, not simulated). There is no clamp, so the level shifts a little between a dark and a bright picture. RV3 sets the sound. Many modern televisions no longer have an analogue tuner, so nothing else depends on it.
 
 **Sound.** 1 kΩ on each AY channel, then a mixer with SOUNDIN, a follower, and from there to HI-FI, to the modulator, and through the volume control to an LM386N-1 on +5 V and the speaker (8 Ω).
 
@@ -210,7 +210,7 @@ At +12 V: 70 mA at most for the MC1377 and the sound filter, and 100 mA allowed 
 
 ### Does it fit?
 
-By calculation only: **yes, because POWER moved up** (decided on 25 December 2026; the drawing in the manual shows it). At the old height, 27 mm above the base plate, the terminals of the switch would be inside the module. At 42 mm, with the rocker lying on its side, there are 4.5 mm between them. The TV socket must be a bare socket; the modulator then goes elsewhere. **RESET moved forward** (also decided on 25 December 2026): from 183 to 160 mm from the front, 23 mm, for the MAINS inlet is inside the corner. Behind the wall there is now room for 10 mm instead of 8. The volume wheel had to make way: from 158 to 145.5 mm. It may be 13 mm deep behind the wall, because of the mains terminal of the supply board. `tools/hw-check.js` keeps 8 mm from everything live. It is tight: 1.2 mm between joystick 2 and the wheel, 1.5 mm between the wheel and RESET. **The mains wires must be tied down**, away from both.
+By calculation only: **yes, because POWER moved up** (decided on 25 December 2026; the drawing in the manual shows it). At the old height, 27 mm above the base plate, the terminals of the switch would be inside the module. At 42 mm, with the rocker lying on its side, there are 4.5 mm between them. The TV socket must be a bare socket; the modulator hangs under the lid (chapter 12). **RESET moved forward** (also decided on 25 December 2026): from 183 to 160 mm from the front, 23 mm, for the MAINS inlet is inside the corner. Behind the wall there is now room for 10 mm instead of 8. The volume wheel had to make way: from 158 to 145.5 mm. It may be 13 mm deep behind the wall, because of the mains terminal of the supply board. `tools/hw-check.js` keeps 8 mm from everything live. It is tight: 1.2 mm between joystick 2 and the wheel, 1.0 mm between the wheel and the cap of RESET. **The mains wires must be tied down**, away from both.
 
 ### The mains part: to be checked by somebody qualified
 
@@ -287,9 +287,17 @@ Open `hardware/kicad/aurora.kicad_pro` in KiCad 10. Seven sheets, 325 parts: pro
 | PRINTER | Assmann A-57/36 FR/KL, 36-way Centronics with wire clips | J4 | RS no longer sells it. Abra Electronics listed a 57LE-40360, right angle, in stock: compare its drawing first. Others with 2.16 mm pitch, rows 4.29 mm apart and board locks 59.6 mm apart fit too |
 | EXPANSION | the edge of the board itself | J11 | a cartridge gets an EDAC 345-050-520-202 or the like |
 | Joysticks | 9-pin D, pins, right angle | J5, J6 | KiCad's own footprint; the shell is ground |
-| TV | on the UHF modulator | J15 | no modulator chosen yet. Astec UM1233-E36 (ZX Spectrum, BBC Micro) is still sold as old stock, for instance by Retro Revival; no data sheet was found, and it was not checked against J15 |
+| TV | a bare socket in the back wall | – | a short coaxial lead to the UHF modulator, which is on J15. Astec UM1286: chapter 18 |
 | MAINS, POWER | panel parts: IEC inlet with fuse, double-pole red rocker | – | candidates: Schurter 6220 (hole 27.6 × 31.5 mm), **Marquardt 1855.1102**, red (hole 12.9 mm wide, 19.2 to 19.8 mm long, by the thickness of the wall). It takes 50 A of capacitive inrush (its data sheet); the supply draws 30 A |
 | Volume, RESET, speaker | panel parts on a cable | J17, J2, J18 | see chapter 18 for the volume wheel and RESET |
+
+**The place of the UHF modulator.** Flat under the lid, above HI-FI, CASSETTE and the FPGA board: 194 to 260 mm from the MAINS side, 160.5 to 194.5 from the front, 27.6 to 49.6 above the base plate.
+
+- **It may be 68 × 34 mm and 22 mm thick at most.** The sister type UM1285-8 is 66.2 × 32.2 mm between its tabs; its sheet does not give the thickness. Measure the real one before making anything for it.
+- Its own socket is on a long side and points to the front. There are only 13 mm there, before the keyboard board: solder the coaxial lead, or use a flat angled plug. The lead to the TV socket is about 15 cm, the one to J15 about 10.
+- **Not nearer to the supply**, though there is room and the leads would be shorter: the air slots end at 190 mm, and the warm air goes out there. The sister type is specified to 45 °C only, and the inside of the case may well get warmer. Measure the temperature there in the first hours.
+- It needs a holder on the lid, for no mounting holes are near. Its metal case is 0 V, so it must not touch anything on mains earth: the 0 V goes to earth at one point only (chapter 8).
+- By calculation, with 0.6 mm to spare at the tightest. `tools/hw-check.js` keeps watch.
 
 **Checked** by `node tools/make-footprints.js`: every pin of every part on both boards has a pad (1,761 and 184 pins), and the sockets fit side by side at the places of the drawing in the manual. The narrowest gap is 3.4 mm, between CASSETTE and the folded-out clip of PRINTER.
 
@@ -395,7 +403,7 @@ The most important line on the list is PRINTER: which row of pins is 1 to 18 (ch
 
 **Not certain**
 - The measures of the switch are Cherry's, but read through Deskthority and the wiki of ai03. The stabiliser openings come from the plate generator of swill (`github.com/swill/kad`), not from Cherry. **Try a real switch and a real stabiliser in a small test piece first.**
-- A stabiliser wire for a bar of 8 keys (133.35 mm between the stems) exists: Divinikey lists one. It bends easily in the post. A **key cap** of 8 keys was not found.
+- A stabiliser wire for a bar of 8 keys (133.35 mm between the stems) exists: Divinikey lists one. It bends easily in the post. A **key cap** of 8 keys has to be printed: chapter 18.
 - The plate is bare metal under the user's fingers. Whether it needs a wire to mains earth is for the qualified person of chapter 8.
 - How the plate is held in the case is not drawn, for there is no case yet.
 
@@ -415,6 +423,8 @@ What to tell the factory: 1.6 mm thick; `main.zip` has four layers, in the order
 | MB8265-15 | few left (ZDI listed two) | the one the sums are made for |
 | MB8265A-15 | Electronics Surplus $1.00, 48 left; eBay | **fits.** Fujitsu's data book of 1984: `/RAS` 150 ns, `/CAS` 75 (was 100), precharge 100, row hold 15, 128 rows in 2 ms. Every time the sums use is as good as on the MB8265-15, or better. Only the set-up of `/WE` before `/CAS` is stricter (0 instead of -10 ns), and that is for early writes; here `/WE` comes after `/CAS`. Pin 1 must stay high, as the board does. Take ten: they are old stock |
 | DDU7-100 | Federal Connectors $31.28 | or DS1010-100, no longer made; fits too (chapter 11) |
-| volume wheel, 10 kΩ logarithmic | Alps RK14J12R0A01 (Mouser: "not recommended for new designs"; stock not seen). Alps also makes the RK10J12E0A0A, with a 14 mm wheel, but sells 2,400 at a time | **still open.** Both are double: use one half. No drawing was read yet. There is room for 14 mm along the wall and 13 mm behind it |
-| RESET button | an ordinary 12 × 12 mm key switch, 7.3 mm high (Omron B3F-4055 or the like), with a **round red cap**, on a small board of 1.6 mm behind the wall: 9.1 mm deep, and there are 10 | the switch is easy to get. Omron has no round red cap; one of another make has not been looked up. Cap and switch must fit each other |
+| volume wheel, 10 kΩ logarithmic | **Alps RK10J12R0A0B**, single pieces at LCSC, $0.76, some 700 in stock | **fits, just.** Wheel 14 mm, 14 mm along the wall; 12.7 mm behind it, and there are 13. It comes about 1.3 mm out of a wall of 2.5 mm; a wall made thinner there gives more. It is double: use pins 1, 2 and 3 of one half. It is soldered flat on a small board of its own. The wheel is 1 mm thick, much thinner than the one in the drawing, and the part is not of 1984 |
+| RESET button | an ordinary 12 × 12 mm key switch, 7.3 mm high (Omron B3F-4055 or the like), with a **round red cap**, on a small board of 1.6 mm behind the wall: 9.1 mm deep, and there are 10 | caps for exactly this size of switch: Tayda $0.08, TinyTronics €0.15 (red; check that it is the round one). One shop gives 13 mm across and 8 high, another 12 mm for switch and cap together; then it stands 2 mm proud of the case. No drawing was found: measure one before the hole is made |
+| UHF modulator | **Astec UM1286**, SYM Krilag €11, 6 in stock | 5 V, 9 to 20 mA (60 allowed), channel 36. Sound carrier adjustable from 5.5 to 6.1 MHz: 6.0 for Britain, 5.5 for the Netherlands. Pins, after the UM1285-8 and a Maplin catalogue of 1985 quoted on a forum: 1 picture, 2 supply, 3 sound, 4 fine tuning, case ground; the MTX manual also has 5 V on pin 2, but looks for the picture on pin 3. **Ask the seller for the sheet before wiring it.** J15 needs no change. The sister type is about 66 × 32 mm; its place is under the lid (chapter 12) |
+| key cap for SPACE, 8 keys | no ready-made one found. Have it printed: a set of files with an 8u bar is sold on Etsy, and JLC3DP prints key caps | 152.4 mm less the gap; the outer stems must be 133.35 mm apart, as the plate has them. Print one stem first and try it on a switch |
 | POWER switch | Marquardt 1855.1102, red; listed as a stock version by Marquardt | chapter 12 |
