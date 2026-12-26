@@ -1300,3 +1300,12 @@ Two pictures of the television have 139,776. Interrupts, music and the sprite ta
 **The scenes** are our own: a town on a circuit board, quicksilver, a spinning room, and the beast of Roarrr!!. They are worked out ray by ray on the big computer; the Aurora only shows them. That is said openly.
 
 **Checked** in `tools/test-stillcant.js`, on both revisions. A second unpacker, written separately, reads the disc, and after every one of 1,552 sectors the 16 KB of video memory must be the same. No byte late, no sector missed. ESC gives BASIC back with silence, and a SAVE does not touch the film. The catalogue calls the film 65,535 bytes long: the FD-1 cannot count further.
+
+## Chapter 79: Taken apart
+
+*"Exploded views, are those possible too?"* They are, and there was more to draw from than for any picture before it: the boards exist. `tools/manual-inside.js` reads the places of the chips, the sockets and the 81 switches from the files the factory would get, and draws them in the ink of the manual.
+
+- **One thing is not as on our boards.** The real main board has an FPGA board and four level shifters where IRIS would be. The manual is of 1984, so the picture shows IRIS as one chip of 64 pins, lying in the room of the FPGA board.
+- **The page before it says: leave the screws alone.** So this one says why you need not touch them. It stands after the fault report, for the lore says that is on page 59.
+- **Eight screws**, as Jack Hulme counted them.
+- **The heights are drawn, not measured.** There is no case yet.

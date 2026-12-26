@@ -8,13 +8,13 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const { INK, CASE, CASE2, CASE3, KEY, LIGHT, NORTH, shade } = require('./manual-ink.js');
+const { INK, CASE, CASE2, CASE3, KEY, LIGHT, BOARD, NORTH, shade } = require('./manual-ink.js');
 const SPOT = process.env.AURORA_SPOT || '#00848f',     // Volume 2 has its own
   PAPER = 'var(--paper,#f5edd8)';
 const rgb = (h) => { if (h.length === 4) h = '#' + [...h.slice(1)].map((c) => c + c).join(''); return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); };
 const TONES = [12, 25, 40, 55, 70];
 // where each colour goes: 'ink', 'paper', 'spot', k<percent> or s<percent>
-const FIXED = { [CASE]: 'k40', [CASE2]: 'k70', [CASE3]: 'k12', [shade(KEY, 1.16)]: 'paper', [shade(KEY, 1)]: 'k12', [shade(KEY, 0.75)]: 'k55', [shade(KEY, 0.7)]: 'k55', [shade(KEY, 0.6)]: 'k55' };
+const FIXED = { [BOARD]: 's40', [CASE]: 'k40', [CASE2]: 'k70', [CASE3]: 'k12', [shade(KEY, 1.16)]: 'paper', [shade(KEY, 1)]: 'k12', [shade(KEY, 0.75)]: 'k55', [shade(KEY, 0.7)]: 'k55', [shade(KEY, 0.6)]: 'k55' };
 for (const c of NORTH) FIXED[shade(c, 1.16)] = 'paper';
 function toPlate(hex) {
   if (FIXED[hex]) return FIXED[hex];

@@ -35,19 +35,8 @@ const KEYSET = (() => {
 const W = 25, D = 10.4, RIDGE = 8.2, zTop = (y) => (y < RIDGE ? 0.9 + y * 0.17 : 0.9 + RIDGE * 0.17 + 0.55);
 const KX = 0.9, KY = 7.25;                       // the corner of the key block
 
-function aurora(P, detail = true) {
-  const s = []; const q = (pts, c, o) => s.push(poly(pts.map((p) => P(...p)), c, o));
-  const prof = (x) => [[x, 0, 0], [x, 0, zTop(0)], [x, RIDGE, zTop(RIDGE - 0.001)], [x, RIDGE + 0.25, zTop(RIDGE)], [x, D, zTop(D)], [x, D, 0]];
-  q(prof(W), CASE2); q(prof(0), CASE2);                                                        // the sides
-  q([[0, 0, zTop(0)], [W, 0, zTop(0)], [W, RIDGE, zTop(RIDGE - 0.001)], [0, RIDGE, zTop(RIDGE - 0.001)]], CASE);
-  q([[0, RIDGE, zTop(RIDGE - 0.001)], [W, RIDGE, zTop(RIDGE - 0.001)], [W, RIDGE + 0.25, zTop(RIDGE)], [0, RIDGE + 0.25, zTop(RIDGE)]], CASE2);
-  q([[0, RIDGE + 0.25, zTop(RIDGE)], [W, RIDGE + 0.25, zTop(RIDGE)], [W, D, zTop(D)], [0, D, zTop(D)]], CASE3);
-  q([[0, 0, 0], [W, 0, 0], [W, 0, zTop(0)], [0, 0, zTop(0)]], CASE2);
-  q([[0, 0, -0.18], [W, 0, -0.18], [W, 0, 0], [0, 0, 0]], '#b9bec1');                          // the metal base plate
-  // the band of northern lights on the ridge, at the right
-  const z = zTop(D) + 0.01, n = 24; for (let i = 0; i < n; i++) { const a = 12.5 + 12.5 * i / n, b = 12.5 + 12.5 * (i + 1) / n, t = i / n * 4, k = Math.floor(t), m = t - k, h = (j) => [1, 3, 5].map((v) => parseInt(NORTH[j].slice(v, v + 2), 16)); const c = '#' + h(k).map((v, j) => Math.round(v * (1 - m) + h(Math.min(4, k + 1))[j] * m).toString(16).padStart(2, '0')).join(''); s.push(`<polygon points="${[[a, 9.95, z], [b, 9.95, z], [b, D, z], [a, D, z]].map((p) => P(...p).map(f1).join(',')).join(' ')}" fill="${c}" stroke="${c}" stroke-width=".4"/>`); }
-  // air slots
-  for (let i = 0; i < 16; i++) { const x = 15 + i * 0.55; s.push(line([P(x, 8.9, z), P(x, 9.65, z)], 1.4)); }
+function keys(P, detail = true) {
+  const s = [];
   // the keys, from the back to the front
   const at = (x, y, up) => P(KX + x, KY - y, zTop(KY - y) + up);
   for (const [t, x, r, w, col] of [...KEYSET].sort((a, b) => a[2] - b[2] || a[1] - b[1])) {
@@ -58,6 +47,22 @@ function aurora(P, detail = true) {
     if (detail && t) { const [a, b, cc, d] = T, u = [(b[0] - a[0]) / (x1 - x0 - 2 * i), (b[1] - a[1]) / (x1 - x0 - 2 * i)], v = [(d[0] - a[0]) / 0.64, (d[1] - a[1]) / 0.64]; void cc; const long = t.length > 1 ? 0.27 : 0.5;
       s.push(`<text transform="matrix(${[u[0], u[1], v[0], v[1], (a[0] + b[0] + cc[0] + d[0]) / 4, (a[1] + b[1] + cc[1] + d[1]) / 4].map((k) => k.toFixed(3)).join(' ')})" font-size="${t === 'RETURN' || t === 'AURORA' ? 0.25 : long}" y="${long * 0.35}" text-anchor="middle" fill="#fff" font-weight="600">${esc(t)}</text>`); }
   }
+  return s.join('');
+}
+function aurora(P, detail = true, withKeys = true) {
+  const s = []; const q = (pts, c, o) => s.push(poly(pts.map((p) => P(...p)), c, o));
+  const prof = (x) => [[x, 0, 0], [x, 0, zTop(0)], [x, RIDGE, zTop(RIDGE - 0.001)], [x, RIDGE + 0.25, zTop(RIDGE)], [x, D, zTop(D)], [x, D, 0]];
+  q(prof(W), CASE2); q(prof(0), CASE2);                                                        // the sides
+  q([[0, 0, zTop(0)], [W, 0, zTop(0)], [W, RIDGE, zTop(RIDGE - 0.001)], [0, RIDGE, zTop(RIDGE - 0.001)]], CASE);
+  q([[0, RIDGE, zTop(RIDGE - 0.001)], [W, RIDGE, zTop(RIDGE - 0.001)], [W, RIDGE + 0.25, zTop(RIDGE)], [0, RIDGE + 0.25, zTop(RIDGE)]], CASE2);
+  q([[0, RIDGE + 0.25, zTop(RIDGE)], [W, RIDGE + 0.25, zTop(RIDGE)], [W, D, zTop(D)], [0, D, zTop(D)]], CASE3);
+  q([[0, 0, 0], [W, 0, 0], [W, 0, zTop(0)], [0, 0, zTop(0)]], CASE2);
+  if (withKeys) q([[0, 0, -0.18], [W, 0, -0.18], [W, 0, 0], [0, 0, 0]], '#b9bec1');                          // the metal base plate
+  // the band of northern lights on the ridge, at the right
+  const z = zTop(D) + 0.01, n = 24; for (let i = 0; i < n; i++) { const a = 12.5 + 12.5 * i / n, b = 12.5 + 12.5 * (i + 1) / n, t = i / n * 4, k = Math.floor(t), m = t - k, h = (j) => [1, 3, 5].map((v) => parseInt(NORTH[j].slice(v, v + 2), 16)); const c = '#' + h(k).map((v, j) => Math.round(v * (1 - m) + h(Math.min(4, k + 1))[j] * m).toString(16).padStart(2, '0')).join(''); s.push(`<polygon points="${[[a, 9.95, z], [b, 9.95, z], [b, D, z], [a, D, z]].map((p) => P(...p).map(f1).join(',')).join(' ')}" fill="${c}" stroke="${c}" stroke-width=".4"/>`); }
+  // air slots
+  for (let i = 0; i < 16; i++) { const x = 15 + i * 0.55; s.push(line([P(x, 8.9, z), P(x, 9.65, z)], 1.4)); }
+  if (withKeys) s.push(keys(P, detail));
   // the power light, right of the name
   q([[7.6, 9.05, z], [8.1, 9.05, z], [8.1, 9.3, z], [7.6, 9.3, z]], NORTH[0]);
   // the name on the ridge
@@ -225,6 +230,8 @@ PICS.letterhead = ['The letterhead', svg(900, 150, rect(20, 14, 860, 122, '#fff'
   const q = 14, mid = `<path d="M${8 * q + 1} 0V${16 * q + 2}M0 ${8 * q + 1}H${16 * q + 2}" stroke="${INK}" stroke-width="2.6"/>`;
   PICS.lamplighter = ['The lamplighter on squared paper', svg(456, 228, squares(ART.MAN, q, list([['1', 'dark blue: cap and boots'], ['F', 'white: his face'], ['7', 'light grey: his coat'], ['8', 'dark grey: his trousers'], ['6', 'brown: the pole'], ['E', 'yellow: the flame']]), mid), 'The lamplighter on squared paper')];
   PICS.duck = ['A sprite on squared paper', svg(456, 228, squares(ART.DUCK, q, list([['C', 'green: his head'], ['1', 'dark blue: his eye'], ['E', 'yellow: his bill'], ['F', 'white: his collar'], ['6', 'brown: his breast'], ['7 8', 'grey: his back'], ['', ''], ['', 'Top left is tile 4, top right 5,'], ['', 'bottom left 6, bottom right 7.']]), mid), 'A duck on squared paper')]; }
+// the exploded view: drawn from the real circuit boards
+PICS.inside = ['Inside the Aurora: 1 case, 2 keys on their steel plate, 3 keyboard board, 4 main board, 5 memory, 6 BASIC, 7 Z80A, 8 IRIS, 9 sound chip, 10 power supply, 11 steel base', svg(900, 945, require('./manual-inside.js')({ poly, line, ball, keys, camera, W, D, RIDGE, zTop, KX, KY, shell: (P) => aurora(P, true, false) }), 'The Aurora, taken apart')];
 const MM = { side: 71, recorder: 80, fd1: 90 };                      // how wide they are printed
 for (const k of Object.keys(PICS)) if (k !== 'cover' && k !== 'cover2' && k !== 'letterhead') PICS[k][1] = press(PICS[k][1], k, MM[k] || 114);
 module.exports = { PICS, ADDRESS, PHONE, NORTH, INK, PAPER };

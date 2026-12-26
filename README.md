@@ -197,6 +197,7 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `tools/manual.js` | makes the book: types every listing into the emulated Aurora, checks what it says and takes the pictures of the screen |
 | `tools/press.js`, `tools/manual-ink.js` | print the inside of the manual as in 1984: black, one spot colour and halftone dots, photographs of a television, listings from a matrix printer |
 | `tools/manual-art.js` | draws them, from one small 3D model of the Aurora |
+| `tools/manual-inside.js` | the exploded view in Volume 1, drawn from the files of the real circuit boards |
 | `tools/forge.js` | makes its tables, assembles it, packs the examples and builds the tape |
 | `tools/test-forge.js` | compares every Z80 instruction with `tools/asm.js`, tries every mistake, lets four robots type at random, turns every instruction back into text, compares single steps with the Z80 of the emulator, and saves, loads and runs programs from tape |
 | `DISC.md` | the FD-1 disc drive: commands, speed, hardware and disc format |
