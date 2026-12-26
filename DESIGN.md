@@ -1301,6 +1301,20 @@ Two pictures of the television have 139,776. Interrupts, music and the sprite ta
 
 **Checked** in `tools/test-stillcant.js`, on both revisions. A second unpacker, written separately, reads the disc, and after every one of 1,552 sectors the 16 KB of video memory must be the same. No byte late, no sector missed. ESC gives BASIC back with silence, and a SAVE does not touch the film. The catalogue calls the film 65,535 bytes long: the FD-1 cannot count further.
 
+## Chapter 78: Who made them, who mended them, and one green
+
+*"OK, the history."* A fourth walk through it, this time looking for what was missing. The years themselves were full. Three things were not there at all.
+
+**Who put 35,000 computers together?** Nobody had been told. Looked up: the Spectrum was built at Timex in Dundee, and most of the hands were women's. So there is a long table now, with eight women and four men who used to make raincoats, and Rita Cassidy, who finds six minutes in Tom's eleven pages. Their marks are inside the lid, in chalk. The sum had to fit: 17,000 in 1985 is some seventy a day. And so did the plugs. Mr. Grimshaw counted a hundred and fourteen, so eighty machines on test could not each have one; they are fed through the expansion slot, a trick that Ray knew already.
+
+**What did Tom's father say?** He had sold and mended things all his life, and asks the only question that matters about a custom chip: who opens it? That also explains something. The specification of IRIS is unusually complete, and now we know whom it was written for.
+
+**How did Tom die?** That was one line. The British Geological Survey had the rest: on the night of 7 September 2017 the northern lights stood over the whole country, sixty years after the September in which Tom had seen them as a boy, and school computers of the kind that Neil had sent him measured it. He sees a piece as big as a tea tray, and writes down what is wrong with the green. The Aurora has two bits for each colour, so he is right.
+
+**Kept as it was:** Tom never knew of the Dawn, and the order for 20,000 is still refused without an excuse. Two of the new facts have sources that do not agree or were not looked up (the month of the millionth Spectrum, the clouds over Salford), and the lore says so.
+
+**Then the user asked for the one marked T.A.** It had been lying in the lore for weeks. In 1993 a boy brings an Aurora from a jumble sale to Tom's class; Tom takes the lid off, looks for a while, and says something odd about money. That was written long before there was any chalk. Now we know what he was looking at. Nothing had to be changed to make it fit, which is the best kind of find.
+
 ## Chapter 79: Taken apart
 
 *"Exploded views, are those possible too?"* They are, and there was more to draw from than for any picture before it: the boards exist. `tools/manual-inside.js` reads the places of the chips, the sockets and the 81 switches from the files the factory would get, and draws them in the ink of the manual.
@@ -1310,3 +1324,18 @@ Two pictures of the television have 139,776. Interrupts, music and the sprite ta
 - **Eight screws**, as Jack Hulme counted them.
 - **The heights are drawn, not measured.** There is no case yet.
 - **The UHF modulator is not in the picture.** Its place was found after it: under the lid, just past the air slots, where it is less warm.
+
+## Chapter 80: The third bit
+
+*"The next Roarrr!! demo... what could be more spectacular than this?"* The first one worked everything out, the second read everything from a disc. More of the same would only be larger. So the third uses what stands around the Aurora: the television, the disc drive and the printer.
+
+- **The television has the third bit.** A PAL set averages the colour of two lines and leaves their brightness alone. One step of green is as bright as two steps of red, so there are pairs that become one colour without stripes. The emulator did not do that yet. Now it does, for everything on TV (RF), and the setting for a monitor shows the honest stripes.
+- **The controller has a scale.** Four step rates, and they happen to be close to C, G, E and E. One command plays half a bar and costs the Z80 nothing. So the tune had to be in C. The emulator only knew one rate, and gave one knock for each frame; now every step sounds at its own moment.
+- **The drum is a picture.** Four strokes of the needles to half a bar, long, short, short, long, and together they are one line of dots. The first version sent the empty space before a stroke as dots too, and came too late for the beat. Spaces do the same in a sixth of the bytes, so every stroke now begins at a multiple of three cells.
+- **The flight is worked out while you look.** 64 columns, 16 steps into the distance, on a map of 32 KB. All 256 pairs of colours are tiles, so a picture is 1024 numbers. Water has no colour at all: the sky shows through it, upside down. It began at seven frames for a picture and is now at five or six. That is some nine pictures a second, and it does not get smoother than that.
+- **The river runs askew over the map**, and at first it left the picture on the right. Looking along it costs nothing: it is in the table of distances.
+- **An intro, asked for afterwards.** Four bars, heard once. Everything is black, and ROARRR!! is cut out of it: the letters are holes, and the sunset runs past behind them. That costs nothing, because the sky was already a list of colours that is copied every frame. Each letter jumps up and lands on a beat, the drive roars, and then the black opens from the horizon. It keeps the mixed colours and the green to itself. The four bars stand behind the last bar of the tune, so for a moment "the show is over" and "the intro begins" were the same number, and there was no intro at all.
+- **It plays without the drive and without the printer.** Then the sky says *(if you had one)*.
+- **ESC hung at first.** The way back to BASIC had switched off the interrupt that BASIC waits for. The test found it.
+
+Northern lights are not a trick that every program should have. Here it is what the story was waiting for: Tom wrote down in 2017 what was wrong with the green, and it is put right on the television that he drew the machine for.

@@ -142,6 +142,13 @@ A palette register may be changed at any time, and the new colour shows **at onc
 
 ---
 
+### What a television makes of it: the third bit
+A PAL television does not show the colour of a line on its own. It keeps the line before it in a delay line and shows the average of the two. The brightness stays as it was on each line. So if two colours that are about equally bright are on lines in turn, the television shows one colour that lies between them, and IRIS has never heard of it. With pairs that differ no more than 1% in brightness that gives some two dozen new colours; with more difference there are more of them, but you begin to see lines.
+
+An RGB monitor gets every line as it is, and shows stripes.
+
+`emu/js/pal.js` does this for the setting **TV (RF)**. *Oh, Go On Then* lives on it.
+
 ## 5. Screen modes
 
 Chosen with register 0, bits 0–1.
