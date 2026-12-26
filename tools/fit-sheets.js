@@ -23,7 +23,7 @@ const LIST = [
   ['Keyboard board', 'J1', 'Sits <b>under</b> the board; the sheet shows it from above, as if through the board'],
   ['Key plate', 'Stabilisers', '<b>Before you have the plate cut:</b> lay a real Cherry plate-mounted stabiliser on DEL, KP 0, SHIFT and SPACE. The shape of these four openings does not come from a drawing by Cherry'],
   ['Supply board', 'PS1, U1', 'The two modules: all pins, and the outline'],
-  ['Supply board', 'J1, J2, D1', 'Terminal block, plug, thyristor. Is J2 the same way round as J12 on the main board?'],
+  ['Supply board', 'J1, J2, J4, D1', 'Terminal block, plug, two pins for the green light, thyristor. Is J2 the same way round as J12 on the main board?'],
   ['All', 'Holes', 'An M3 screw with its washer: no copper or part under it'],
 ];
 const page = (title, body) => pages.push(`<section><h1>${title}</h1>${body}</section>`);

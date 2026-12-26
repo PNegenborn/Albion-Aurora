@@ -34,6 +34,7 @@
 1;EXT2 (Olimex iCE40HX8K-EVB);PinHeader_2x20_P1.27mm_Vertical;J8;;
 1;EXT3 (Olimex iCE40HX8K-EVB);PinHeader_2x20_P1.27mm_Vertical;J9;;
 1;EXT4 (Olimex iCE40HX8K-EVB);PinHeader_2x20_P1.27mm_Vertical;J10;;
+1;Green light;PinHeader_1x02_P2.54mm_Vertical;;;J4
 1;HI-FI;DIN-5_SDS-50J;J16;;
 1;Joystick 1;DSUB-9_Pins_Horizontal_P2.77x2.84mm_EdgePinOffset7.70mm_Housed_MountingHolesOffset9.12mm;J5;;
 1;Joystick 2;DSUB-9_Pins_Horizontal_P2.77x2.84mm_EdgePinOffset7.70mm_Housed_MountingHolesOffset9.12mm;J6;;
@@ -68,9 +69,11 @@
 20;1k;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R10 R29 R52 R54 R59 R60 R62 R67 R68 R70 R75 R80 R86 R87 R89 R91 R95 R100 R101 R106;;
 1;1k1;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R81;;
 1;1k8;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R78;;
-2;220;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;;;R4 R6
+1;220;R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical;;;R4
+1;220;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;;;R6
 1;22k;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R114;;
 1;270;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R11;;
+1;270;R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical;;;R7
 3;2k;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R53 R61 R69;;
 4;2k2;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R6 R7 R9 R113;;
 1;2k4 1%;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;;;R2
