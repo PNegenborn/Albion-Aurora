@@ -1248,6 +1248,7 @@ Mark had seen Ray carry that bag in and out again, in the spring, and had never 
 | **2019** | In a box in Tom Ashcroft's loft, **EPROMs, circuit diagrams and notebooks** for the successor Solstice are found. Ray Holden, by then in his seventies, helps the fans read Tom's handwriting and his shorthand. The fans start on a reconstruction... On the last evening Ray shows them the **Dawn**. |
 | ***10 May 2024*** | *The strongest magnetic storm in twenty years. The northern lights stand over Manchester.* [Ray looks](#the-green-2024). |
 | **November 2025** | A wall comes down in the old building of **Fellside Television** in Kendal. Behind it is an Aurora. It is on. |
+| **Christmas 2024** | A padded envelope from Roarrr!! lies on the mat of the reading room: [*One More Go*](#one-more-go-christmas-2024). |
 | **13 December 2025** | Roarrr!! show [a green with a third bit](#oh-go-on-then-2025). Ray asks to see it again. |
 | **7 March 2026** | [Forty-three lids](#forty-three-lids-2026) are opened in the reading room. One of them says *T.A.* |
 | **Now** | We build the emulator. |
@@ -1462,6 +1463,33 @@ The Aurora rode to Todmorden on the back seat with the belt on. She stands in th
 Keith sat looking at the map that evening for a long time. *"Somebody ought to write down how she works,"* he said. *"All of it. While we can still ask."*
 
 *(Fellside Television, its building and Samina Yusuf are made up. That the slot carries 5 and 12 volts is in [SYSTEM.md](SYSTEM.md), section 5.)*
+
+### One more go, Christmas 2024
+The envelope lay on the mat of the reading room between Christmas and New Year. There was a floppy disc in it, and a card with a robin. On the card it said: *You laughed at the end. So here is the rest of it. It goes round three times. Don't get up.*
+
+Keith put it in, because Ray had his hands full of mince pie.
+
+First there was an arcade at night, with nobody in it but a gold coin. The coin rolled out of the door and into a maze, with two bells after it. Then it was in a yard where parcels fell out of the sky. Then came the kettles.
+
+*"Kettles,"* said Ray.
+
+*"In formation,"* said Keith. He was fifty-one, and he was standing up. *"It's every game there was, isn't it? Only it's none of them."*
+
+It went on: a road into the sun, a round tower that turned, a tunnel made of light, a pinball table. Above the picture four coins were hopping, and they hopped in time. Ray had stopped chewing.
+
+*"That's smooth,"* he said. *"Those four. The film's jerky, they're not."* He leaned forward. *"They're sprites. They've left the film on the disc and put my sprites on top. And where's the music coming from? There's no room on there for the music."*
+
+At the end the purple beast ate the coin and roared, and asked a question. Then the whole thing began again, with other tunes, and the hedges were red.
+
+*"It's in the gaps,"* said Ray slowly. *"Between two sectors. There's a hundred and forty-six bytes of nothing there, for the drive to catch its breath. They're playing Mozart in it."*
+
+He knew that gap. In 1985 he had wanted to make it shorter, to get more on a disc, and had left it because he could not think what harm it did.
+
+They watched all three rounds. When the beast asked for the third time, Keith looked at Ray.
+
+*"Go on,"* said Ray. *"One more."*
+
+*(As before: the three are made up and the film is real; see [the player](tapes/onemore/player.asm). The games in it never existed. The tunes did, and are old enough to belong to everybody.)*
 
 ### Oh, go on then, 2025
 It was the second Saturday of December, and Roarrr!! had brought nothing but questions. Was there a printer? Was there paper in it? And could they have the television, please, not the monitor?

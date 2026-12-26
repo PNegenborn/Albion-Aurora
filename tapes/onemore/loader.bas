@@ -1,0 +1,8 @@
+10 REM ONE MORE GO
+20 REM Roarrr!!, Christmas 2024
+30 HIMEM &8000:BORDER 0:COLOUR 14,0:MODE 0
+40 PRINT "ROARRR!!, CHRISTMAS 2024":PRINT
+50 PRINT "Leave the disc in the drive.":PRINT "It goes round three times."
+60 LOAD "PLAYER" CODE
+70 CALL &8000
+80 MODE 0
