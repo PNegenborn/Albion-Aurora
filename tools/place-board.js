@@ -19,6 +19,7 @@ const fp0 = [+(process.env.FPGA_X || 215), 107], FP = { x0: fp0[0] - 1, x1: fp0[
 const plug = { J7: [50, 54.7], J8: [18.2, 54.7], J9: [50, 63.6], J10: [18.2, 63.6] }; for (const k in plug) plug[k] = [fp0[0] + plug[k][0], fp0[1] + plug[k][1]];
 const holes = [[8, 50.5], [122, 50.5], [238, 50.5], [354, 50.5], [468, 50.5], [30, 136.5], [122, 136.5], [184, 125], [350, 125], [468, 125], [133.5, 168], [333.5, 190], [468, 190],
   ...[[3.15, 64.15], [3.15, 20.15], [42.15, 64.15], [42.15, 20.15]].map(([a, b]) => [fp0[0] + 65.25 - a, fp0[1] + 67.25 - b])];
+// (since chapter 19 the main board stands on 3 mm, not 5, which gives 0.7 more than this sum, and the power socket comes off)
 // room above the board: the case slopes 0.17 a millimetre and the keyboard board hangs 12.6 mm under it, up to y = 139
 const room = (y) => (y < 139 ? 0.17 * y - 0.7 : 30) - 0.8;
 const height = (p) => { const f = p.footprint; return /DIP-\d+_/.test(f) ? 9 : /CP_Radial/.test(f) ? 16 : /C_Disc/.test(f) ? 7 : /IDC-Header/.test(f) ? 15 : /1.27mm/.test(f) ? 11 : /JST/.test(f) ? 16 : /PinHeader_1x/.test(f) ? 14 : /Relay/.test(f) ? 11.5 : /Crystal/.test(f) ? 13.5 : /Piher/.test(f) ? 13 : /TO-92/.test(f) ? 7 : /L_Axial|Oscillator/.test(f) ? 6 : 3; };

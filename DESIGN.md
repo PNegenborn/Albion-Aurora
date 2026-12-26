@@ -1340,6 +1340,17 @@ Two pictures of the television have 139,776. Interrupts, music and the sprite ta
 
 Northern lights are not a trick that every program should have. Here it is what the story was waiting for: Tom wrote down in 2017 what was wrong with the green, and it is put right on the television that he drew the machine for.
 
+## Chapter 81: A case, on paper
+
+*The case is drawn from the boards, and then the boards had to give way.* Until now the case was a few assumptions in other people's sums: walls of 2.5 mm, a keyboard that hangs 12.6 mm down. Written out in one file, and checked against the real parts, it said no in four places.
+
+- **An old sum was 1.4 mm too kind.** It decided where tall parts could lie under the keyboard, and nobody had asked how high the board itself stood. On spacers of 5 mm the front row of chips touches the keyboard. On 3 mm every place on the board is good again, and nothing had to be drawn anew.
+- **Then the slot was too low.** The plug of a card is thicker than the room under the board, so the steel plate has a piece cut out of it.
+- **One mistake went unseen.** Ten were put in to try the checks, and moving the whole keyboard 2 mm forward was not noticed: the openings and the keys moved together. Now the first key is also held against the drawings of the manual.
+- **Eight screws, as in the story.** Jack Hulme counts them, and there is never a ninth. Three of them hold the main board as well.
+- **Eight slots are not slots.** They lie over the mains.
+- **The manual was wrong about the back.** It had all sockets in one neat row. The real ones stand on a board, close to the bottom. So the drawing now takes their height from the case, and the names moved down with them.
+
 ## Chapter 82: One more go
 
 *"Another demo, also from 2024, after It Still Can't. Very colourful graphics, 3D animations of games, a lot of music, well-known tunes. Press everything out of it."*
