@@ -1,0 +1,111 @@
+; COLOURS - bars that glide upwards
+; F3 runs it, any key stops it.
+;
+; IRIS draws the picture line by line.
+; We wait for a line and change colour
+; 0 while she draws the next one.
+
+STATUS  EQU &11         ; what is new?
+VREG    EQU &12         ; a register
+VVAL    EQU &13         ; its new value
+LINE    EQU 8           ; wake me here
+COLOUR0 EQU 16
+
+start:  di              ; no interrupts
+        call hello
+        ld c,0          ; frame counter
+frame:  inc c
+        ld a,c          ; first colour
+        rrca
+        rrca
+        ld e,a
+        ld b,0          ; the very top
+        call bar
+        ld a,c          ; next line:
+        cpl             ; 5,4,3,2,5,4..
+        and 3
+        add a,2         ; 1: too soon
+        ld b,a
+next:   call bar
+        ld a,b          ; 4 lines down
+        add a,4
+        ld b,a
+        cp 191
+        jr c,next
+.wait:  in a,(STATUS)   ; picture done?
+        rlca
+        jr nc,.wait
+        ld a,COLOUR0
+        ld d,0
+        call set        ; black outside
+        call key
+        jr z,frame
+        ei
+        ret             ; back to FORGE
+
+; wait for line B, then a new colour
+bar:    ld a,LINE
+        ld d,b
+        call set
+.wait:  in a,(STATUS)
+        and &40         ; is she there?
+        jr z,.wait
+        ld h,5          ; not too soon:
+.late:  dec h           ; it would jump
+        jr nz,.late
+        ld a,e
+        inc e
+        and 15
+        ld hl,rainbow
+        add a,l         ; (ALIGN: no H)
+        ld l,a
+        ld d,(hl)
+        ld a,COLOUR0    ; go on in SET
+
+; register A = D
+set:    out (VREG),a
+        ld a,d
+        out (VVAL),a
+        ret
+
+; NZ: a key is down
+key:    ld h,9
+.row:   ld a,h
+        out (&20),a
+        in a,(&20)
+        cpl
+        or a
+        ret nz
+        dec h
+        jp p,.row
+        xor a
+        ret
+
+; A letter is two bytes: which, colour
+hello:  ld hl,&7800+12*80+26
+        ld a,l
+        out (&11),a
+        ld a,h
+        out (&11),a
+        ld hl,text
+.next:  ld a,(hl)
+        or a
+        ret z
+        out (&10),a
+        ld a,&0F        ; white on 0
+        out (&10),a
+        inc hl
+        jr .next
+text:   DB "STRIKE A LIGHT",0
+
+        ALIGN 16
+; two bits each of red, green and blue
+rainbow:
+        DB %110000,%110100
+        DB %111000,%111100
+        DB %101100,%011100
+        DB %001100,%001101
+        DB %001110,%001111
+        DB %001011,%000111
+        DB %000011,%010011
+        DB %100011,%110001

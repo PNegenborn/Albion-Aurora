@@ -1,0 +1,75 @@
+<page class="opener">
+<div class="num">5</div>
+<h1>Fifty times a second</h1>
+<p class="lead">Doing two things at once, having all 64K, and an evening sky with more colours than there are pots.</p>
+</page>
+
+<page>
+<h2>The bell</h2>
+<p>Up to now you waited for the bell with <code>halt</code>. That is like sitting next to the telephone. An <b>interrupt</b> is better: you get on with your work, and when the bell rings you drop it, see to the bell, and go on where you were.</p>
+<p>The Z80 does nearly all of that by itself. When the bell rings, it</p>
+<ul><li>finishes the instruction it is doing,</li><li>puts the address of the next one on the stack,</li><li>shuts the door, as if you had said <code>di</code>,</li><li>and jumps to <code>&amp;0038</code>.</li></ul>
+<p>There the ROM reads the keyboard and keeps the clock. If we want our own routine there, the ROM has to go, and you know how to do that from page {page:behind}.</p>
+<h2>Three rules</h2>
+<table class="help"><tr><td>Leave no trace</td><td><code>push</code> every register you use, and <code>pop</code> them in the opposite order. The program you broke into knows nothing of your visit.</td></tr><tr><td>Say you heard</td><td>Read door <code>&amp;11</code>. Until you do, IRIS goes on ringing.</td></tr><tr><td>Open the door</td><td>End with <code>ei</code> and <code>ret</code>. Forget the <code>ei</code>, and that was your last bell.</td></tr></table>
+</page>
+
+<page>
+<h2>A bell of our own</h2>
+{listing:bell1}
+<p><code>&amp;C3</code> is the byte for <code>jp</code>, so we write <code>jp bell</code> at <code>&amp;0038</code>. We do that while the ROM is still in front: the bytes go through it, as you saw, and are waiting when we move it out of the way.</p>
+</page>
+
+<page>
+<p>And straight on:</p>
+{listing:bell2}
+<p>Push, push, answer, work, pop, pop, open the door. Every interrupt routine you will ever write looks like this. Only the work is different.</p>
+</page>
+
+<page>
+<h2>What happens</h2>
+<p>Put <code>TOOLS</code> below it and run it. The border gets a new colour every second, until you press the space bar.</p>
+<p>Now look at the loop <code>work</code>. It asks for the space bar and does nothing else. It does not know that there is a border. Two things are going on, and neither is in the way of the other.</p>
+<p>The <b>RESET</b> button has a bell of its own, at <code>&amp;0066</code>. Without the ROM there is nothing there either, so we put a <code>retn</code> there: go back, nothing happened. It means that RESET does not help you now. The switch at the back still does.</p>
+<p class="warn"><b>Save first.</b> A mistake in an interrupt routine nearly always hangs the machine. Nobody at Albion has written one that worked the first time, and Neil has written forty.</p>
+<h2>All 64K</h2>
+<p>With the ROM out, everything from <code>&amp;0000</code> up is yours, except those few bytes at <code>&amp;0038</code> and <code>&amp;0066</code>. BASIC is gone as well, of course. Put the ROM back before you <code>ret</code>.</p>
+</page>
+
+<page>
+<h2>A bell for every line</h2>
+<p>IRIS draws the picture from top to bottom, line by line, and a change to a paint pot works at once. So if you change the pot halfway down, the top of the screen has the old colour and the bottom the new one. The same pot, at the same moment, in two colours.</p>
+<p>You only have to know when she is halfway. She tells you:</p>
+<table class="help"><tr><td>8</td><td>ring at the end of this line, 0 to 191</td></tr><tr><td>0</td><td>add <code>&amp;40</code>, and that second bell is on</td></tr></table>
+<p>Both bells ring at <code>&amp;0038</code>. Door <code>&amp;11</code> says which it was: 128 for the end of the picture, 64 for a line.</p>
+<h2>In time</h2>
+<p>A line takes 224 ticks. For 128 of them IRIS is drawing. The other 96 the beam is in the border and on its way back, and that is when you have to change the colour. Any later, and the line has a notch in it.</p>
+<p>Ninety-six ticks is some ten instructions. Getting there already takes 23. So our routine does not look anything up. It has the next colour lying ready, pushes it out, and only then finds out what comes after it. The new colour is in the pot after 76 ticks. Twenty to spare; Neil calls that a holiday.</p>
+</page>
+
+<page>
+<h2>Evening on the canal</h2>
+<p>Fetch the duck of chapter 4. Put this at the very end, below <code>TOOLS</code>:</p>
+{listing:bells}
+</page>
+
+<page>
+<p>And this below that:</p>
+{listing:sky}
+</page>
+
+<page>
+<h2>Three changes to the duck</h2>
+<table class="help"><tr><td>Under <code>call setup</code></td><td>a new line: <code>call bells</code></td></tr><tr><td>At <code>swim:</code></td><td><code>ei</code>, <code>halt</code> and <code>di</code> go. In their place: <code>swim: call frame</code></td></tr><tr><td>After <code>jr nz,swim</code></td><td><code>ei</code> goes. In its place: <code>call quiet</code></td></tr></table>
+<h2>How it works</h2>
+<p>The table <code>sky</code> has pairs: a line, and the colour from there on. The last line is 255. That one never comes, so then it is quiet until the picture ends, and the bell of <code>.top</code> starts the table again.</p>
+<p>Now <code>halt</code> wakes up at every bell, and not only at the last. So <code>frame</code> looks at <code>done</code> and goes back to sleep if it was only a line.</p>
+<p>All of the sky is pot 0, the colour behind everything. The duck has holes of colour 0, so you see the sky through them too, and it is always the right one.</p>
+<h2>Try this</h2>
+<ul><li>A morning, with other colours. They are <code>%RRGGBB</code>, or two figures in hex.</li><li>Make a band narrower. Leave at least three lines between two bells.</li><li>Do it to the water instead: 17 for 16, so pot 1, and lines from 104 down in the table. A canal gets darker towards the bottom.</li></ul>
+</page>
+
+<page class="plate">
+{plate:v2-sky}
+<p class="cap"><b>Plate 1.</b> The duck at sundown. There are seventeen colours in this picture, on a machine with sixteen pots. Eleven of them come out of pot 0. Photograph: Jude Ansell.</p>
+</page>

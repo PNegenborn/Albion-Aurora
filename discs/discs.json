@@ -1,0 +1,44 @@
+[
+ {
+  "file": "games",
+  "name": "Games",
+  "by": "Albion Micro, Manchester Magic, Loose Ends, Halliwell & Daughter, Golden Mile Software, Two Pint Software, Wet Weekend, Mark Doyle and Keith Openshaw",
+  "year": 1985,
+  "text": "Seventeen on one disc: Borealis, Space Attack!, Albyman, Blue Jax, Hop It!, Chip Shop Panic, Ship Canal, X-Version, Astroman, Night Shift, Under Glass, Nine Tables, Lock-In, Invader Overdrive, The Last One Out, And Now? and the kaleidoscope"
+ },
+ {
+  "file": "music",
+  "name": "Music",
+  "by": "Manchester Magic",
+  "year": 1985,
+  "text": "Bandstand, sixteen tunes from Bach to the duck pond, Low Tide for the evenings, and room for your own"
+ },
+ {
+  "file": "studio",
+  "name": "Aurora Studio",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "The drawing program from the box, two pictures to begin with, and room for forty-nine of your own. Put the light pen on with the button Pen"
+ },
+ {
+  "file": "forge",
+  "name": "Forge",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "The editor and assembler, three examples, the game Lamplighter as a text, BASICODE for programs from the radio, and room for your own"
+ },
+ {
+  "file": "blaise",
+  "name": "Blaise",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "Pascal for the Aurora: an editor and a compiler that makes machine code, four examples, and room for your own"
+ },
+ {
+  "file": "office",
+  "name": "Back Office",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "Ledger, the spreadsheet, Copperplate, the word processor, Pigeonhole, the card index, and Wallchart, for charts, with examples; how to print from BASIC; and room for your own"
+ }
+]

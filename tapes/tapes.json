@@ -1,0 +1,219 @@
+[
+ {
+  "file": "borealis",
+  "name": "Borealis",
+  "by": "Albion Micro",
+  "year": 1984,
+  "text": "Catch the falling stars. The game in the box"
+ },
+ {
+  "file": "spaceattack",
+  "name": "Space Attack!",
+  "by": "Albion Micro",
+  "year": 1984,
+  "text": "Fifty-five of them, and they are in a hurry"
+ },
+ {
+  "file": "albyman",
+  "name": "Albyman",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "Every dot in the maze, and four who mind"
+ },
+ {
+  "file": "bluejax",
+  "name": "Blue Jax",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "An old biplane, thirty-one paint bombs and a lot of red signs"
+ },
+ {
+  "file": "hopit",
+  "name": "Hop It!",
+  "by": "Manchester Magic",
+  "year": 1985,
+  "text": "Five frogs, a busy road and a river"
+ },
+ {
+  "file": "chipshop",
+  "name": "Chip Shop Panic",
+  "by": "Manchester Magic",
+  "year": 1985,
+  "text": "Friday night, one fryer and a queue out of the door"
+ },
+ {
+  "file": "shipcanal",
+  "name": "Ship Canal",
+  "by": "Manchester Magic",
+  "year": 1985,
+  "text": "A steamer without brakes, five locks and a lot of bridges"
+ },
+ {
+  "file": "astroman",
+  "name": "Astroman",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "Your rocket lies about in five pieces. Put it together, fill it up and get away"
+ },
+ {
+  "file": "xversion",
+  "name": "X-Version",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "Eat every pod on the grid. They shoot from the edge"
+ },
+ {
+  "file": "nightshift",
+  "name": "Night Shift",
+  "by": "Loose Ends",
+  "year": 1985,
+  "text": "The machines of the mill have come loose. You are on duty until six"
+ },
+ {
+  "file": "underglass",
+  "name": "Under Glass",
+  "by": "Halliwell & Daughter",
+  "year": 1985,
+  "text": "A gardener, a copper kettle and a glasshouse. What lifts you is what the flowers drink"
+ },
+ {
+  "file": "studio",
+  "name": "Aurora Studio",
+  "by": "Albion Micro",
+  "year": 1984,
+  "text": "Draw in sixteen colours, with the keys or with the mouse (switch Pen to LP-1)"
+ },
+ {
+  "file": "bandstand",
+  "name": "Bandstand",
+  "by": "Manchester Magic",
+  "year": 1985,
+  "text": "Make your own music. Winifred plays along"
+ },
+ {
+  "file": "forge",
+  "name": "Forge",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "Write machine code on the Aurora itself, and run it step by step. With three examples"
+ },
+ {
+  "file": "blaise",
+  "name": "Blaise",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "Pascal, with an editor and a compiler that makes machine code; four examples"
+ },
+ {
+  "file": "ledger",
+  "name": "Ledger",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "The spreadsheet, and three sheets to try"
+ },
+ {
+  "file": "copper",
+  "name": "Copperplate",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "The word processor, with a short guide, a letter and a menu"
+ },
+ {
+  "file": "pigeon",
+  "name": "Pigeonhole",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "The card index, with three boxes and a letter for everybody in them"
+ },
+ {
+  "file": "wallchart",
+  "name": "Wallchart",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "Bars, lines and pies from the sheets of Ledger, on the screen and on paper"
+ },
+ {
+  "file": "printer",
+  "name": "Printer",
+  "by": "Albion Micro",
+  "year": 1985,
+  "text": "How to use the DP-1 from BASIC: letters, a picture, and the screen on paper"
+ },
+ {
+  "file": "andnow",
+  "name": "And Now?",
+  "by": "Keith Openshaw, aged 14",
+  "year": 1987,
+  "text": "Two blocks, and a family on the sofa. In BASIC, so you can look inside"
+ },
+ {
+  "file": "lowtide",
+  "name": "Low Tide",
+  "by": "Jude Ansell",
+  "year": 1985,
+  "text": "No tune, no beat, no end: the sound chip breathing by the sea. SPACE stops it"
+ },
+ {
+  "file": "demo",
+  "name": "Aurora Demo",
+  "by": "Albion Micro",
+  "year": 1984,
+  "text": "What the machine can do, in BASIC"
+ },
+ {
+  "file": "lastone",
+  "name": "The Last One Out",
+  "by": "Mark Doyle",
+  "year": 1986,
+  "text": "An adventure: type what you want to do"
+ },
+ {
+  "file": "ninetables",
+  "name": "Nine Tables",
+  "by": "Golden Mile Software",
+  "year": 1986,
+  "text": "A casino on the pier: cards, dice and a wheel, for paper money"
+ },
+ {
+  "file": "lockin",
+  "name": "Lock-In",
+  "by": "Two Pint Software",
+  "year": 1986,
+  "text": "A fruit machine from the pub: hold, nudge, and do not go home"
+ },
+ {
+  "file": "overdrive",
+  "name": "Invader Overdrive",
+  "by": "Wet Weekend",
+  "year": 1987,
+  "text": "They fly in, they march, they rain. And then comes Gerald"
+ },
+ {
+  "file": "kaleido",
+  "name": "Kaleidoscope",
+  "by": "Albion Micro",
+  "year": 1984,
+  "text": "Colours for a quiet evening, in BASIC"
+ },
+ {
+  "file": "basicode",
+  "name": "BASICODE",
+  "by": "Albion Micro",
+  "year": 1984,
+  "text": "Reads programs from the radio: load this first, then a BASICODE tape"
+ },
+ {
+  "file": "leak",
+  "name": "The Leak (BASICODE)",
+  "by": "Wim, Zwolle",
+  "year": 1985,
+  "text": "A night at the dike. This tape is sound for the program BASICODE, not for LOAD"
+ },
+ {
+  "file": "houses",
+  "name": "A Row of Houses (BASICODE)",
+  "by": "Wim, Zwolle",
+  "year": 1986,
+  "text": "A Dutch canal, never the same twice. For the program BASICODE, not for LOAD"
+ }
+]

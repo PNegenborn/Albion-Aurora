@@ -1,0 +1,75 @@
+<page class="opener">
+<div class="num">6</div>
+<h1>Three voices</h1>
+<p class="lead">The sound chip without BASIC in between: a note, a splash, and a waltz that plays on while the duck swims.</p>
+</page>
+
+<page>
+<h2>Fourteen knobs</h2>
+<p>The sound chip has three voices, A, B and C, and one source of hiss. It works like IRIS: say which register through door <code>&amp;30</code>, and give the value through door <code>&amp;31</code>. Then it goes on by itself until you say something else.</p>
+<table class="help"><tr><td>0 and 1</td><td>how high voice A is</td></tr><tr><td>2 and 3</td><td>voice B</td></tr><tr><td>4 and 5</td><td>voice C</td></tr><tr><td>6</td><td>the hiss: 0 is sharp, 31 is dark</td></tr><tr><td>7</td><td>who does what: see below</td></tr><tr><td>8, 9, 10</td><td>how loud A, B and C are: 0 to 15, or 16 to let the chip do it</td></tr><tr><td>11 and 12</td><td>how long the chip takes over that</td></tr><tr><td>13</td><td>in what way, and: now!</td></tr></table>
+<h2>Register 7</h2>
+<p>Six switches, and they are upside down: <b>0 is on</b>.</p>
+<table class="help"><tr><td>1, 2, 4</td><td>no tone on A, B, C</td></tr><tr><td>8, 16, 32</td><td>no hiss on A, B, C</td></tr></table>
+<p>So <code>&amp;38</code> is three tones without hiss.</p>
+<p class="tip"><b>Stay below 64.</b> The two highest bits of register 7 belong to the joysticks. Leave them 0.</p>
+</page>
+
+<page>
+<h2>One note</h2>
+{listing:note}
+<p>With our tool for this chapter below it. Save it as <code>PSG</code>:</p>
+{listing:psg}
+<h2>How high?</h2>
+<p>The number is not how high the note is, but how long each wave takes. A larger number is a lower note. Divide 109,375 by the pitch: for the A of 440 that is 249. Our 209 is the C above that.</p>
+<p>The number can go up to 4095. That is why there are two registers: the first has the low byte, the second what is left. Twice the number is exactly an octave lower.</p>
+</page>
+
+<page>
+<h2>A splash</h2>
+<p>You could make a sound die away by turning it down yourself. For one voice at a time the chip will do it for you.</p>
+{listing:splash}
+<p>Give register 10 the value 16, and voice C listens to the chip. Registers 11 and 12 say how slowly; ours takes a little over half a second. Writing 9 in register 13 means <i>from loud to nothing, once</i>, and starts it.</p>
+<p>The Z80 needs a few hundred ticks for this and is then free. That is how a game can make a noise without stopping.</p>
+<table class="help"><tr><td>9</td><td>from loud to nothing</td></tr><tr><td>13</td><td>from nothing to loud, and stay there</td></tr><tr><td>8</td><td>from loud to nothing, over and over: an engine</td></tr><tr><td>14</td><td>up and down, over and over: a siren</td></tr></table>
+</page>
+
+<page id="band">
+<h2>A band</h2>
+<p>Once a picture: is the note finished? Then begin the next.</p>
+{listing:music}
+</page>
+
+<page>
+<p>And straight on:</p>
+{listing:music2}
+<p>Voices A and B use the same routine. IX points to eight bytes of each, and <code>(ix+2)</code> is the third of them. Hence <code>voice1</code> and <code>voice2</code>: the same row, with other registers. Voice C stays free for the splash.</p>
+</page>
+
+<page id="score">
+<h2>The waltz</h2>
+<p>Jude wrote it on the towpath, for the duck. A note, then how many pictures it lasts, and 255 at the end. A beat is 18 pictures.</p>
+{listing:score}
+<p>Note 1 is a low C, note 13 the C above it, and note 37 is our 209.</p>
+</page>
+
+<page>
+<h2>The duck gets a band</h2>
+<p>Take the duck with the evening sky. At the very end come <code>music</code> in its three parts, <code>splash</code> and <code>PSG</code>. Then four new lines:</p>
+<table class="help"><tr><td>Under <code>call bells</code></td><td><code>call sound</code></td></tr><tr><td>Under <code>swim: call frame</code></td><td><code>call music</code></td></tr><tr><td>At <code>turn:</code></td><td>first <code>call splash</code>, then the rest</td></tr><tr><td>Above <code>call quiet</code></td><td><code>call hush</code></td></tr></table>
+<p>He swims at sundown to a waltz, and at each bank he turns with a splash. All of that is 933 bytes. A letter to your aunt about it will be longer.</p>
+<p>The order of things in one picture is now: wait for the bell, play, move the duck, look at the keys. Nearly every game is built like that. Only the list gets longer.</p>
+<h2>Try this</h2>
+<ul><li>A faster waltz: 12 instead of 18, 24 instead of 36, and 36 instead of 54.</li><li>Change the 13 above <code>.loud</code> into 10, and the band sits further away.</li><li>Your own tune. Write it on paper first: note, length, note, length.</li></ul>
+</page>
+
+<page>
+<h2>The joysticks</h2>
+<p>They have nothing to do with sound, but the chip had two doors left, and Tom does not waste doors. Joystick 1 is register 14, joystick 2 is register 15. You read them through <code>&amp;31</code>.</p>
+{listing:stick}
+<p>As with the keys, <b>0 means pushed</b>, so again there is a <code>cpl</code>.</p>
+<table class="help"><tr><td>1, 2</td><td>up, down</td></tr><tr><td>4, 8</td><td>left, right</td></tr><tr><td>16, 32</td><td>the two fire buttons</td></tr></table>
+<p>The border shows what you push, and fire ends it. Try to push up and down at the same time. If you succeed, send the joystick to Ray.</p>
+<h2>Where we are</h2>
+<p>Tiles, sprites, colours, keys and three voices: that is the whole orchestra. In the next chapter we make a game with it.</p>
+</page>

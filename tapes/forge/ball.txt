@@ -1,0 +1,172 @@
+; BALL - a sprite, gravity and a bump
+; F3 runs it, any key stops it.
+
+VDATA   EQU &10         ; video memory
+VCTRL   EQU &11         ; and status
+VREG    EQU &12
+VVAL    EQU &13
+FLOOR   EQU 152         ; it bounces
+SPRITES EQU &3F80       ; sprite list
+TILES   EQU 384         ; our picture
+
+start:  di
+        ld de,0*256+&27 ; mode 3, on
+        call setreg
+        ld de,4*256+&7F ; list: &3F80
+        call setreg
+        call room
+        ld hl,TILES*32+&4000
+        call address
+        ld hl,ball
+        ld bc,128*256+VDATA
+        otir
+
+frame:  in a,(VCTRL)    ; next frame?
+        rlca
+        jr nc,frame
+        ld hl,SPRITES+&4000
+        call address
+        ld a,(y+1)
+        dec a           ; 1 line later
+        out (VDATA),a
+        ld a,(x)
+        out (VDATA),a
+        ld a,TILES&255
+        out (VDATA),a
+        ld a,TILES>>8
+        out (VDATA),a
+        ld a,&D0        ; end of list
+        out (VDATA),a
+        call move
+        call key
+        jr z,frame
+        ei
+        ret
+
+move:   ld a,(dx)       ; sideways
+        ld b,a
+        ld a,(x)
+        add a,b
+        ld (x),a
+        cp 240
+        jr c,.fall      ; not at a wall
+        ld a,b
+        neg
+        ld (dx),a
+        ld a,(x)
+        add a,b         ; step back
+        sub b
+        sub b
+        ld (x),a
+        call bump
+.fall:  ld hl,(dy)      ; 1/256 lines
+        ld de,40        ; gravity
+        add hl,de
+        ld (dy),hl
+        ld de,(y)
+        add hl,de
+        ld (y),hl
+        ld a,h
+        cp FLOOR
+        ret c
+        ld hl,FLOOR*256
+        ld (y),hl
+        ld hl,-1260     ; and up again
+        ld (dy),hl
+; a thud: register 13 lets it die away
+bump:   ld hl,thud
+        ld b,7
+.next:  ld a,(hl)
+        out (&30),a
+        inc hl
+        ld a,(hl)
+        out (&31),a
+        inc hl
+        djnz .next
+        ret
+thud:   DB 0,0,1,4,7,%111110,8,16
+        DB 11,0,12,8,13,0
+
+; eight bands of 24 lines behind it
+room:   ld hl,&4000
+        call address
+        ld hl,bands
+        ld c,8
+.band:  ld de,24*64     ; 64 = 1 line
+.fill:  ld a,(hl)
+        out (VDATA),a
+        dec de
+        ld a,d
+        or e
+        jr nz,.fill
+        inc hl
+        dec c
+        jr nz,.band
+        ret
+bands:  DB &11,&11,&99,&99
+        DB &DD,&DD,&DD,&44
+
+address: ld a,l
+        out (VCTRL),a
+        ld a,h
+        out (VCTRL),a
+        ret
+setreg: ld a,d
+        out (VREG),a
+        ld a,e
+        out (VVAL),a
+        ret
+key:    ld b,10
+.row:   ld a,b
+        dec a
+        out (&20),a
+        in a,(&20)
+        cpl
+        or a
+        ret nz
+        djnz .row
+        ret
+
+x:      DB 40
+dx:     DB 2
+y:      DW 20*256
+dy:     DW 0
+
+; 16 by 16, two dots in a byte
+ball:
+; top left
+        DB &00,&00,&00,&02
+        DB &00,&00,&22,&22
+        DB &00,&02,&2A,&AA
+        DB &00,&2A,&EE,&EE
+        DB &02,&2E,&FF,&FE
+        DB &02,&AE,&FF,&FE
+        DB &02,&AE,&FF,&FE
+        DB &22,&AE,&EE,&EE
+; top right
+        DB &20,&00,&00,&00
+        DB &22,&22,&00,&00
+        DB &AA,&A2,&20,&00
+        DB &EA,&AA,&A2,&00
+        DB &EE,&AA,&A2,&20
+        DB &EE,&AA,&AA,&20
+        DB &EE,&AA,&AA,&20
+        DB &EE,&AA,&AA,&22
+; bottom left
+        DB &22,&AE,&EE,&EE
+        DB &02,&AA,&EE,&EE
+        DB &02,&AA,&AA,&AA
+        DB &02,&2A,&AA,&AA
+        DB &00,&2A,&AA,&AA
+        DB &00,&02,&2A,&AA
+        DB &00,&00,&22,&22
+        DB &00,&00,&00,&02
+; bottom right
+        DB &EE,&AA,&AA,&22
+        DB &EA,&AA,&A2,&20
+        DB &AA,&AA,&22,&20
+        DB &AA,&A2,&22,&20
+        DB &AA,&22,&22,&00
+        DB &A2,&22,&20,&00
+        DB &22,&22,&00,&00
+        DB &20,&00,&00,&00

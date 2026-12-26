@@ -1,0 +1,67 @@
+<page class="opener">
+<div class="num">2</div>
+<h1>The keyboard</h1>
+<p class="lead">What all those keys do, and what to do when your fingers did something else.</p>
+</page>
+
+<page>
+<h2>The keys at a glance</h2>
+<figure>{pic:top}</figure>
+<table><tr><td>1</td><td><b>F1 to F5</b></td><td>for programs. In BASIC they do nothing by themselves</td></tr>
+<tr><td>2</td><td><b>ESC</b></td><td>stops what is going on</td></tr>
+<tr><td>3</td><td><b>CAPS</b></td><td>capitals on or off, with a light</td></tr>
+<tr><td>4</td><td><b>SHIFT</b></td><td>the upper sign on a key</td></tr>
+<tr><td>5</td><td><b>AURORA</b></td><td>colours, see the end of this chapter</td></tr>
+<tr><td>6</td><td><b>space bar</b></td><td>a space</td></tr>
+<tr><td>7</td><td><b>RETURN</b></td><td>“I have finished, now do it”</td></tr>
+<tr><td>8</td><td><b>DEL</b></td><td>takes away the last letter</td></tr>
+<tr><td>9</td><td><b>arrows</b></td><td>for games and other programs</td></tr>
+<tr><td>10</td><td><b>number pad</b></td><td>the same figures again, for long columns. ENT is a second RETURN</td></tr></table>
+<p>In the bottom corner of the number pad is a key marked <b>TR</b>. It is reserved.</p>
+</page>
+
+<page>
+<h2>Capitals and small letters</h2>
+<p>Look at the CAPS key. When its light is on, every letter is a capital. Press it once and the light goes out: now you type small letters, and SHIFT gives a capital, as on a typewriter.</p>
+<p>The figures and signs do not care about CAPS. For the upper sign on a key you always hold SHIFT.</p>
+<p>The Aurora knows its commands only in capitals. Put the light out and type:</p>
+{listing:small}
+<p>The answer is <code>Mistake</code>. To the Aurora, <code>print</code> in small letters is just a name that you made up. That is useful later on: you can call something <code>score</code> or <code>name$</code> and it will never be taken for a command.</p>
+<p class="tip"><b>So:</b> light on for commands. Light off for letters to your aunt.</p>
+<h2>Holding a key</h2>
+<p>Hold any letter for a little over half a second and it repeats, twelve times a second. That is also how you get rid of a lot at once: hold DEL.</p>
+<p>And you may type ahead. When the Aurora is busy it remembers up to fifteen keys, and catches up afterwards.</p>
+</page>
+
+<page>
+<h2>When you make a mistake</h2>
+<p><b>Before RETURN</b> it is simple. Walk through the line with the left and right cursor keys, and type what is missing. DEL takes away the letter before the cursor. ESC forgets the whole line.</p>
+<p><b>After RETURN</b>, in a program, ask for the line back. Here is one with a mistake in it:</p>
+{listing:wrong}
+<p>Type <code>EDIT 10</code>. There it is again, with the cursor at the end. Put it right, press RETURN, and look at the program with <code>LIST</code>:</p>
+{listing:right}
+{screen:right}
+<p>To take a line out, type only its number and press RETURN. To take out several, say from 10 to 50, type <code>DELETE 10,50</code>. And <code>NEW</code> takes out everything. It does not ask whether you are sure.</p>
+</page>
+
+<page>
+<h2>Stop!</h2>
+<p>This program never ends:</p>
+{listing:ever}
+<p>Type <code>RUN</code>, watch it for as long as you like, and press <b>ESC</b>. It stops, and tells you where it was:</p>
+{screen:ever}
+<p>If you did not mean it, type <code>CONT</code>. That is short for <i>continue</i>, and it carries on as if nothing had happened.</p>
+<p>Now and then a program will not listen to ESC. Then there is the red <b>RESET</b> button on the right-hand side. A short press works like ESC. Hold it for a second, and the Aurora begins again, but keeps your program. Only the switch at the back forgets everything.</p>
+<p class="tip"><b>Tired of typing line numbers?</b> Type <code>AUTO</code>, and the Aurora gives them to you: 10, 20, 30. Press RETURN on an empty line when you have had enough.</p>
+</page>
+
+<page>
+<h2>The AURORA key</h2>
+<p>To the left of the space bar is a key that no other computer has. Hold it, press a figure or one of the letters A to F, and what you type next is in another colour:</p>
+<table class="colours"><tr><td>0</td><td>black</td><td>8</td><td>dark grey</td></tr><tr><td>1</td><td>dark blue</td><td>9</td><td>blue</td></tr><tr><td>2</td><td>dark red</td><td>A</td><td>red</td></tr><tr><td>3</td><td>purple</td><td>B</td><td>pink</td></tr><tr><td>4</td><td>dark green</td><td>C</td><td>green</td></tr><tr><td>5</td><td>sea green</td><td>D</td><td>cyan</td></tr><tr><td>6</td><td>brown</td><td>E</td><td>yellow</td></tr><tr><td>7</td><td>light grey</td><td>F</td><td>white</td></tr></table>
+<p>It works in the middle of a line, and also between quotation marks. Try this:</p>
+<ol><li>Type <code>PRINT "</code></li><li>Hold AURORA, press E, and type <code>SUN</code></li><li>Hold AURORA, press D, and type <code>SEA</code></li><li>Hold AURORA, press F, type <code>"</code> and press RETURN</li></ol>
+<p>The colours are part of the text now. They stay in your program, and even go onto the cassette with it.</p>
+<p class="tip"><b>Where has my text gone?</b> A colour stays until you choose another one. If you end in dark blue on a dark blue screen, you see nothing at all. AURORA with F brings back the white.</p>
+<p>Jude wanted this key and Ray wanted to know what it would cost. It cost four pence.</p>
+</page>

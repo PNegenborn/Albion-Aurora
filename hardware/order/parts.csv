@@ -1,0 +1,139 @@
+﻿Number;Part;Footprint;Main board;Keyboard board;Supply board
+1;1000u;CP_Radial_D10.0mm_P5.00mm;C6;;
+64;100n;C_Disc_D5.0mm_W2.5mm_P5.00mm;C1 C2 C15 C17 C18 C44 C46 C47 C48 C49 C50 C51 C52 C53 C54 C55 C56 C57 C58 C59 C60 C61 C62 C63 C64 C65 C66 C67 C68 C69 C70 C71 C72 C73 C74 C75 C76 C77 C78 C79 C80 C81 C82 C83 C84 C85 C86 C87 C88 C89 C90 C91 C92 C93 C94 C95 C96 C97 C98 C99 C100;;C2 C4 C6
+2;100u;CP_Radial_D10.0mm_P5.00mm;C20 C34;;
+1;100u 16V;CP_Radial_D8.0mm_P3.50mm;;;C1
+1;100u 25V;CP_Radial_D8.0mm_P3.50mm;;;C3
+1;100u bipolar;CP_Radial_D10.0mm_P5.00mm;C31;;
+3;10n;C_Disc_D5.0mm_W2.5mm_P5.00mm;C16 C19;;C5
+4;10u;CP_Radial_D10.0mm_P5.00mm;C4 C36 C38 C43;;
+1;15u;CP_Radial_D10.0mm_P5.00mm;C3;;
+3;1n;C_Disc_D5.0mm_W2.5mm_P5.00mm;C23 C25 C42;;
+1;1n 5%;C_Disc_D5.0mm_W2.5mm_P5.00mm;C14;;
+3;1u;CP_Radial_D10.0mm_P5.00mm;C32 C35 C45;;
+2;220p;C_Disc_D5.0mm_W2.5mm_P5.00mm;C21 C22;;
+4;220u;CP_Radial_D10.0mm_P5.00mm;C7 C8 C10 C39;;
+1;22n;C_Disc_D5.0mm_W2.5mm_P5.00mm;C41;;
+2;22p;C_Disc_D5.0mm_W2.5mm_P5.00mm;C26 C29;;
+3;22u;CP_Radial_D10.0mm_P5.00mm;C11 C12 C13;;
+1;2n2;C_Disc_D5.0mm_W2.5mm_P5.00mm;C33;;
+1;33p;C_Disc_D5.0mm_W2.5mm_P5.00mm;C24;;
+1;470p;C_Disc_D5.0mm_W2.5mm_P5.00mm;C5;;
+2;470u;CP_Radial_D10.0mm_P5.00mm;C30 C37;;
+1;47n;C_Disc_D5.0mm_W2.5mm_P5.00mm;C40;;
+2;47p;C_Disc_D5.0mm_W2.5mm_P5.00mm;C27 C28;;
+1;47u;CP_Radial_D10.0mm_P5.00mm;C9;;
+2;5-30p;C_Disc_D5.0mm_W2.5mm_P5.00mm;CT1 CT2;;
+4;1N4148;D_DO-35_SOD27_P7.62mm_Horizontal;D1 D2 D3 D4;;
+1;BT151-500R;TO-220-3_Vertical;;;D1
+1;green 3 mm;LED_D3.0mm;;D1;
+1;0 V to earth;Pin_D1.3mm_L11.0mm;;;J3
+1;CASSETTE;DIN-5_SDS-50J;J19;;
+1;CDONE (PGM1 pin 5);PinHeader_1x02_P2.54mm_Vertical;J1;;
+1;EXT1 (Olimex iCE40HX8K-EVB);PinHeader_2x20_P1.27mm_Vertical;J7;;
+1;EXT2 (Olimex iCE40HX8K-EVB);PinHeader_2x20_P1.27mm_Vertical;J8;;
+1;EXT3 (Olimex iCE40HX8K-EVB);PinHeader_2x20_P1.27mm_Vertical;J9;;
+1;EXT4 (Olimex iCE40HX8K-EVB);PinHeader_2x20_P1.27mm_Vertical;J10;;
+1;HI-FI;DIN-5_SDS-50J;J16;;
+1;Joystick 1;DSUB-9_Pins_Horizontal_P2.77x2.84mm_EdgePinOffset7.70mm_Housed_MountingHolesOffset9.12mm;J5;;
+1;Joystick 2;DSUB-9_Pins_Horizontal_P2.77x2.84mm_EdgePinOffset7.70mm_Housed_MountingHolesOffset9.12mm;J6;;
+1;Keyboard board;IDC-Header_2x10_P2.54mm_Vertical;J3;;
+1;MAINS 230 V, N and L;TerminalBlock_MetzConnect_Type703_RT10N02HGLU_1x02_P9.52mm_Horizontal;;;J1
+1;Main board;IDC-Header_2x10_P2.54mm_Horizontal;;J1;
+1;Main board;JST_VH_B6P-VH_1x06_P3.96mm_Vertical;;;J2
+1;PRINTER (Centronics);Centronics-36_A-57-36FR;J4;;
+1;RESET button;PinHeader_1x02_P2.54mm_Vertical;J2;;
+1;RGB;DIN-6_SDS-60J;J13;;
+1;Speaker 8 ohm;PinHeader_1x02_P2.54mm_Vertical;J18;;
+1;Supply;JST_VH_B6P-VH_1x06_P3.96mm_Vertical;J12;;
+1;UHF modulator;PinHeader_1x04_P2.54mm_Vertical;J15;;
+1;VIDEO;Phono_RCJ-01x;J14;;
+1;VOLUME 10k log;PinHeader_1x03_P2.54mm_Vertical;J17;;
+1;5 V, 1 A contact;Relay_SPDT_Omron_G5V-1;K1;;
+1;100u 0.5A;L_Radial_D10.0mm_P5.00mm_Fastron_07M;;;L2
+1;10u 2A;L_Radial_D10.0mm_P5.00mm_Fastron_07M;;;L1
+2;22u;L_Axial_L12.0mm_D5.0mm_P15.24mm_Horizontal_Fastron_MISC;L1 L2;;
+3;47u;L_Axial_L12.0mm_D5.0mm_P15.24mm_Horizontal_Fastron_MISC;L3 L4 L5;;
+1;RACM30-05SK/277;RACM30-K_P12;;;PS1
+1;BC327-25;TO-92_Inline_Wide;;;Q1
+1;BC337;TO-92_Wide;Q5;;
+4;BC547;TO-92_Wide;Q1 Q2 Q3 Q4;;
+1;10;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R105;;
+2;100;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R8 R117;;
+5;100k;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R94 R96 R97 R99 R104;;
+14;10k;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R3 R4 R5 R38 R84 R88 R90 R92 R93 R98 R107 R109 R110 R111;;
+2;150;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R82 R115;;
+1;18k;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R103;;
+1;1M;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R112;;
+20;1k;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R10 R29 R52 R54 R59 R60 R62 R67 R68 R70 R75 R80 R86 R87 R89 R91 R95 R100 R101 R106;;
+1;1k1;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R81;;
+1;1k8;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R78;;
+2;220;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;;;R4 R6
+1;22k;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R114;;
+1;270;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R11;;
+3;2k;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R53 R61 R69;;
+4;2k2;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R6 R7 R9 R113;;
+1;2k4 1%;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;;;R2
+13;33;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R1 R2 R26 R27 R28 R30 R31 R32 R33 R34 R35 R36 R37;;
+1;330;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R76;;
+3;390;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R58 R66 R74;;
+1;3k3;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R116;;
+1;3k3 1%;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;;;R1
+3;430;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R55 R63 R71;;
+1;47;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;;;R5
+5;470;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R56 R64 R72 R85;;R3
+1;47k;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R108;;
+1;4R7;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R102;;
+27;4k7;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R12 R13 R14 R15 R16 R17 R18 R19 R20 R21 R22 R23 R24 R25 R39 R40 R41 R42 R43 R44 R45 R46 R47 R48 R49 R50 R51;;
+1;56k;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R77;;
+1;68;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R83;;
+3;75;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R57 R65 R73;;
+1;8k2;R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal;R79;;
+2;10k;Potentiometer_Piher_PT-10-V10_Vertical;RV2 RV3;;
+1;1k;Potentiometer_Piher_PT-10-V10_Vertical;RV1;;
+81;switch, Cherry MX or the same, plate mount;key switch;;S1 S2 S3 S4 S5 S6 S7 S8 S9 S10 S11 S12 S13 S14 S15 S16 S17 S18 S19 S20 S21 S22 S23 S24 S25 S26 S27 S28 S29 S30 S31 S32 S33 S34 S35 S36 S37 S38 S39 S40 S41 S42 S43 S44 S45 S46 S47 S48 S49 S50 S51 S52 S53 S54 S55 S56 S57 S58 S59 S60 S61 S62 S63 S64 S65 S66 S67 S68 S69 S70 S71 S72 S73 S74 S75 S76 S77 S78 S79 S80 S81;
+1;27128-25;DIP-28_W15.24mm_Socket;U25;;
+8;4164-15;DIP-16_W7.62mm_Socket;U16 U17 U18 U19 U20 U21 U22 U23;;
+1;6264-15 (even);DIP-28_W15.24mm_Socket;U48;;
+1;6264-15 (odd);DIP-28_W15.24mm_Socket;U49;;
+1;74HC04;DIP-14_W7.62mm_Socket;U5;;
+1;74HC163;DIP-16_W7.62mm_Socket;U4;;
+1;74HCT00;DIP-14_W7.62mm_Socket;U2;;
+1;74HCT244;DIP-20_W7.62mm_Socket;U50;;
+1;74HCT74;DIP-14_W7.62mm_Socket;U3;;
+1;74LS00;DIP-14_W7.62mm_Socket;U13;;
+1;74LS02;DIP-14_W7.62mm_Socket;U41;;
+1;74LS04;DIP-14_W7.62mm_Socket;U10;;
+1;74LS07;DIP-14_W7.62mm_Socket;U8;;
+1;74LS123;DIP-16_W7.62mm_Socket;U36;;
+1;74LS125;DIP-14_W7.62mm_Socket;U39;;
+1;74LS14;DIP-14_W7.62mm_Socket;U7;;
+1;74LS145;DIP-16_W7.62mm_Socket;U40;;
+2;74LS157;DIP-16_W7.62mm_Socket;U14 U15;;
+2;74LS175;DIP-16_W7.62mm_Socket;U32 U33;;
+5;74LS244;DIP-20_W7.62mm_Socket;U9 U24 U31 U37 U38;;
+3;74LS32;DIP-14_W7.62mm_Socket;U28 U29 U30;;
+1;74LS374;DIP-20_W7.62mm_Socket;U35;;
+1;74LS74;DIP-14_W7.62mm_Socket;U34;;
+4;74LVC245A;DIP-20_W7.62mm_Socket;U44 U45 U46 U47;;
+1;74S02;DIP-14_W7.62mm_Socket;U42;;
+1;74S04;DIP-14_W7.62mm_Socket;U11;;
+1;AY-3-8910;DIP-40_W15.24mm_Socket;U43;;
+1;DDU7-100;DIP-14_W7.62mm_Socket;U12;;
+1;LM386N-1;DIP-8_W7.62mm_Socket;U52;;
+1;LM393;DIP-8_W7.62mm_Socket;U53;;
+1;MC1377P;DIP-20_W7.62mm_Socket;U51;;
+1;PAL16L8A (memory);DIP-20_W7.62mm_Socket;U26;;
+1;PAL16L8A (ports);DIP-20_W7.62mm_Socket;U27;;
+1;TL431ACLP;TO-92_Inline_Wide;;;U2
+1;TL7705A;DIP-8_W7.62mm_Socket;U6;;
+1;TMR 3-0512;TMR3_single;;;U1
+1;Z80A;DIP-40_W15.24mm_Socket;U1;;
+1;14.000 MHz;Oscillator_DIP-14;X1;;
+1;4.433619 MHz;Crystal_HC49-U_Vertical;Y1;;
+3;IC socket, 8 pins, 7.62 mm;;;;
+16;IC socket, 14 pins, 7.62 mm;;;;
+15;IC socket, 16 pins, 7.62 mm;;;;
+14;IC socket, 20 pins, 7.62 mm;;;;
+3;IC socket, 28 pins, 15.24 mm;;;;
+2;IC socket, 40 pins, 15.24 mm;;;;

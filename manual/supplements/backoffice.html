@@ -1,0 +1,72 @@
+<page class="opener leaflet">
+<p class="lead">Albion Micro</p>
+<h1>Back<br>Office</h1>
+<p class="lead">Ledger, Copperplate, Pigeonhole and Wallchart: four programs for the work that has to be done anyway.</p>
+<figure class="card">{art:desk}</figure>
+</page>
+
+<page>
+<h2>Good morning</h2>
+<p>My father kept the books of a whole mill, and his ledger had six columns. I have been told that the Aurora is not a machine for business because its lines are too short. On this disc are four programs that beg to differ.</p>
+<table class="keyt"><tr><td>Ledger</td><td>sums in rows and columns<br><code>LOAD "LEDGER"</code></td></tr><tr><td>Copperplate</td><td>letters<br><code>LOAD "COPPER"</code></td></tr><tr><td>Pigeonhole</td><td>a card index<br><code>LOAD "PIGEON"</code></td></tr><tr><td>Wallchart</td><td>charts of what is in Ledger<br><code>LOAD "CHARTS"</code></td></tr></table>
+<p>Put the disc in, type one of those lines, and then <code>RUN</code>. On cassette each program has its own tape: <code>LOAD ""</code>, and then <code>RUN</code>.</p>
+<h2>The same in all four</h2>
+<p><b>F1</b> shows the keys. <b>F4</b> is for saving, loading, printing and stopping. There S saves, L loads, N gives another name, P prints and Q goes back to BASIC. In Wallchart you print from the chart itself.</p>
+<p>When you load something, first rub out the name that is there. There are examples of everything. Spoil them as much as you like, but save them under another name.</p>
+<p class="tip"><b>Do this today.</b> Make a second disc for your own work, and a copy of that on Friday. Paper burns and discs go through the wash. Not both in the same week.</p>
+<p class="sign">Harold Whitlam</p>
+</page>
+
+<page>
+<h2>Ledger</h2>
+{screen:chips}
+<p>The sheet has 26 columns, A to Z, and 99 rows. Each place has a name: B2 is in column B, row 2. Walk there and type.</p>
+<table class="keyt"><tr><td><code>Coal</code></td><td>a word. It is yellow</td></tr><tr><td><code>12.50</code></td><td>a number. White, and red if it is less than nothing</td></tr><tr><td><code>=B2*C2</code></td><td>a formula. Light blue. It is worked out again whenever B2 or C2 changes</td></tr><tr><td><code>=SUM(B2:B9)</code></td><td>everything from B2 to B9 together</td></tr></table>
+<p>That last line is why people buy a computer. Change one price, and look at the bottom.</p>
+<p><b>To try:</b> <code>CHIPS</code> is a week in a chip shop, <code>HOUSE</code> a household, <code>LOAN</code> what borrowing costs, and <code>TEA</code> what we drink here.</p>
+</page>
+
+<page>
+<h2>Ledger: formulas and keys</h2>
+<table class="keyt"><tr><td>Sums</td><td><code>+ - * / ^ % ( )</code></td></tr><tr><td>Comparing</td><td><code>= &lt; &gt; &lt;= &gt;= &lt;&gt;</code> give 1 or 0</td></tr><tr><td>Of a whole piece</td><td><code>SUM AVERAGE MIN MAX COUNT</code></td></tr><tr><td>Of one number</td><td><code>ROUND(A1,2) INT ABS SQR</code></td></tr><tr><td>If</td><td><code>IF(A1&gt;5,B1,0)</code>: if, then, or else</td></tr><tr><td><code>$A$1</code></td><td>stays A1 when you copy it</td></tr></table>
+<table class="keyt"><tr><td>SHIFT + cursor keys</td><td>choose a piece</td></tr><tr><td>CTRL + C, V</td><td>copy, put down. Formulas move along</td></tr><tr><td>CTRL + G</td><td>go to a place</td></tr><tr><td>DEL</td><td>wipe</td></tr><tr><td>F2</td><td>change what is there</td></tr><tr><td>F3</td><td>how it looks</td></tr><tr><td>F5</td><td>rows, columns, and how wide they are</td></tr></table>
+<p>A word where a number should be is a remark. <code>DIV 0</code>: you divide by nothing. <code>LOOP</code>: this place needs itself. <code>LOST</code>: what it looked at has been taken away.</p>
+<p>A wide sheet goes on on the next page. Glue helps.</p>
+</page>
+
+<page>
+<h2>Copperplate</h2>
+{screen:typed}
+<p>Just type. A word that does not fit goes to the next line by itself, so press RETURN only at the end of a paragraph. The screen has forty letters on a line and the paper up to eighty: <b>F5</b> shows you the paper.</p>
+<table class="keyt"><tr><td>CTRL + cursor keys</td><td>a word, or a screen</td></tr><tr><td>SHIFT + cursor keys</td><td>choose</td></tr><tr><td>CTRL + C, X, V</td><td>copy, take away, put down</td></tr><tr><td>CTRL + A, G</td><td>choose everything; go to the top or the end</td></tr><tr><td>CTRL + F, L, R</td><td>find, find again, change</td></tr><tr><td>CTRL + B, U</td><td>bold, and a line under it: on and off</td></tr><tr><td>F2</td><td>how the page is made up</td></tr><tr><td>F3</td><td>all looks, and a new page</td></tr></table>
+<p><b>To try:</b> <code>GUIDE</code> is a short walk, <code>REPLY</code> a letter to a customer, and <code>MENU</code> what it says.</p>
+</page>
+
+<page>
+<h2>Pigeonhole</h2>
+{screen:club}
+<p>A box holds up to 800 cards, each with eight lines at most. You decide what the lines are called.</p>
+<table class="keyt"><tr><td>RETURN</td><td>open the card</td></tr><tr><td>A letter</td><td>go to the first card with it</td></tr><tr><td>Left, right</td><td>see other lines in the list</td></tr><tr><td>F2</td><td>a new card</td></tr><tr><td>F3</td><td>find. <code>hyde</code> looks everywhere, <code>Town=hyde</code> in one line only</td></tr><tr><td>ESC</td><td>all cards in sight again</td></tr><tr><td>F5</td><td>names of the lines, and sorting</td></tr><tr><td>DEL</td><td>throw the card away</td></tr></table>
+<p>On the page of F4, P prints a list and A prints address labels. Both do only the cards in sight, so find first and print then.</p>
+<p><b>To try:</b> <code>CLUB</code>, <code>TAPES</code>, and <code>REPAIRS</code>, which used to be a shoe box.</p>
+</page>
+
+<page>
+<h2>A letter to everybody</h2>
+<p>This is what the two are for together.</p>
+<ol><li>Write the letter once, in Copperplate. Where a name must come, type the name of the line between two signs, like this: <code>&lt;Town&gt;</code>. Save it.</li><li>Load the box in Pigeonhole. If not everybody has to have the letter, find first.</li><li>Press F4 and W, and give the name of the letter. Then give a name for all the letters together.</li><li>Load that in Copperplate, read two or three, and print.</li></ol>
+<p>Try it with <code>CLUB</code> and the letter <code>INVITE</code>. If a card has nothing on that line, and the line of the letter has nothing else on it, it is left out. Nobody will notice.</p>
+<p class="tip"><b>Read a few before you print.</b> A mistake in one letter is a mistake. In sixty it is a policy.</p>
+<h2>On a card</h2>
+<table class="keyt"><tr><td>RETURN</td><td>the next line</td></tr><tr><td>CTRL + up, down</td><td>another card</td></tr><tr><td>CTRL + U</td><td>empty the line</td></tr><tr><td>ESC</td><td>back to the list</td></tr></table>
+</page>
+
+<page>
+<h2>Wallchart</h2>
+<div class="two">{screen:bars}{screen:pie}</div>
+<p>Load a sheet of Ledger, hold SHIFT and choose the numbers, and press <b>F2</b>. The names come from the words above the numbers and on their left. The title is the first word in the sheet.</p>
+<table class="keyt"><tr><td>B</td><td>bars beside each other</td></tr><tr><td>H</td><td>bars in heaps</td></tr><tr><td>L</td><td>lines</td></tr><tr><td>P</td><td>a pie, of the first row of numbers</td></tr><tr><td>T</td><td>turn it: rows for columns</td></tr><tr><td>Left, right</td><td>see the numbers</td></tr><tr><td>F4</td><td>print. Each colour becomes a pattern</td></tr></table>
+<p>Which one? <b>Bars</b> to compare, <b>lines</b> for what changes in time, a <b>pie</b> for parts of a whole, and then not too many. There is room for four rows of numbers, and 22 of each.</p>
+<p>If you have to put your glasses on to read it from the door, it is the wrong chart. Numbers are changed in Ledger, not here.</p>
+<div class="low"><p>Back Office &copy; 1985 {address}. {phone}. Ledger, Copperplate and Pigeonhole by Mark Doyle, Wallchart by Jude Ansell.</p></div>
+</page>

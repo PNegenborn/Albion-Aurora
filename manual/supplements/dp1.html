@@ -1,0 +1,53 @@
+<page class="opener leaflet">
+<p class="lead">Albion Micro</p>
+<h1>The DP-1<br>dot printer</h1>
+<p class="lead">What you saw on the telly, on paper.</p>
+<figure class="card">{art:printer}</figure>
+</page>
+
+<page>
+<h2>Where to put it</h2>
+<p>On a firm, heavy surface. A hollow table makes a drum of it. A telephone directory underneath makes it quieter; we measured that.</p>
+<p>Leave room behind it. The paper has to come up out of its box and lie down again, and it likes to do that by itself.</p>
+<h2>Connecting it</h2>
+<ol><li>Switch off the Aurora and the printer.</li><li>Put the cable in the socket marked PRINTER at the back of the Aurora. The other end goes into the printer and is held by two clips.</li><li>Lay the paper in with the holes on the pins, straight, and turn the knob until the edge is just above the head.</li><li>Switch on the printer, and then the Aurora.</li></ol>
+<h2>The self test</h2>
+<p>Try it before you blame a program. The self test prints all the letters it has, without any help from the Aurora. If that is good, the printer is good.</p>
+<h2>From a program</h2>
+<p>Ledger, Copperplate and Pigeonhole print with F4 and then P. Wallchart prints the chart you see with F4. Each says so if there is no printer.</p>
+<p class="warn"><b>The head gets hot.</b> After a few pages it can burn your fingers. Admire it from a distance.</p>
+</page>
+
+<page>
+<h2>From BASIC</h2>
+<p>There is no word for printing in BASIC. The ROM was full, and we were not going to throw out <code>CIRCLE</code>. Put these lines at the end of your program instead. They are also on the card in the box.</p>
+{listing:lp}
+<p>From then on it is one line:</p>
+{listing:hello}
+<p>Line 1030 waits while the memory of the printer is full. It also waits if there is no printer, and then for a very long time. ESC gets you out.</p>
+<p>The printer remembers 2,048 letters, so the Aurora is often finished long before the paper is. Stopping your program does not stop the printer. It keeps its promises.</p>
+<h2>The screen on paper</h2>
+<p>Run the program <code>PRINTER</code> once, from the cassette or from the Back Office disc. After that this prints the text on your screen, in <code>MODE 0</code>, until you switch off:</p>
+{listing:screen}
+</page>
+
+<page>
+<h2>Other letters</h2>
+<p>Some characters are not printed but do something. Send them with <code>CHR$</code>. Many begin with number 27:</p>
+{listing:bold}
+<table class="keyt"><tr><td>14, and 20</td><td>wide letters on, and off: 40 on a line</td></tr><tr><td>15, and 18</td><td>small letters on, and off: 132 on a line</td></tr><tr><td>27 "E", 27 "F"</td><td>bold on, off</td></tr><tr><td>27 "-1", 27 "-0"</td><td>a line under it on, off</td></tr><tr><td>12</td><td>on to the next page</td></tr><tr><td>27 "A", n</td><td>n dots from line to line. Usually 12</td></tr><tr><td>27 "K", low, high</td><td>a picture: so many columns of eight dots follow. 128 is the top dot</td></tr><tr><td>27 "@"</td><td>everything as it was in the morning</td></tr></table>
+<p>For a picture without white stripes, first send 27 "A" and 8.</p>
+<h2>In figures</h2>
+<table class="keyt"><tr><td>Speed</td><td>80 letters a second, in both directions</td></tr><tr><td>Head</td><td>nine pins</td></tr><tr><td>Paper</td><td>fanfold, 66 lines a page</td></tr><tr><td>Letters</td><td>those of the Aurora, all ninety-five</td></tr></table>
+</page>
+
+<page>
+<h2>If it does not</h2>
+<table class="help"><tr><td>Nothing happens</td><td>Is it switched on? Is the cable in the socket marked PRINTER, and not next to it? Try the self test.</td></tr><tr><td>Everything on one line</td><td>Your program sends 13 and 10 at the end of a line, or it should.</td></tr><tr><td>It goes askew</td><td>The holes are one pin out on one side. Take the paper out and lay it in again.</td></tr><tr><td>It is getting grey</td><td>A new ribbon. Do not re-ink the old one in the kitchen. We know somebody who did.</td></tr><tr><td>Strange signs</td><td>A program has sent it something that was not meant for it. Switch the printer off, count to five, and switch it on.</td></tr></table>
+<h2>The guarantee</h2>
+<p>Twelve months, as for the Aurora. Keep the box, because it is the only thing it can travel in. If something is the matter, write or ring first. It is often the cable.</p>
+<p class="tip"><b>About the paper.</b> The green bars help you to stay on the same line with a long row of figures. For letters there is plain paper with the same holes. Green bars are for money.</p>
+<p class="sign">Ray Holden</p>
+<p class="job">Albion Micro, repairs</p>
+<div class="low"><p>The DP-1, spring 1985. {address}. {phone}.</p></div>
+</page>

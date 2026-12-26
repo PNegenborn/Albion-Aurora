@@ -1,0 +1,123 @@
+<page class="opener">
+<div class="num">4</div>
+<h1>IRIS</h1>
+<p class="lead">Tom&rsquo;s chip, and the reason that there is an Aurora at all. You will build a wall, make it slide, and put a duck on the canal.</p>
+</page>
+
+<page>
+<h2>How to talk to her</h2>
+<p>IRIS has 16K of memory and a row of registers. There are four doors.</p>
+<table class="help"><tr><td><code>&amp;10</code></td><td>a byte to or from her memory. Afterwards she moves on by one.</td></tr><tr><td><code>&amp;11</code></td><td><b>out:</b> the address, in two halves. <b>in:</b> what has happened.</td></tr><tr><td><code>&amp;12</code></td><td>which register?</td></tr><tr><td><code>&amp;13</code></td><td>its new value. It works at once.</td></tr></table>
+<p>These are the registers you need in this chapter:</p>
+<table class="help"><tr><td>0</td><td>the mode, and whether there is a picture at all</td></tr><tr><td>1</td><td>the colour of the border</td></tr><tr><td>2</td><td>where the map is</td></tr><tr><td>4</td><td>where the list of sprites is</td></tr><tr><td>6 and 7</td><td>how far the picture has slid, sideways and up</td></tr><tr><td>16 to 31</td><td>the sixteen paint pots</td></tr></table>
+<p>A paint pot holds red, green and blue, from 0 to 3 each: <code>%RRGGBB</code>. If you want another blue, put <code>%000111</code> in pot 9, which is register 25.</p>
+<p class="tip"><b>Read door &amp;11 before you give an address.</b> IRIS counts halves. If something interrupted you after the first one, she would take your next byte for the second. Reading that door makes her start afresh, and that is what the first line of <code>place</code> is for.</p>
+</page>
+
+<page>
+<h2>Four ways to fill a screen</h2>
+<table class="modes"><tr><th>Mode</th><th>What</th><th>For</th></tr><tr><td>0</td><td>40 by 24 letters, two colours each</td><td>words</td></tr><tr><td>1</td><td>32 by 24 tiles, every dot any of 16 colours</td><td>games</td></tr><tr><td>2</td><td>256 by 192 dots, four colours</td><td>graphs, fine lines</td></tr><tr><td>3</td><td>128 by 192 dots, 16 colours</td><td>paintings</td></tr></table>
+<p>You know them from BASIC. Nearly every game uses mode 1, and so shall we.</p>
+<h2>Why tiles?</h2>
+<p>A whole screen of loose dots in sixteen colours would take 24K. IRIS has 16. And moving 24K takes the Z80 a good part of a second, so nothing would ever run smoothly.</p>
+<p>So the screen is made like a bathroom. There is a box of <b>tiles</b>, each of 8 by 8 dots, and a <b>map</b> that says which tile goes where. One brick, drawn once, makes a wall. If you want to change a piece of the screen, you change two bytes in the map, and not the 64 dots.</p>
+<p>And because IRIS lays the tiles herself, she can also begin a little further on. That is scrolling, and it costs one <code>out</code>.</p>
+</page>
+
+<page>
+<h2>A tile</h2>
+<p>Take squared paper and draw eight by eight squares. Each square gets a colour from 0 to F.</p>
+<figure>{pic:brick}</figure>
+<p>Two squares make one byte, so a row is four bytes and a tile is 32. In Forge you copy them straight from the paper.</p>
+<p>The number of a tile is simply its place: tile 1 begins at address 32, tile 2 at 64, tile <i>n</i> at <i>n</i> times 32. There is room for some 440 of them.</p>
+<h2>The map</h2>
+<p>The map is 32 tiles wide and 32 high; you see 24 rows of it. Every place has two bytes. The first is the number of the tile. In the second there are extras:</p>
+<table class="signs"><tr><td>1</td><td>256 more, for the tiles above 255</td></tr><tr><td>2</td><td>turn it round, left to right</td></tr><tr><td>4</td><td>turn it upside down</td></tr><tr><td>8</td><td>in front of the sprites</td></tr></table>
+<p>The other four bits are yours. IRIS does not look at them, so a game can use them for <i>wall</i>, or <i>wet</i>.</p>
+</page>
+
+<page>
+<h2>The toolbox</h2>
+<p>What follows goes under every program from now on. Type it once, carefully, and save it as <code>TOOLS</code>.</p>
+{listing:tools}
+</page>
+
+<page>
+<p>And straight on, in the same text:</p>
+{listing:tools2}
+<h2>How it is put together</h2>
+<p><code>setup</code> makes the screen dark, tells IRIS where everything is, wipes all her 16K, and switches the picture on.</p>
+<p><code>reg</code> sets one register. We give it two numbers in one go: <code>ld de,&amp;0238</code> puts 2 in D and <code>&amp;38</code> in E. Register 2, value <code>&amp;38</code>.</p>
+<p>Look at the end of <code>setup</code>. There is no <code>ret</code>, and that is on purpose: it walks on into <code>reg</code>, which has to be done anyway, and uses the <code>ret</code> of <code>reg</code>. It saves four bytes. Neil does this without noticing.</p>
+<p class="tip"><b>The dot</b> in <code>.wipe</code> means: a name for use in this neighbourhood only. Another routine may have a <code>.wipe</code> of its own.</p>
+</page>
+
+<page>
+<h2>A wall</h2>
+<p>F4, <b>L</b>, and fetch <code>TOOLS</code>. Go to the very top and type this above it:</p>
+{listing:wall}
+</page>
+
+<page>
+{screen:wall}
+<p>There you are: 768 bricks, from 32 bytes of drawing.</p>
+<p>The new word is <b><code>otir</code></b>. It sends bytes from where HL points, out through door C, as many as B says. One line does what took a whole loop before. We load B and C together: 32 bytes, door <code>&amp;10</code>.</p>
+<h2>Try this</h2>
+<ul><li>Another bond: swap the first four rows of the brick with the last four.</li><li>Change <code>xor a</code> into <code>ld a,4</code>, and every brick lies upside down.</li><li>Draw something of your own. Stars, tiles from the bathroom, or the wallpaper of your aunt.</li></ul>
+<h2>What went wrong here</h2>
+<p>In our first version the second column of bricks was crooked. IRIS had 32 sprites, all in the top left corner, because an empty list does not mean <i>none</i>. It means: thirty-two sprites at place 0. A <code>&amp;D0</code> at the start of the list says <i>that is all</i>, and now you know why it is in <code>setup</code>. It took us a quarter of an hour.</p>
+</page>
+
+<page>
+<h2>Making it slide</h2>
+<p>Take the wall, and put these lines in the place of <code>ei</code> and <code>ret</code>, just above <code>brick</code>:</p>
+{listing:pan}
+<p>The whole wall glides to the left, as smooth as butter, until you press the space bar. All that the Z80 does for it is one register in each picture. IRIS begins a dot further on, and when she gets to the end of the map she goes back to its beginning.</p>
+<p><b><code>halt</code></b> means: sleep until the bell goes. The bell rings when the picture is finished, so the loop runs exactly fifty times a second, and changes things only when nobody is looking. The <code>ei</code> has to be in front of it, because with <code>di</code> you do not hear the bell, and you sleep for ever.</p>
+<p>Change <code>ld d,6</code> into <code>ld d,7</code> and it goes up instead.</p>
+<p class="tip"><b>A confession.</b> In the first Auroras, rubbish flickers in the last eight dots of the screen when you slide sideways. It happens at one position in eight, when E ends in 7. Tom found it a week after the chips had been ordered. If you want to be kind to the owners of those machines, skip that position. IRIS tells you which one she is: register 15 holds a 1 for the first, and a 2 for the good one.</p>
+</page>
+
+<page>
+<h2>Sprites</h2>
+<p>A sprite is a picture that floats above the tiles. You say where it is, and IRIS puts it there; what was behind it comes back by itself. There are 32 of them, each 16 by 16 dots, so four tiles.</p>
+<figure>{pic:duck}</figure>
+<p>A dot of colour 0 is a hole that you look through. The list of sprites has four bytes for each:</p>
+<table class="signs"><tr><td>1st</td><td>how far down, less one. <code>&amp;D0</code>: the list ends here</td></tr><tr><td>2nd</td><td>how far to the right</td></tr><tr><td>3rd</td><td>the number of its first tile</td></tr><tr><td>4th</td><td>1: that tile is above 255 &nbsp; 2: turned round &nbsp; 128: 32 dots further to the left</td></tr></table>
+<p class="tip"><b>Four in a row.</b> IRIS can draw four sprites on one line of the screen, and no more. The fifth is left out there. Games get round it by changing the order in every picture, so that each of them is missing now and then. That is the flicker you have seen in the arcade of your own living room.</p>
+</page>
+
+<page>
+<h2>The duck, part one</h2>
+<p>The program is on four pages, one text from top to bottom. Below it goes <code>TOOLS</code>, as always. First the canal:</p>
+{listing:duck}
+</page>
+
+<page>
+<h2>The duck, part two</h2>
+{listing:swim}
+<h2>How he swims</h2>
+<p>C is where he is and B is which way he looks. In every picture <code>step</code> is added to C: 1, or -1 on the way back. When he reaches a bank, <code>neg</code> turns 1 into -1 and the other way round, and <code>xor 2</code> flips the switch that mirrors him. So he always swims bill first.</p>
+</page>
+
+<page>
+<h2>The duck, part three</h2>
+{listing:duckdata}
+<p><code>show</code> writes the four bytes of the first sprite, and behind them the <code>&amp;D0</code> that ends the list. It does so in every picture. That sounds like a waste, but it takes less than a hundredth of the time there is.</p>
+<p>The water is one tile, like the brick. Neil drew it at the canal behind the works, where it is not quite as blue.</p>
+</page>
+
+<page>
+<h2>The duck, part four</h2>
+<p>The drawing. Copy it from here, or from the squared paper.</p>
+{listing:duckart}
+</page>
+
+<page>
+{screen:duck}
+<p>Less than half a kilobyte, with the toolbox and all. And look at how little he asks: for most of every picture the Z80 is asleep at <code>halt</code>.</p>
+<h2>Try this</h2>
+<ul><li>Two steps at a time: <code>step: db 2</code>. C has to begin at 2 then, or he misses the bank.</li><li>Make him sink a little: 95 instead of 92.</li><li>Let him swim behind the water. Change the <code>xor a</code> in the loop <code>fill</code> into <code>ld a,8</code>, and wherever there is water he goes under.</li><li>A second duck. Write four more bytes before the <code>&amp;D0</code>. He may use the same four tiles.</li></ul>
+<h2>Where we are</h2>
+<p>You can now put anything on the screen and make it move. What is still missing is doing several things at the same moment, and more than sixteen colours. Both of those have to do with the bell.</p>
+</page>

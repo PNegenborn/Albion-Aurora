@@ -1,0 +1,415 @@
+// NINE TABLES: the rules of the house. Penny, see tools/penny.js.
+// A card is 0-51: rank = card % 13 (0 is a two, 12 an ace), suit = card / 13.
+extern tiles(set); extern pal(n, c); extern put(row, col, tile); extern pic(row, col, id);
+extern print(row, col, text); extern fill(row, col, w, h, tile); extern key(); extern frame();
+extern rnd(n); extern sfx(n); extern tune(n); extern big(on);
+var tuneon, money, stake, si, ink, teas, broke, won, table;
+byte spr[16], deck[52]; var dpos;
+word st[] = { 10, 20, 50, 100, 200, 500, 1000 };
+
+func cls() { fill(0, 0, 32, 24, 0); spr[0] = 0; spr[4] = 0; spr[8] = 0; spr[12] = 0; frame(); }
+func wait(n) { while (n > 0) { frame(); n--; } }
+func num(row, col, n) { var d = 10000, i, z = 0, q; for (i = 0; i < 5; i++) { q = n / d; n = n % d; d = d / 10; if (q) z = 1; if (i == 4) z = 1; if (z) put(row, col + i, T_FONT + 16 + q + ink * 64); else put(row, col + i, 0); } }
+// a number behind text, no spaces in front: gives the column after it
+func numl(row, col, n) { var d = 10000, i, z = 0, q; for (i = 0; i < 5; i++) { q = n / d; n = n % d; d = d / 10; if (q || i == 4) z = 1; if (z) { put(row, col, T_FONT + 16 + q + ink * 64); col++; } } return col; }
+func say(text) { fill(20, 0, 32, 1, 0); ink = 0; print(20, 1, text); }
+func purse() { ink = 1; print(23, 1, "PURSE #"); num(23, 8, money); print(23, 18, "STAKE #"); num(23, 25, stake); ink = 0; }
+func pay(n) { money = money + n; if (money > 30000) money = 30000; purse(); }
+func waitkey() { var k = 0; while (!k) { frame(); k = key(); } return k; }
+
+// a row of choices at the bottom: left, right and SPACE, or the first letter
+byte cp[8]; var cn, esc;
+func showchoice(text, at) {
+  var p, c, n = 0, col = 2; fill(22, 0, 32, 1, 0); p = text; c = peek(p); cp[0] = c; ink = at == 0;
+  if (at == 0) put(22, 1, T_ARROW);
+  while (c) { if (c == '|') { n++; col = col + 2; cp[n] = peek(p + 1); ink = at == n; if (at == n) put(22, col - 1, T_ARROW); } else { put(22, col, T_FONT + c - 32 + ink * 64); col++; } p++; c = peek(p); }
+  cn = n + 1; ink = 0;
+}
+func choose(text) {
+  var at = 0, k, i; showchoice(text, 0);
+  while (1) {
+    k = waitkey(); if (k > 96) k = k - 32;
+    if (k == 0x1c && at > 0) { at--; showchoice(text, at); sfx(6); }
+    if (k == 0x1d && at < cn - 1) { at++; showchoice(text, at); sfx(6); }
+    if (k == 32 || k == 13) { sfx(1); fill(22, 0, 32, 1, 0); return at; }
+    if (k == 27 && esc) return 99;
+    for (i = 0; i < cn; i++) if (cp[i] == k) { sfx(1); fill(22, 0, 32, 1, 0); return i; }
+  }
+}
+// The stake. You must be able to pay it n times. 0: leave the table.
+func takebet(n, verb) {
+  var k; if (money < 10 * n) { say("This table asks for more money."); purse(); print(22, 1, "Press a key"); waitkey(); return 0; }
+  while (st[si] > money / n) si--; stake = st[si]; purse();
+  fill(21, 0, 32, 2, 0); print(21, 1, "UP DOWN  the stake"); print(22, 1, "SPACE"); print(22, 10, verb); print(22, 21, "ESC  leave");
+  while (1) {
+    k = waitkey(); if (k == 27) return 0;
+    if (k == 0x1e && si < 6) if (st[si + 1] <= money / n) { si++; sfx(6); } if (k == 0x1f && si > 0) { si--; sfx(6); }
+    stake = st[si]; purse(); if (k == 32 || k == 13) { fill(21, 0, 32, 2, 0); fill(20, 0, 32, 1, 0); sfx(1); return 1; }
+  }
+}
+func bar(name) { cls(); fill(0, 0, 32, 1, T_BAR); ink = 1; put(0, 1, 0); print(0, 2, name); ink = 0; }
+func clearfelt() { fill(1, 0, 32, 19, 0); }
+
+// ---- cards ----
+func shuffle() { var i, j, t; for (i = 0; i < 52; i++) deck[i] = i; for (i = 51; i > 0; i--) { j = rnd(i + 1); t = deck[i]; deck[i] = deck[j]; deck[j] = t; } dpos = 0; }
+func draw() { dpos++; return deck[dpos - 1]; }
+func card(row, col, c) { pic(row, col, c); }
+func deal(row, col, c) { // it flies from the shoe, top right
+  var i, x, y; big(1);
+  for (i = 1; i < 9; i++) { x = 224 - (224 - col * 8) * i / 8; y = 8 + (row * 8 - 4) * i / 8; spr[0] = y; spr[1] = x; spr[2] = T_FLY & 255; spr[3] = T_FLY / 256; frame(); }
+  spr[0] = 0; card(row, col, c); sfx(0); frame(); big(0); wait(4);
+}
+func rank(c) { return c % 13; }
+func suit(c) { return c / 13; }
+func pips(c) { c = c % 13; if (c == 12) return 11; if (c > 7) return 10; return c + 2; }
+
+// hands of Pontoon and Blackjack: 0 the house, 1 and 2 yours
+byte hand[36], cnt[3], hr[3], hc[3], hs[3]; var soft;
+func total(h) { var t = 0, i, a = 0, p; for (i = 0; i < cnt[h]; i++) { p = pips(hand[h * 12 + i]); t += p; if (p == 11) a++; } while (t > 21 && a > 0) { t -= 10; a--; } soft = a; return t; }
+func place(h, r, c, s) { cnt[h] = 0; hr[h] = r; hc[h] = c; hs[h] = s; }
+func give(h, hidden) { var c = draw(), n = cnt[h], x; hand[h * 12 + n] = c; cnt[h] = n + 1; x = n * hs[h]; if (x > 28 - hc[h]) x = 28 - hc[h]; if (hidden) c = 52; deal(hr[h], hc[h] + x, c); }
+func open(h) { var i, x; for (i = 0; i < cnt[h]; i++) { x = i * hs[h]; if (x > 28 - hc[h]) x = 28 - hc[h]; card(hr[h], hc[h] + x, hand[h * 12 + i]); sfx(0); wait(10); } }
+func told(h, row, col) { ink = 1; fill(row, col, 3, 1, 0); numl(row, col, total(h)); ink = 0; }
+func natural(h) { return cnt[h] == 2 && total(h) == 21; }
+
+func lose(text) { say(text); sfx(3); purse(); wait(20); }
+func win(text, n) { say(text); if (n >= stake * 5) sfx(7); else sfx(2); pay(n); wait(20); }
+
+// ---- 1. Pontoon: 21 as it is played at the kitchen table. The banker takes ties ----
+func pontoon() {
+  var t, b, bought, twisted, k, bet, busy;
+  while (takebet(1, "deal")) {
+    clearfelt(); shuffle(); bet = stake; money -= bet; purse(); print(2, 1, "BANKER"); print(12, 1, "YOU"); place(0, 4, 1, 3); place(1, 14, 1, 4);
+    give(1, 0); give(0, 1); give(1, 0); give(0, 1); bought = 0; twisted = 0; busy = 1;
+    if (natural(1)) busy = 0;
+    while (busy) {
+      t = total(1); told(1, 12, 6); if (t > 21 || cnt[1] == 5) busy = 0;
+      else {
+        if (t < 15) { say("Under 15 you may not stick."); if (!twisted && money >= stake) { k = choose("TWIST|BUY"); if (k == 1) k = 2; } else { choose("TWIST"); k = 0; } }
+        else { say("Twist, stick or buy?"); if (!twisted && money >= stake) k = choose("TWIST|STICK|BUY"); else k = choose("TWIST|STICK"); }
+        if (k == 2) { money -= stake; bet += stake; purse(); bought = 1; give(1, 0); } if (k == 0) { twisted = 1; give(1, 0); } if (k == 1) busy = 0;
+      }
+    }
+    t = total(1); told(1, 12, 6);
+    if (t > 21) { open(0); lose("Bust. Thank you, says Dot."); }
+    else {
+      open(0); while (total(0) < 17 && cnt[0] < 5) give(0, 0); b = total(0); told(0, 2, 9);
+      if (natural(0)) lose("Banker's pontoon takes all.");
+      else if (natural(1)) win("Pontoon! Pays two to one.", bet * 3);
+      else if (cnt[1] == 5) win("Five card trick! Two to one.", bet * 3);
+      else if (b > 21) win("The banker is bust.", bet * 2);
+      else if (cnt[0] == 5) lose("Five card trick for the bank.");
+      else if (t > b) win("You win.", bet * 2);
+      else if (t == b) lose("Level. The banker takes ties.");
+      else lose("The banker wins.");
+    }
+  }
+}
+
+// ---- 2. Blackjack: the dealer stands on all seventeens, blackjack pays 3 to 2 ----
+word bets[3]; var hands;
+func settle(h) {
+  var t = total(h), d = total(0);
+  if (t > 21) { lose("Too many."); return; }
+  if (natural(h) && hands == 1) { if (natural(0)) { say("Two blackjacks. Stake back."); pay(bets[h]); } else win("Blackjack! Three to two.", bets[h] * 5 / 2); return; }
+  if (natural(0)) { lose("Blackjack for the house."); return; }
+  if (d > 21) { win("The dealer has too many.", bets[h] * 2); return; }
+  if (t > d) win("You win.", bets[h] * 2); else if (t == d) { say("A stand-off. Stake back."); pay(bets[h]); } else lose("The house wins.");
+}
+func blackjack() {
+  var h, busy, k, t, live, d;
+  while (takebet(1, "deal")) {
+    clearfelt(); shuffle(); money -= stake; purse(); hands = 1; bets[1] = stake; print(2, 1, "DEALER"); print(12, 1, "YOU"); place(0, 4, 1, 3); place(1, 14, 1, 3);
+    give(1, 0); give(0, 0); give(1, 0); give(0, 1); live = 0;
+    if (!natural(1) && !natural(0)) for (h = 1; h <= hands; h++) {
+      busy = 1;
+      while (busy) {
+        t = total(h); told(h, 12, hc[h] + 4); if (hands == 2) { put(13, 1, 0); put(13, 17, 0); put(13, hc[h], T_ARROW); }
+        if (t >= 21) busy = 0;
+        else {
+          say("Your move."); d = cnt[h] == 2 && money >= stake;
+          if (d && hands == 1 && pips(hand[12]) == pips(hand[13])) k = choose("HIT|STAND|DOUBLE|PAIR SPLIT"); else if (d) k = choose("HIT|STAND|DOUBLE"); else k = choose("HIT|STAND");
+          if (k == 0) give(h, 0); if (k == 1) busy = 0;
+          if (k == 2) { money -= stake; bets[h] = stake * 2; purse(); give(h, 0); busy = 0; }
+          if (k == 3) { money -= stake; bets[2] = stake; hands = 2; purse(); fill(12, 0, 32, 7, 0); print(12, 1, "ONE"); print(12, 17, "TWO"); place(2, 14, 17, 2); hs[1] = 2; hand[24] = hand[13]; cnt[2] = 1; cnt[1] = 1; card(14, 1, hand[12]); card(14, 17, hand[24]); give(1, 0); give(2, 0); told(2, 12, 21); }
+        }
+      }
+      t = total(h); told(h, 12, hc[h] + 4); if (t <= 21) live = 1; else { say("Too many."); wait(20); }
+    }
+    open(0); if (live) while (total(0) < 17) give(0, 0); told(0, 2, 8); wait(20);
+    for (h = 1; h <= hands; h++) { settle(h); if (h < hands) wait(50); }
+  }
+}
+
+// ---- 3. Roulette: one zero ----
+word bt[49]; var wpos, cx, cy, spun;
+byte wheel[] = { 0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26 };
+byte redn[] = { 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1 };
+// bets: 0-36 the numbers, 37-39 the columns (bottom, middle, top), 40-42 the dozens, 43-48 1-18 even red black odd 19-36
+func betat() { if (cy < 3) { if (cx == 0) return 0; if (cx == 13) return 39 - cy; return (cx - 1) * 3 + 3 - cy; } if (cy == 3) return 40 + cx; return 43 + cx; }
+func betrow(b) { if (b == 0) return 14; if (b < 37) return 16 - (b - 1) % 3 * 2; if (b < 40) return 16 - (b - 37) * 2; if (b < 43) return 17; return 19; }
+func betcol(b) { if (b == 0) return 2; if (b < 37) return 4 + (b - 1) / 3 * 2; if (b < 40) return 28; if (b < 43) return 11 + (b - 40) * 8; return 6 + (b - 43) * 4; }
+func chip(b) { var t = T_CHIPG; if (b > 0 && b < 37) { if (redn[b]) t = T_CHIPR; else t = T_CHIPB; } put(betrow(b), betcol(b), t); }
+func hits(b, n) {
+  if (b < 37) return b == n; if (n == 0) return 0; if (b < 40) return (n - 1) % 3 == b - 37; if (b < 43) return (n - 1) / 12 == b - 40;
+  if (b == 43) return n < 19; if (b == 44) return (n & 1) == 0; if (b == 45) return redn[n]; if (b == 46) return !redn[n]; if (b == 47) return n & 1; return n > 18;
+}
+func odds(b) { if (b < 37) return 36; if (b < 43) return 3; return 2; }
+func layout() {
+  pic(1, 1, P_WHEEL); pic(11, 1, P_GRID); ink = 0; print(17, 4, "1ST 12  2ND 12  3RD 12"); print(18, 4, "1-18EVENRED BLK ODD19-36");
+}
+func ball(p, inner) { var i = p * 2; if (inner) i += 74; spr[0] = bpath[i + 1]; spr[1] = bpath[i]; spr[2] = T_BALL & 255; spr[3] = T_BALL / 256; frame(); }
+func spin() {
+  var n, i, d = 1, to = rnd(37), left; left = 74 + (37 + to - wpos) % 37; if (left < 92) left += 37;
+  while (left > 0) { wpos++; if (wpos > 36) wpos = 0; left--; ball(wpos, left < 5); if (left < 60 && (left & 1)) sfx(5); if (left == 40 || left == 22 || left == 10 || left == 5) d++; wait(d - 1); }
+  sfx(1); return wheel[wpos];
+}
+func cursor() { var b = betat(), x, y; y = betrow(b) * 8; x = betcol(b) * 8; if (b == 0) y = 112; spr[4] = y + 2; spr[5] = x + 2; spr[6] = T_HAND & 255; spr[7] = T_HAND / 256; }
+func showlast(n) { var i; fill(2, 13, 18, 4, 0); ink = 1; i = numl(3, 14, n); if (n == 0) print(3, i + 1, "ZERO"); else { if (redn[n]) print(3, i + 1, "RED"); else print(3, i + 1, "BLACK"); if (n & 1) print(4, 14, "ODD"); else print(4, 14, "EVEN"); } ink = 0; }
+func roulette() {
+  var k, b, n, on = 0, back, most, go;
+  tiles(S_WHEEL); layout(); say("Place your bets."); ball(wpos, 1); cx = 1; cy = 1;
+  while (1) {
+    for (b = 0; b < 49; b++) bt[b] = 0; on = 0; go = 0; while (st[si] > money && si > 0) si--; stake = st[si]; purse(); most = money;
+    if (money < 10) return;
+    ink = 0; print(6, 13, "SPACE  a chip"); print(7, 13, "S      spin"); print(8, 13, "+ -    chip size"); print(9, 13, "DEL    take back"); print(10, 13, "ESC    leave");
+    while (!go) {
+      cursor(); frame(); k = key(); if (k > 96) k -= 32;
+      if (k == 0x1c) { if (cx > 0) cx--; } if (k == 0x1d) { if (cx < 13 && cy < 3 || cy == 3 && cx < 2 || cy == 4 && cx < 5) cx++; }
+      if (k == 0x1f && cy < 4) { cy++; if (cy == 3) { if (cx > 0) cx--; cx = cx / 4; if (cx > 2) cx = 2; } if (cy == 4) cx = cx * 2; }
+      if (k == 0x1e && cy > 0) { cy--; if (cy == 3) cx = cx / 2; if (cy == 2) cx = cx * 4 + 2; }
+      if ((k == '+' || k == '=') && si < 6) { si++; stake = st[si]; purse(); sfx(6); } if ((k == '-' || k == '_') && si > 0) { si--; stake = st[si]; purse(); sfx(6); }
+      b = betat();
+      if (k == 32 || k == 13) { if (money >= stake) { bt[b] = bt[b] + stake; money -= stake; on += stake; chip(b); sfx(1); purse(); fill(20, 0, 32, 1, 0); print(20, 1, "On this one: #"); numl(20, 15, bt[b]); } else say("You have not got that much."); }
+      if (k == 8 || k == 127) { money = money + on; on = 0; for (b = 0; b < 49; b++) bt[b] = 0; layout(); purse(); sfx(6); }
+      if (k == 'S') { if (on) go = 1; else say("Put a chip down first."); }
+      if (k == 27) { money = money + on; return; }
+    }
+    spr[4] = 0; say("No more bets."); n = spin(); showlast(n); back = 0; for (b = 0; b < 49; b++) if (bt[b]) if (hits(b, n)) back = back + bt[b] * odds(b);
+    if (back) { win("The table pays #", back); numl(20, 17, back); } else lose("The house takes it all."); print(22, 1, "Press a key"); waitkey(); fill(22, 0, 32, 1, 0); layout(); say("Place your bets.");
+  }
+}
+
+// ---- 4. Punto Banco: nearest to nine ----
+func nine(h) { var i, t = 0, p; for (i = 0; i < cnt[h]; i++) { p = pips(hand[h * 12 + i]); if (p == 11) p = 1; t += p; } return t % 10; }
+func thirdbank(b, t) { if (b < 3) return 1; if (b == 3) return t != 8; if (b == 4) return t > 1 && t < 8; if (b == 5) return t > 3 && t < 8; if (b == 6) return t == 6 || t == 7; return 0; }
+func count9(h, row) { ink = 1; numl(row, 12, nine(h)); ink = 0; }
+func punto() {
+  var on, p, b, t;
+  while (takebet(1, "deal")) {
+    say("Whom do you back?"); on = choose("PUNTO|BANCO|TIE"); clearfelt(); shuffle(); money -= stake; purse(); print(2, 2, "PUNTO"); print(11, 2, "BANCO"); if (on == 0) put(2, 1, T_ARROW); if (on == 1) put(11, 1, T_ARROW);
+    place(1, 4, 2, 5); place(0, 13, 2, 5); give(1, 0); give(0, 0); give(1, 0); give(0, 0); p = nine(1); b = nine(0); count9(1, 2); count9(0, 11); wait(25);
+    if (p < 8 && b < 8) {
+      if (p < 6) { give(1, 0); t = pips(hand[14]); if (t == 11) t = 1; if (t == 10) t = 0; count9(1, 2); if (thirdbank(b, t)) give(0, 0); } else if (b < 6) give(0, 0);
+    }
+    p = nine(1); b = nine(0); count9(1, 2); count9(0, 11); wait(15);
+    if (p == b) { if (on == 2) win("A tie! Eight to one.", stake * 9); else { say("A tie. You keep your stake."); pay(stake); } }
+    else if (p > b) { if (on == 0) win("Punto wins, and so do you.", stake * 2); else lose("Punto wins."); }
+    else if (on == 1) { if (b == 6) win("Banco, with a six: pays half.", stake + stake / 2); else win("Banco wins, and so do you.", stake * 2); } else lose("Banco wins.");
+  }
+}
+
+// ---- dice ----
+byte dice[3];
+func roll(n, kind) {
+  var i, d, f; for (i = 0; i < 11; i++) { for (d = 0; d < n; d++) { f = rnd(6); dice[d] = f + 1; pic(5 + (i + d & 1), 10 - n * 2 + d * 6 + (n == 3) * 3, kind + f); } sfx(4); wait(2 + i / 2); }
+  sfx(1); for (d = 0; d < n; d++) { fill(5, 10 - n * 2 + d * 6 + (n == 3) * 3, 4, 5, 0); pic(5, 10 - n * 2 + d * 6 + (n == 3) * 3, kind + dice[d] - 1); }
+}
+// ---- 5. Craps ----
+func craps() {
+  var side, point, s, k, busy, extra, field, o;
+  while (takebet(1, "bet")) {
+    say("With the shooter, or against?"); side = choose("PASS|DON'T PASS"); clearfelt(); money -= stake; purse(); point = 0; extra = 0; busy = 1;
+    ink = 1; if (side) print(2, 2, "DON'T PASS"); else print(2, 2, "PASS LINE"); ink = 0; 
+    while (busy) {
+      field = 0; if (point) { if (!extra && !side && money >= stake) k = choose("ROLL|FIELD|ODDS"); else if (money >= stake) k = choose("ROLL|FIELD"); else k = choose("ROLL"); } else { say("Coming out."); if (money >= stake) k = choose("ROLL|FIELD"); else k = choose("ROLL"); }
+      if (k == 1) { field = 1; money -= stake; purse(); } if (k == 2) { extra = stake; money -= stake; purse(); print(3, 2, "WITH ODDS"); }
+      if (k != 2) {
+        roll(2, P_DIE); s = dice[0] + dice[1]; ink = 1; fill(11, 11, 3, 1, 0); numl(11, 11, s); ink = 0; wait(15);
+        if (field) { if (s == 2 || s == 12) { win("The field pays double.", stake * 3); wait(30); } else if (s < 5 || s > 8) { win("The field pays.", stake * 2); wait(30); } else { lose("Nothing in the field."); wait(30); } }
+        if (!point) {
+          if (s == 7 || s == 11) { busy = 0; if (side) lose("A natural. The shooter wins."); else win("A natural! You win.", stake * 2); }
+          else if (s < 4 || s == 12) { busy = 0; if (!side) lose("Craps. You lose."); else if (s == 12) { say("Twelve. You keep your stake."); pay(stake); } else win("Craps! You win.", stake * 2); }
+          else { point = s; ink = 1; print(14, 2, "THE POINT IS"); numl(14, 15, s); ink = 0; if (side) say("Now a seven, please."); else say("The point again, not a seven."); }
+        } else if (s == point) { busy = 0; if (side) lose("The point. The shooter wins."); else { o = 0; if (extra) { if (point == 4 || point == 10) o = extra * 3; if (point == 5 || point == 9) o = extra * 5 / 2; if (point == 6 || point == 8) o = extra * 11 / 5; } win("The point! You win.", stake * 2 + o); } }
+        else if (s == 7) { busy = 0; if (side) win("Seven! You win.", stake * 2); else lose("Seven out."); }
+        else say("Again.");
+      }
+    }
+  }
+}
+// ---- 9. Crown and Anchor ----
+word ca[6];
+func crown() {
+  var at = 0, k, i, d, on, back, n; 
+  while (money >= 10) {
+    clearfelt(); for (i = 0; i < 6; i++) { ca[i] = 0; pic(11, 2 + i * 5, P_SYM + i); } on = 0; say("Which squares?"); if (st[si] > money) si = 0; stake = st[si]; purse(); print(22, 1, "SPACE chip  R roll  ESC leave"); print(21, 1, "UP DOWN chip size"); k = 0;
+    while (k != 'R') {
+      for (i = 0; i < 6; i++) { if (i == at) put(10, 3 + i * 5, T_ARROWD); else put(10, 3 + i * 5, 0); } k = waitkey(); if (k > 96) k -= 32;
+      if (k == 0x1c && at > 0) at--; if (k == 0x1d && at < 5) at++; if (k == 0x1e && si < 6) si++; if (k == 0x1f && si > 0) si--; stake = st[si]; purse();
+      if (k == 32 || k == 13) { if (money >= stake) { money -= stake; on += stake; ca[at] = ca[at] + stake; ink = 1; numl(16, 2 + at * 5, ca[at]); ink = 0; sfx(1); purse(); } else say("You have not got that much."); }
+      if (k == 'R' && !on) { say("Put a chip down first."); k = 0; } if (k == 27) { money += on; return; }
+    }
+    fill(21, 0, 32, 2, 0); fill(10, 0, 32, 1, 0); roll(3, P_CDIE); back = 0;
+    for (i = 0; i < 6; i++) if (ca[i]) { n = 0; for (d = 0; d < 3; d++) if (dice[d] == i + 1) n++; if (n) back = back + ca[i] * (n + 1); }
+    if (back) { win("The Crown pays #", back); numl(20, 17, back); } else lose("All to the house, my hearties."); print(22, 1, "Press a key"); if (waitkey() == 27) return;
+  }
+}
+
+// ---- what a poker hand is worth ----
+// ev = the cards, en of them; the best ek count. eo[0] = the kind, eo[1-5] = what decides between two of a kind.
+byte ev[8], eo[6], rc[13], sc[4], has[52]; var en, ek, eu, ef;
+func run(f) { var r, n = 0, y; for (r = 12; r >= 0; r--) { if (f == 9) y = rc[r]; else y = has[f * 13 + r]; if (y) n++; else n = 0; if (n == ek) return r + ek; } if (n == ek - 1) { if (f == 9) y = rc[12]; else y = has[f * 13 + 12]; if (y) return ek - 1; } return 0; }
+func rest(a, b, n) { var r; for (r = 12; r >= 0; r--) if (n && rc[r] && r != a && r != b) { eo[eu] = r + 1; eu++; n--; } }
+func judge() {
+  var i, c, q = 99, t = 99, p = 99, s = 99, x, r;
+  for (i = 0; i < 13; i++) rc[i] = 0; for (i = 0; i < 52; i++) has[i] = 0; for (i = 0; i < 4; i++) sc[i] = 0; for (i = 0; i < 6; i++) eo[i] = 0;
+  for (i = 0; i < en; i++) { c = ev[i]; rc[c % 13]++; sc[c / 13]++; has[c] = 1; }
+  ef = 9; for (i = 0; i < 4; i++) if (sc[i] >= ek) ef = i;
+  for (r = 12; r >= 0; r--) { c = rc[r]; if (c == 4 && q == 99) q = r; else if (c == 3 && t == 99) t = r; else if (c >= 2) { if (p == 99) p = r; else if (s == 99) s = r; } }
+  eu = 1; x = 0; if (ef < 9) x = run(ef);
+  if (ek == 4 && q < 99) { eo[0] = 7; eo[1] = q + 1; return; }
+  if (x) { eo[0] = 8 - (ek == 4) * 2; eo[1] = x; return; }
+  if (q < 99) { eo[0] = 7; eo[1] = q + 1; eu = 2; rest(q, 99, 1); return; }
+  if (ek == 5 && t < 99 && p < 99) { eo[0] = 6; eo[1] = t + 1; eo[2] = p + 1; return; }
+  if (ek == 4 && t < 99) { eo[0] = 5; eo[1] = t + 1; eu = 2; rest(t, 99, 1); return; }
+  if (ef < 9) { eo[0] = 5 - (ek == 4); for (r = 12; r >= 0; r--) if (has[ef * 13 + r] && eu <= ek) { eo[eu] = r + 1; eu++; } return; }
+  x = run(9); if (x) { eo[0] = 4 - (ek == 4); eo[1] = x; return; }
+  if (t < 99) { eo[0] = 3; eo[1] = t + 1; eu = 2; rest(t, 99, 2); return; }
+  if (s < 99) { eo[0] = 2; eo[1] = p + 1; eo[2] = s + 1; eu = 3; rest(p, s, ek - 4); return; }
+  if (p < 99) { eo[0] = 1; eo[1] = p + 1; eu = 2; rest(p, 99, ek - 2); return; }
+  rest(99, 99, ek);
+}
+word kinds5[] = { "a high card", "a pair", "two pairs", "three of a kind", "a straight", "a flush", "a full house", "four of a kind", "a straight flush" };
+word kinds4[] = { "a high card", "a pair", "two pairs", "a straight", "a flush", "three of a kind", "a straight flush", "four of a kind" };
+byte val[24]; // the value of four hands
+func keep(p) { var i; for (i = 0; i < 6; i++) val[p * 6 + i] = eo[i]; }
+func beats(a, b) { var i, x, y; for (i = 0; i < 6; i++) { x = val[a * 6 + i]; y = val[b * 6 + i]; if (x > y) return 1; if (x < y) return 2; } return 0; }
+
+// ---- 8. Four Card Poker: five cards for you, six for the house, the best four count ----
+func fourcard() {
+  var i, k, bet, b; ek = 4;
+  while (takebet(4, "deal")) {
+    clearfelt(); shuffle(); money -= stake; purse(); print(2, 1, "THE HOUSE"); print(11, 1, "YOU"); 
+    for (i = 0; i < 5; i++) { ev[i] = draw(); deal(13, 1 + i * 4, ev[i]); } for (i = 0; i < 6; i++) { hand[i] = draw(); if (i == 0) deal(4, 1, hand[0]); else deal(4, 1 + i * 4, 52); }
+    ek = 4; en = 5; judge(); keep(0); print(11, 6, kinds4[eo[0]]); for (i = 0; i < 6; i++) ev[i] = hand[i]; en = 6; judge(); keep(1);
+    say("Play, three times, or fold?"); k = choose("PLAY|THREE TIMES|FOLD"); bet = stake; if (k == 1) bet = stake * 3;
+    b = 0; if (val[0] == 5) b = stake * 2; if (val[0] == 6) b = stake * 20; if (val[0] == 7) b = stake * 25;
+    if (k < 2) { money -= bet; purse(); }
+    for (i = 1; i < 6; i++) { card(4, 1 + i * 4, hand[i]); sfx(0); wait(8); } print(2, 12, kinds4[val[6]]);
+    if (k == 2) lose("You fold."); else if (beats(1, 0) != 1) win("You win.", (stake + bet) * 2 + b); else { if (b) win("Beaten, but there is a bonus.", b); else lose("The house has more."); }
+    if (b && k < 2) { ink = 1; print(18, 1, "BONUS #"); numl(18, 8, b); ink = 0; }
+  }
+}
+
+// ---- 6 and 7. Poker against Reg, Mavis and the Major ----
+byte pc[20], in[4], np[4]; word put_[4]; var pot, level, raises, alive, board, holdem, unit, first; byte bd[5];
+word names[] = { "YOU", "REG", "MAVIS", "MAJOR" };
+byte bluff[] = { 0, 0, 10, 3 };
+byte good[] = { 14, 44, 64, 78, 84, 88, 94, 98, 100 };
+func ocol(p) { return (p - 1) * 11 + 1; }
+func tellp(p, text) { ink = 1; if (p) { fill(8, ocol(p), 10, 1, 0); print(8, ocol(p), text); } ink = 0; }
+func showpot() { ink = 1; print(19, 1, "POT #"); num(19, 6, pot); ink = 0; }
+func cards(p, open) { var i, n = 5, s = 1, c; if (holdem) { n = 2; s = 3; } for (i = 0; i < n; i++) { c = pc[p * 5 + i]; if (!open) c = 52; if (p) card(2, ocol(p) + i * s, c); } }
+func judgep(p) { var i; ek = 5; if (holdem) { for (i = 0; i < 2; i++) ev[i] = pc[p * 5 + i]; for (i = 0; i < board; i++) ev[2 + i] = bd[i]; en = 2 + board; } else { for (i = 0; i < 5; i++) ev[i] = pc[p * 5 + i]; en = 5; } judge(); }
+// how good does this look? 0-100
+func strength(p) {
+  var a, b, s, c;
+  if (holdem && board == 0) { a = rank(pc[p * 5]); b = rank(pc[p * 5 + 1]); s = (a + b) * 2; if (a == b) s = 50 + a * 4; if (suit(pc[p * 5]) == suit(pc[p * 5 + 1])) s += 6; if (a - b == 1 || b - a == 1) s += 5; return s; }
+  judgep(p); c = eo[0]; a = eo[1]; s = good[c] + a; if (c == 0) s = 8 + a;
+  if (holdem) { for (b = 0; b < board; b++) ev[b] = bd[b]; en = board; judge(); if (eo[0] == c) s = 12 + a; } return s;
+}
+func paid(p, n) { put_[p] = put_[p] + n; pot += n; if (p == 0) { money -= n; purse(); } showpot(); }
+func think(p) { // 0 stay in, 1 raise, 2 fold
+  var s = strength(p), r = rnd(100); wait(18); if (p > 1) if (rnd(bluff[p]) == 0) s += 40; // Reg never bluffs, Mavis now and then, the Major at every chance
+  if (raises < 3 && s > 58 && r < s - 20) return 1; if (level > put_[p] && s < 32 && r > s * 2) return 2; return 0;
+}
+func betting(p) {
+  var todo = alive, k, owe;
+  while (todo > 0 && alive > 1) {
+    if (in[p]) {
+      owe = level - put_[p];
+      if (p == 0) { if (owe) { fill(20, 0, 32, 1, 0); print(20, 1, "To call: #"); numl(20, 11, owe); if (raises < 3) k = choose("CALL|RAISE|FOLD"); else { k = choose("CALL|FOLD"); if (k == 1) k = 2; } } else { say("Your turn."); k = choose("CHECK|BET"); } }
+      else k = think(p);
+      if (k == 2) { in[p] = 0; alive--; todo--; if (p) { tellp(p, "FOLDS"); fill(2, ocol(p), 10, 5, 0); } else { say("You fold."); } sfx(6); }
+      if (k == 0) { todo--; if (owe) { paid(p, owe); tellp(p, "CALLS"); sfx(1); } else { tellp(p, "CHECKS"); sfx(6); } }
+      if (k == 1) { level += unit; raises++; todo = alive - 1; paid(p, level - put_[p]); if (owe) tellp(p, "RAISES"); else tellp(p, "BETS"); sfx(1); }
+    }
+    p = p + 1 & 3;
+  }
+  for (k = 0; k < 4; k++) put_[k] = 0; level = 0; raises = 0;
+}
+func showdown() {
+  var p, best = 9, n = 0, r, share;
+  for (p = 0; p < 4; p++) if (in[p]) { if (alive > 1) { cards(p, 1); sfx(0); wait(12); judgep(p); keep(p); if (p) { fill(8, ocol(p), 10, 1, 0); } } if (best == 9) { best = p; n = 1; } else { r = beats(p, best); if (r == 1) { best = p; n = 1; } else if (r == 0) n++; } }
+  fill(20, 0, 32, 2, 0); share = pot / n;
+  if (n > 1) { r = 0; if (in[0]) r = beats(0, best) == 0; if (r) win("You share the pot.", share); else lose("They share the pot."); }
+  else { if (best == 0) { win("You win the pot.", pot); } else { lose(""); print(20, 1, names[best]); print(20, 7, "takes the pot."); } }
+  if (alive > 1) { ink = 0; if (best == 0) print(21, 1, "With"); else print(21, 1, "With"); print(21, 6, kinds5[val[best * 6]]); }
+  pot = 0; showpot();
+}
+func seat(cardsn) {
+  var i, p; clearfelt(); shuffle(); unit = stake; pot = 0; alive = 4; level = 0; raises = 0; board = 0; for (p = 0; p < 4; p++) { in[p] = 1; put_[p] = 0; } for (p = 1; p < 4; p++) print(7, ocol(p), names[p]);
+  for (i = 0; i < cardsn; i++) for (p = 0; p < 4; p++) { pc[p * 5 + i] = draw(); if (p) deal(2, ocol(p) + i * (1 + holdem * 2), 52); else deal(14, 1 + (holdem * 12) + i * 4, pc[i]); }
+}
+func drawcards() { // which ones do you want to change?
+  var i, k = 0, at = 0, n; for (i = 0; i < 5; i++) np[i & 3] = 0; for (i = 0; i < 5; i++) hand[i] = 0; say("Which cards do you change?"); print(22, 1, "SPACE change, keep  RETURN draw");
+  while (k != 13) { for (i = 0; i < 5; i++) { fill(13, 1 + i * 4, 4, 1, 0); if (i == at) put(13, 2 + i * 4, T_ARROWD); if (hand[i]) card(14, 1 + i * 4, 52); else card(14, 1 + i * 4, pc[i]); } k = waitkey(); if (k == 0x1c && at > 0) at--; if (k == 0x1d && at < 4) at++; if (k == 32) { hand[at] = !hand[at]; sfx(6); } }
+  fill(13, 0, 32, 1, 0); fill(22, 0, 32, 1, 0); for (i = 0; i < 5; i++) if (hand[i]) { pc[i] = draw(); deal(14, 1 + i * 4, pc[i]); }
+}
+func theydraw(p) {
+  var i, n = 0, r, c; judgep(p); c = eo[0]; for (i = 0; i < 5; i++) { r = rank(pc[p * 5 + i]); if (c < 4 && rc[r] < 2 && (c || r < 10)) hand[i] = 1; else hand[i] = 0; } // what is worth keeping, and high cards
+  for (i = 0; i < 5; i++) if (hand[i]) { pc[p * 5 + i] = draw(); n++; } tellp(p, "DRAWS"); ink = 1; numl(8, ocol(p) + 6, n); ink = 0; sfx(0); wait(22);
+}
+func drawpoker() {
+  var p; holdem = 0; first = 1;
+  while (takebet(7, "deal")) { seat(5); for (p = 0; p < 4; p++) paid(p, unit); for (p = 0; p < 4; p++) put_[p] = 0; betting(first); if (alive > 1) { if (in[0]) drawcards(); for (p = 1; p < 4; p++) if (in[p]) theydraw(p); betting(first); } showdown(); first = first + 1 & 3; }
+}
+func texas() {
+  var p, i, n; holdem = 1; first = 1;
+  while (takebet(12, "deal")) {
+    seat(2); level = unit; paid(first, unit / 2); tellp(first, "SMALL"); if (!first) say("Small blind."); p = first + 1 & 3; paid(p, unit); tellp(p, "BLIND"); raises = 1; betting(first + 2 & 3);
+    for (n = 0; n < 3; n++) if (alive > 1) { i = 1; if (n == 0) i = 3; while (i) { bd[board] = draw(); deal(9, 6 + board * 4, bd[board]); board++; i--; } if (in[0]) { judgep(0); fill(16, 22, 10, 2, 0); fill(21, 0, 32, 1, 0); print(21, 1, "You have"); print(21, 10, kinds5[eo[0]]); } betting(first); }
+    showdown(); first = first + 1 & 3;
+  }
+}
+
+// ---- the room ----
+word tn1[] = { "PONTOON", "BLACKJACK", "ROULETTE", "PUNTO", "CRAPS", "FIVE CARD", "TEXAS", "FOUR CARD", "CROWN AND" };
+word tn2[] = { "", "", "", "BANCO", "", "DRAW", "HOLD 'EM", "POKER", "ANCHOR" };
+word about[] = { "Up to 21. The banker takes ties.", "Beat the dealer. 21 at most.", "Thirty-six numbers and a zero.", "Nearest to nine. Back a side.", "Two dice. Seven or eleven, luv!", "Five cards, change what you like", "Two of your own, five for all.", "Best four cards. Bonus for luck.", "Three dice, as the sailors play." };
+word full[] = { "PONTOON", "BLACKJACK", "ROULETTE", "PUNTO BANCO", "CRAPS", "FIVE CARD DRAW", "TEXAS HOLD 'EM", "FOUR CARD POKER", "CROWN AND ANCHOR" };
+func frameat(t, on) { var r = 3 + t / 3 * 6, c = 1 + t % 3 * 10; if (on) pic(r - 1, c - 1, P_FRAME); else { fill(r - 1, c - 1, 11, 1, 0); fill(r + 5, c - 1, 11, 1, 0); fill(r, c - 1, 1, 5, 0); fill(r, c + 9, 1, 5, 0); } }
+func room() {
+  var i, k = 0, r, c; tiles(S_ROOM); pal(0, 0x04); bar("NINE TABLES"); ink = 1; print(0, 21, "TEAS"); numl(0, 26, teas); ink = 0;
+  for (i = 0; i < 9; i++) { r = 3 + i / 3 * 6; c = 1 + i % 3 * 10; pic(r, c + 2, P_ICON + i); print(r + 3, c, tn1[i]); print(r + 4, c, tn2[i]); }
+  stake = st[si]; purse(); if (tuneon != 2) { tune(2); tuneon = 2; }
+  while (1) {
+    frameat(table, 1); fill(21, 0, 32, 1, 0); print(21, 0, about[table]); k = waitkey(); if (k == 27) return 0; if (k == 32 || k == 13) { sfx(1); return 1; } frameat(table, 0);
+    if (k == 0x1c && table % 3 > 0) table--; if (k == 0x1d && table % 3 < 2) table++; if (k == 0x1e && table > 2) table -= 3; if (k == 0x1f && table < 6) table += 3; if (k > 48 && k < 58) table = k - 49; sfx(6);
+  }
+}
+func tea() {
+  bar("NOT A PENNY LEFT"); tiles(S_ROOM); pic(4, 12, P_TEA); teas++; print(12, 2, "Dot puts a cup of tea in front"); print(13, 2, "of you, and a hundred pounds."); print(15, 1, "Sugar? she says. Take your time"); print(16, 2, "It is only paper money, love."); print(22, 2, "Press a key"); money = 100; waitkey();
+}
+func bank() {
+  var i; tune(1); tuneon = 1; bar("THE BANK IS BROKEN"); tiles(S_ROOM); pic(4, 12, P_TEA); ink = 1; print(11, 2, "TEN THOUSAND POUNDS!"); ink = 0; print(13, 2, "Reg takes his hat off. Mavis"); print(14, 2, "claps. The Major wants a loan."); print(16, 2, "Dot turns the sign on the door"); print(17, 2, "and shakes your hand."); print(19, 2, "CUPS OF TEA:"); numl(19, 15, teas); won = 1; for (i = 0; i < 20; i++) { sfx(7); wait(3); } print(22, 2, "Press a key"); waitkey();
+}
+func title() {
+  var k; tune(0); cls(); tiles(S_TITLE); pal(0, 0x01); pic(0, 0, P_TITLE); ink = 0; print(20, 4, "SPACE  into the warm"); print(21, 4, "ESC    back to BASIC"); ink = 1; print(23, 1, "GOLDEN MILE SOFTWARE  BLACKPOOL"); ink = 0; tune(1); tuneon = 1;
+  k = 0; while (k != 32 && k != 13 && k != 27) k = waitkey(); cls(); return k;
+}
+func main() {
+  var on;
+  while (title() != 27) {
+    money = 200; si = 0; teas = 0; table = 0; won = 0; on = 1;
+    while (on) {
+      on = room(); if (on) {
+        tune(0); tuneon = 0; bar(full[table]); esc = 0;
+        if (table == 0) pontoon(); if (table == 1) blackjack(); if (table == 2) roulette(); if (table == 3) punto(); if (table == 4) craps(); if (table == 5) drawpoker(); if (table == 6) texas(); if (table == 7) fourcard(); if (table == 8) crown();
+        cls(); if (money < 10) tea(); if (money >= 10000 && !won) bank();
+      }
+    }
+    cls();
+  }
+}

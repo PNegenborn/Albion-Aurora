@@ -1,0 +1,168 @@
+// LOCK-IN: the insides of a fruit machine. Penny, see tools/penny.js.
+// Symbols: 0 crisps, 1 eggs, 2 pie, 3 darts, 4 pint, 5 bell, 6 shoe, 7 key.
+extern tiles(set); extern pal(n, c); extern put(row, col, tile); extern pic(row, col, id);
+extern print(row, col, text); extern fill(row, col, w, h, tile); extern key(); extern frame();
+extern rnd(n); extern sfx(n); extern tune(n); extern light(mask); extern rest(r, pos); extern fine(r, pos);
+var ink, tuneon, bank, slate, won, nudges, wt, level, keys, pints, bells, held_last, plays;
+byte spr[16], held[3], stop[3], moved[3], ph[3], tm[3]; word rp[3];
+byte strip[] = { 0,4,1,5,2,0,3,1,7,0,2,4,1,5,3,6,  1,0,3,5,2,1,4,0,6,2,1,5,0,3,4,7,  2,1,0,4,5,3,0,1,6,4,2,0,5,1,7,3 };
+word money[] = { 20, 40, 60, 100, 160, 240, 400, 600, 1000 };
+byte pays[] = { 1, 2, 3, 4, 5, 6, 7, 8 }; // three of them: this step of the ladder
+
+func wait(n) { while (n > 0) { frame(); n--; } }
+func waitkey(w) { var k = 0; wt = w; while (!k) { frame(); k = key(); } wt = 0; if (k > 96) k -= 32; return k; }
+func say(text) { fill(20, 0, 24, 1, 0); ink = 0; print(20, 1, text); }
+func help(text) { fill(22, 0, 24, 1, 0); ink = 0; print(22, 1, text); }
+func digit(row, col, n) { put(row, col, T_FONT + 16 + n); }
+func cash(row, col, p) { var u = p / 100; p = p % 100; put(row, col, T_FONT + 3); if (u > 9) digit(row, col + 1, u / 10); else put(row, col + 1, 0); digit(row, col + 2, u % 10); put(row, col + 3, T_FONT + 14); digit(row, col + 4, p / 10); digit(row, col + 5, p % 10); }
+func purse() { ink = 0; print(21, 1, "BANK"); cash(21, 6, bank); print(21, 14, "SLATE"); if (slate > 9) digit(21, 20, slate / 10 % 10); digit(21, 21, slate % 10); }
+func pay(p) { while (p > 0) { bank += 20; p -= 20; purse(); sfx(7); wait(3); } if (bank > 30000) bank = 30000; }
+
+// ---- the ladder on the right ----
+word steps[] = { "  20P  ", "  40P  ", "  60P  ", "  £1   ", " £1.60 ", " £2.40 ", "  £4   ", "  £6   ", "  £10  " };
+func step(n, on) { ink = 1 + on; print(18 - n * 2, 25, steps[n]); fill(19 - n * 2, 25, 7, 1, T_LAMP + on); ink = 0; }
+func ladder(n) { var i; for (i = 0; i < 9; i++) step(i, i == n); }
+
+// ---- the top: eighteen squares round the middle ----
+word names[] = { "20P", "60P", "OUT", "40P", "X2 ", "20P", "£1 ", "40P", "£10", "OUT", "40P", "20P", "X2 ", "60P", "OUT", "£2 ", "20P", "40P" };
+word worth[] = { 20, 60, 1, 40, 2, 20, 100, 40, 1000, 1, 40, 20, 2, 60, 1, 200, 20, 40 };
+func square(i, on) {
+  var row = 0, col; if (i < 8) col = i * 3; else if (i == 8) { row = 3; col = 21; } else if (i < 17) { row = 6; col = (16 - i) * 3; } else { row = 3; col = 0; }
+  ink = 1 + on; if (!on && i & 1) ink = 3; if (worth[i] == 1) fill(row, col, 3, 1, T_RED); else fill(row, col, 3, 1, T_LAMP + on); print(row + 1, col, names[i]); ink = 0;
+}
+func squares(on) { var i; for (i = 0; i < 18; i++) square(i, on); }
+func letters() { var i, c; for (i = 0; i < 6; i++) { c = 4 + i * 2; if (i > 3) c += 2; pic(2, c, P_LETTER + i * 2 + (i < keys)); } put(2, 13, 0); fill(3, 12, 2, 1, T_LAMP + (keys == 6)); }
+func top() { fill(2, 3, 18, 4, 0); letters(); print(5, 5, "SIX KEYS OPEN IT"); }
+func marks() {
+  var i; for (i = 0; i < 4; i++) { put(10, 20 + i, T_LAMP + (i < pints)); put(13, 20 + i, T_LAMP + (i < bells)); }
+}
+
+// ---- the reels ----
+byte lift[] = { 2, 5, 7, 7, 5, 2 };                                         // up, before it goes
+byte shake[] = { 21, 25, 27, 26, 23, 19, 15, 12, 11, 12, 15, 18, 19, 18, 16, 15, 15, 16 }; // 16 is where it belongs
+func home(r) { return stop[r] * 32 - 16 & 511; }
+func still(r) { rest(r, home(r)); }
+func spin() {
+  var r, busy = 1, turn = 0, t = 0, n = 0;
+  for (r = 0; r < 3; r++) { moved[r] = !held[r]; if (held[r]) ph[r] = 0; else { ph[r] = 1; tm[r] = n * 6; n++; rp[r] = home(r); } }
+  while (busy) {
+    frame(); busy = 0; t++; while (turn < 3 && held[turn]) turn++;
+    for (r = 0; r < 3; r++) if (ph[r]) {
+      busy = 1; n = ph[r];
+      if (n == 1) { if (tm[r]) tm[r]--; else ph[r] = 2; }
+      if (n == 2) { fine(r, rp[r] + lift[tm[r]] & 511); tm[r]++; if (tm[r] == 6) ph[r] = 3; }
+      if (n == 3) { if (turn == r && t > 34) { stop[r] = rnd(16); rp[r] = home(r) + 80 & 511; tm[r] = 10; ph[r] = 4; } rp[r] = rp[r] - 8 & 511; if (ph[r] == 4) tm[r]--; rest(r, rp[r]); }
+      if (n == 4) { rp[r] = rp[r] - 8 & 511; rest(r, rp[r]); tm[r]--; if (!tm[r]) { ph[r] = 5; sfx(1); } }
+      if (n == 5) { fine(r, rp[r] + 16 - shake[tm[r]] & 511); tm[r]++; if (tm[r] == 18) { still(r); ph[r] = 0; turn++; } }
+    }
+    if (t % 6 == 0 && ph[2] == 3) sfx(0);
+  }
+}
+func nudge(r) {
+  var i, p = home(r); sfx(3); for (i = 1; i < 9; i++) { frame(); fine(r, p - i * 4 & 511); }
+  stop[r] = stop[r] - 1 & 15; p = home(r); sfx(1); for (i = 2; i < 18; i += 2) { frame(); fine(r, p + (16 - shake[i]) / 2 & 511); } frame(); still(r); moved[r] = 1;
+}
+func on(r) { return strip[r * 16 + stop[r]]; }
+func eval() { // the step of the ladder, or 9: nothing
+  var a = on(0), b = on(1); if (a != b) return 9; if (b == on(2)) return pays[a]; if (a == 0) return 0; return 9;
+}
+func holds() { var r; for (r = 0; r < 3; r++) { ink = 1 + held[r]; print(18, 2 + r * 6, "HOLD"); fill(19, 2 + r * 6, 4, 1, T_LAMP + held[r]); } ink = 0; }
+func offer(blink) { var r; for (r = 0; r < 3; r++) if (!held[r]) fill(19, 2 + r * 6, 4, 1, T_LAMP + blink); }
+// a string of bulbs: three colours in turn, so that the light runs along it
+func bulbs(row, col, n, down) { var i; for (i = 0; i < n; i++) if (down) put(row + i, col, T_BULB + i % 3); else put(row, col + i, T_BULB + i % 3); }
+func paper(c) { pal(7, c); }
+byte party[] = { 0x3c, 0x33, 0x0f, 0x3e };
+func flash(n, two) { // light behind the glass, and what won blinks
+  var i, r; light(1); for (i = 0; i < n * 2; i++) { paper(party[i & 3]); for (r = 0; r < 3 - two; r++) if (i & 1) still(r); else fill(11, 2 + r * 6, 4, 4, T_PAPER); wait(7); } paper(0x3e); for (r = 0; r < 3; r++) still(r); light(7);
+}
+
+// ---- a win: take it, or try the next step ----
+// The lamp goes up with the odds that make it a fair bet: the machine keeps nothing.
+func climb(n) {
+  var k, i, up; level = n; for (i = 0; i <= n; i++) { ladder(i); sfx(6); wait(5); }
+  while (level < 8 && level != 99) {
+    say("COLLECT, OR UP A STEP?"); help("C COLLECT   G GAMBLE"); k = waitkey(3);
+    if (k == 'C' || k == 32 || k == 13) { ladder(level); help(""); say("IN THE BANK."); pay(money[level]); ladder(9); return; }
+    if (k == 'G') {
+      up = rnd(money[level + 1] / 20) < money[level] / 20; help(""); say("UP... OR OUT?"); light(1);
+      for (i = 0; i < 7 + up; i++) { step(level + 1, i & 1); step(level, !(i & 1)); sfx(2); wait(4 + i * 2); }
+      light(7); if (up) { level++; ladder(level); sfx(4); say("UP SHE GOES!"); wait(25); } else { ladder(9); level = 99; sfx(5); say("AND IT IS GONE."); wait(40); }
+    }
+  }
+  if (level == 8) jackpot();
+}
+func jackpot() {
+  var i; tune(2); light(1); say("TEN POUNDS! JACKPOT!"); help(""); for (i = 0; i < 27; i++) { ladder(i % 9); squares(i & 1); paper(party[i & 3]); wait(5); } paper(0x3e); ladder(8); squares(0); pay(1000); ladder(9); light(7); tune(0);
+}
+
+// ---- four pints: a dart at the board ----
+word dv[] = { 20, 20, 20, 20, 40, 120, 40, 20, 20, 20, 20 };
+func darts() {
+  var p = 0, d = 1, i, k = 0; fill(2, 3, 18, 4, 0); pic(2, 4, P_SYM + 3); say("FOUR PINTS: ONE DART"); help("SPACE THROWS"); print(2, 10, "THE DARTS"); light(3); wt = 5;
+  while (!k) { for (i = 0; i < 11; i++) put(3, 9 + i, T_LAMP + (i == p)); cash(5, 11, dv[p]); sfx(2); for (i = 0; i < 3; i++) { frame(); if (!k) k = key(); } if (!k) { p += d; if (p == 0 || p == 10) d = 0 - d; } }
+  wt = 0; sfx(1); wait(20); if (dv[p] == 120) say("DOUBLE TOP! LOVELY."); else say("THAT WILL DO."); sfx(4); wait(20); pay(dv[p]); pints = 0; light(7); marks(); top();
+}
+// ---- four bells: one of three barrels ----
+byte bv[3];
+func barrels() {
+  var i, j, k = 0; bv[0] = 1; bv[1] = 2; bv[2] = 4; for (i = 2; i > 0; i--) { j = rnd(i + 1); k = bv[i]; bv[i] = bv[j]; bv[j] = k; }
+  fill(2, 3, 18, 4, 0); for (i = 0; i < 3; i++) { pic(2, 4 + i * 6, P_BARREL); digit(5, 5 + i * 6, i + 1); } sfx(9); say("FOUR BELLS: WHICH ONE?"); help("1  2  3"); light(3);
+  k = 0; while (k < 49 || k > 51) k = waitkey(6); k -= 49; sfx(1); fill(2, 4 + k * 6, 4, 3, 0); cash(3, 3 + k * 6, bv[k] * 20); wait(35); for (i = 0; i < 3; i++) if (i != k) { fill(2, 4 + i * 6, 4, 3, 0); cash(3, 3 + i * 6, bv[i] * 20); }
+  if (bv[k] == 4) say("THE FULL BARREL!"); else say("THERE WAS SOME LEFT."); sfx(4); wait(25); pay(bv[k] * 20); bells = 0; light(7); marks(); top();
+}
+// ---- six keys: the door is locked, and you are inside ----
+func lockin() {
+  var at = 0, pot = 40, k, n, i; tune(2); light(3); for (i = 0; i < 12; i++) { squares(i & 1); if (i & 1) keys = 0; else keys = 6; letters(); wait(6); }
+  squares(0); fill(2, 3, 18, 4, 0); print(2, 5, "THE LOCK-IN"); square(0, 1); n = 0; k = 0;
+  while (pot && !k) {
+    print(5, 4, "POT"); cash(5, 8, pot); say("ROLL ON, OR GO HOME?"); help("SPACE ROLL  C COLLECT"); k = 0; while (k != 32 && k != 'C' && k != 13) k = waitkey(4);
+    if (k != 'C') {
+      for (i = 0; i < 9; i++) { n = rnd(6); pic(3, 16, P_DIE + n); sfx(2); wait(3); } help("");
+      for (i = 0; i <= n; i++) { square(at, 0); at++; if (at == 18) at = 0; square(at, 1); sfx(6); wait(9); }
+      n = worth[at]; k = 0; if (n == 1) { sfx(5); say("TIME! OUT YOU GO."); pot = 0; for (i = 0; i < 8; i++) { square(at, i & 1); wait(8); } }
+      else if (n == 2) { pot = pot * 2; if (pot > 4000) pot = 4000; sfx(4); say("DOUBLES ALL ROUND!"); wait(25); } else { pot += n; sfx(4); if (n == 1000) { say("BEHIND THE BAR: £10!"); flash(5, 0); light(3); } else { say("ONE MORE FOR THE ROAD."); wait(20); } }
+    }
+  }
+  if (pot) { say("GOOD NIGHT, ALL."); pay(pot); } tune(0); light(7); squares(0); keys = 0; top();
+}
+
+// ---- marks: only from reels that moved ----
+func collect() {
+  var r, s; for (r = 0; r < 3; r++) if (moved[r]) { s = on(r); if (s == 7 && keys < 6) { keys++; letters(); sfx(9); wait(10); } if (s == 4 && pints < 4) { pints++; marks(); sfx(2); wait(6); } if (s == 5 && bells < 4) { bells++; marks(); sfx(9); wait(8); } moved[r] = 0; }
+}
+func settle() { // 1: something was won
+  var w = eval(); collect(); if (w == 9) return 0; sfx(4); if (w > 4) sfx(8); if (w == 8) { tune(2); say("THREE KEYS!!!"); } else if (w) say("THREE OF THEM!"); else say("TWO BAGS OF CRISPS."); if (w) flash(3 + w, 0); else flash(3, 1); climb(w); tune(0); return 1;
+}
+func nudging() {
+  var k, w = 0; nudges = 1 + rnd(3); say("NUDGES:"); light(3); while (nudges && !w) { digit(20, 9, nudges); help("1 2 3 NUDGE   C STOP"); k = waitkey(2); if (k == 'C' || k == 32) nudges = 0; if (k > 48 && k < 52) { nudges--; digit(20, 9, nudges); nudge(k - 49); w = settle(); } }
+  nudges = 0; light(7); return w;
+}
+func features() { if (pints == 4) darts(); if (bells == 4) barrels(); if (keys == 6) lockin(); }
+func play() {
+  var w, r, used = 0, k, t, pair; for (r = 0; r < 3; r++) if (held[r]) used = 1;
+  bank -= 20; plays++; purse(); help(""); say("ROUND THEY GO..."); spin(); for (r = 0; r < 3; r++) held[r] = 0; holds(); w = settle();
+  if (!w) if (rnd(8) == 0) w = nudging(); features(); if (w || used) return 0;
+  pair = on(0) == on(1) || on(1) == on(2) || on(0) == on(2); if (pair) k = rnd(2) == 0; else k = rnd(6) == 0; return k && bank >= 20;
+}
+func cabinet() {
+  var i; pal(0, 0x10); fill(0, 0, 32, 24, 0); bulbs(8, 0, 24, 0); bulbs(17, 0, 24, 0); bulbs(23, 0, 32, 0); bulbs(0, 24, 23, 1);
+  fill(9, 0, 20, 8, T_METAL); put(12, 1, T_ARROW); put(13, 1, T_ARROW + 1); put(12, 18, T_ARROW + 2); put(13, 18, T_ARROW + 3);
+  ink = 0; print(0, 25, "LADDER"); bulbs(1, 25, 7, 0); ladder(9); squares(0); top(); fill(9, 20, 4, 8, 0); print(9, 20, "DART"); print(12, 20, "BELL"); print(15, 20, "20P"); print(16, 20, "A GO"); marks(); for (i = 0; i < 3; i++) still(i); holds(); purse();
+}
+func page(text) { fill(0, 0, 32, 24, 0); bulbs(0, 0, 32, 0); bulbs(23, 0, 32, 0); ink = 0; print(4, 2, text); }
+func fiver() { page("THE LANDLORD LOOKS AT YOU."); print(6, 2, "HE LOOKS AT THE MACHINE."); print(8, 2, "THEN HE TAKES A FIVER OUT OF"); print(9, 2, "THE TILL, AND WRITES IT DOWN."); print(12, 2, "NO HURRY. NOBODY'S GOING"); print(13, 2, "ANYWHERE. THE DOOR IS LOCKED."); print(20, 2, "PRESS A KEY"); slate++; bank += 500; waitkey(7); }
+func empty() { tune(1); light(1); page("THE MACHINE IS EMPTY."); print(6, 2, "IT GIVES A LITTLE SIGH."); print(8, 2, "NORMAN COMES ON HIS BICYCLE,"); print(9, 2, "WITH A SCREWDRIVER AND A BAG"); print(10, 2, "OF COINS. HE SHAKES YOUR HAND."); print(13, 2, "NINETEEN YEARS, HE SAYS."); print(14, 2, "NEVER SEEN IT DONE."); print(17, 2, "FIVERS ON THE SLATE:"); digit(17, 23, slate / 10 % 10); digit(17, 24, slate % 10); print(20, 2, "PRESS A KEY"); won = 1; wait(60); waitkey(7); tune(0); light(7); }
+func title() {
+  var k = 0; tune(0); fill(0, 0, 32, 24, 0); tiles(S_TITLE); pal(0, 0x01); light(7); pic(0, 0, P_TITLE); print(20, 5, "SPACE  ONE MORE GO"); print(21, 5, "ESC    BACK TO BASIC"); print(23, 3, "TWO PINT SOFTWARE  WIGAN"); tune(1); while (k != 32 && k != 13 && k != 27) k = waitkey(8); tune(0); fill(0, 0, 32, 24, 0); return k;
+}
+func main() {
+  var k, i, can;
+  while (title() != 27) {
+    tiles(S_GAME); bank = 500; slate = 0; won = 0; keys = 0; pints = 0; bells = 0; plays = 0; can = 0; for (i = 0; i < 3; i++) { held[i] = 0; stop[i] = rnd(16); } cabinet(); say("TWENTY PENCE A GO."); k = 0;
+    while (k != 27) {
+      if (can) { say("HOLD WHAT YOU LIKE."); help("1 2 3 HOLD  SPACE PLAY"); offer(1); } else help("SPACE PLAY   ESC HOME");
+      k = waitkey(1 + can * 8); if (can && k > 48 && k < 52) { held[k - 49] = !held[k - 49]; sfx(2); holds(); offer(1); }
+      if (k == 32 || k == 13) if (!(held[0] && held[1] && held[2])) { can = play(); if (bank < 20) { fiver(); cabinet(); say("A FIVER, ON THE SLATE."); can = 0; } if (bank >= 5000 && !won) { empty(); cabinet(); say("ONE MORE, THEN?"); } }
+    }
+  }
+}

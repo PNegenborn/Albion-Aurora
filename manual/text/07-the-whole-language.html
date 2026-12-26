@@ -1,0 +1,53 @@
+<page class="opener">
+<div class="num">7</div>
+<h1>The whole language</h1>
+<p class="lead">Every word the Aurora knows, and everything it can say to you. Not for reading. For looking up.</p>
+</page>
+
+<page>
+<h2>How to look something up</h2>
+<p>The words are in the order of the alphabet. The first column shows how to write them. In place of a small letter such as <code>x</code> or <code>a$</code> you put something of your own: a number, a sum, a box, or for <code>a$</code> some text.</p>
+<p>An arrow shows what the Aurora answers. We tried them all.</p>
+<h2>Boxes</h2>
+<table class="help"><tr><td><code>x</code></td><td>any number, to nine figures</td></tr><tr><td><code>x%</code></td><td>whole, from -32768 to 32767, and much faster</td></tr><tr><td><code>x$</code></td><td>text, up to 255 signs</td></tr></table>
+<h2>Sums</h2>
+<p>The Aurora works out what stands highest in this list first. Brackets go before everything.</p>
+<table class="help"><tr><td><code>-</code> &nbsp; <code>NOT</code></td><td>in front of one number</td></tr><tr><td><code>*</code> <code>/</code> <code>DIV</code> <code>MOD</code></td><td>times, divided by</td></tr><tr><td><code>+</code> <code>-</code></td><td>plus, minus. Plus also glues text</td></tr><tr><td><code>=</code> <code>&lt;&gt;</code> <code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code></td><td>compare. True is -1 and false is 0</td></tr><tr><td><code>AND</code></td><td>both</td></tr><tr><td><code>OR</code> <code>EOR</code></td><td>one of them</td></tr></table>
+<p>So write <code>NOT (a=2)</code>, with brackets. A number may be written as <code>12</code>, <code>.5</code>, <code>1.5E6</code> for a million and a half, or <code>&amp;FF</code> in base sixteen. Several commands may go on one line, with a colon between them.</p>
+</page>
+
+{words}
+<page id="modes">
+<h2>The four screens</h2>
+<table class="modes"><tr><th>MODE</th><th>What it is</th><th>Size</th><th>Colours</th><th>Letters on a line</th></tr>
+<tr><td>0</td><td>words</td><td>40 by 24 letters</td><td>16</td><td>40</td></tr>
+<tr><td>1</td><td>tiles, for games</td><td>32 by 24 tiles</td><td>16</td><td>32</td></tr>
+<tr><td>2</td><td>drawing, fine</td><td>256 by 192 dots</td><td>4</td><td>42</td></tr>
+<tr><td>3</td><td>drawing, in colour</td><td>128 by 192 dots</td><td>16</td><td>21</td></tr></table>
+<p><code>MODE</code> clears the screen and sends the sprites home. What you mixed with <code>PALETTE</code> stays.</p>
+<ul>
+<li>Sprites appear in modes 1, 2 and 3. They always count 256 across and 192 down.</li>
+<li><code>BAND</code> works in all four.</li>
+<li>In mode 1 the letters keep the colours you chose <i>before</i> the <code>MODE</code>.</li>
+<li>In mode 2 you use pots 0 to 3.</li>
+</ul>
+<h2>What is missing</h2>
+<p>If you know another BASIC, you may look for these:</p>
+<ul>
+<li><b>Powers.</b> Write <code>x*x</code>.</li>
+<li><b>RENUMBER.</b> Number your lines in tens, and there is room between them.</li>
+<li><b>Joining two programs</b>, or putting <code>RUN</code> on a function key. Mark had both ready, and there was room for one thing more. It became <code>EDIT</code>.</li>
+</ul>
+<p>The sixteen thousandth byte went into the three notes when you switch on. We have never regretted it.</p>
+</page>
+
+{messages}
+<page>
+<h2>And then?</h2>
+<p>This is the end of the book, and you know the whole language. We do not know everything that can be done with it. That is rather the idea.</p>
+<p>There is also a part we have only pointed at. Under the BASIC sits a processor that does more than half a million small things a second, and a picture chip with a great deal more in it than one book can hold. That is for Volume 2, <i>which we are writing in the evenings</i>.</p>
+<p>Until then: save often, label your cassettes, and go outside now and then. The sky over Ancoats is not always worth it, but one evening it will be.</p>
+<p class="sign">Good evening,</p>
+<p class="job">Tom, Ray, Harold, Mark, Jude, Neil and Kevin</p>
+<p class="note">This book was typed on an Aurora, on the second floor of Albion Works. Any mistakes in it are Harold's. Harold says they are Kevin's.</p>
+</page>

@@ -1,0 +1,895 @@
+; LAMPLIGHTER
+start:  di
+        call setup
+        call paint
+        call bells
+        call sound
+        xor a
+        ld (night),a
+new:    call begin
+play:   call frame
+        call music
+        call show
+        call read
+        call man
+        call lamp
+        call wind
+        call sunset
+        ld a,(count)    ; all twelve?
+        cp 12
+        jp z,won
+        ld a,(black)    ; too late?
+        or a
+        jp nz,lost
+        ld a,1          ; ESC?
+        out (&20),a
+        in a,(&20)
+        bit 5,a
+        jr nz,play
+        call hush
+        ld de,&1322     ; purple again
+        call reg
+        jp quiet
+; the tiles, dark and lit
+paint:  ld de,&0100     ; border: sky
+        call reg
+        ld de,&1301     ; pot 3: dark
+        call reg
+        ld hl,32
+        call place
+        ld hl,tiles     ; first: dark
+        ld bc,480
+.dark:  ld a,(hl)
+        rrca
+        rrca
+        rrca
+        rrca
+        call dim        ; the left dot
+        add a,a
+        add a,a
+        add a,a
+        add a,a
+        ld e,a
+        ld a,(hl)
+        call dim        ; the right dot
+        or e
+        out (&10),a
+        inc hl
+        dec bc
+        ld a,b
+        or c
+        jr nz,.dark
+        ld hl,17*32     ; then: lit
+        call place
+        ld hl,tiles
+        ld bc,&10       ; 256
+        otir
+        ld b,480-256
+        otir
+        ld hl,32*32     ; the sprites
+        call place
+        ld hl,mandata
+        ld b,0
+        otir
+        ld b,128
+        otir
+        ret
+dim:    push hl
+        and 15
+        ld hl,night1
+        add a,l
+        ld l,a
+        jr nc,.ok
+        inc h
+.ok:    ld a,(hl)
+        pop hl
+        ret
+; what is left of each colour at night
+night1: db 0,3,1,1,1,1,1,1
+        db 3,1,1,1,1,1,3,8
+; a new night
+begin:  ld hl,count
+        ld b,black-count+1
+.zero:  ld (hl),0
+        inc hl
+        djnz .zero
+        ld a,11
+        ld (dusk),a
+        ld hl,&A078     ; Y 160, X 120
+        ld (manx),hl
+        ld a,2
+        ld (street),a
+        ld a,(night)    ; now harder
+        cp 11
+        jr c,.ok
+        ld a,11
+.ok:    add a,a
+        ld c,a
+        add a,a
+        add a,a
+        add a,c         ; ten times
+        ld c,a
+        ld a,185
+        sub c
+        ld (pace),a
+        ld (ticks),a
+        ld (pause),a
+        call colour
+        ld hl,&3800     ; the moons
+        call place
+        ld a,(night)
+        ld c,a
+        ld b,32
+.moon:  ld a,c
+        or a
+        jr z,.none
+        dec c
+        ld a,29
+.none:  out (&10),a
+        xor a
+        out (&10),a
+        djnz .moon
+        ld hl,&3DC0     ; the canal
+        call place
+        ld b,32
+.water: ld a,28
+        out (&10),a
+        xor a
+        out (&10),a
+        djnz .water
+        ld c,0          ; twelve pieces
+.piece: push bc
+        call frame
+        call music
+        pop bc
+        call piece
+        inc c
+        ld a,c
+        cp 12
+        jr nz,.piece
+        ret
+; the sky: nine bands out of the list
+colour: ld hl,evening
+        ld a,(dusk)
+        ld e,a
+        ld d,0
+        add hl,de
+        ld a,(hl)
+        ld (sky+17),a   ; the top one
+        ld de,sky+1
+        ld b,8
+.band:  inc hl
+        ld a,(hl)
+        ld (de),a
+        inc de
+        inc de
+        djnz .band
+        ret
+evening:
+        db 0,0,0,0,0,0,0,0,0,0,1,1
+        db 2,&12,&22,&21
+        db &31,&30,&34,&39
+; draw the piece of street of lamp C
+piece:  push bc
+        ld b,0
+        ld hl,stairs
+        add hl,bc
+        ld a,(hl)       ; 11: a ladder
+        ld (steps),a
+        ld hl,lamps
+        add hl,bc
+        ld a,(hl)       ; 0, or 16: lit
+        ld (light),a
+        ld a,c
+        rrca
+        rrca
+        and 3           ; which street
+        add a,a
+        ld hl,rows
+        add a,l
+        ld l,a
+        ld a,h
+        adc a,0
+        ld h,a
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        ld a,c
+        and 3           ; how far along
+        add a,a
+        add a,a
+        add a,a
+        add a,a
+        ld l,a
+        ld h,0
+        add hl,de       ; on the map
+        ld de,house
+        ld c,7
+.row:   call place
+        ld b,8
+.tile:  ld a,(de)
+        inc de
+        cp 11
+        jr nz,.no
+        ld a,(steps)
+.no:    or a
+        jr z,.sky       ; sky stays sky
+        push hl
+        ld hl,light
+        or (hl)
+        pop hl
+.sky:   out (&10),a
+        xor a
+        out (&10),a
+        djnz .tile
+        push de
+        ld de,64        ; a line down
+        add hl,de
+        pop de
+        dec c
+        jr nz,.row
+        pop bc
+        ret
+rows:   dw &3880,&3A40,&3C00
+house:  db 0,0,0,0,0,4,0,11
+        db 3,3,3,3,3,3,3,11
+        db 1,2,1,5,1,2,1,11
+        db 1,1,1,6,1,1,1,11
+        db 1,8,1,6,1,2,1,11
+        db 1,9,1,7,1,1,1,11
+        db 10,10,10,10,10,10,10,10
+; where the ladders are; none below
+stairs: db 0,0,0,0, 11,0,11,0
+        db 0,11,11,0, 0,0,0,0
+; what we remember
+night:  db 0
+dusk:   db 0
+manx:   db 0
+many:   db 0            ; behind MANX
+street: db 0
+pace:   db 0
+ticks:  db 0
+pause:  db 0
+steps:  db 0
+light:  db 0
+keys:   db 0
+chance: db 1
+count:  db 0            ; from here: 0
+lamps:  ds 12
+todo:   db 0
+way:    db 0
+look:   db 0
+gustx:  db 0
+gusts:  db 0
+gustd:  db 0
+black:  db 0            ; to here
+sky:    db 23,0,44,0,65,0,86,0
+        db 107,0,128,0,149,0,170,0
+        db 255,0
+tiles:
+; 1: brick
+ db &22,&82,&22,&22,&22,&82,&22,&22
+ db &88,&88,&88,&88,&22,&22,&28,&22
+ db &22,&22,&28,&22,&88,&88,&88,&88
+ db &22,&82,&22,&22,&88,&88,&88,&88
+; 2: window
+ db &22,&88,&88,&22,&28,&EE,&8E,&82
+ db &28,&EE,&8E,&82,&28,&88,&88,&82
+ db &28,&EE,&8E,&82,&28,&EE,&8E,&82
+ db &88,&88,&88,&88,&22,&22,&22,&22
+; 3: roof
+ db &66,&86,&66,&86,&88,&88,&88,&88
+ db &86,&66,&86,&66,&88,&88,&88,&88
+ db &66,&86,&66,&86,&88,&88,&88,&88
+ db &86,&66,&86,&66,&11,&11,&11,&11
+; 4: chimney
+ db &00,&00,&00,&00,&00,&00,&00,&00
+ db &08,&88,&88,&80,&02,&22,&22,&20
+ db &02,&28,&22,&20,&02,&22,&28,&20
+ db &02,&22,&22,&20,&02,&28,&22,&20
+; 5: head
+ db &22,&88,&82,&22,&28,&FF,&F8,&22
+ db &28,&EF,&E8,&22,&28,&EF,&E8,&22
+ db &28,&EE,&E8,&22,&22,&88,&82,&22
+ db &22,&18,&12,&22,&22,&81,&82,&22
+; 6: post
+ db &22,&81,&82,&22,&22,&81,&82,&22
+ db &88,&81,&88,&88,&22,&81,&88,&22
+ db &22,&81,&88,&22,&88,&81,&88,&88
+ db &22,&81,&82,&22,&88,&81,&88,&88
+; 7: foot
+ db &22,&81,&82,&22,&22,&81,&82,&22
+ db &88,&81,&88,&88,&22,&81,&88,&22
+ db &22,&81,&88,&22,&88,&11,&18,&88
+ db &21,&11,&11,&22,&11,&11,&11,&11
+; 8: door
+ db &28,&88,&88,&82,&28,&66,&66,&82
+ db &28,&68,&86,&82,&28,&68,&86,&82
+ db &28,&68,&86,&82,&28,&68,&86,&82
+ db &28,&66,&66,&82,&28,&66,&66,&82
+; 9: step
+ db &28,&66,&66,&82,&28,&66,&66,&E2
+ db &28,&66,&66,&82,&28,&66,&66,&82
+ db &28,&68,&86,&82,&28,&68,&86,&82
+ db &28,&66,&66,&82,&87,&77,&77,&78
+; 10: path
+ db &77,&77,&77,&77,&88,&88,&88,&88
+ db &78,&88,&78,&88,&88,&88,&88,&88
+ db &88,&78,&88,&78,&88,&88,&88,&88
+ db &11,&11,&11,&11,&11,&11,&11,&11
+; 11: ladder
+ db &06,&00,&00,&60,&06,&66,&66,&60
+ db &06,&00,&00,&60,&06,&00,&00,&60
+ db &06,&66,&66,&60,&06,&00,&00,&60
+ db &06,&00,&00,&60,&06,&66,&66,&60
+; 12: water
+ db &11,&11,&11,&11,&11,&99,&11,&11
+ db &11,&11,&11,&11,&11,&11,&11,&99
+ db &11,&11,&11,&11,&19,&91,&11,&11
+ db &11,&11,&11,&11,&11,&11,&99,&11
+; 13: moon
+ db &00,&FF,&F0,&00,&0F,&F0,&00,&00
+ db &FF,&00,&00,&00,&FF,&00,&00,&00
+ db &FF,&00,&00,&F0,&0F,&FF,&FF,&00
+ db &00,&FF,&F0,&00,&00,&00,&00,&00
+; 14, 15: free
+ ds 64
+tune:   db 34,16,37,16,41,16,39,16
+        db 37,32,34,32,36,16,39,16
+        db 32,16,36,16,34,64,29,16
+        db 34,16,37,16,36,16,34,32
+        db 30,32,33,16,36,16,34,16
+        db 33,16,34,64,41,16,39,16
+        db 37,16,36,16,37,32,41,32
+        db 39,16,37,16,36,16,34,16
+        db 32,64,30,16,34,16,37,16
+        db 34,16,29,32,34,32,36,16
+        db 34,16,33,16,36,16,34,64
+        db 255
+bass:   db 10,32,17,32,6,32,13,32
+        db 8,32,15,32,10,32,17,32
+        db 10,32,17,32,6,32,13,32
+        db 5,32,12,32,10,32,17,32
+        db 10,32,17,32,10,32,13,32
+        db 15,32,6,32,13,32,8,32
+        db 6,32,13,32,10,32,17,32
+        db 5,32,12,32,10,64
+        db 255
+; keys and joystick, in one byte
+read:   ld a,9
+        out (&20),a
+        in a,(&20)
+        cpl
+        and %11111
+        ld e,a
+        ld a,14
+        out (&30),a
+        in a,(&31)
+        cpl
+        and %11111
+        add a,a         ; like row 9
+        or e
+        ld (keys),a
+        ret
+; the sprites
+show:   ld hl,&3780
+        call place
+        ld a,(many)
+        dec a
+        out (&10),a
+        ld a,(manx)
+        out (&10),a
+        rrca            ; 8 dots a step
+        and 4
+        add a,32
+        out (&10),a
+        ld a,(look)
+        out (&10),a
+        ld a,(pause)    ; any wind?
+        or a
+        jr nz,.no
+        ld a,(gusts)    ; times 56
+        ld b,a
+        or a
+        ld a,47
+        jr z,.top
+.down:  add a,56
+        djnz .down
+.top:   out (&10),a
+        ld a,(gustx)
+        out (&10),a
+        ld a,40
+        out (&10),a
+        ld a,(gustd)
+        rlca            ; to the left?
+        and 1
+        add a,a
+        out (&10),a
+.no:    ld a,&D0
+        out (&10),a
+        ret
+man:    ld a,(todo)     ; on a ladder?
+        or a
+        jr z,.walk
+        dec a
+        ld (todo),a
+        ld hl,way
+        ld a,(many)
+        add a,(hl)
+        ld (many),a
+        ret
+.walk:  ld a,(keys)
+        ld c,a
+        ld a,(manx)
+        bit 4,c         ; right
+        jr z,.left
+        cp 240
+        ret z
+        add a,2
+        ld (manx),a
+        xor a
+        ld (look),a
+        ret
+.left:  bit 3,c
+        jr z,.up
+        or a
+        ret z
+        sub 2
+        ld (manx),a
+        ld a,2
+        ld (look),a
+        ret
+.up:    ld a,(street)
+        bit 1,c
+        jr z,.down
+        call ladder
+        ret z
+        ld bc,&FEFF     ; 2 up
+        jr .climb
+.down:  bit 2,c
+        ret z
+        inc a
+        call ladder
+        ret z
+        ld bc,&0201
+.climb: ld a,b
+        ld (way),a
+        ld a,(street)
+        add a,c
+        ld (street),a
+        ld a,28
+        ld (todo),a
+        ld a,(manx)     ; the middle
+        sub 48
+        and &C0
+        add a,52
+        ld (manx),a
+        ret
+; a ladder up from street A, here?
+ladder: add a,a
+        add a,a
+        ld e,a
+        ld a,(manx)
+        sub 48
+        ld d,a
+        and 63
+        cp 9
+        jr c,.near
+        xor a
+        ret
+.near:  ld a,d
+        rlca
+        rlca
+        and 3
+        add a,e
+        ld e,a
+        ld d,0
+        ld hl,stairs
+        add hl,de
+        ld a,(hl)
+        or a
+        ret
+mandata:
+; standing
+ db &00,&00,&00,&11,&00,&00,&01,&11
+ db &00,&00,&11,&11,&00,&00,&0F,&FF
+ db &00,&00,&0F,&1F,&00,&00,&00,&FF
+ db &00,&00,&77,&77,&00,&07,&77,&77
+ db &11,&00,&00,&00,&11,&10,&00,&00
+ db &11,&11,&00,&00,&FF,&00,&00,&00
+ db &FF,&00,&00,&0E,&F0,&00,&00,&EE
+ db &77,&70,&00,&60,&77,&77,&77,&00
+ db &00,&07,&70,&77,&00,&0F,&00,&77
+ db &00,&00,&00,&77,&00,&00,&00,&88
+ db &00,&00,&00,&80,&00,&00,&08,&80
+ db &00,&00,&08,&80,&00,&00,&01,&11
+ db &77,&00,&06,&00,&77,&00,&06,&00
+ db &77,&00,&06,&00,&88,&00,&06,&00
+ db &08,&00,&00,&00,&08,&80,&00,&00
+ db &00,&80,&00,&00,&00,&11,&10,&00
+; a step
+ db &00,&00,&00,&11,&00,&00,&01,&11
+ db &00,&00,&11,&11,&00,&00,&0F,&FF
+ db &00,&00,&0F,&1F,&00,&00,&00,&FF
+ db &00,&00,&77,&77,&00,&07,&77,&77
+ db &11,&00,&00,&00,&11,&10,&00,&00
+ db &11,&11,&00,&00,&FF,&00,&00,&00
+ db &FF,&00,&00,&0E,&F0,&00,&00,&EE
+ db &77,&70,&00,&60,&77,&77,&77,&00
+ db &00,&07,&70,&77,&00,&0F,&00,&77
+ db &00,&00,&00,&77,&00,&00,&00,&88
+ db &00,&00,&00,&08,&00,&00,&00,&08
+ db &00,&00,&00,&08,&00,&00,&00,&01
+ db &77,&00,&06,&00,&77,&00,&06,&00
+ db &77,&00,&00,&00,&88,&00,&00,&00
+ db &80,&00,&00,&00,&80,&00,&00,&00
+ db &80,&00,&00,&00,&11,&00,&00,&00
+; the wind
+ db &00,&00,&00,&00,&00,&00,&00,&07
+ db &00,&00,&00,&70,&00,&00,&00,&00
+ db &00,&FF,&FF,&FF,&00,&00,&00,&00
+ db &07,&77,&77,&77,&00,&00,&00,&00
+ db &00,&00,&00,&00,&77,&00,&00,&00
+ db &00,&70,&00,&00,&00,&70,&00,&00
+ db &FF,&00,&00,&00,&00,&00,&00,&00
+ db &77,&77,&70,&00,&00,&00,&07,&00
+ db &00,&00,&00,&00,&00,&00,&00,&00
+ db &0F,&FF,&FF,&FF,&00,&00,&00,&00
+ db &00,&00,&0F,&00,&00,&00,&00,&FF
+ db &00,&00,&00,&00,&00,&00,&00,&00
+ db &00,&70,&07,&00,&00,&07,&70,&00
+ db &F0,&00,&00,&00,&0F,&00,&00,&00
+ db &0F,&00,&00,&00,&F0,&00,&00,&00
+ db &00,&00,&00,&00,&00,&00,&00,&00
+lamp:   ld a,(keys)
+        and &21         ; space, fire
+        ret z
+        call near
+        ret nc
+        ld a,(hl)
+        or a
+        ret nz          ; it burns
+        ld (hl),16
+        ld hl,count
+        inc (hl)
+        call piece
+ding:   ld de,&0738     ; C: tone
+        call psg
+        ld de,&0445
+        call psg
+        ld de,&0500
+        call psg
+        jr fades
+hiss:   ld de,&071C     ; C: hiss
+        call psg
+        ld de,&0610
+        call psg
+fades:  ld de,&0B00
+        call psg
+        ld de,&0C10
+        call psg
+        ld de,&0A10
+        call psg
+        ld de,&0D09
+        jp psg
+; carry: the man is at lamp C, HL there
+near:   ld a,(todo)
+        or a
+        ret nz
+        ld a,(street)
+        ld e,a
+        ld a,(manx)
+        sub 12
+        ld c,a
+        and 63
+        cp 16
+        ret nc
+which:  ld a,c          ; C and E to C
+        rlca
+        rlca
+        and 3
+        add a,e
+        add a,e
+        add a,e
+        add a,e
+        ld c,a
+        ld b,0
+        ld hl,lamps
+        add hl,bc
+        scf
+        ret
+wind:   ld hl,pause
+        ld a,(hl)
+        or a
+        jr z,.blow
+        dec (hl)
+        ret nz
+        call random     ; which street?
+        and 3
+        cp 3
+        jr nz,.ok
+        ld a,1
+.ok:    ld (gusts),a
+        ld b,2          ; how fast?
+        ld a,(night)
+        cp 3
+        jr c,.slow
+        ld b,4
+.slow:  call random     ; which way?
+        rlca
+        ld a,b
+        jr c,.way
+        neg
+.way:   ld (gustd),a
+        ret
+.blow:  ld hl,gustd
+        ld a,(gustx)
+        add a,(hl)
+        ld (gustx),a
+        jr nz,.on
+        ld a,(pace)     ; it is gone
+        ld (pause),a
+        ret
+.on:    sub 20          ; at a lamp?
+        ld c,a
+        and 63
+        ret nz
+        ld a,(gusts)
+        ld e,a
+        call which
+        ld a,(hl)
+        or a
+        ret z           ; not lit
+        push hl
+        push bc
+        call near       ; the man?
+        pop de
+        pop hl
+        jr nc,.out
+        ld a,c
+        cp e
+        ret z           ; sheltered
+.out:   ld (hl),0
+        ld c,e
+        ld hl,count
+        dec (hl)
+        call piece
+        jp hiss
+random: ld a,(chance)
+        ld c,a          ; (B is in use)
+        ld a,r          ; any number
+        add a,c
+        rrca
+        xor c
+        ld (chance),a
+        ret
+sunset: ld hl,ticks
+        dec (hl)
+        ret nz
+        ld a,(pace)
+        ld (hl),a
+        ld hl,dusk
+        ld a,(hl)
+        or a
+        jr z,.dark
+        dec (hl)
+        jp colour
+.dark:  inc a
+        ld (black),a
+        ret
+; twelve lamps, all at once
+won:    ld a,1
+        ld (pause),a
+        ld b,120
+.wait:  push bc
+        call frame
+        call music
+        call show
+        pop bc
+        ld a,b
+        and 15
+        push bc
+        call z,ding
+        pop bc
+        djnz .wait
+        ld hl,night
+        inc (hl)
+        jp new
+; the night was first
+lost:   call hiss
+.wait:  call frame
+        call music
+        call read
+        ld a,(keys)
+        and &21
+        jr z,.wait
+        xor a
+        ld (night),a
+        jp new
+; TOOLS - goes under every program
+; mode 1, everything empty
+setup:  ld de,&0005     ; mode 1, dark
+        call reg
+        ld de,&0238     ; map at &3800
+        call reg
+        ld de,&046F     ; sprites there
+        call reg
+        ld de,&0600     ; no scroll
+        call reg
+        ld de,&0700
+        call reg
+        ld hl,0
+        call place
+        ld bc,&4000     ; all of it
+.wipe:  xor a
+        out (&10),a
+        dec bc
+        ld a,b
+        or c
+        jr nz,.wipe
+        ld hl,&3780
+        call place
+        ld a,&D0        ; no sprites
+        out (&10),a
+        ld de,&0025     ; picture on
+; register D of IRIS becomes E
+reg:    ld a,d
+        out (&12),a
+        ld a,e
+        out (&13),a
+        ret
+; IRIS will write from address HL on
+place:  in a,(&11)
+        ld a,l
+        out (&11),a
+        ld a,h
+        or &40
+        out (&11),a
+        ret
+; our own bell, for every line
+bells:  ld de,&0065     ; both bells on
+        call reg
+        ld a,&C3        ; JP
+        ld (&0038),a
+        ld hl,bell
+        ld (&0039),hl
+        ld hl,&45ED     ; RETN
+        ld (&0066),hl
+        ld hl,sky
+        ld (where),hl
+        xor a
+        out (&00),a     ; ROM out
+        ret
+; wait for the end of the picture
+frame:  ei
+.wait:  halt
+        ld a,(done)
+        or a
+        jr z,.wait
+        xor a
+        ld (done),a
+        di
+        ret
+; everything as it was
+quiet:  ld de,&0025
+        call reg
+        ld de,&1000     ; pot 0: black
+        call reg
+        ld a,1
+        out (&00),a     ; ROM in
+        ei
+        ret
+bell:   push af
+        ld a,16         ; pot 0
+        out (&12),a
+        ld a,(next)
+        out (&13),a     ; just in time
+        push hl
+        in a,(&11)      ; which bell?
+        rlca
+        jr c,.top
+        ld hl,(where)
+.set:   ld a,8          ; wake me here
+        out (&12),a
+        ld a,(hl)
+        out (&13),a
+        inc hl
+        ld a,(hl)       ; next colour
+        ld (next),a
+        inc hl
+        ld (where),hl
+        pop hl
+        pop af
+        ei
+        ret
+.top:   ld a,1
+        ld (done),a     ; for FRAME
+        ld hl,sky
+        jr .set
+next:   db 1
+done:   db 0
+where:  dw sky
+; the band plays on: once a picture
+music:  push bc
+        ld ix,voice1
+        call voice
+        ld ix,voice2
+        call voice
+        pop bc
+        ret
+voice:  dec (ix+2)      ; still busy?
+        jr nz,.fade
+        ld l,(ix+0)
+        ld h,(ix+1)
+.next:  ld a,(hl)       ; which note
+        inc hl
+        cp 255
+        jr nz,.note
+        ld l,(ix+3)     ; end: again
+        ld h,(ix+4)
+        jr .next
+.note:  ld c,(hl)       ; how long
+        inc hl
+        ld (ix+2),c
+        ld (ix+0),l
+        ld (ix+1),h
+        add a,a         ; two bytes
+        ld e,a
+        ld d,0
+        ld hl,notes-2
+        add hl,de
+        ld d,(ix+5)
+        ld e,(hl)
+        call psg
+        inc hl
+        inc d
+        ld e,(hl)
+        call psg
+        ld a,13
+.loud:  ld (ix+7),a
+        ld d,(ix+6)
+        ld e,a
+        jp psg
+.fade:  ld a,(ix+2)     ; softer, now
+        and 3           ; and then
+        ret nz
+        ld a,(ix+7)
+        or a
+        ret z
+        dec a
+        jr .loud
+; the start and the end
+sound:  ld de,&071C     ; tones, hiss
+        jp psg
+hush:   ld de,&0800
+        call psg
+        ld d,9
+        call psg
+        ld d,10
+        jp psg
+; place, time, start, registers, level
+voice1: dw tune
+        db 1
+        dw tune
+        db 0,8,0
+voice2: dw bass
+        db 1
+        dw bass
+        db 2,9,0
+; from low C up, four octaves
+notes:  dw 1672,1578,1490,1406,1327
+        dw 1253,1182,1116,1053,994
+        dw 939,886,836,789,745
+        dw 703,664,626,591,558
+        dw 527,497,469,443,418
+        dw 395,372,352,332,313
+        dw 296,279,263,249,235
+        dw 221,209,197,186,176
+        dw 166,157,148,140,132
+        dw 124,117,111
+; sound register D becomes E
+psg:    ld a,d
+        out (&30),a
+        ld a,e
+        out (&31),a
+        ret

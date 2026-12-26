@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>The Spare Room, December 1984</title>
+<meta name="description" content="A computer magazine of 1984 that never existed, with a hedgehog that you can type in yourself.">
+<link rel="stylesheet" href="spare-room.css"></head><body>
+
+<article class="page" id="cover"><div class="in">
+<i class="staple" style="top:19em" aria-hidden="true"></i><i class="staple" style="top:58em" aria-hidden="true"></i><span class="pencil">Openshaw</span>
+<div class="mast">The Spare Room</div>
+<div class="under"><span>For people with a computer in it</span><span class="n">No. 8</span><span class="n">December 1984</span><span>95p</span></div>
+<img src="screens/hedgehog-plate.png" alt="A television showing a hedgehog in the snow at night, in front of an apple" width="1800" height="1350">
+<h1>He is back, and this time he works</h1>
+<p>The whole hedgehog, printed again from the beginning. Four people have checked it.</p>
+<div class="lines"><p><b>Christmas presents</b>For him, for her, and for the back of the television.</p><p><b>Table news</b>The one that wobbled has wobbled.</p><p><b>Your letters</b>A boy of eleven knows what he wants, and when.</p></div>
+</div></article>
+
+<article class="page" id="tree"><div class="in">
+<img src="screens/borealis-plate.png" alt="A television with the game Borealis: a fox in the snow under the northern lights" width="1800" height="1350">
+<div class="copy"><h2>Put it under the tree. Then try to get it back.</h2>
+<div class="body"><p>On Christmas morning it will belong to the children. You will have explained the cables.</p>
+<p>By lunchtime there will be a fox running through the snow, and somebody will have found out that you can change the colour of the sky.</p>
+<p>At four o&rsquo;clock you will offer to have a look at it, only to see that it is set up properly.</p>
+<p>We have put in a manual of a hundred and forty pages, for the evening. We have also made the keyboard strong enough for two people who both think it is their turn.</p></div>
+<div class="sig"><span><b>AURORA</b>Colour without compromise. £349 including VAT.</span><span>Albion Micro Ltd, Albion Works, Pollard Street,<br>Ancoats, Manchester M4 7CV. <span class="n">Telephone 061-496 0184</span></span></div></div>
+<div class="north"></div></div></article>
+
+<article class="page art"><div class="in">
+<p class="kick">Type it in!</p>
+<h2>The hedgehog, once more</h2>
+<p class="stand">In October he did not start. In November we corrected line 340, and then he did not stop. We have had 212 letters. Here he is again, all of him.</p>
+<p class="by">By the art editor, who drew him</p>
+<div class="two"><img src="screens/hedgehog-plate.png" alt="The hedgehog on a television" width="1800" height="1350"><div><p class="pull" style="margin-top:0">&ldquo;Four people have checked it. One of them was awake.&rdquo;</p><p class="cap">What you should see: a clear night, snow, an apple, and somebody who has all evening.</p></div></div>
+<div class="cols">
+<p class="drop">Last month a computer came to stay for a week, and I am sorry to say that it has not been collected. It is the Albion Aurora. So this hedgehog is for the Aurora, and he has colours that he never had before. His spines are two sorts of brown. I am proud of the spines.</p>
+<p>You need an hour, something to drink, and somebody to read out the numbers. A little brother will do. Do not let him hold the drink.</p>
+<h3>How to type</h3>
+<p>Type each line as it is printed and press RETURN. Capitals matter in the commands. The sign after some of the letters is a per cent sign, and it is meant to be there. Line 110 is long. It simply goes on.</p>
+<p>Halfway down the listing begins the DATA, and there you can see him. Every figure is one dot on the screen. Nought is nothing, 4 and 5 are spines, 6 is what is underneath, and the 1 is his eye. Hold the page at arm&rsquo;s length and he looks back at you.</p>
+<h3>Before you run</h3>
+<p>Save him first. We say this every month, and every month somebody writes to tell us what happened.</p>
+<p>Then type RUN. If the Aurora finds a mistake it tells you the line, in English, which is more than this magazine has ever managed.</p>
+<h3>And then</h3>
+<p>Give him other colours, in line 420. Draw your own animal: sixteen lines of sixteen dots, and then the same animal with its feet elsewhere. Send us the best ones. We will not send them back, but we will look at them for a long time.</p>
+<p class="q">Is it correct now?</p>
+<p>It has been read by the editor, by Pauline Raistrick, by me, and by the boy who brings the post. It is correct.</p>
+</div>
+<div class="folio"><span>The Spare Room, December 1984</span><span>33</span></div></div></article>
+
+<article class="page" id="list"><div class="in">
+<p class="kick">The hedgehog, for the Albion Aurora</p>
+<p class="biro">Typed in 9 May 1987.<br>Why does he DO that??</p>
+<pre class="listing">10 REM ** THE HEDGEHOG, ONCE MORE **
+20 REM For the Albion Aurora
+30 COLOUR 9,0:MODE 1:SPRITE SIZE 2
+40 FOR i%=0 TO 9:READ c%:PALETTE i%,c%:NEXT
+50 BORDER 0:DIM r$(15)
+60 REM the pictures are in the DATA
+70 FOR n%=0 TO 11
+80 IF n% MOD 4=0 THEN PROC read
+90 a%=(n% AND 1)*8+1
+100 b%=(n% AND 2)*4
+110 DEFTILE 384+n%,FN s$(0),FN s$(1),FN s$(2),FN s$(3),FN s$(4),FN s$(5),FN s$(6),FN s$(7)
+120 NEXT
+130 REM stars above and snow below
+140 FOR i%=1 TO 30
+150 TILE RND(32)-1,RND(14),46
+160 NEXT
+170 s$="99999999":DEFTILE 200,s$,s$,"89999999",s$,"99998999",s$,s$,s$
+180 FOR y%=22 TO 23:FOR x%=0 TO 31
+190 TILE x%,y%,200:NEXT:NEXT
+200 REM off he goes
+210 REPEAT
+220 SPRITE 1,96,144,392
+230 FOR x%=224 TO 0 STEP -1
+240 y%=146-(x% AND 33)
+250 f%=(x% DIV 4 AND 1)*4
+260 SPRITE 0,x%,y%,384+f%
+270 IF x%=108 THEN PROC munch
+280 WAIT 2
+290 NEXT
+300 UNTIL 0
+310 DEF PROC read
+320 FOR r%=0 TO 15:READ r$(r%):NEXT
+330 ENDPROC
+340 DEF FN s$(k%)=MID$(r$(b%+k%),a%,8)
+350 DEF PROC munch
+360 FOR i%=1 TO 6
+370 SOUND 0,900-i%*40,12,3
+380 WAIT 9:NEXT
+390 SPRITE 1 OFF
+400 ENDPROC
+410 REM ten colours
+420 DATA 1,0,48,56,20,41,58,37,43,63
+430 REM one foot forward</pre>
+<div class="data"><pre class="listing">440 DATA "0000000040400000"
+450 DATA "0000004545454000"
+460 DATA "0000045454545400"
+470 DATA "0000454545454540"
+480 DATA "0004545454545454"
+490 DATA "0045454545454545"
+500 DATA "0066545454545454"
+510 DATA "0666654545454545"
+520 DATA "0661665454545454"
+530 DATA "6666666545454545"
+540 DATA "1666666454545454"
+550 DATA "0666666645454540"
+560 DATA "0006666666666600"
+570 DATA "0000666666666000"
+580 DATA "0000660000066000"
+590 DATA "0000770000077000"
+600 REM the other foot
+610 DATA "0000000040400000"
+620 DATA "0000004545454000"
+630 DATA "0000045454545400"
+640 DATA "0000454545454540"
+650 DATA "0004545454545454"
+660 DATA "0045454545454545"
+670 DATA "0066545454545454"
+680 DATA "0666654545454545"
+690 DATA "0661665454545454"
+700 DATA "6666666545454545"
+710 DATA "1666666454545454"
+720 DATA "0666666645454540"
+730 DATA "0006666666666600"
+740 DATA "0000666666666000"
+750 DATA "0000066000660000"
+760 DATA "0000077000770000"
+770 REM something to eat
+780 DATA "0000000000000000"
+790 DATA "0000000000000000"
+800 DATA "0000000000000000"
+810 DATA "0000000000000000"
+820 DATA "0000000000000000"
+830 DATA "0000000000000000"
+840 DATA "0000000000000000"
+850 DATA "0000000040000000"
+860 DATA "0000002242200000"
+870 DATA "0000023222220000"
+880 DATA "0000223222222000"
+890 DATA "0000222222222000"
+900 DATA "0000222222222000"
+910 DATA "0000222222222000"
+920 DATA "0000022222220000"
+930 DATA "0000002202200000"</pre></div>
+<div class="folio"><span>34</span><span>The Spare Room, December 1984</span></div></div></article>
+
+<article class="page art"><div class="in">
+<p class="kick">Your letters</p>
+<h2>Dear Spare Room</h2>
+<div class="letters">
+<article><p class="biro">ME!!</p><h3>Until the spring of 1987</h3>
+<p>Sir,</p>
+<p>I started on a ZX81 and now have a Spectrum, and I will not hear a word against either. On Saturday, though, I tried an Albion Aurora at a radio dealer&rsquo;s in Stalybridge. I typed for ten minutes and nothing wobbled. The gentleman in the shop asked if I could program. I said yes, and put in the first program I ever wrote:</p>
+<code>10 PRINT "KEITH"<br>20 GOTO 10</code>
+<p>I have seen my name go up a screen many times, but never so beautifully. He let it run until closing time. I am now saving, and at my present rate I can afford one in the spring of 1987. Would you please ask Mr. Ashcroft to hold on?</p>
+<p class="who">Keith Openshaw (11), Stalybridge</p>
+<p class="ed">We rang him. There was a silence, and then he said that he would do his best.</p></article>
+<article><h3>Line 340</h3><p>I have done as you said and read 430 for 340. My hedgehog now crosses the screen without stopping, and has begun on the television guide. How do I get him back?</p><p class="who">Mrs. D. Pickup, Rochdale</p><p class="ed">Please turn to page 33, and please accept our apologies about the guide.</p></article>
+<article><h3>The fourth table</h3><p>You write that my table &ldquo;wobbles when you get to the exciting part&rdquo;. My table has stood in this workshop since 1961 and has never seen an exciting part. I suggest you type more calmly.</p><p class="who">Name and address supplied, on a very steady table</p></article>
+<article><h3>A question of time</h3><p>My husband went up to the spare room on 14 October to &ldquo;try something&rdquo;. Is this usual?</p><p class="who">J. Entwistle, Darwen</p><p class="ed">It is why the magazine has this name.</p></article>
+<article><h3>Eleven</h3><p>About your advertiser in Box 7 who wants no more programs about a frog. What about five frogs?</p><p class="who">W. M., Stockport</p></article>
+<article><h3>The reader who listens</h3><p>I played your cassette of November to my wife instead of to the computer, as you suggested. She preferred the second side.</p><p class="who">A. Broadbent, Batley</p></article>
+<article><h3>Cables</h3><p>Behind my television there are now eleven cables, and I own four things. Can this be right?</p><p class="who">Miss P. Lomax, Bury</p><p class="ed">Yes.</p></article>
+<article><h3>A complaint</h3><p>Your magazine is called The Spare Room. We have no spare room. My son has your magazine, a computer and a portable television in what was the larder. I should like you to think about that.</p><p class="who">Mrs. E. Thwaite, Colne</p><p class="ed">We have thought about it. How is the ventilation?</p></article>
+<article><h3>Next month</h3><p>We build a shelf. Pauline Raistrick visits a man with nine computers and one chair. And should it be necessary, a few words about the hedgehog.</p></article>
+</div>
+<div class="folio"><span>The Spare Room, December 1984</span><span>35</span></div></div></article>
+
+<footer><p><b>None of this was ever printed.</b> The Spare Room is not a real magazine, and the people who write to it do not exist. But the hedgehog does work, more or less: <a href="../emu/index.html">switch on an Aurora</a> and type him in.</p>
+<p>This was Keith Openshaw&rsquo;s copy, and so was <a href="magazine.html">No. 7</a>. The editor of <a href="northernlight.html">The Northern Light</a> knows more about the hedgehog. <a href="../index.html">Everything else is here</a>.</p></footer>
+</body></html>

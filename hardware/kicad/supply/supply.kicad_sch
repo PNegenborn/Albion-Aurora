@@ -1,0 +1,7 @@
+(kicad_sch (version 20250114) (generator "albion") (generator_version "9.0") (uuid "0c2260a2-1f20-4bca-8c68-f6b0d9dd2d29") (paper "A4")
+(title_block (title "Albion Aurora, supply board") (date "2026-12-24") (rev "0.1") (company "Albion Micro") (comment 1 "Drawn by tools/make-schematic.js from hardware/kicad/supply.js"))
+(lib_symbols)
+(sheet (at 40 30) (size 80 15) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (stroke (width 0.15) (type solid)) (fill (color 0 0 0 0)) (uuid "dd58ddd1-e1d8-40c3-86f5-68b650d69001")
+  (property "Sheetname" "1 Supply" (at 40 29 0) (effects (font (size 1.5 1.5)) (justify left bottom))) (property "Sheetfile" "1-supply.kicad_sch" (at 40 46 0) (effects (font (size 1.27 1.27)) (justify left top)))
+  (instances (project "supply" (path "/0c2260a2-1f20-4bca-8c68-f6b0d9dd2d29" (page "2")))))
+(sheet_instances (path "/" (page "1"))) (embedded_fonts no))

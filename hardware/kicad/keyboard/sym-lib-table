@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "albion") (type "KiCad") (uri "${KIPRJMOD}/albion.kicad_sym") (options "") (descr "Parts KiCad does not have"))
+)

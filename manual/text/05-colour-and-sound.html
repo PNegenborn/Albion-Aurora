@@ -1,0 +1,118 @@
+<page class="opener">
+<div class="num">5</div>
+<h1>Colour and sound</h1>
+<p class="lead">What we built it for. And at the end, a small game of your own.</p>
+</page>
+
+<page>
+<h2>Sixteen out of sixty-four</h2>
+<p>The Aurora has sixteen pots of paint, numbered from 0 to 15. You met them on page 20. <code>COLOUR</code> chooses two of them: one for the letters, one for the paper. <code>BORDER</code> does the edge of the picture.</p>
+{listing:green}
+<p>Yellow on dark green, like a blackboard. <code>CLS</code> is short for <i>clear screen</i>, and paints the whole sheet.</p>
+<p>But the paint in the pots is not fixed. With <code>PALETTE</code> you mix your own, from red, green and blue light. Of each you may take 0, 1, 2 or 3:</p>
+{listing:orange}
+<p>Pot 4 now has all the red there is, some green and no blue. That makes orange, and everything that was dark green turns orange <i>at once</i>. Nothing had to be painted again.</p>
+<p>Four times four times four is 64, so there are sixty-four colours to choose from. Reds and blues add up like coloured lamps, not like paint: red and green together make yellow.</p>
+<p class="tip"><b>Made a mess?</b> Hold RESET for a second, and the old colours are back. Your program stays.</p>
+</page>
+
+<page>
+<h2>The evening sky</h2>
+<p>Sixteen colours at a time is a good number. Tom did not think so. So the Aurora can change the paint in a pot <i>while the picture is being drawn</i>, from one line to the next. That is what <code>BAND</code> is for:</p>
+{listing:sky}
+<p>There are 192 lines in the picture. <code>BAND 32,1,k</code> means: from line 32 down, pot 1 holds colour <code>k</code>. Here that is done twelve times, every sixteen lines, and <code>BAND ON</code> sets it going. The result is on the next page.</p>
+<p>The program is finished after that, but the sky stays. You can type and run other things in front of it. <code>BAND OFF</code> brings the night.</p>
+<p>And the numbers in the <code>DATA</code>? Those are colours from the sixty-four. Take the red sixteen times, the green four times and the blue once, and add them up. Orange was 3, 1 and 0, so that is 48 and 4: number 52.</p>
+<p class="tip"><b>No other home computer in the shop does this from BASIC.</b> Go and ask. Harold does, every Saturday.</p>
+</page>
+
+<page class="plate">
+{plate:colours}
+<p class="cap"><b>Plate 1.</b> The first program of chapter 1, as it really looks.</p>
+{plate:sky}
+<p class="cap"><b>Plate 2.</b> The evening sky, from page 44. Twelve of these colours come out of one pot.</p>
+</page>
+
+<page class="plate">
+{plate:star}
+<p class="cap"><b>Plate 3.</b> The star, from page 47. It is made of nothing but straight lines.</p>
+{plate:borealis}
+<p class="cap"><b>Plate 4.</b> <i>Borealis</i>. Photographs: Jude Ansell, with the curtains closed.</p>
+</page>
+
+<page>
+<h2>Drawing</h2>
+<p>For drawing there is a sheet of its own, <code>MODE 3</code>. It is 128 dots wide and 192 high, and every dot may have any of the sixteen colours. Counting begins in the top left corner, so 0,0 is there, and the middle is 64,96.</p>
+{listing:star}
+<p><code>GCOLOUR</code> picks the pen, <code>MOVE</code> puts it somewhere, and <code>DRAW</code> draws a straight line from there. The next <code>DRAW</code> goes on from where the last one stopped. Four lines make a kite, each kite is a little wider and lower than the last, and together they seem to curve. The star is on plate 3.</p>
+<p>Line 90 waits for a key, so that no <code>Ready</code> appears in the middle of your work. After that, <code>MODE 0</code> brings back the ordinary screen.</p>
+<p>There are also <code>PLOT x,y</code> for a single dot and <code>CIRCLE x,y,r</code> for a circle. If a line runs off the paper, that does not matter. The table is not damaged.</p>
+<p class="tip"><b>Try this:</b> change the 4 in line 20 into a 2, and in line 30 as well. Then into an 8.</p>
+</page>
+
+<page id="notes">
+<h2>Making a noise</h2>
+<p><code>BEEP</code> beeps. For anything better there is <code>SOUND</code>, and it wants four numbers:</p>
+{listing:one}
+<p>That is voice 0, the note 209, loudness 12, for 50 fiftieths of a second. There are three voices, 0, 1 and 2, and they can all sound at once. The loudness goes from 0 to 15. Start low if somebody is asleep.</p>
+<p>The note is a number you look up. The higher the number, the lower the note, which is the wrong way round, but the sound chip would not be persuaded:</p>
+<table class="notes"><tr><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>A</th><th>B</th><th>C</th></tr><tr><td>418</td><td>372</td><td>332</td><td>313</td><td>279</td><td>248</td><td>221</td><td>209</td></tr></table>
+<p>Twice the number is the same note an octave lower; half of it, an octave higher. So with this table you have the whole piano. Here is the scale:</p>
+{listing:scale}
+<p>You need not wait for a note to finish. Up to four of them stand in a queue for each voice, and the program goes on. <code>NOISE</code> makes a rushing sound, for wind, waves and accidents: try <code>NOISE 2,20,12,25</code>.</p>
+</page>
+
+<page>
+<h2>A tune</h2>
+{listing:tune}
+<p>The <code>DATA</code> holds pairs: a note, and how long it lasts. Line 30 plays it twice, once as it is and once an octave lower and softer. That is what makes it sound full. A note of 0 means that the tune is over.</p>
+<p>Jude wrote it to try out the sound chip and it has been in all our heads since March. We are sorry.</p>
+<p>To make your own, change the pairs and leave the last two noughts where they are. Use 10 for a short note, 20 for a long one and 40 for the last.</p>
+<p class="tip"><b>Would you like it faster?</b> Write <code>d DIV 2</code> instead of <code>d</code>, in both places in line 30.</p>
+<p>To stop all sound at once, type <code>SOUND OFF</code>. It is a good one to know at half past ten in the evening.</p>
+</page>
+
+<page>
+<h2>A drawing that moves</h2>
+<p>Everything in a game that walks, falls or flies is a <i>sprite</i>: a small picture that floats over the screen. You move it with one command, and you never have to rub it out.</p>
+<p>You draw it with figures. Eight rows of eight, and each is the number of a pot of paint: 0 to 9, then A to F for 10 to 15. A nought lets you look through it. Here is a cup of tea:</p>
+<figure class="grid">{grid:cup}</figure>
+<p><code>DEFTILE</code> takes the eight rows and keeps them under a number, 200 here. Then:</p>
+<table class="help"><tr><th>Command</th><th>What it does</th></tr>
+<tr><td>SPRITE 0,x,y,200</td><td>puts sprite 0 there, with drawing 200</td></tr>
+<tr><td>SPRITE 0,x,y</td><td>moves it, and keeps the same drawing</td></tr>
+<tr><td>SPRITE SIZE 2</td><td>makes them all twice as large</td></tr>
+<tr><td>SPRITE OFF</td><td>sends them all home</td></tr></table>
+<p>There can be 32 of them, but no more than four next to each other. The fifth one on a line is not drawn.</p>
+<p class="tip"><b>Larger drawings.</b> A sprite is really four drawings: 200 and 201 at the top, 202 and 203 below. We use only the first. So the sugar gets number 204.</p>
+</page>
+
+<page>
+<h2>Teatime</h2>
+<p>Sugar is falling from the ceiling, and you have a cup. Take your time, and save it now and then.</p>
+{listing:teatime}
+</page>
+
+<page>
+<h2>How to play it, and how it works</h2>
+{screen:teatime}
+<p>The left and right arrows move the cup. After every five lumps the sugar falls a little faster. Miss three, and the tea is cold. Kevin has 34. We did not ask when.</p>
+<table class="help"><tr><th>Lines</th><th>What they do</th></tr>
+<tr><td>30 to 60</td><td>read the two drawings, the cup and the sugar</td></tr>
+<tr><td>100</td><td>a new lump, somewhere along the ceiling</td></tr>
+<tr><td>120, 130</td><td><code>KEY(75)</code> is true while the left arrow is down, <code>KEY(76)</code> while the right one is</td></tr>
+<tr><td>170</td><td>waits for the next picture, which keeps the movement smooth</td></tr>
+<tr><td>190</td><td><code>ABS</code> leaves out the minus sign: how far is the lump from the cup?</td></tr></table>
+<p>The names end in <code>%</code>. Such a box holds only whole numbers, but the Aurora works with them up to ten times faster. In a game you want that.</p>
+</page>
+
+<page>
+<h2>Now make it better</h2>
+<ul><li>Paint the evening sky behind it. The sky was in pot 1 and the background here is pot 0, so in the line with <code>BAND</code>, change one figure.</li><li>Let it play Jude's tune at the beginning.</li><li>Let it ask at the end whether you want another cup. You know <code>REPEAT</code>.</li><li>Draw something else. What falls from the ceiling at your house?</li><li>Make every tenth lump a spoon, which must <i>not</i> be caught.</li></ul>
+<p>If you get stuck, stop, and have some tea. It really does help.</p>
+<h2>And then?</h2>
+<p>You have come a long way since page 1. You can make the Aurora count, choose, draw and sing, and you have a game on a cassette with your own writing on the label.</p>
+<p>If you make something that you are proud of, send us a copy:</p>
+<p class="address">{address}</p>
+<p>We play everything that comes in, on Friday afternoons, and we answer every letter. The best ones go on the wall next to the lift. When the lift works, people have less time to look at them, so perhaps it is for the best.</p>
+</page>

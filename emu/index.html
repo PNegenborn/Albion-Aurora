@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Albion Aurora</title>
+<style>
+/* The Albion Aurora on a desk: a TV or monitor, and the machine below it.
+   Anthracite plastic, one thin band of northern-light colour. */
+:root {
+  color-scheme: dark;
+  --plastic: #2b2d31;
+  --plastic-dark: #1d1e21;
+  --aurora: linear-gradient(90deg, #1fa35a, #18a39a, #1fb4c9, #3a6fd8, #7a4bd6);
+  --label: #b9bcc2;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: radial-gradient(ellipse at 50% 30%, #1a1c22, #0b0c0f 70%);
+  color: var(--label);
+  font: 13px/1.4 "Segoe UI", system-ui, sans-serif;
+  display: flex; flex-direction: column; align-items: center; justify-content: safe center;
+  gap: 18px; padding: 16px; overflow: auto;
+}
+
+/* The screen gets the room that the computer and the recorder leave, however
+   many rows their buttons take. In a very low window the page scrolls. */
+.stage {
+  --bezel: clamp(12px, 2.2vw, 26px);
+  flex: 1 1 0; width: 100%;
+  min-height: 220px; max-height: calc(92vw * 3 / 4 + 2 * var(--bezel));
+  container-type: size; display: grid; place-items: center;
+}
+.paper-out .stage { min-height: 62vh; }   /* the paper does not push the screen away: the page scrolls */
+.case, .deck { flex: none; }
+.tv {
+  position: relative;
+  padding: var(--bezel);
+  background: linear-gradient(#333539, #1f2023);
+  border-radius: 26px;
+  box-shadow: 0 0 0 1px #45474d, 0 30px 80px rgba(0, 0, 0, .7);
+}
+.glass { position: relative; border-radius: 14px; overflow: hidden; background: #000; }
+#screen {
+  display: block;
+  width: min(100cqw - 2 * var(--bezel), (100cqh - 2 * var(--bezel)) * 4 / 3);
+  aspect-ratio: 4 / 3; height: auto;
+  image-rendering: pixelated;
+}
+.fx { position: absolute; inset: 0; pointer-events: none; }
+#noise { opacity: 0; mix-blend-mode: screen; }
+.scan {
+  background:
+    repeating-linear-gradient(180deg, transparent 0 2px, rgba(0, 0, 0, .18) 2px 3px),
+    radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, .45));
+}
+/* TV through the aerial socket: soft, a little colour bleed, some snow */
+body[data-video="rf"] #screen { filter: blur(.55px) saturate(1.15) contrast(1.05); image-rendering: auto; }
+body[data-video="rf"] #noise { opacity: .06; }
+body[data-video="rgb"] .scan { opacity: .6; }
+
+/* the machine */
+.case {
+  width: min(92vw, 760px);
+  background: linear-gradient(#34363b, var(--plastic) 30%, var(--plastic-dark));
+  border-radius: 10px 10px 16px 16px;
+  box-shadow: 0 0 0 1px #46484e, 0 18px 40px rgba(0, 0, 0, .6);
+  padding: 14px 18px 12px;
+  position: relative; overflow: hidden;
+}
+.case::before {   /* the band of colour across the top right */
+  content: ""; position: absolute; right: 0; top: 0; width: 46%; height: 5px;
+  background: var(--aurora); opacity: .9;
+}
+.brand { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.logo { font-size: 20px; letter-spacing: .5em; color: #e9eaee; font-weight: 300; }
+.logo small { display: block; font-size: 10px; letter-spacing: .25em; color: #8d9096; margin-top: 2px; }
+.leds { display: flex; gap: 14px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #8d9096; }
+.led { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #3a2a2a; margin-right: 6px; vertical-align: 1px; }
+.led.power { background: #42d77d; box-shadow: 0 0 6px #42d77d; }
+.led.on { background: #ffb347; box-shadow: 0 0 6px #ffb347; }
+
+#text-box { display: block; box-sizing: border-box; width: 100%; height: 40vh; font: 14px/1.4 "Courier New", monospace; color: #e8e6df; background: #14181b; border: 1px solid #5b6268; padding: 10px; margin: 0 0 10px; resize: vertical; white-space: pre; }
+#text label.note { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+#text label.note[hidden] { display: none; }
+#text small.note { display: block; margin: 8px 0 10px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+button {
+  font: inherit; font-size: 12px; color: #dfe1e5; cursor: pointer;
+  background: linear-gradient(#3c3f45, #2a2c31);
+  border: 1px solid #50535a; border-radius: 6px; padding: 6px 12px;
+}
+button:hover { border-color: #6c7079; }
+button.down, button:active { background: #24262a; }
+#reset { border-color: #7a3a3a; }
+.hint { margin-left: auto; align-self: center; font-size: 11px; color: #7d8087; }
+
+/* the cassette recorder: a separate box beside the computer */
+.deck {
+  width: min(92vw, 720px); padding: 10px 14px;
+  background: linear-gradient(#2a2b2e, #1e1f22); border: 1px solid #3a3c41; border-radius: 10px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.deck .label { font-size: 10px; letter-spacing: .25em; color: #8d9096; margin-right: 4px; }
+.deck .window {
+  font-family: "Courier New", monospace; font-size: 13px; color: #ffcf7a; background: #121315;
+  border: 1px solid #44464c; border-radius: 4px; padding: 4px 10px; min-width: 17em;
+}
+.deck button.on { background: #24262a; border-color: #8a8d94; }
+#t-rec.on { border-color: #c04545; color: #ff8a8a; }
+.deck .spacer { flex: 1; }
+
+.deck[hidden] { display: none; }
+#p-led.on { background: #42d77d; box-shadow: 0 0 8px #42d77d; }
+/* the paper as it comes out of the printer */
+.paper { flex: 1 0 100%; max-height: 420px; overflow-y: auto; background: #101113; border: 1px solid #44464c; border-radius: 4px; }
+.paper[hidden] { display: none; }
+.paper canvas { display: block; width: 100%; height: auto; }
+.drive .window { min-width: 0; flex: 1 0 160px; }
+.drive button { padding-left: 6px; padding-right: 6px; }
+#d-led.on { background: #ff4a3d; box-shadow: 0 0 8px #ff4a3d; }
+/* the lists: the shelf on the web server, and the slot */
+dialog { width: min(92vw, 560px); max-height: 80vh; padding: 16px; color: var(--label); background: #1e1f22; border: 1px solid #44464c; border-radius: 12px; }
+dialog::backdrop { background: rgba(0, 0, 0, .6); }
+dialog h2 { margin: 0 0 10px; font-size: 13px; font-weight: 400; letter-spacing: .25em; color: #8d9096; }
+dialog .tapes { display: grid; gap: 6px; margin-bottom: 12px; }
+dialog .tapes button { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; text-align: left; border-left: 5px solid #42d77d; }
+dialog .tapes button.magic { border-left-color: #d03a3a; }
+dialog b { font-size: 14px; font-weight: 600; }
+dialog small { color: #8d9096; font-size: 11px; }
+dialog small.text { grid-column: 1 / -1; }
+#slot-list button, #books-list button { border-left-color: #50535a; }
+#books-list h3 { margin: 10px 0 2px; font-size: 12px; letter-spacing: .08em; opacity: .75; }
+#books-list h3:first-child { margin-top: 0; }
+#slot-list button.now { border-left-color: #42d77d; }
+#slot .note { display: block; margin-bottom: 12px; }
+
+/* a low, wide window: the buttons in one row each, so the screen can be bigger */
+@media (max-height: 820px) and (min-width: 1100px) {
+  body { gap: 12px; padding: 10px; }
+  .case, .deck { width: min(96vw, 1160px); }
+}
+</style>
+</head>
+<body data-video="rf">
+
+<div class="stage">
+<div class="tv">
+  <div class="glass">
+    <canvas id="screen" aria-label="The screen of the Albion Aurora"></canvas>
+    <div id="noise" class="fx"></div>
+    <div class="fx scan"></div>
+  </div>
+</div>
+</div>
+
+<div class="case">
+  <div class="brand">
+    <div class="logo">AURORA<small>BY ALBION MICRO</small></div>
+    <div class="leds">
+      <span><i class="led power"></i>Power</span>
+      <span><i class="led" id="caps"></i>Caps Lock</span>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="power" title="Switch off and on again">Power</button>
+    <button id="reset" title="Short press: stop the program. Hold: warm restart">RESET</button>
+    <button id="video"></button>
+    <button id="revision" title="Revision 1 has the scroll bug"></button>
+    <button id="sound"></button>
+    <button id="keys"></button>
+    <button id="listing" title="Paste a BASIC listing, or take yours out. In BASIC, Ctrl+V and Ctrl+C do it at once" aria-haspopup="dialog">Listing&hellip;</button>
+    <button id="cart" title="Choose what is in the expansion slot" aria-haspopup="dialog"></button>
+    <button id="printer" title="Put the DP-1 printer on the PRINTER socket"></button>
+    <button id="pen" title="Put the LP-1 light pen on: the mouse draws on the glass, for Aurora Studio"></button>
+    <button id="manual" title="Choose a book; it opens in a new tab" aria-haspopup="dialog">Manual &#9662;</button>
+    <span class="hint">Just type: your keyboard is the Aurora. Alt = AURORA key, ` = £.</span>
+  </div>
+</div>
+
+<div class="deck" aria-label="Cassette recorder">
+  <span class="label">CASSETTE</span>
+  <span class="window" id="t-window">empty</span>
+  <button id="t-rew" title="Rewind to the start">&#9664;&#9664; Rew</button>
+  <button id="t-play" title="Play">&#9654; Play</button>
+  <button id="t-rec" title="Record (with Play)">&#9679; Rec</button>
+  <button id="t-stop" title="Stop">&#9632; Stop</button>
+  <button id="t-fast" title="Let the Aurora run fast while the tape moves"></button>
+  <span class="spacer"></span>
+  <button id="t-shelf" title="Choose one of the tapes on the web server">Tapes&hellip;</button>
+  <button id="t-insert" title="Put a tape in: .ATB, .WAV, or a recording such as .MP3">Insert&hellip;</button>
+  <button id="t-save" title="Take the tape out as an .ATB file">Save .ATB</button>
+  <button id="t-wav" title="Take the tape out as sound">.WAV</button>
+  <button id="t-eject" title="A new, empty tape">New tape</button>
+  <input type="file" id="t-file" accept=".atb,.wav,.mp3,.ogg,.oga,.flac,.m4a,.aac" hidden>
+</div>
+
+<div class="deck drive" id="drive" aria-label="Disk drive" hidden>
+  <span class="label">FD-1</span>
+  <i class="led" id="d-led" title="The drive is busy"></i>
+  <span class="window" id="d-window">no disc</span>
+  <button id="d-shelf" title="Choose one of the discs on the web server">Discs&hellip;</button>
+  <button id="d-insert" title="Put an .AFD disc in">Insert&hellip;</button>
+  <button id="d-save" title="Keep a copy of this disc as an .AFD file">Save .AFD</button>
+  <button id="d-protect" title="The write protect sticker: nothing can be changed with it on"></button>
+  <button id="d-new" title="A new disc, straight from the box: it needs FORMAT first">New disc</button>
+  <button id="d-eject" title="Take the disc out">Eject</button>
+  <button id="d-manual" title="Open the leaflet about the FD-1 in a new tab">?</button>
+  <input type="file" id="d-file" accept=".afd" hidden>
+</div>
+
+<div class="deck drive" id="dp1" aria-label="Printer" hidden>
+  <span class="label">DP-1</span>
+  <i class="led" id="p-led" title="The printer is working"></i>
+  <span class="window" id="p-window">ready</span>
+  <button id="p-test" title="The printer prints a test page of its own">Self test</button>
+  <button id="p-form" title="Go on to the top of the next page">Form feed</button>
+  <button id="p-look" title="Show or hide the paper"></button>
+  <button id="p-save" title="Keep the paper as a picture">Save .PNG</button>
+  <button id="p-tear" title="Tear the paper off and begin a new page">Tear off</button>
+  <div class="paper" id="paper" tabindex="0" aria-label="The paper"></div>
+</div>
+
+<dialog id="books" aria-labelledby="books-title">
+  <h2 id="books-title">MANUALS</h2>
+  <div class="tapes" id="books-list"></div>
+  <button id="books-close">Cancel</button>
+</dialog>
+<dialog id="slot" aria-labelledby="slot-title">
+  <h2 id="slot-title">EXPANSION SLOT</h2>
+  <div class="tapes" id="slot-list"></div>
+  <small class="note">Changing it switches the Aurora off and on: SAVE your program first.</small>
+  <button id="slot-close">Cancel</button>
+</dialog>
+
+<dialog id="text" aria-labelledby="text-title">
+  <h2 id="text-title">LISTING</h2>
+  <textarea id="text-box" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="The listing" placeholder="Paste a listing here. The Aurora gets it typed in, on her own keys."></textarea>
+  <label class="note"><input type="checkbox" id="text-new"> Type NEW first: the program that is in there now goes</label>
+  <small class="note" id="text-note" role="status"></small>
+  <button id="text-type">Type it in</button>
+  <button id="text-copy">Copy</button>
+  <button id="text-close">Close</button>
+</dialog>
+
+<dialog id="shelf" aria-label="The shelf on the web server">
+  <h2 id="shelf-title">TAPES</h2>
+  <div class="tapes" id="shelf-list"></div>
+  <button id="shelf-close">Close</button>
+</dialog>
+
+<script src="js/z80.js?v=746beed8"></script>
+<script src="js/iris.js?v=c62bf28c"></script>
+<script src="js/ay.js?v=c72cfed2"></script>
+<script src="js/keyboard.js?v=a6826c4b"></script>
+<script src="js/typist.js?v=ba73ad1e"></script>
+<script src="js/disc.js?v=0019fe87"></script>
+<script src="js/printer.js?v=8fa1ba2b"></script>
+<script src="js/paper.js?v=100562fa"></script>
+<script src="js/tape.js?v=2f6e46b9"></script>
+<script src="js/pen.js?v=1318404e"></script>
+<script src="js/aurora.js?v=2c9a4176"></script>
+<script src="js/rom.js?v=95a43d8b"></script>
+<script src="js/carts.js?v=dbd5bdad"></script>
+<script src="js/main.js?v=067d0bf4"></script>
+</body>
+</html>

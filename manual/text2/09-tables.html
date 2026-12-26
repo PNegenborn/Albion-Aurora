@@ -1,0 +1,130 @@
+<page class="opener">
+<div class="num">9</div>
+<h1>Tables</h1>
+<p class="lead">For when the book lies open next to the keyboard, and there is tea on it already.</p>
+</page>
+
+<page>
+<h2>How to read them</h2>
+<p>The next pages have every instruction that Forge knows. We did not copy the numbers from anywhere. Kevin ran each instruction three thousand times and wrote down what happened. That is his own word for it. We think he wrote a program.</p>
+<table class="help"><tr><td><code>r</code></td><td>A, B, C, D, E, H or L</td></tr><tr><td><code>n</code></td><td>a number from 0 to 255</td></tr><tr><td><code>nn</code></td><td>a number or an address from 0 to 65535</td></tr><tr><td><code>bc</code></td><td>may also be <code>de</code>, <code>hl</code> or <code>sp</code>. With <code>push</code> and <code>pop</code>: <code>af</code>, not <code>sp</code>.</td></tr><tr><td><code>(ix+d)</code></td><td>the address in IX, and at most 127 further or 128 back. IY can do all that IX can.</td></tr><tr><td><code>nz</code></td><td>any condition: <code>z nz c nc m p pe po</code>. With <code>jr</code> only the first four.</td></tr><tr><td><code>12 / 7</code></td><td>12 ticks if he jumps or goes round again, 7 if he does not</td></tr></table>
+<h2>The flags</h2>
+<table class="help"><tr><td><code>S Z P C</code></td><td>below zero, zero, parity or overflow, carry</td></tr><tr><td><code>+</code></td><td>the answer decides</td></tr><tr><td><code>&middot;</code></td><td>stays as it was</td></tr><tr><td><code>0</code> or <code>1</code></td><td>always so afterwards</td></tr><tr><td><code>?</code></td><td>do not count on it</td></tr></table>
+</page>
+
+<page>
+<h2>Fetching and carrying</h2>
+{z80:load}
+<p><code>ld r,r</code> can take any of the seven to any other. Both sides may even be the same, and then you have a very expensive way of doing nothing.</p>
+</page>
+
+<page>
+<h2>And by the pair</h2>
+{z80:load2}
+<p>The quick ones are those with <code>hl</code>. If two of your numbers are fighting over it, <code>ex de,hl</code> settles the matter in four ticks.</p>
+</page>
+
+<page>
+<h2>Sums</h2>
+{z80:sums}
+{z80:sums2}
+<p><code>sbc</code> with two bytes takes the carry along. Put <code>or a</code> in front: that makes it 0 and spoils nothing.</p>
+</page>
+
+<page id="bits">
+<h2>Bits</h2>
+{z80:bits}
+<p><code>res</code> costs the same as <code>set</code>. <code>rl (hl)</code> stands for all seven that turn or push. To multiply by two, <code>add a,a</code> is twice as fast as <code>sla a</code>.</p>
+</page>
+
+<page>
+<h2>Jumps and blocks</h2>
+{z80:jumps}
+{z80:blocks}
+<p><code>cpd</code>, <code>ind</code> and <code>outd</code>, and the same with <code>r</code> at the end, do it backwards.</p>
+</page>
+
+<page>
+<h2>Doors, bells and rest</h2>
+{z80:doors}
+<p><code>halt</code> costs four ticks, and then as many as it takes until the bell rings. After <code>ei</code> one more instruction is done before the bell may come in. That is why <code>ei</code> and <code>ret</code> at the end of a bell are safe together.</p>
+<h2>How much time is there?</h2>
+<table class="regs"><tr><td>4</td><td>ticks: the shortest instruction, a little over a millionth of a second</td></tr><tr><td>96</td><td>ticks between the end of one line and the beginning of the next</td></tr><tr><td>224</td><td>ticks in one line, from bell to bell</td></tr><tr><td>26,880</td><td>ticks from the bell under the picture until the next picture begins</td></tr><tr><td>69,888</td><td>ticks in one picture</td></tr><tr><td>3,500,000</td><td>ticks in one second</td></tr></table>
+</page>
+
+<page>
+<h2>What is this byte?</h2>
+<p>For when the monitor shows you numbers and you want to know what they once were.</p>
+{opcodes:0}
+</page>
+
+<page>
+<h2>And the other half</h2>
+{opcodes:1}
+<p>Read the first digit on the left, and the second at the top: the number before the line if the row ends in 0, the one behind it if it ends in 8. So <code>C9</code> is in row <code>C8</code>, column 1.</p>
+<p><b>IX</b> and <b>IY</b> say: read the next one with IX or IY instead of HL. <b>bits</b> is everything from page {page:bits}. <b>more</b> is all the rest.</p>
+</page>
+
+<page id="ports">
+<h2>The doors</h2>
+<table class="regs"><tr><th>Door</th><th>In</th><th>Out</th></tr><tr><td><code>&amp;00</code></td><td>bit 6: 0 = something in the slot<br>bit 7: 0 = RESET is down</td><td>bit 0: ROM &nbsp; bit 1: ROM in the slot<br>bit 2: light on CAPS</td></tr><tr><td><code>&amp;10</code></td><td>a byte of IRIS&rsquo;s memory</td><td>the same; the address goes on by one</td></tr><tr><td><code>&amp;11</code></td><td>her bells; stops them ringing</td><td>the address: low, then high.<br>Add <code>&amp;40</code> to the high one to write</td></tr><tr><td><code>&amp;12</code></td><td></td><td>which register</td></tr><tr><td><code>&amp;13</code></td><td>what is in it</td><td>what must go in it</td></tr><tr><td><code>&amp;20</code></td><td>eight keys, 0 = down</td><td>which row, 0 to 9</td></tr><tr><td><code>&amp;30</code></td><td></td><td>which sound register</td></tr><tr><td><code>&amp;31</code></td><td>what is in it</td><td>what must go in it</td></tr><tr><td><code>&amp;40</code></td><td>bit 7: the sound of the tape</td><td>bit 0: sound to the tape<br>bit 1: the motor</td></tr><tr><td><code>&amp;50</code></td><td>bit 0: 1 = printer busy</td><td>a letter for the printer</td></tr><tr><td><code>&amp;51</code></td><td></td><td>anything: now print it</td></tr><tr><td><code>&amp;80</code> up</td><td colspan="2">what is in the slot. The FD-1 has <code>&amp;80</code> to <code>&amp;87</code></td></tr></table>
+<h2>The bells of IRIS</h2>
+<p>Door <code>&amp;11</code>, reading: 128 = the picture is finished, 64 = the line is finished, 32 = more than four sprites on a line, 16 = two sprites touched.</p>
+</page>
+
+<page>
+<h2>The registers of IRIS</h2>
+<table class="regs"><tr><td>0</td><td>1 and 2: the mode, 0 to 3 &nbsp; 4: picture on &nbsp; 8: hide the left column<br>16: big sprites &nbsp; 32: bell after each picture &nbsp; 64: bell after a line</td></tr><tr><td>1</td><td>the border, 0 to 15</td></tr><tr><td>2</td><td>where the map is: the address divided by 256</td></tr><tr><td>3</td><td>where the letters are: likewise</td></tr><tr><td>4</td><td>where the sprites are: the address divided by 128</td></tr><tr><td>6, 7</td><td>move the picture sideways, and up</td></tr><tr><td>8</td><td>after which line the bell rings</td></tr><tr><td>9</td><td>which four pots in <code>MODE 2</code></td></tr><tr><td>10</td><td>read: the sprite that did not fit</td></tr><tr><td>15</td><td>read: which IRIS you have, 1 or 2</td></tr><tr><td>16&ndash;31</td><td>the sixteen pots of paint</td></tr></table>
+<h2>The pots, when you switch on</h2>
+{pots}
+<p>A colour is <code>%00RRGGBB</code>: red, green and blue, each from 0 to 3. That makes 64.</p>
+</page>
+
+<page>
+<h2>What IRIS wants to read</h2>
+<table class="regs"><tr><td>a letter</td><td>two bytes. The letter; then background &times; 16 + colour</td></tr><tr><td>a tile</td><td>two bytes. The number; then 1: number + 256, 2: left and right reversed, 4: upside down, 8: in front of the sprites. The other four bits are yours</td></tr><tr><td>its picture</td><td>32 bytes, 4 for each line, two dots in a byte, the left one first. Tile number &times; 32 is the address</td></tr><tr><td>a sprite</td><td>four bytes. Y less 1; X; number of the first of four tiles; then 1: number + 256, 2: reversed, 128: 32 dots to the left</td></tr><tr><td>no more</td><td>Y = <code>&amp;D0</code>: this is the end of the list</td></tr></table>
+<h2>The registers of the sound chip</h2>
+<table class="regs"><tr><td>0, 1</td><td>voice A: how high, low byte and high byte. B: 2, 3. C: 4, 5</td></tr><tr><td>6</td><td>the hiss, 0 (thin) to 31 (coarse)</td></tr><tr><td>7</td><td>what is <b>off</b>. 1, 2, 4: the tone of A, B, C. 8, 16, 32: the hiss of A, B, C</td></tr><tr><td>8, 9, 10</td><td>how loud A, B and C are, 0 to 15. 16: let the envelope do it</td></tr><tr><td>11, 12</td><td>how long the envelope takes, low and high</td></tr><tr><td>13</td><td>its shape. 0: dies away. 8: again and again. 10 and 14: up and down. 13: swells, and stays</td></tr><tr><td>14, 15</td><td>joystick 1 and 2, 0 = pushed. 1 up, 2 down, 4 left, 8 right, 16 fire, 32 second fire</td></tr></table>
+</page>
+
+<page>
+<h2>Notes</h2>
+<p>What goes into registers 0 and 1. The number at the top is the octave; the A of the tuning fork is in number 4.</p>
+{periods}
+<p>For any other note: 109,375 divided by the number of times a second it shakes.</p>
+</page>
+
+<page>
+<h2>The whole machine</h2>
+<figure>{pic:block}</figure>
+<p>Everything hangs on one road, and only one can speak at a time. IRIS has a memory of her own at the end of a lane. That is why the Z80 never has to wait for her, and it is what the money went on.</p>
+<p>All of it runs on one crystal of 14 MHz. IRIS counts it down: by two for a dot, by four for the Z80, by eight for the sound. So nothing ever gets out of step.</p>
+</page>
+
+<page>
+<h2>The plugs</h2>
+<table class="regs"><tr><th>Pin</th><th>RGB</th><th>HI-FI</th><th>CASSETTE</th><th>Joystick</th></tr><tr><td>1</td><td>red</td><td>sound</td><td>motor</td><td>up</td></tr><tr><td>2</td><td>green</td><td>ground</td><td>ground</td><td>down</td></tr><tr><td>3</td><td>blue</td><td>sound</td><td>motor</td><td>left</td></tr><tr><td>4</td><td>sync</td><td></td><td>EAR</td><td>right</td></tr><tr><td>5</td><td>ground</td><td></td><td>MIC</td><td>&ndash;</td></tr><tr><td>6</td><td>&ndash;</td><td></td><td></td><td>fire</td></tr><tr><td>7</td><td></td><td></td><td></td><td>+5 volts</td></tr><tr><td>8</td><td></td><td></td><td></td><td>ground</td></tr><tr><td>9</td><td></td><td></td><td></td><td>second fire</td></tr></table>
+<p>The numbers are printed on the sockets, very small. The printer plug is the usual one with 36 pins.</p>
+<h2>The slot</h2>
+<p>There are fifty contacts under the cover: all the wires of the Z80, his bells, the beat of the picture, a way in for sound, and 5 and 12 volts. A ROM that begins with the letters <code>AU</code> is started by itself when you switch on. It then sits at <code>&amp;C000</code>.</p>
+<p class="warn"><b>Switch off before you put anything in the slot, or take it out.</b> It is the only place in this book where you really can break something. Ray would like to add that he can tell.</p>
+</page>
+
+<page>
+<h2>Forge on one page</h2>
+<table class="regs"><tr><td>F1</td><td>help</td></tr><tr><td>F2, F3</td><td>assemble; assemble and run</td></tr><tr><td>F4</td><td>files: save, load, name, machine code, a new text, back to BASIC</td></tr><tr><td>CTRL+D</td><td>the monitor</td></tr><tr><td>CTRL+C X V</td><td>copy a line, cut it, put it down</td></tr><tr><td>CTRL+F, F5</td><td>find, and find the next one</td></tr></table>
+<h2>In the monitor</h2>
+<table class="regs"><tr><td>SPACE, N</td><td>one step; one step over a <code>call</code> or a loop</td></tr><tr><td>T, G</td><td>walk slowly; run at full speed</td></tr><tr><td>B</td><td>stop at this address</td></tr><tr><td>M, E, R</td><td>look at memory; change bytes; change a register</td></tr></table>
+<h2>What is not an instruction</h2>
+<table class="regs"><tr><td><code>org</code></td><td>put it here. Without it: <code>&amp;E000</code></td></tr><tr><td><code>equ</code></td><td>a name for a number</td></tr><tr><td><code>db dw ds</code></td><td>bytes or letters; numbers of two bytes; room</td></tr><tr><td><code>.name</code></td><td>a label that belongs to the one above it</td></tr><tr><td><code>&amp; % "</code></td><td>hexadecimal, binary, a letter</td></tr></table>
+</page>
+
+<page>
+<h1>And now?</h1>
+<p>Now the book is finished, and you know as much about the Aurora as we do. That is not quite true. You do not know yet what is wrong with it. You will find out, and you will write to us, and we are looking forward to it.</p>
+<p>When we began, I had a wooden box with wires in it and a list of everything a computer ought to be able to do. The list was too long. It still is. But somewhere in these pages there is a duck that swims at sunset to a waltz, on a machine with sixteen colours that shows seventeen, and it takes up less room than this page.</p>
+<p>That was on the list.</p>
+<p>Leave the lid off for a while. It is a lovely sight, and she does not mind.</p>
+<p class="sign">Tom</p>
+<p class="job">Albion Works, autumn 1985</p>
+</page>

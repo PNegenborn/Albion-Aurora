@@ -1,0 +1,61 @@
+<page class="opener leaflet">
+<p class="lead">Albion Micro</p>
+<h1>Blaise</h1>
+<p class="lead">Pascal for the Aurora:<br>a language you can read aloud.</p>
+<figure class="card">{art:triangle}</figure>
+</page>
+
+<page>
+<h2>Why Pascal?</h2>
+<p>BASIC lets you begin anywhere. That is its charm, until the program is four pages long and nobody remembers why line 370 is there.</p>
+<p>In Pascal you first say what you have, and then what you do with it. A program becomes a set of small pieces with a name. It takes a little longer to begin and far less time to finish.</p>
+<p>And it is fast. Blaise makes real machine code: 400 lines take about two seconds.</p>
+<h2>Starting</h2>
+<p><b>Cassette.</b> <code>LOAD ""</code>, RETURN, PLAY; then <code>RUN</code>, and let the tape run on.</p>
+<p><b>Disc.</b> <code>LOAD "BLAISE"</code>, and then <code>RUN</code>.</p>
+<h2>Four to try</h2>
+<p>Press F4 and L, rub out the name that is there, type one of these and press RETURN. F3 runs it.</p>
+<table class="keyt"><tr><td>HELLO</td><td>says so, in thirteen colours</td></tr><tr><td>HANOI</td><td>the tower that has to be moved</td></tr><tr><td>GARDEN</td><td>flowers, and no two the same</td></tr><tr><td>MAZE</td><td>a new one every time. Mind your tea</td></tr></table>
+<p><b>F1</b> is help, <b>F2</b> looks for mistakes, <b>F3</b> runs, <b>F4</b> saves and loads. <b>ESC</b> stops a program.</p>
+</page>
+
+<page>
+<h2>A first program</h2>
+<p>Press F4 and X for an empty page, and type this:</p>
+{listing:tea}
+<p>Read it aloud. <code>var</code>: we have two whole numbers. <code>begin</code>: ask, and read the answer. For every cup, write a line. Then the price, with two figures behind the point.</p>
+<p>A semicolon stands <i>between</i> two things to do, a full stop at the very end. Capital letters or small ones make no difference.</p>
+<h2>When it is wrong</h2>
+{screen:wrong}
+<p>The cursor is where Blaise no longer understood you, and below is what it wants to know. Sometimes the cause is a little earlier: a forgotten semicolon is noticed at the next word.</p>
+</page>
+
+<page>
+<h2>The words</h2>
+<table class="keyt"><tr><td>Kinds of things</td><td><code>integer</code> (up to 32767), <code>real</code>, <code>char</code>, <code>boolean</code>, names of your own such as <code>(mon, tue, wed)</code>, parts such as <code>1..9</code>, <code>array</code>, <code>record</code></td></tr><tr><td>Doing</td><td><code>:=</code>, <code>if then else</code>, <code>while do</code>, <code>repeat until</code>, <code>for to do</code>, <code>for downto do</code>, <code>case of else end</code></td></tr><tr><td>Pieces</td><td><code>procedure</code> and <code>function</code>; they may call themselves</td></tr><tr><td>Sums</td><td><code>+ - * / div mod and or not = &lt;&gt; &lt; &lt;= &gt; &gt;=</code>, and <code>x in [1, 3..5]</code></td></tr><tr><td>Functions</td><td><code>abs sqr sqrt sin cos arctan ln exp trunc round odd ord chr succ pred</code></td></tr><tr><td>In and out</td><td><code>write writeln read readln halt</code></td></tr><tr><td>Notes</td><td><code>{ like this }</code></td></tr></table>
+<h2>What did not fit</h2>
+<p>Pointers, files, sets you can keep in a variable, <code>with</code>, <code>goto</code>, and a procedure inside a procedure. If you learn Pascal at school from a book, the first ten chapters will do. An array or a record goes to a procedure with <code>var</code> in front of it.</p>
+<p>A whole number that gets too big goes round, and nobody tells you. Take a <code>real</code> if in doubt.</p>
+</page>
+
+<page>
+<h2>Only on the Aurora</h2>
+<table class="keyt"><tr><td>Screen</td><td><code>cls</code>, <code>mode(m)</code>, <code>at(x, y)</code>, <code>colour(ink, paper)</code>, <code>border(c)</code>, <code>palette(pot, colour)</code></td></tr><tr><td>Drawing</td><td>in <code>mode(2)</code> and <code>mode(3)</code>: <code>ink(c)</code>, <code>plot(x, y)</code>, <code>draw(x, y)</code>, <code>circle(x, y, r)</code></td></tr><tr><td>Sound</td><td><code>sound(channel, pitch, volume, frames)</code>; a lower pitch is a higher note</td></tr><tr><td>Time and keys</td><td><code>pause(frames)</code>, <code>time</code>, <code>key</code>, <code>random(n)</code></td></tr><tr><td>The machine</td><td><code>peek poke inp out</code></td></tr></table>
+<p>A clear night, until somebody touches a key:</p>
+{listing:stars}
+<p><code>random(15)</code> is 0 to 14, never 15. And <code>key</code> is <code>chr(0)</code> while nobody presses anything.</p>
+</page>
+
+<page>
+<h2>A program without Blaise</h2>
+<p>Your program can go to somebody who does not have Blaise. Press F2, then F4, and M. That saves the machine code, and on the page of F4 you see its address. It needs the file <code>RUNTIME</code>, which is on this cassette and disc. You may give that away with it.</p>
+{listing:alone}
+<p>Put your own address behind <code>CALL</code>.</p>
+<h2>If it stops on the way</h2>
+<p>A program can be good Pascal and still divide by nought. Then too the cursor goes to the place, with a sentence about it. <code>Out of memory</code> nearly always means a procedure that keeps on calling itself. We had that tried out thoroughly.</p>
+<h2>For teachers</h2>
+<p>There is room for a text of 17 KB, but the machine code has to fit behind it. In practice that is some 400 lines, which is more than one lesson. A class can share one disc: load Blaise, take the disc out, and pass it on.</p>
+<p class="sign">Mark Doyle, Neil Barraclough</p>
+<p class="job">Albion Micro, the back office, autumn 1985</p>
+<div class="low"><p>Blaise &copy; 1985 {address}. {phone}. What you write with it is yours.</p></div>
+</page>
