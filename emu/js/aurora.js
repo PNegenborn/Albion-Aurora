@@ -48,6 +48,7 @@
       this.iris.reset();
       this.ay.reset();
       this.t = 0;
+      this.lineT = 0;
     }
 
     // ---- bus for the Z80 ----
@@ -93,6 +94,7 @@
       while (this.t < t) {
         cpu.intLine = iris.intLine;
         this.t += cpu.step();
+        if (iris.changed) iris.beam(this.t - 1 - this.lineT);   // OUT puts its byte on the bus just before its end
       }
     }
 
@@ -102,7 +104,7 @@
       const iris = this.iris;
       this.tape.edges.length = 0;   // the edges of this frame, for the sound
       for (let line = 0; line < 312; line++) {
-        const t0 = line * T_LINE;
+        const t0 = this.lineT = line * T_LINE;
         if (line === 192) iris.frameInterrupt();
         iris.renderLine(line);
         this.runUntil(t0 + T_ACTIVE);

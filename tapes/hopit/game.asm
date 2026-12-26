@@ -114,16 +114,16 @@ interrupt:
         ld c,(hl)               ; the border
         inc hl
         ld (lineptr),hl
-        ld a,R_SCROLL
-        out (VREG),a
+        ld a,1                  ; the border first: it shows 16 T-states
+        out (VREG),a            ; before the line itself begins
 .wait:  in a,(VCTRL)
         and &40
         jr z,.wait
-        ld a,b
-        out (VVAL),a
-        ld a,1
-        out (VREG),a
         ld a,c
+        out (VVAL),a
+        ld a,R_SCROLL
+        out (VREG),a
+        ld a,b
         out (VVAL),a
         pop bc
         jr .next
