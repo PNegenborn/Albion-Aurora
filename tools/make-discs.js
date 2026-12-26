@@ -21,18 +21,18 @@ function formatted(label) {
 }
 const sector = (d, n) => { const t = Math.floor(n / 9); return d.tracks[t].subarray((n % 9) * 512, (n % 9 + 1) * 512); };
 
-function put(d, name, type, addr, data) {
+function put(d, name, type, addr, data, from = 1) {
   const fat = (b) => { const s = sector(d, 1 + (b >> 8)); return { get: () => s[(b & 255) * 2] | s[(b & 255) * 2 + 1] << 8, set: (v) => { s[(b & 255) * 2] = v & 255; s[(b & 255) * 2 + 1] = v >> 8; } }; };
   let e = null;
   for (let i = 0; i < 128 && !e; i++) { const s = sector(d, 3 + (i >> 4)).subarray((i & 15) * 32, (i & 15) * 32 + 32); if (!s[0]) e = s; }
-  let first = 0xffff, last = 0, b = 0;
+  let first = 0xffff, last = 0, b = from - 1;
   for (let p = 0; p < data.length; p += 1536) {
     do { b++; if (b > 474) throw new Error('the disc is full'); } while (fat(b).get());
     fat(b).set(0xffff); if (last) fat(last).set(b); else first = b; last = b;
     for (let s = 0; s < 3; s++) sector(d, 15 + 3 * b + s).set(data.subarray(p + s * 512, p + s * 512 + 512));
   }
   e[0] = type + 1; e.set(Buffer.from(name.padEnd(12).slice(0, 12)), 1);
-  [data.length, addr, first].forEach((v, i) => { e[14 + i * 2] = v & 255; e[15 + i * 2] = v >> 8; });
+  [Math.min(data.length, 65535), addr, first].forEach((v, i) => { e[14 + i * 2] = v & 255; e[15 + i * 2] = v >> 8; });
 }
 
 // The files on a tape.
@@ -66,6 +66,7 @@ const DISCS = [
   { file: 'blaise', label: 'BLAISE', name: 'Blaise', by: 'Albion Micro', year: 1985, text: 'Pascal for the Aurora: an editor and a compiler that makes machine code, four examples, and room for your own', put: [['blaise', 'BLAISE', 'BLAISE-1']] },
   { file: 'office', label: 'BACK OFFICE', name: 'Back Office', by: 'Albion Micro', year: 1985, text: 'Ledger, the spreadsheet, Copperplate, the word processor, Pigeonhole, the card index, and Wallchart, for charts, with examples; how to print from BASIC; and room for your own', put: [['ledger', 'LEDGER', 'LEDGER-1'], ['copper', 'COPPER', 'COPPER-1'], ['pigeon', 'PIGEON', 'PIGEON-1'], ['wallchart', 'CHARTS', 'CHARTS-1'], ['printer', 'PRINTER']] },
   { file: 'cantdo', label: 'ROARRR!!', name: "It Can't Do That", by: 'Roarrr!!', year: 2023, text: 'A demo from forty years later, with music: a plasma, two towers, a tunnel and a solid that bounces over a floor', put: [['cantdo', 'CANT']] },
+  { file: 'stillcant', label: 'ROARRR!! 2', name: "It Still Can't", by: 'Roarrr!!', year: 2024, text: 'A film of half a minute with music, that plays straight from the disc while it turns. Only on disc: it is fifteen times as large as the memory', put: [], film: 'stillcant' },
 ];
 function build(x) {
   const d = formatted(x.label);
@@ -74,6 +75,10 @@ function build(x) {
     else put(d, f.name === 'PICTURE' ? short + '.PIC' : f.name === 'GAME' || f.name === 'PROGRAM' ? short + '.BIN' : f.name, f.type, f.addr, f.data);
   }
   for (const [name, file] of x.texts || []) put(d, name, 1, 0x8c00, require('./forge.js').pack(fs.readFileSync(path.join(ROOT, 'tapes', file), 'utf8')));
+  if (x.film) { // it does not come from a tape, and it must begin on track 2: block 7
+    const f = (n) => new Uint8Array(fs.readFileSync(path.join(ROOT, 'tapes', x.film, n))), l = f('loader.bin');
+    put(d, 'STILL', 0, l[0] | l[1] << 8, l.slice(2)); put(d, 'PLAYER', 1, 0x8000, f('player.bin')); put(d, 'THE FILM', 1, 0, f('reel.bin'), 7);
+  }
   if (x.tunes) for (const t of require('./tunes.js').all()) put(d, t.name, 1, 0xb600, t.bytes);
   return d;
 }
