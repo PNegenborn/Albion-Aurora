@@ -1,5 +1,7 @@
 # Albion Aurora
 
+*An emulator of the 1984 Albion Aurora machine! If they had ever built this beauty....*
+
 An emulator for a British home computer from 1984 that never existed, but could have.
 
 ## The documents
