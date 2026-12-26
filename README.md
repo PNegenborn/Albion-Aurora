@@ -289,3 +289,7 @@ The cassette: `SAVE`, `LOAD`, `VERIFY`, `CAT` and `SPEED`, for programs, bytes (
 Events: `EVERY`, `AFTER`, `ON SPRITE` and `ON LINE` call a subroutine between two statements.
 
 Not in the ROM for want of room: `RENUM`, `MERGE` and text on the function keys.
+
+## Licence
+
+Code is under the [MIT licence](LICENSE); words, pictures and music are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). A few parts are by others and keep their own licence: [LICENSES.md](LICENSES.md) says which.
