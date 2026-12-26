@@ -291,13 +291,13 @@ Open `hardware/kicad/aurora.kicad_pro` in KiCad 10. Seven sheets, 325 parts: pro
 | MAINS, POWER | panel parts: IEC inlet with fuse, double-pole red rocker | – | candidates: Schurter 6220 (hole 27.6 × 31.5 mm), **Marquardt 1855.1102**, red (hole 12.9 mm wide, 19.2 to 19.8 mm long, by the thickness of the wall). It takes 50 A of capacitive inrush (its data sheet); the supply draws 30 A |
 | Volume, RESET, speaker | panel parts on a cable | J17, J2, J18 | see chapter 18 for the volume wheel and RESET |
 
-**The place of the UHF modulator.** Flat under the lid, above HI-FI, CASSETTE and the FPGA board: 194 to 260 mm from the MAINS side, 160.5 to 194.5 from the front, 27.6 to 49.6 above the base plate.
+**The place of the UHF modulator.** Flat under the lid, above HI-FI, CASSETTE and the FPGA board: 194 to 262 mm from the MAINS side, 161.5 to 194.5 from the front, 27.2 to 49.2 above the base plate.
 
-- **It may be 68 × 34 mm and 22 mm thick at most.** The sister type UM1285-8 is 66.2 × 32.2 mm between its tabs; its sheet does not give the thickness. Measure the real one before making anything for it.
+- **It may be 68 × 33 mm and 22 mm thick at most.** The sister type UM1285-8 is 66.2 × 32.2 mm between its tabs; its sheet does not give the thickness. Measure the real one before making anything for it.
 - Its own socket is on a long side and points to the front. There are only 13 mm there, before the keyboard board: solder the coaxial lead, or use a flat angled plug. The lead to the TV socket is about 15 cm, the one to J15 about 10.
 - **Not nearer to the supply**, though there is room and the leads would be shorter: the air slots end at 190 mm, and the warm air goes out there. The sister type is specified to 45 °C only, and the inside of the case may well get warmer. Measure the temperature there in the first hours.
-- It needs a holder on the lid, for no mounting holes are near. Its metal case is 0 V, so it must not touch anything on mains earth: the 0 V goes to earth at one point only (chapter 8).
-- By calculation, with 0.6 mm to spare at the tightest. `tools/hw-check.js` keeps watch.
+- It lies on a ledge of the back wall and on a strip between two posts of the lid (chapter 19). Its metal case is 0 V, so it must not touch anything on mains earth: the 0 V goes to earth at one point only (chapter 8).
+- By calculation, with 0.5 mm to spare at the tightest. `tools/hw-check.js` and `tools/make-case.js` keep watch.
 
 **Checked** by `node tools/make-footprints.js`: every pin of every part on both boards has a pad (1,761 and 184 pins), and the sockets fit side by side at the places of the drawing in the manual. The narrowest gap is 3.4 mm, between CASSETTE and the folded-out clip of PRINTER.
 
@@ -330,7 +330,7 @@ After a new placement steps 2 to 5 have to be done again.
 
 ### Not certain
 
-- **The height.** The board lies partly under the sloping keyboard. Tall parts are kept away from the front by a sum that takes walls of 2.5 mm and a height for the keyboard board. No case has been measured, for there is none. The power plug of the FPGA board clears the keyboard board by only about 1 mm.
+- **The height.** The board lies partly under the sloping keyboard. Tall parts are kept away from the front by a sum that takes walls of 2.5 mm and a height for the keyboard board. That sum was 1.4 mm too kind for a board on 5 mm spacers. On 3 mm it is right again: chapter 19. No case has been measured, for there is none.
 - **Noise and radiation** are not simulated.
 - **Before ordering**: lay the real parts on paper first (chapter 16).
 
@@ -428,3 +428,42 @@ What to tell the factory: 1.6 mm thick; `main.zip` has four layers, in the order
 | UHF modulator | **Astec UM1286**, SYM Krilag €11, 6 in stock | 5 V, 9 to 20 mA (60 allowed), channel 36. Sound carrier adjustable from 5.5 to 6.1 MHz: 6.0 for Britain, 5.5 for the Netherlands. Pins, after the UM1285-8 and a Maplin catalogue of 1985 quoted on a forum: 1 picture, 2 supply, 3 sound, 4 fine tuning, case ground; the MTX manual also has 5 V on pin 2, but looks for the picture on pin 3. **Ask the seller for the sheet before wiring it.** J15 needs no change. The sister type is about 66 × 32 mm; its place is under the lid (chapter 12) |
 | key cap for SPACE, 8 keys | no ready-made one found. Have it printed: a set of files with an 8u bar is sold on Etsy, and JLC3DP prints key caps | 152.4 mm less the gap; the outer stems must be 133.35 mm apart, as the plate has them. Print one stem first and try it on a switch |
 | POWER switch | Marquardt 1855.1102, red; listed as a stock version by Marquardt | chapter 12 |
+
+## 19. The case
+
+`node tools/make-case.js` draws `hardware/case.pdf` (four sheets of A3) and `hardware/base-plate.dxf`, and checks both against the real circuit boards. All measures are in `hardware/case.js`, and nowhere else.
+
+**There are measures and drawings, but no file to print.** For that somebody has to draw the lid in 3D from the four sheets. Everything here is calculated; nothing has been made or measured.
+
+| | |
+|---|---|
+| Lid | one piece of ABS, 476.25 × 198.12 mm, walls of 2.5 (2 at the step to the ridge) |
+| Base plate | steel, 1.5 mm, cut by laser, with six rubber feet |
+| Height | 21.1 mm in front and 58.2 at the back, feet included; LORE.md says 21 and 58 |
+| Screws | eight, from below. Never a ninth |
+
+**Who can print it.** JLC3DP gives 580 × 480 × 480 mm as the largest size in ABS (FDM), so it fits in one piece. No price was asked.
+
+### How it goes together
+
+- **The keyboard hangs in the lid**, on seven posts: plate, spacers of 3.5, board, M3 × 10 from below.
+- **The boards stand on the base plate.** Three of the eight screws pass through holes of the main board and hold that too.
+- **The lid comes down last.** VIDEO, PRINTER, EXPANSION and the joystick sockets pass through the wall, so their openings run on down to the base plate.
+- **The mains earth** has an M4 screw of its own in the corner, used for nothing else.
+
+### What the sums found
+
+- **The main board must stand on 3 mm, not 5.** On 5 the front row of chips touches the keyboard board. On 3 there is 0.6 mm left, if no chip stands more than 9 mm above the board, socket and all, and if every pin and peg under the keyboard board is cut to 1 mm.
+- **The supply board stays on 5 mm**, for it carries the mains.
+- **The pins under the main board** come close to the steel: cut them to 1.5 mm and put an insulating sheet under the board.
+- **The power socket of the FPGA board is too high.** Take it off. It is not used: the 5 V comes through the flat cables.
+- **The base plate has a piece cut out under EXPANSION.** The plug of a card reaches 0.9 mm below the top of the plate.
+- **Half of the 16 air slots are only grooves.** They lie over the mains, and nothing may fall in there. The other eight are open, and there are 48 holes of 4 mm in the base plate, in front of the main board. Whether that is enough air is not known: measure the temperature in the first hours.
+- **The sockets on the main board sit low**: the middle of VIDEO, the DIN sockets and PRINTER is 11 to 15 mm above the base plate, and EXPANSION is lower still. The manual drew them all at 27. Since 26 December 2026 its drawings of the back and the side take the height from `hardware/case.js`. Only MAINS and TV are at 27, and POWER at 42.
+
+### Not certain, not drawn
+
+- **ABS burns.** The kind from the print shop is not sold as flame-retardant, and no shop was found that prints this size in a kind that is. The person who checks the mains part must judge that too.
+- **The green light** on the ridge has a hole, but it is not in the schematic yet. A green LED with 270 Ω, on the +5 V and 0 V of the supply plug, will do.
+- **Estimates**: the height of the D sockets above the board (6.3 mm to the middle), of the plugs on the FPGA board, and of a chip in its socket.
+- **Not drawn**: the fixing of the speaker, the volume wheel and RESET, the fillers under the open sockets, and the cover of EXPANSION. The speaker is one of 28 mm, not chosen yet.

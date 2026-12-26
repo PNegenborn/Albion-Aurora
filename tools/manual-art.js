@@ -92,21 +92,23 @@ const din = (x, y, n, r = 15) => circ(x, y, r, '#d9dde0') + circ(x, y, r - 4, '#
 const phono = (x, y, c) => circ(x, y, 9, c) + circ(x, y, 6, '#d9dde0') + circ(x, y, 2.4, INK);
 const dsub = (x, y) => poly([[x - 26, y - 11], [x + 26, y - 11], [x + 21, y + 11], [x - 21, y + 11]], '#23282c') + [0, 1, 2, 3, 4].map((i) => `<circle cx="${x - 14 + i * 7}" cy="${y - 4}" r="1.7" fill="#fff"/>`).join('') + [0, 1, 2, 3].map((i) => `<circle cx="${x - 10.5 + i * 7}" cy="${y + 4}" r="1.7" fill="#fff"/>`).join('');
 const BACK = [['1', 'MAINS', 82], ['2', 'POWER', 158], ['3', 'TV', 222], ['4', 'VIDEO', 272], ['5', 'RGB', 326], ['6', 'HI-FI', 382], ['7', 'CASSETTE', 446], ['8', 'PRINTER', 550], ['9', 'EXPANSION', 725]];
-{ const y = 118; let b = `<rect x="30" y="60" width="840" height="106" rx="6" fill="${CASE}" stroke="${INK}" stroke-width="1.4"/>` + rect(30, 166, 840, 7, '#b9bec1');
+{ const y = 118, C = require('../hardware/case.js'), at = (n) => 166 - C.BACK.find((h) => h.name === n).z * 840 / C.W;      // the sockets on the board, at the height they have in the case (HARDWARE.md, chapter 19)
+  let b = `<rect x="30" y="60" width="840" height="106" rx="6" fill="${CASE}" stroke="${INK}" stroke-width="1.4"/>` + rect(30, 166, 840, 7, '#b9bec1');
   b += rect(55, y - 17, 54, 34, '#23282c', 3) + [[-12, 4], [0, -6], [12, 4]].map(([a, c]) => rect(82 + a - 1.5, y + c - 4, 3, 9, '#d9dde0')).join('');
   b += rect(139.5, y - 40, 37, 27, '#23282c', 2) + rect(143, y - 36, 15, 19, '#8d2f2a', 1) + text(167, y - 23, 'O', 9, mid + ' style="fill:#fff"');      // 15 mm above the others: the supply is behind it (HARDWARE.md, chapter 8)
-  b += phono(222, y, '#d9dde0') + phono(272, y, '#e2b93b') + din(326, y, 6) + din(382, y, 3) + din(446, y, 5);
-  b += rect(494, y - 13, 112, 26, '#23282c', 5) + rect(502, y - 6, 96, 12, '#d9dde0', 2) + line([[506, y], [594, y]], 1, INK, 'stroke-dasharray="2 2"');
-  b += rect(640, y - 15, 170, 30, '#23282c', 2) + rect(650, y - 5, 150, 10, '#3f7d58') + Array.from({ length: 25 }, (_, i) => `<rect x="${653 + i * 5.9}" y="${y - 5}" width="3.2" height="10" fill="#e2b93b"/>`).join('');
-  for (const [n, t, x] of BACK) b += text(x, t === 'POWER' ? 119 : 80, t, 9.5, mid + ' style="fill:#fff" letter-spacing=".8"') + ball(n, x, 28, x, 64);
+  b += phono(222, y, '#d9dde0') + phono(272, at('VIDEO'), '#e2b93b') + din(326, at('RGB'), 6) + din(382, at('HI-FI'), 3) + din(446, at('CASSETTE'), 5);
+  { const p = at('PRINTER'); b += rect(494, p - 13, 112, 26, '#23282c', 5) + rect(502, p - 6, 96, 12, '#d9dde0', 2) + line([[506, p], [594, p]], 1, INK, 'stroke-dasharray="2 2"'); }
+  // the slot is the edge of the board, seen from behind: contacts above and below
+  b += rect(648, 145, 154, 21, '#23282c', 2) + rect(667, 157.5, 116, 3, '#3f7d58') + Array.from({ length: 25 }, (_, i) => `<path d="M${f1(669.6 + i * 4.48)} 156.3h3M${f1(669.6 + i * 4.48)} 161.7h3" stroke="#e2b93b" stroke-width="1.6"/>`).join('');
+  for (const [n, t, x] of BACK) b += text(x, t === 'MAINS' || t === 'TV' ? 80 : 119, t, 9.5, mid + ' style="fill:#fff" letter-spacing=".8"') + ball(n, x, 28, x, 64);
   PICS.back = ['The back: 1 mains lead, 2 on and off, 3 television, 4 composite video, 5 RGB monitor, 6 hi-fi, 7 cassette recorder, 8 printer, 9 expansion slot (with its cover off)', svg(900, 195, b, 'The back of the Aurora')];
 }
 { const k = 34, x0 = 50, y0 = 150, S = (y, z) => [x0 + y * k, y0 - z * k];
   let b = poly([[0, 0], [0, zTop(0)], [RIDGE, zTop(RIDGE - 0.001)], [RIDGE + 0.25, zTop(RIDGE)], [D, zTop(D)], [D, 0]].map((p) => S(...p)), CASE) + rect(x0, y0, D * k, 6, '#b9bec1');
   const [r, y] = S(8.4, 1.15), [v] = S(7.64, 0),      // in front of the mains inlet, which is inside the corner (HARDWARE.md, chapter 8)
-     [j1] = S(6.4, 0), [j2] = S(4.4, 0);
-  b += circ(r, y, 8, '#8d2f2a') + rect(v - 13, y - 9, 26, 18, '#23282c', 2) + Array.from({ length: 6 }, (_, i) => line([[v - 10 + i * 4, y - 8], [v - 10 + i * 4, y + 8]], 1, '#aab0b4')).join('') + dsub(j1, y + 14) + dsub(j2, y + 14);
-  b += ball('4', r, 22, r, y - 9) + ball('3', v, 22, v, y - 10) + ball('2', j1, 22, j1, y + 1) + ball('1', j2, 22, j2, y + 1);
+     [j1] = S(6.4, 0), [j2] = S(4.4, 0), js = y0 - require('../hardware/case.js').RIGHT[0].z * k / 19.05;
+  b += circ(r, y, 8, '#8d2f2a') + rect(v - 13, y - 9, 26, 18, '#23282c', 2) + Array.from({ length: 6 }, (_, i) => line([[v - 10 + i * 4, y - 8], [v - 10 + i * 4, y + 8]], 1, '#aab0b4')).join('') + dsub(j1, js) + dsub(j2, js);
+  b += ball('4', r, 22, r, y - 9) + ball('3', v, 22, v, y - 10) + ball('2', j1, 22, j1, js - 12) + ball('1', j2, 22, j2, js - 12);
   PICS.side = ['The right-hand side: 1 and 2 joysticks, 3 volume, 4 RESET', svg(455, 180, b, 'The right side of the Aurora')];
 }
 

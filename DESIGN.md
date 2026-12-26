@@ -1339,3 +1339,37 @@ Two pictures of the television have 139,776. Interrupts, music and the sprite ta
 - **ESC hung at first.** The way back to BASIC had switched off the interrupt that BASIC waits for. The test found it.
 
 Northern lights are not a trick that every program should have. Here it is what the story was waiting for: Tom wrote down in 2017 what was wrong with the green, and it is put right on the television that he drew the machine for.
+
+## Chapter 81: A case, on paper
+
+*The case is drawn from the boards, and then the boards had to give way.* Until now the case was a few assumptions in other people's sums: walls of 2.5 mm, a keyboard that hangs 12.6 mm down. Written out in one file, and checked against the real parts, it said no in four places.
+
+- **An old sum was 1.4 mm too kind.** It decided where tall parts could lie under the keyboard, and nobody had asked how high the board itself stood. On spacers of 5 mm the front row of chips touches the keyboard. On 3 mm every place on the board is good again, and nothing had to be drawn anew.
+- **Then the slot was too low.** The plug of a card is thicker than the room under the board, so the steel plate has a piece cut out of it.
+- **One mistake went unseen.** Ten were put in to try the checks, and moving the whole keyboard 2 mm forward was not noticed: the openings and the keys moved together. Now the first key is also held against the drawings of the manual.
+- **Eight screws, as in the story.** Jack Hulme counts them, and there is never a ninth. Three of them hold the main board as well.
+- **Eight slots are not slots.** They lie over the mains.
+- **The manual was wrong about the back.** It had all sockets in one neat row. The real ones stand on a board, close to the bottom. So the drawing now takes their height from the case, and the names moved down with them.
+
+## Chapter 82: One more go
+
+*"Another demo, also from 2024, after It Still Can't. Very colourful graphics, 3D animations of games, a lot of music, well-known tunes. Press everything out of it."*
+
+**The disc was full.** It Still Can't uses every sector that comes by, and lasts 33 seconds. More film was impossible. So the question became: what is not used yet?
+
+- **The gap.** Between two sectors lie 146 bytes in which nothing comes, some 16,000 T-states. The riders of the last sector need a third of that. In the rest there is now a complete music player with three voices, 45 turns a second, and it goes on while the head steps.
+- **The disc, again.** Without music on it the film is only a picture. So the same reel can go round three times with another medley each time.
+- **The colours.** Every shot brings sixteen colours along. In the second and third round they go through a table that turns red, green and blue about. Gold, white and black stay, or it would not be a coin.
+- **The sprites.** They cost the disc nothing. Four coins hop above the film, exactly on the beat, and eighteen sweep past before every cut. Four on a line is what IRIS can do, so the formation is made for that. They move 45 times a second over a film that does eleven, and that makes the whole look smoother than it is.
+
+**Nods, not copies.** The user asked for hints at well-known games. They are kinds of games: a maze, things that fall, things that come in rows, a race, a climb, a tunnel, a pinball table. Every shape and creature in them was drawn for this film: bells, parcels, kettles with faces, a tower with coloured steps. The hero is the coin itself.
+
+**The tunes** are Bach, Mozart, Beethoven, Rossini, Offenbach, Grieg, Joplin, Rimsky-Korsakov and a Russian song, all long free, and arranged here.
+
+**What went wrong.**
+- Next to the words stood blocks of the scene before last. A cell that had to become black was not sent, because the tool thought that it was black already.
+- A speck at the top left was a sprite too many: the list had no end.
+- The kettles were a heap of crumbs. Fewer and larger ones halved the fault; the bytes had gone into detail that nobody could see.
+- The coins went black in the middle of their sweep, for at a cut there is no picture for a third of a second. Now they are gone just before.
+
+**Checked** in `tools/test-onemore.js`: a second unpacker compares the video memory after every sector on both revisions, a second player checks every register in every turn of all three rounds, and no byte is late in any of them. The film of It Still Can't still comes out of the same tool, bit for bit.

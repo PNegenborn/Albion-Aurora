@@ -8,8 +8,10 @@
 // Run: node tools/stillcant.js [--quick]    (about a minute; it uses six workers)
 'use strict';
 const fs = require('fs'), path = require('path'), { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
-const Z = require('./stillcant-scenes.js'), M = require('./stillcant-music.js');
-const DIR = path.join(__dirname, '..', 'tapes', 'stillcant');
+// FILM=onemore makes the reel of One More Go. Its music lies in memory, and it goes round three times
+const FILM = process.env.FILM || 'stillcant', OWN = FILM !== 'stillcant';
+const Z = require(`./${FILM}-scenes.js`), M = require(`./${FILM}-music.js`);
+const DIR = path.join(__dirname, '..', 'tapes', FILM);
 const REV = 700000, BYTE = 112, FRAME = 69888, CYL0 = 2, CYLS = 78, PER = 4, OPEN = 14;      // sectors for a picture, and for the first of a shot
 const angle = (s) => (146 + (s - 1) * 658 + 60) * BYTE;
 
@@ -24,13 +26,13 @@ function timeline() {
 }
 const TIME = timeline(), LENGTH = TIME.at(-1).t + 73696;
 // the shots begin with a bar
-const BARS = [0, 5, 9, 13, 17], START = BARS.map((b) => b * M.BAR * FRAME);
-const SCALE = (LENGTH - 14 * FRAME) / START[4]; if (SCALE < 1) throw new Error('the film does not fit: ' + SCALE);
-const shotOf = (n) => { const a = START[n], b = START[n + 1]; let i = TIME.findIndex((x) => x.t + 60000 >= a), j = TIME.findIndex((x) => x.t + 60000 >= b); return [n ? i : 0, j < 0 ? TIME.length : j]; };
+const BARS = Z.BARS || [0, 5, 9, 13, 17], COUNT = BARS.length - 1, turn = (b) => TIME.findIndex((x, i) => i + Math.floor(i / 18) >= b * M.BAR), START = BARS.map((b) => OWN ? TIME[turn(b)].t : b * M.BAR * FRAME);
+const SCALE = (LENGTH - (OWN ? 6 : 14) * FRAME) / START[COUNT]; if (SCALE < 1) throw new Error('the film does not fit: ' + SCALE);
+const shotOf = (n) => { if (OWN) return [turn(BARS[n]), turn(BARS[n + 1])]; const a = START[n], b = START[n + 1]; let i = TIME.findIndex((x) => x.t + 60000 >= a), j = TIME.findIndex((x) => x.t + 60000 >= b); return [n ? i : 0, j < 0 ? TIME.length : j]; };
 const ROARS = [0.30, 0.55, 0.80].map((a) => { const p = START[3] / FRAME + a * (START[4] - START[3]) / FRAME; return [Math.round(p), Math.round(p + 80)]; });
 
 // ---- one shot: pictures to words for the video RAM ----
-const SLOTS = [...Array(384).keys()].slice(16).concat([...Array(16).keys()].map((i) => 432 + i), [...Array(12).keys()].map((i) => 496 + i));
+const SLOTS = [...Array(384).keys()].slice(16).concat([...Array(16).keys()].map((i) => 432 + i), OWN ? [] : [...Array(12).keys()].map((i) => 496 + i));       // One More Go keeps its coins there
 const MAPS = [0x3000, 0x3800];
 function pack(n) {
   const [a, b] = shotOf(n), pics = []; for (let s = a; s < b;) { const len = pics.length > 1 ? PER : pics.length ? PER + 2 : OPEN; /* the second fills the other map */ if (s + len > b) break; pics.push([s, len]); s += len; }
@@ -41,10 +43,10 @@ function pack(n) {
     for (let q = 0; q < 4; q++) for (let k = 0; k < 3; k++) { const y = (q >> 1) * 2, x = (q & 1) * 2; out[o + 48 + q * 3 + k] = (out[o + (y * 4 + x) * 3 + k] + out[o + (y * 4 + x + 1) * 3 + k] + out[o + (y * 4 + x + 4) * 3 + k] + out[o + (y * 4 + x + 5) * 3 + k]) * 0.5; } };
   const turn = (px, m) => { const o = new Uint8Array(64); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) o[y * 8 + x] = px[(m & 2 ? 7 - y : y) * 8 + (m & 1 ? 7 - x : x)]; return o; };
   const dist = (A, a0, B, b0, lim) => { let s = 0; for (let k = 48; k < F; k++) { const d = A[a0 + k] - B[b0 + k]; s += d * d; } if (s >= lim) return s; for (let k = 0; k < 48; k += 6) { for (let j = 0; j < 6; j++) { const d = A[a0 + k + j] - B[b0 + k + j]; s += d * d; } if (s >= lim) return s; } return s; };
-  const kept = path.join(require('os').tmpdir(), `stillcant-${n}-${require('crypto').createHash('md5').update(fs.readFileSync(path.join(__dirname, 'stillcant-scenes.js'), 'utf8').split('// The best sixteen')[0] + when.join()).digest('hex')}.rgb`), have = fs.existsSync(kept) ? fs.readFileSync(kept) : null, fresh = [];
+  const kept = path.join(require('os').tmpdir(), `${FILM}-${n}-${require('crypto').createHash('md5').update(fs.readFileSync(path.join(__dirname, `${FILM}-scenes.js`), 'utf8').split(OWN ? '// Sixteen colours' : '// The best sixteen')[0] + when.join()).digest('hex')}.rgb`), have = fs.existsSync(kept) ? fs.readFileSync(kept) : null, fresh = [];
   const picture = (p) => { const N = 256 * 192 * 3, o = new Float32Array(N); if (have) { for (let i = 0; i < N; i++) o[i] = have[p * N + i] / 255; return o; } const r = Z.render(n, Math.min(1, when[p])), b = Buffer.alloc(N); for (let i = 0; i < N; i++) o[i] = (b[i] = Math.round(r[i] * 255)) / 255; fresh.push(b); return o; };
   const T = 512, vf = new Float32Array(T * 4 * F), used = new Int32Array(T).fill(-99), tiles = Array.from({ length: T }, () => null), blank = new Uint8Array(64); const setTile = (t, px) => { tiles[t] = px; for (let m = 0; m < 4; m++) features(turn(px, m), vf, (t * 4 + m) * F); };
-  setTile(0, blank); const maps = [new Uint16Array(768), new Uint16Array(768)], out = []; let hidden = 1, total = 0; const errs = [], ends = [];
+  setTile(0, blank); const maps = [new Uint16Array(768), new Uint16Array(768)], out = []; if (OWN) for (const m of maps) m.fill(0xffff, 672); /* what the last shot wrote there must go */ let hidden = 1, total = 0; const errs = [], ends = [];
   const heavy = (i) => i >= 672 ? 8 : 1, fault = (i, o, lim) => dist(feat, i * F, vf, o, lim / heavy(i)) * heavy(i);        // the words below the picture must be right
   const feat = new Float32Array(768 * F), px = Array(768);
   pics.forEach(([s, len], p) => {
@@ -58,7 +60,7 @@ function pack(n) {
     const twoOf = (q) => { const c = new Int32Array(16); for (const v of q) c[v]++; const o = [...c.keys()].sort((x, y) => c[y] - c[x]).filter((v) => c[v]); if (o.length < 3) return { px: q, a: o[0], b: o[1] ?? o[0], exact: true }; const d = (x, y) => (rgb[x][0] - rgb[y][0]) ** 2 + (rgb[x][1] - rgb[y][1]) ** 2 + (rgb[x][2] - rgb[y][2]) ** 2; let be = 1e9, bx, by; for (let i = 0; i < Math.min(5, o.length); i++) for (let j = i + 1; j < Math.min(6, o.length); j++) { let e = 0; for (const v of o) e += c[v] * Math.min(d(v, o[i]), d(v, o[j])); if (e < be) { be = e; bx = o[i]; by = o[j]; } } return { px: Uint8Array.from(q, (v) => d(v, bx) <= d(v, by) ? bx : by), a: bx, b: by }; };
     // a slot that will get a new tile can not be chosen: the oldest go first
     const maxNew = Math.min(free.length, len === OPEN ? 200 : 84), victims = free.slice(0, maxNew), dead = new Set(victims);
-    for (let i = 0; i < 768; i++) { old[i] = p > 1 || !hidden ? fault(i, ((target[i] & 511) * 4 + (target[i] >> 9)) * F, 1e9) : 1e9; if (p < 1) old[i] = fault(i, 0, 1e9); best[i] = old[i]; pick[i] = target[i]; }
+    for (let i = 0; i < 768; i++) { old[i] = p > 1 || !hidden ? fault(i, ((target[i] & 511) * 4 + (target[i] >> 9)) * F, 1e9) : 1e9; if (p < 1) old[i] = fault(i, 0, 1e9); if (target[i] === 0xffff) old[i] = 1e9; best[i] = old[i]; pick[i] = target[i]; }
     for (const t of live) if (!dead.has(t)) for (let m = 0; m < 4; m++) { const o = (t * 4 + m) * F; for (let i = 0; i < 768; i++) { const d = fault(i, o, best[i]); if (d < best[i]) { best[i] = d; pick[i] = key(t, m); } } }
     // new tiles, the most needed first. Every so many: what would the picture look like with only these?
     const plan = []; let choice = null, n2 = p ? 0 : 15, n16 = 0; const mapCost = (list) => { let c = 0, last = -9; for (const i of list) { c += i === last + 1 ? 2 : i === last + 2 ? 4 : 5; last = i; } return c * 1.03; };
@@ -86,7 +88,7 @@ function pack(n) {
 
 // ---- everything in its place on the disc ----
 function lay(shots) {
-  const music = M.make(ROARS), data = TIME.map(() => []), tick = { i: 0, was: Array(11).fill(-1) }; let late = 0, lost = 0; const where = [];
+  const music = OWN ? [] : M.make(ROARS), data = TIME.map(() => []), tick = { i: 0, was: Array(11).fill(-1) }; let late = 0, lost = 0; const where = [];
   const black = [131, ...Array(16).fill(0)];
   // the sound that is due at this moment
   const sound = (s) => { const now = TIME[s].t + data[s].length * BYTE, o = []; while (tick.i < music.length && tick.i * FRAME <= now + 1500) { const r = music[tick.i++]; for (let k = 0; k < 11; k++) if (r[k] !== tick.was[k]) { const j = o.findIndex((x) => x[0] === k); if (j < 0) o.push([k, r[k]]); else o[j][1] = r[k]; tick.was[k] = r[k]; } const l = now - (tick.i - 1) * FRAME; late = Math.max(late, l); } return o.length ? [129, o.length, ...o.flat()] : []; };
@@ -120,24 +122,24 @@ function lay(shots) {
 const WAIT = '        in a,(FCTL)\n        add a,a\n        jp m,$+8\n        jr nc,$-6\n        jp over\n        in a,(FDAT)\n', SEND = '        ld a,(hl)\n        out (VDATA),a\n        inc l\n        ld a,(hl)\n        out (VDATA),a\n';
 const ROW = WAIT + '        ld b,a\n        ld h,d\n        and &F0\n        rrca\n        rrca\n        rrca\n        or e\n        ld l,a\n' + SEND + '        ld a,b\n        and 15\n        add a,a\n        or e\n        ld l,a\n        in a,(FDAT)\n        exx\n        ld (hl),a\n        inc l\n        exx\n' + SEND;
 function assembled() {
-  const { assemble } = require('./asm.js'); const inc = `; Made by tools/stillcant.js\nCYL0    equ ${CYL0}\nCYLS    equ ${CYLS}\n`, to = path.join(DIR, 'film.inc'); if (!fs.existsSync(to) || fs.readFileSync(to, 'utf8') !== inc) fs.writeFileSync(to, inc);
+  const { assemble } = require('./asm.js'); const inc = `; Made by tools/stillcant.js\nCYL0    equ ${CYL0}\nCYLS    equ ${CYLS}\n${OWN ? M.source() + Z.source() : ''}`, to = path.join(DIR, 'film.inc'); if (!fs.existsSync(to) || fs.readFileSync(to, 'utf8') !== inc) fs.writeFileSync(to, inc);
   const src = fs.readFileSync(path.join(DIR, 'player.asm'), 'utf8').replace(/^((?:[.\w]+:)?)\s+BYTE\b.*$/gm, '$1\n        in a,(FCTL)\n        add a,a\n        jp m,$+8\n        jr nc,$-6\n        jp over\n        in a,(FDAT)');
   const { image, written, symbols } = assemble(src.replace('ROWS8\n', ROW.repeat(8)), { baseDir: DIR, fileName: 'player.asm', fill: 0 }); let end = 0x8000; while (written[end]) end++; return { code: Buffer.from(image.slice(0x8000, end)), sym: Object.fromEntries(symbols) };
 }
 module.exports = { TIME, FRAME, BYTE, CYL0, CYLS, START, LENGTH, DIR, assembled, shotOf, ROARS };
 if (!isMainThread) { const t0 = Date.now(), r = pack(workerData); r.ms = Date.now() - t0; parentPort.postMessage(r); }
 else if (require.main === module) {
-  console.log(`${TIME.length} sectors, ${(LENGTH / 3.5e6).toFixed(1)} s; music ${(START[4] / 3.5e6).toFixed(1)} s; shots`, [0, 1, 2, 3].map(shotOf).join(' | '));
+  console.log(`${TIME.length} sectors, ${(LENGTH / 3.5e6).toFixed(1)} s; music ${(START[COUNT] / 3.5e6).toFixed(1)} s; shots`, [...Array(COUNT).keys()].map(shotOf).join(' | '));
   // --again: the shots of last time, when only the way they lie on the disc has changed
-  const keep = path.join(require('os').tmpdir(), 'stillcant-shots.json'); if (process.argv.includes('--again') && fs.existsSync(keep)) { finish(JSON.parse(fs.readFileSync(keep))); return; }
-  const got = []; let n = 0; for (let i = 0; i < 4; i++) new Worker(__filename, { workerData: i }).on('message', (r) => { got[i] = r; if (++n === 4) { fs.writeFileSync(keep, JSON.stringify(got)); finish(got); } }).on('error', (e) => { throw e; });
+  const keep = path.join(require('os').tmpdir(), `${FILM}-shots.json`); if (process.argv.includes('--again') && fs.existsSync(keep)) { finish(JSON.parse(fs.readFileSync(keep))); return; }
+  const got = []; let n = 0; let next = 0; const go = () => { if (next === COUNT) return; const i = next++; new Worker(__filename, { workerData: i }).on('message', (r) => { got[i] = r; if (++n === COUNT) { fs.writeFileSync(keep, JSON.stringify(got)); finish(got); } else go(); }).on('error', (e) => { throw e; }); }; for (let i = 0; i < 6; i++) go();
 }
 function finish(shots) {
   shots.forEach((r, i) => console.log(`shot ${i + 1}: ${r.out.length} pictures, new tiles ${(r.tiles.reduce((a, b) => a + b, 0) / r.out.length).toFixed(0)} (two colours ${(r.two.reduce((a, b) => a + b, 0) / r.out.length).toFixed(0)}), cells ${Math.min(...r.cells)}-${Math.max(...r.cells)}, error ${(r.errs.reduce((a, b) => a + b, 0) / r.errs.length).toFixed(2)}, ${(r.ms / 1000).toFixed(0)} s`));
   const { data, late, lost, flips } = lay(shots); console.log(`sound at most ${(late / 3500).toFixed(1)} ms late, ${lost} pieces lost, full: ${(data.reduce((a, d) => a + d.length, 0) / data.length / 5.12).toFixed(0)} %`);
   const reel = Buffer.alloc(TIME.length * 512); TIME.forEach((x, i) => { if (data[i].length > 512) throw new Error('sector ' + i); reel.set(data[i], (((x.cyl - CYL0) * 2 + x.side) * 9 + x.sector - 1) * 512); });
   fs.writeFileSync(path.join(DIR, 'reel.bin'), reel); const { code } = assembled(); fs.writeFileSync(path.join(DIR, 'player.bin'), code);
-  const tmp = path.join(require('os').tmpdir(), 'stillcant-loader'), Tape = require('../emu/js/tape.js'); require('./spaceattack.js').writeTape(tmp, DIR, 'STILL', null, Buffer.alloc(1)); const t = new Tape(); t.loadATB(fs.readFileSync(tmp + '.atb'));
+  const tmp = path.join(require('os').tmpdir(), FILM + '-loader'), Tape = require('../emu/js/tape.js'); require('./spaceattack.js').writeTape(tmp, DIR, OWN ? 'ONE' : 'STILL', null, Buffer.alloc(1)); const t = new Tape(); t.loadATB(fs.readFileSync(tmp + '.atb'));
   const recs = Tape.decode(t.pulses).map((r) => r.bytes), len = recs[0][14] | recs[0][15] << 8, prog = []; for (const r of recs.slice(1)) { if (r[0] === 0xa5) break; prog.push(...r.slice(2, 258)); } fs.writeFileSync(path.join(DIR, 'loader.bin'), Buffer.from([recs[0][16], recs[0][17], ...prog.slice(0, len)]));
   fs.writeFileSync(path.join(DIR, 'flips.json'), JSON.stringify(flips)); console.log(`player ${code.length} bytes, reel ${reel.length} bytes`);
 }

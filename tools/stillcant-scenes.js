@@ -131,10 +131,10 @@ const TEXT = [
   [[0.08, 0.46, 172, 1, 'EVERY BYTE GOES FROM THE DISC'], [0.52, 0.94, 172, 1, 'STRAIGHT TO THE GLASS']],
   [[0.08, 0.46, 172, 1, 'ONE BYTE EVERY 112 T-STATES'], [0.52, 0.94, 172, 1, 'THE MUSIC LIES IN BETWEEN']],
   [[0.03, 0.27, 172, 1, 'WET LETTUCE, CUSTARD, KETTLE'], [0.30, 0.50, 168, 3, 'ROARRR!!'], [0.55, 0.75, 168, 3, 'ROARRR!!'], [0.80, 0.99, 168, 3, 'ROARRR!!']]];
-function write(img, n, t, pal) {
+function write(img, n, t, pal, TEXTS = TEXT) {
   const { glyph } = require('./spaceattack.js');
   const white = pal.indexOf(63);
-  for (const [a, b, y0, k, s] of TEXT[n]) { if (t < a || t > b) continue; const wx = k > 1 ? 2 : 1, wy = k > 1 ? 3 : 2, x0 = 128 - (s.length * 8 * wx >> 1) & ~7, on = (x, y) => { const c = floor(x / (8 * wx)), r = floor(y / wy); return x >= 0 && c < s.length && r >= 0 && r < 8 && glyph(s[c])[r] >> (7 - floor(x / wx) % 8) & 1; };
+  for (const [a, b, y0, k, s] of TEXTS[n]) { if (t < a || t > b) continue; const wx = k > 1 ? 2 : 1, wy = k > 1 ? 3 : 2, x0 = 128 - (s.length * 8 * wx >> 1) & ~7, on = (x, y) => { const c = floor(x / (8 * wx)), r = floor(y / wy); return x >= 0 && c < s.length && r >= 0 && r < 8 && glyph(s[c])[r] >> (7 - floor(x / wx) % 8) & 1; };
     for (let y = -2; y < 8 * wy + 2; y++) for (let x = -2; x < s.length * 8 * wx + 2; x++) { const X = x0 + x, Y = y0 + y; if (X < 0 || X > 255 || Y < 0 || Y > 191) continue; if (on(x, y)) img[Y * W + X] = white; else if (k === 1 || on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1) || on(x - 2, y - 2) || on(x - 1, y - 1)) img[Y * W + X] = 0; } }
   return img;
 }

@@ -61,8 +61,8 @@ const CAP = { y0: 153.5, y1: 166.5 };                                           
 const LIVE = { 'the inlet and its wires': [18.5, 171.6, 40.5, 183.3], 'the mains terminal J1': [23.5, 147.2, 37, 167.3] };
 const dist = (o, [x0, y0, , y1]) => Math.hypot(Math.max(0, x0 - o.x1), Math.max(0, y0 - o.y1, o.y0 - y1));
 for (const k in LIVE) { const a = dist(RESET, LIVE[k]), b = dist(WHEEL, LIVE[k]); check(`RESET and volume, 8 mm from ${k}`, a >= 8 && b >= 8, `${a.toFixed(1)} and ${b.toFixed(1)} mm`); }
-// the UHF modulator hangs flat under the lid, past the air slots, over the DIN sockets and the FPGA board; z from the base plate (chapter 12). The lid still climbs there: 53.1 mm at the front of the box
-const MOD = { x0: 194, y0: 160.5, y1: 194.5, z0: 27.6, z1: 49.6, plug: 13 }, LID = 53.1 - WALL, SLOTS = (25 - 15) * 19.05, DIN = 26.6, KEYS = 146.9, BACKWALL = 198.1 - WALL;
+// the UHF modulator hangs flat under the lid, past the air slots, over the DIN sockets and the FPGA board; z from the base plate (chapter 12). The measures are in hardware/case.js; tools/make-case.js checks the whole case
+const CASE = require('../hardware/case.js'), MOD = CASE.MOD, LID = CASE.ceiling(MOD.y0), SLOTS = (25 - 15) * 19.05, DIN = CASE.BOARD + 21.1, KEYS = 146.9, BACKWALL = 198.1 - WALL;
 { const g = { lid: LID - MOD.z1, 'DIN sockets': MOD.z0 - DIN, 'keyboard board': MOD.y0 - MOD.plug - KEYS, 'back wall': BACKWALL - MOD.y1, 'air slots': MOD.x0 - SLOTS };
   check('UHF modulator under the lid', Object.values(g).every((v) => v >= 0.5), Object.entries(g).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', ') + ' mm'); }
 check('volume between joystick 2 and RESET', WHEEL.y0 - JOY2 >= 1 && CAP.y0 - WHEEL.y1 >= 1, `${(WHEEL.y0 - JOY2).toFixed(1)} and ${(CAP.y0 - WHEEL.y1).toFixed(1)} mm`);
