@@ -1,5 +1,7 @@
 // IRIS video chip of the Albion Aurora (see IRIS.md).
-// Renders one scanline at a time into a 32-bit RGBA frame buffer.
+// Renders one scanline at a time into a 32-bit RGBA frame buffer. A colour that
+// changes while the line is being drawn shows at once, from that dot on: the
+// machine calls beam() after such an instruction.
 'use strict';
 
 (function (root) {
@@ -30,6 +32,11 @@
       this.linePri = new Uint8Array(256);   // 1 = priority tile pixel over sprites
       this.prevTail = new Uint8Array(8);    // rev 1 scroll bug: last 8 pixels of the previous line
       this.spriteCover = new Int8Array(256);
+      this.rowIdx = new Uint8Array(WIDTH);  // palette register per dot on the canvas line; 16 + n = border
+      this.row = -1;                        // where that line is in the frame buffer, -1 = not on the canvas
+      this.edge = new Uint32Array(BORDER_X); // the left border of the next line, already on its way
+      this.changed = 0;                     // colours changed by this instruction
+      this.edgeSet = 0;                     // dots of that border that are fixed
       this.reset();
     }
 
@@ -87,7 +94,10 @@
           return;
         case 2: this.regSel = v & 31; return;
         default:
-          if (this.regSel !== 10 && this.regSel !== 15) this.regs[this.regSel] = this.regSel >= 16 ? v & 0x3f : v;
+          if (this.regSel === 10 || this.regSel === 15) return;
+          if (this.regSel >= 16) { v &= 0x3f; if (this.regs[this.regSel] !== v) this.changed |= 1 << (this.regSel - 16); }
+          else if (this.regSel === 1 && this.regs[1] !== v) this.changed |= 0x10000;
+          this.regs[this.regSel] = v;
       }
     }
 
@@ -102,13 +112,40 @@
     // ---- rendering ----
     colour(i) { return RGBA[this.regs[16 + (i & 15)]]; }
 
+    // A colour changed at T-state t of the line that is on its way (0 = its
+    // first dot): the rest of the line gets the new one. The left border comes
+    // in the last 16 T-states before a line.
+    beam(t) {
+      const ch = this.changed; this.changed = 0;
+      if (t >= 208) {
+        const to = Math.min(BORDER_X, (t - 208) * 2), c = this.wasBorder;
+        while (this.edgeSet < to) this.edge[this.edgeSet++] = c;
+      }
+      this.wasBorder = this.colour(this.regs[1]);
+      if (this.row < 0 || t >= 144) return;
+      const out = this.frame, ri = this.rowIdx, b = this.regs[1] & 15;
+      for (let x = BORDER_X + Math.max(0, t * 2); x < WIDTH; x++) {
+        const i = ri[x];
+        if (i > 15 ? ch & (0x10000 | 1 << b) : ch >> i & 1) out[this.row + x] = this.colour(i > 15 ? b : i);
+      }
+    }
+
     // line: 0..311 (0..191 = picture). Draws the line if it is on the canvas.
     renderLine(line) {
+      this.changed = 0;
+      this.drawLine(line);
+      if (this.row >= 0) for (let x = 0; x < this.edgeSet; x++) this.frame[this.row + x] = this.edge[x];
+      this.edgeSet = 0; this.wasBorder = this.colour(this.regs[1]);
+    }
+
+    drawLine(line) {
       let y;
+      this.row = -1;
       if (line < 192 + BORDER_Y) y = line + BORDER_Y;
       else if (line >= LINES - BORDER_Y) y = line - (LINES - BORDER_Y);
       else return;
-      const out = this.frame, row = y * WIDTH;
+      const out = this.frame, row = y * WIDTH, ri = this.rowIdx;
+      this.row = row; ri.fill(16);
       const border = this.colour(this.regs[1]);
       const r0 = this.regs[0];
       if (line >= 192 || !(r0 & 4)) { out.fill(border, row, row + WIDTH); return; }
@@ -132,7 +169,7 @@
           const bits = v[(font + ch * 8 + fy) & 0x3fff];
           const fg = this.colour(attr & 15), bg = this.colour(attr >> 4);
           const px = x0 + 8 + col * 6;
-          for (let b = 0; b < 6; b++) out[px + b] = (bits & (0x80 >> b)) ? fg : bg;
+          for (let b = 0; b < 6; b++) { const on = bits & (0x80 >> b); out[px + b] = on ? fg : bg; ri[px - row + b] = on ? attr & 15 : attr >> 4; }
         }
         return; // no sprites in text mode
       }
@@ -171,8 +208,8 @@
       this.drawSprites(line);
 
       const x0 = row + BORDER_X;
-      for (let x = 0; x < 256; x++) out[x0 + x] = this.colour(idx[x]);
-      if (r0 & 8) out.fill(border, x0, x0 + 8); // left column blank
+      for (let x = 0; x < 256; x++) { out[x0 + x] = this.colour(idx[x]); ri[BORDER_X + x] = idx[x]; }
+      if (r0 & 8) { out.fill(border, x0, x0 + 8); ri.fill(16, BORDER_X, BORDER_X + 8); } // left column blank
     }
 
     drawSprites(line) {

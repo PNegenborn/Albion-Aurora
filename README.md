@@ -95,6 +95,8 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `tapes/nightshift/` | its source: `game.asm`, `loader.bas`, and `gfx.inc` and `sine.inc` (made by the tool) |
 | `tools/nightshift.js` | makes its pictures, the mill, the machines, music, sounds and loading screen, assembles it and builds the tape |
 | `tools/test-nightshift.js` | loads that tape for real and tests the game, with robots that work whole nights and a check of every picture |
+| `tapes/cantdo.atb`, `.wav` | **It Can't Do That**, the demo of Roarrr!! (2023), two minutes with its own music: a plasma of 36 colours, two towers with another scroll on every line, a tunnel in 64 × 38 blocks, and a solid worked out 25 times a second. SPACE = the next one, ESC = BASIC |
+| `tapes/cantdo/`, `tools/cantdo.js` | its source, and the tool that works out the pictures and tables; the music is in `tools/cantdo-music.js` (`--wav file` makes a recording); `tools/test-cantdo.js` tests it |
 | `tapes/astroman.atb`, `.wav` | **Astroman**, after Peter Negenborn's own web game: a rocket in five pieces, five tanks of fuel, five planets with their own trouble and a mothership, in machine code with a loading screen: `LOAD ""`, then `RUN`. Up is the jetpack, SPACE the laser, P pauses, M switches the music off |
 | `tapes/astroman/` | its source: `game.asm`, `loader.bas`, and `gfx.inc` and `waves.inc` (made by the tool) |
 | `tools/astroman.js` | makes its figures, rocket, planets, skies, music, sounds and loading screen, assembles it and builds the tape |

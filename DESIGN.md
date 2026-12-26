@@ -1218,3 +1218,60 @@ The files for the board factory and the list of parts are there ([HARDWARE.md](H
 **Eight programs had to be made again**: BASICODE, Blaise, Studio, *Lock-In*, *Nine Tables* and *The Last One Out* use addresses in the ROM, and Ledger, Wallchart and Blaise take its sums with them. On a real machine this could not have been done after June 1984.
 
 **Checked:** 64 new tests in `tools/test-edit.js`. Lines and strings are as fast as before; long sums are 4% slower, for the shared adder. The picture after editing is compared with the picture of the finished line, in all four modes, and a robot edited 25 lines with random keys. `RENUM` was written as a trial: 195 bytes more. There are 5.
+
+## Chapter 75: It can't do that
+
+The user had *"one more silly idea"*: a demo, by people who make a computer do more than its designer thought possible. Honestly dated: 2023, made on fast computers with a cross assembler. The user also named the crew: **Roarrr!!**
+
+**First the emulator had to become honest.** IRIS.md says that a new colour shows *at once*. The emulator drew whole lines, so a colour changed in the middle of a line came a line late. Now `Iris.beam()` repaints the rest of the line from that dot on, and the left border belongs to the end of the line before it. Twelve games were compared dot by dot, old against new. Eleven stayed the same, but for one or two frames. *Hop It!* changed its border 10 T-states too late on six lines; there the border now goes before the scroll.
+
+**Three parts, three gaps in the rules.**
+
+| Part | The trick | What it costs |
+|---|---|---|
+| Plasma | Nine palette registers are nine columns, and the tiles mix the dots between them. Every four lines all nine are written *behind the beam*: after the last dot in the old colour, before the first in the new. 36 colours besides the letters | 36 T-states a register, and a window of about 20 T-states for the whole row |
+| Towers | One map of 256 lines holds a square tower in 256 positions. A new vertical scroll on every line picks one. With a sideways scroll and a colour that is three registers in the 96 T-states between two lines | 224 T-states a line, counted, with the interrupts off |
+| Tunnel | A tile is a pair of blocks, and 256 tiles are all pairs of 16 colours: the map becomes a picture of 64 × 40 blocks. The scroll goes four lines further every four lines, so a tile of eight lines shows only four | 90 T-states for two blocks; 25 pictures a second |
+
+**What the big computer does.** The tower is mirrored up and down as well, so 256 positions take 145 tiles instead of 384. The distance and angle of every block in the tunnel come from a table. Only the adding is left for the Z80.
+
+**What went wrong.**
+- The tunnel needed 2 % more time than there is in two frames, and so took three. `INC L` instead of `INC HL` (three rows of the table to a page) and an interrupt without a table saved it.
+- The towers lost every second picture: the loop ended a hair after line 192, and the `HALT` waited for an interrupt that had been.
+- The plasma's first column was written 12 T-states too early. Nobody saw it; the test did.
+
+**Checked** with `tools/test-cantdo.js` on both revisions of IRIS: no dot of the plasma has the colour of another row, every line of the towers takes 224 T-states, the tunnel shows a new picture every second frame, and ESC leads back to BASIC.
+
+Music, a solid and one long run came next: chapter 76.
+
+## Chapter 76: Music and a solid
+
+*"Music and 3D."* And while that was being made: *"in the moving text, over the pictures, also explain how it was made?"*
+
+**Room.** The demo did not fit any more. Behind the ROM lie 16 KB of RAM that BASIC cannot use. The demo switches the ROM off and puts its tables, the music and a drawing buffer there; ESC puts the ROM back. Pictures are packed now: a piece that is in the video RAM already is only pointed at. That saves 11 KB, without a buffer to unpack in.
+
+**Music.** An own tune in D minor, 64 bars, two minutes. The tunnel had four lines of time left for each picture, so the player may hardly think. The big computer works out every frame and cuts the tune in rows of six frames; only 253 of the 3,072 rows are different. It takes 6.8 KB. The music leads: each part has sixteen bars, and the solid lands on the beat.
+
+**The solid.** A cuboctahedron: six squares, eight triangles. How it turns comes from a table of 256 positions. The rest is done live, 25 times a second:
+
+| Step | T-states a picture |
+|---|---|
+| Empty the buffer, with `PUSH` | 11,200 |
+| Twelve corners with perspective. `x*f` is the difference of two squares from a table | 4,400 |
+| Which faces, how much light, the sides | 16,000 |
+| Fill, with a jump into a row of `LD (DE),A` | 46,000 |
+| To IRIS, as sixteen sprites of double size | 31,300 |
+
+Two pictures of the television have 139,776. Interrupts, music and the sprite table take most of what is left.
+
+**The floor** costs one register per row of squares. There are two floors in the map, each the mirror of the other, and `VSCROLL` jumps between them. The sunset is colour 0, changed behind the picture, so it runs on into the border.
+
+**What went wrong.**
+- At first a picture took three frames. The place to jump in when filling is simply *end - right + left*; that saved 90 T-states a line. The solid also went from 28 to 25 dots, so the corners of the square need not be copied.
+- The tables loaded from tape at address 0, but the FD-1 refuses everything below `&4000`, and rightly so. Only trying it with the disc showed that. And the drive uses the RAM behind the ROM up to `&1DFF` itself, while the demo fills nearly all the rest. So the top of the tables goes behind the ROM at once, and the bottom 7.5 KB waits in the video RAM until everything is loaded.
+- One line of sky trembled in the border, a few times in fourteen seconds. No eye had seen it; the test had. Choosing an address in IRIS must not be interrupted, and that held up the next colour. Now the tiles lie in such an order that one address is enough, chosen while the picture is off.
+- The plasma has no room for all the letters, so it only gets those of its own text.
+
+**The moving text** says how each part works, and that it was made on a modern laptop, with a cross assembler and tools in JavaScript. In the last part it goes behind the solid.
+
+**Checked** in `tools/test-cantdo.js`, on both revisions: 25 pictures a second for 14 seconds, no holes in 700 drawings, a border that never changes, and two minutes without a hand in which the music does not miss a frame.

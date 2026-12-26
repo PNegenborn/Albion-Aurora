@@ -1289,6 +1289,27 @@ Keith Openshaw came to that last evening in 2019 as well. He was forty-six and h
 
 Ray nodded, and put the Dawn back in the bag.
 
+### It can't do that, 2023
+They came to the reading room on a wet Saturday in November, two of them, with a third on a telephone propped against the kettle. They called themselves **Roarrr!!**, with three r's and two exclamation marks, and were particular about it. On the telephone they were **Wet Lettuce** (code), **Custard** (pixels) and **Kettle** (noise). None of them had owned an Aurora. They had read [IRIS.md](IRIS.md)'s grandfather, the photocopied specification, on the train, looking for things it did not forbid.
+
+*"We wrote it on a laptop,"* said Wet Lettuce. *"A thousand times as fast as she is. That's cheating, we know. But nothing in the box is new. You can look."*
+
+Ray had the screwdriver with him. He looked. Then they put in the tape.
+
+There were sixteen colours in an Aurora. He had soldered every one of them. He counted what was on the screen, and stopped at thirty. After that two towers wound themselves up and let go again, with light running through the border, where there was nothing at all, and then he was looking down a well in a screen mode that did not exist. Last came a thing with fourteen faces, bouncing on the beat over a floor that ran to the horizon. Behind it stood the mills of Ancoats, with a few lamps still burning.
+
+*"It can't do that,"* said Ray.
+
+*"No,"* said Custard, very pleased. *"That's what it's called."*
+
+He wanted to see it again. He sat close to the glass, as he had on that bench in 1983, and after the third time he put his finger on the left edge of the picture. *"You change it behind the beam,"* he said. *"Just when she's done with it. And you're back before she comes round."*
+
+*"Forty T-states,"* said Wet Lettuce. *"Forty-one, and you see it."*
+
+Ray thought about who he would have rung. It would have taken a while to explain, and then there would have been a long silence on the line, and then: which register?
+
+*(Roarrr!! and its three members are made up, and the demo is real: see [the source](tapes/cantdo/demo.asm). It says openly that it was made in the twenty-first century.)*
+
 ### The green, 2024
 On a Friday evening in May Keith rang, out of breath. *"Go outside,"* he said. *"Put your coat on."*
 
