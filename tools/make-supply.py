@@ -40,8 +40,9 @@ def board(router):
         f.SetPosition(P(x, y)); f.SetOrientationDegrees(a)
         if ref[0] == 'H': f.Reference().SetVisible(False)
         elif ref[0] in 'RCLQU': f.Reference().SetPosition(f.GetCourtyard(pcbnew.F_CrtYd).BBox().Centre())       # under the part: there is no room beside it
+        elif ref == 'J4': f.Reference().SetPosition(P(100.7, 192.6))
         elif ref == 'J2': f.Reference().SetPosition(P(118.6, 173.4))
-        if ref[0] in 'QU' and ref != 'U1' or ref[0] == 'C': f.Reference().SetLayer(pcbnew.F_Fab)       # silk would lie on the outline or the pads; the names are in the plan
+        if ref[0] in 'QU' and ref != 'U1' or ref[0] == 'C' or ref in ('R4', 'R7'): f.Reference().SetLayer(pcbnew.F_Fab)       # silk would lie on the outline or the pads; the names are in the plan
         for p in f.Pads():
             if (ref, p.GetNumber()) in of: p.SetNet(of[ref, p.GetNumber()])
     o = src['outline']; i = 0.5 if router else 0       # the router goes too near the edge, so it gets a slightly smaller board

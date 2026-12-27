@@ -351,11 +351,12 @@ The metal plate that holds the switches: chapter 17. The trial on paper: chapter
 
 **This is the only board with mains on it. Somebody qualified has to check it, and the wiring around it, before the plug goes in.** Everything below is calculation and simulation; nothing has been built or measured.
 
-`hardware/kicad/supply/supply.kicad_pcb`: 104.9 × 48.6 mm, two layers, 22 parts and five M3 holes. `supply.js` says what is on it and where, `tools/make-schematic.js supply` draws the schematic, and `tools/make-supply.py` (`dsn`, `ses`, `check`) makes the board. The tracks are in `supply.ses`; the mains tracks are drawn by the script, not by the router.
+`hardware/kicad/supply/supply.kicad_pcb`: 104.9 × 48.6 mm, two layers, 24 parts and five M3 holes. `supply.js` says what is on it and where, `tools/make-schematic.js supply` draws the schematic, and `tools/make-supply.py` (`dsn`, `ses`, `check`) makes the board. The tracks are in `supply.ses`; the mains tracks are drawn by the script, not by the router.
 
 - **J1**: N and L, from the switch. Mains earth does not come on this board but goes straight to the base plate. The fuse is in the inlet.
 - **PS1** makes the 5 V, **U1** the 12 V, with a coil and a capacitor before and after it.
 - **J2** is pin for pin the same as J12 on the main board. **J3** is the wire from 0 V to the earth screw.
+- **J4** is the green light on the ridge: an LED on two wires of about 25 cm, along the lid. Pin 1, the square pad, is for the long leg. R7 (270 Ω) gives it about 10 mA. It hangs on the 5 V, so it goes out when the cut-off fires. R4 and R7 stand upright: there was no other room.
 - **A corner is cut away** under the MAINS inlet and its wires.
 
 ### The cut-off
@@ -464,6 +465,6 @@ What to tell the factory: 1.6 mm thick; `main.zip` has four layers, in the order
 ### Not certain, not drawn
 
 - **ABS burns.** The kind from the print shop is not sold as flame-retardant, and no shop was found that prints this size in a kind that is. The person who checks the mains part must judge that too.
-- **The green light** on the ridge has a hole, but it is not in the schematic yet. A green LED with 270 Ω, on the +5 V and 0 V of the supply plug, will do.
+- **The green light** is on J4 of the supply board (chapter 15). The LED itself is not chosen; the hole on the ridge is 9.5 × 4.8 mm.
 - **Estimates**: the height of the D sockets above the board (6.3 mm to the middle), of the plugs on the FPGA board, and of a chip in its socket.
 - **Not drawn**: the fixing of the speaker, the volume wheel and RESET, the fillers under the open sockets, and the cover of EXPANSION. The speaker is one of 28 mm, not chosen yet.

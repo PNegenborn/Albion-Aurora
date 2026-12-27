@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "D:\\claude\\Albion\\hardware\\kicad\\supply\\supply.kicad_sch")
-		(date "2026-12-25T08:46:52")
+		(date "2026-12-26T16:47:35")
 		(tool "Eeschema 10.0.9")
 		(sheet
 			(number "1")
@@ -890,6 +890,60 @@
 			)
 		)
 		(comp
+			(ref "J4")
+			(value "Green light")
+			(footprint "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical")
+			(fields
+				(field
+					(name "Footprint") "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector_Generic")
+				(part "Conn_01x02")
+				(description "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(property
+				(name "Sheetname")
+				(value "1 Supply")
+			)
+			(property
+				(name "Sheetfile")
+				(value "1-supply.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "connector")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Connector*:*_1x??_*")
+			)
+			(sheetpath
+				(names "/1 Supply/")
+				(tstamps "/dd58ddd1-e1d8-40c3-86f5-68b650d69001/")
+			)
+			(tstamps "354017b2-d258-42a0-8598-d43ba7979801")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "L1")
 			(value "10u 2A")
 			(footprint "Inductor_THT:L_Radial_D10.0mm_P5.00mm_Fastron_07M")
@@ -1267,10 +1321,10 @@
 		(comp
 			(ref "R4")
 			(value "220")
-			(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+			(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical")
 			(fields
 				(field
-					(name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+					(name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical")
 				(field
 					(name "Datasheet")
 				)
@@ -1412,6 +1466,60 @@
 				(tstamps "/dd58ddd1-e1d8-40c3-86f5-68b650d69001/")
 			)
 			(tstamps "0c420127-6373-49fd-8df5-499dea5f039b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R7")
+			(value "270")
+			(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical")
+			(fields
+				(field
+					(name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "1 Supply")
+			)
+			(property
+				(name "Sheetfile")
+				(value "1-supply.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/1 Supply/")
+				(tstamps "/dd58ddd1-e1d8-40c3-86f5-68b650d69001/")
+			)
+			(tstamps "55bbce47-cd49-4edb-8e4b-0f784b9d1917")
 			(units
 				(unit
 					(name "A")
@@ -1607,6 +1715,40 @@
 				(pin
 					(num "1")
 					(name "Pin_1")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Connector_Generic")
+			(part "Conn_01x02")
+			(description "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			(footprints
+				(fp "Connector*:*_1x??_*")
+			)
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Conn_01x02")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "Pin_1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "Pin_2")
 					(type "passive")
 				)
 			)
@@ -2124,6 +2266,11 @@
 				(pin "1")
 				(pintype "passive")
 			)
+			(node
+				(ref "R7")
+				(pin "1")
+				(pintype "passive")
+			)
 		)
 		(net
 			(code "2")
@@ -2250,6 +2397,22 @@
 		)
 		(net
 			(code "8")
+			(name "/1 Supply/LAMP")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "1")
+				(pinfunction "Pin_1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R7")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "9")
 			(name "/1 Supply/N")
 			(class "Default")
 			(node
@@ -2266,7 +2429,7 @@
 			)
 		)
 		(net
-			(code "9")
+			(code "10")
 			(name "/1 Supply/REF")
 			(class "Default")
 			(node
@@ -2292,7 +2455,7 @@
 			)
 		)
 		(net
-			(code "10")
+			(code "11")
 			(name "/1 Supply/V5F")
 			(class "Default")
 			(node
@@ -2319,7 +2482,7 @@
 			)
 		)
 		(net
-			(code "11")
+			(code "12")
 			(name "/1 Supply/V12R")
 			(class "Default")
 			(node
@@ -2336,7 +2499,7 @@
 			)
 		)
 		(net
-			(code "12")
+			(code "13")
 			(name "GND")
 			(class "Default")
 			(node
@@ -2400,6 +2563,12 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "J4")
+				(pin "2")
+				(pinfunction "Pin_2_2")
+				(pintype "passive")
+			)
+			(node
 				(ref "PS1")
 				(pin "4")
 				(pinfunction "-Vout_4")
@@ -2435,7 +2604,7 @@
 			)
 		)
 		(net
-			(code "13")
+			(code "14")
 			(name "unconnected-(U1-NC-Pad5)")
 			(class "Default")
 			(node
@@ -2446,7 +2615,7 @@
 			)
 		)
 		(net
-			(code "14")
+			(code "15")
 			(name "unconnected-(U1-NC-Pad8)")
 			(class "Default")
 			(node
@@ -2457,7 +2626,7 @@
 			)
 		)
 		(net
-			(code "15")
+			(code "16")
 			(name "unconnected-(U1-REMOTE-Pad3)")
 			(class "Default")
 			(node

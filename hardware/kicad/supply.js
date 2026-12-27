@@ -4,7 +4,7 @@
 const parts = [], V = '+5V', G = 'GND';
 // at: where pin 1 is, in mm, in the case (x from the MAINS side seen from the back, y from the front edge), and the turn in degrees
 const part = (ref, lib, value, footprint, pins, at) => parts.push({ ref, lib, value, footprint, sheet: '1 Supply', at, pins: Array.isArray(pins) ? Object.fromEntries(pins.map((n, i) => [i + 1, n])) : pins });
-let nr = 0; const res = (value, a, b, x, y) => part('R' + ++nr, 'Device:R', value, 'Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal', [a, b], [x, y, 0]);
+let nr = 0; const res = (value, a, b, x, y, up) => part('R' + ++nr, 'Device:R', value, 'Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_' + (up ? 'P2.54mm_Vertical' : 'P10.16mm_Horizontal'), [a, b], [x, y, 0]);
 
 // mains comes in behind the fuse and the double-pole switch. Mains earth does not come here: it goes to the base plate
 part('J1', 'Connector:Screw_Terminal_01x02', 'MAINS 230 V, N and L', 'TerminalBlock_MetzConnect:TerminalBlock_MetzConnect_Type703_RT10N02HGLU_1x02_P9.52mm_Horizontal', ['N', 'L'], [32, 152.5, 270]);
@@ -21,7 +21,7 @@ part('C4', 'Device:C', '100n', 'Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm', ['+
 
 // too high a voltage: at 5.9 V the TL431 opens, the BC327 fires the thyristor, and that shorts the 5 V. The module then stops
 // and tries again. The module itself only steps in between 7.5 and 9.75 V, and the chips stand no more than 7
-res('3k3 1%', V, 'REF', 53.2, 189.3); res('2k4 1%', 'REF', G, 65.6, 189.3); res('470', V, 'BASE', 78, 189.3); res('220', 'BASE', 'KAT', 90.4, 189.3);
+res('3k3 1%', V, 'REF', 53.2, 189.3); res('2k4 1%', 'REF', G, 65.6, 189.3); res('470', V, 'BASE', 78, 189.3); res('220', 'BASE', 'KAT', 91, 189.3, true);
 res('47', 'FIRE', 'GATE', 53.2, 192.5); res('220', 'GATE', G, 65.6, 192.5);
 part('C5', 'Device:C', '10n', 'Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm', ['REF', G], [79, 192.5, 0]);
 part('C6', 'Device:C', '100n', 'Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm', ['GATE', G], [87, 192.5, 0]);
@@ -32,6 +32,9 @@ part('D1', 'Triac_Thyristor:TIC126', 'BT151-500R', 'Package_TO_SOT_THT:TO-220-3_
 // pin for pin the same as J12 on the main board; and the 0 V to mains earth, on one point: a wire to the earth screw of the plate, that can be taken off
 part('J2', 'Connector_Generic:Conn_01x06', 'Main board', 'Connector_JST:JST_VH_B6P-VH_1x06_P3.96mm_Vertical', [V, V, G, G, '+12V', G], [121.8, 149.7, 270]);
 part('J3', 'Connector_Generic:Conn_01x01', '0 V to earth', 'Connector_Pin:Pin_D1.3mm_L11.0mm', [G], [100.4, 182, 0]);
+// the green light on the ridge, on two wires; pin 1 is the long leg. About 10 mA
+res('270', V, 'LAMP', 97, 189.3, true);
+part('J4', 'Connector_Generic:Conn_01x02', 'Green light', 'Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical', ['LAMP', G], [95.3, 192.6, 90]);
 [[41.6, 149.6], [40.7, 167.4], [48.4, 191.1], [102.3, 150.4], [123.4, 191.1]].forEach(([x, y], i) => part('H' + (i + 1), 'Mechanical:MountingHole', 'M3 nylon', 'MountingHole:MountingHole_3.2mm_M3', [], [x, y, 0]));
 ['N', 'L', G, 'V5F', '+12V'].forEach((k, i) => part('#FLG' + (i + 1), 'power:PWR_FLAG', 'PWR_FLAG', '', [k]));
 

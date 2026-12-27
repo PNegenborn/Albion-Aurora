@@ -1373,3 +1373,9 @@ Northern lights are not a trick that every program should have. Here it is what 
 - The coins went black in the middle of their sweep, for at a cut there is no picture for a third of a second. Now they are gone just before.
 
 **Checked** in `tools/test-onemore.js`: a second unpacker compares the video memory after every sector on both revisions, a second player checks every register in every turn of all three rounds, and no byte is late in any of them. The film of It Still Can't still comes out of the same tool, bit for bit.
+
+## Chapter 83: The green light comes on
+
+*The manual promised it on the first page, and no drawing had it.* "Switch the Aurora on. The green light comes on." It was on the ridge in every picture and in the table of LORE.md, but nobody had connected it to anything. Drawing the case brought it out: there was a hole with nothing behind it.
+
+It went on the supply board, because the main board was finished. That board was full, so two resistors now stand upright. And it tells the truth there: when the cut-off shorts the 5 V, the light goes out.
