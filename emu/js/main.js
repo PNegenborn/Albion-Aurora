@@ -365,6 +365,7 @@
     ['backoffice', 'Back Office', 'Ledger, Copperplate, Pigeonhole and Wallchart'],
     ['forge', 'Forge', 'The editor, the assembler and the monitor'],
     ['blaise', 'Blaise', 'Pascal'],
+    ['formby', 'Formby', 'Fortran'],
     ['basicode', 'BASICODE', 'Programs out of the wireless'],
     ['borealis', 'Borealis', 'The game in the box'],
     ['spaceattack', 'Space Attack!', 'Fifty-five of them, and they are in a hurry'],

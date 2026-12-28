@@ -10,7 +10,7 @@ E = next(p for p in (r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.
 MAG = [('magazine', '#cover', 'spare-room-7', 700), ('magazine8', '#cover', 'spare-room-8', 700), ('northernlight', '.sheet', 'northern-light', 700),
        ('magazine', '#telly', 'ad-1984', 700), ('magazine', '#wait', 'ad-wait', 700), ('magazine8', '#tree', 'ad-tree', 700),
        ('magazine', '.c85', 'ad-1985', 900), ('magazine', '.c86', 'ad-1986', 500), ('magazine', '.c87', 'ad-1987', 700)]
-BOOKS = [(b, '#p1', b, 480) for b in 'volume1 volume2 fd1 dp1 backoffice forge blaise bandstand studio'.split()]
+BOOKS = [(b, '#p1', b, 480) for b in 'volume1 volume2 fd1 dp1 backoffice forge blaise formby bandstand studio'.split()]
 GAMES = [(g, '.panel.front', g, 400) for g in 'borealis spaceattack albyman bluejax astroman xversion hopit chipshop shipcanal nightshift underglass ninetables lockin overdrive lastone andnow'.split()]
 OUT = 'manual/covers'; os.makedirs(OUT, exist_ok=True); T = tempfile.mkdtemp()
 

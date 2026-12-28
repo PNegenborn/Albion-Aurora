@@ -35,6 +35,13 @@
   "text": "Pascal for the Aurora: an editor and a compiler that makes machine code, four examples, and room for your own"
  },
  {
+  "file": "formby",
+  "name": "Formby",
+  "by": "Albion Micro",
+  "year": 1986,
+  "text": "Fortran for the Aurora: an editor that knows about punched cards and a compiler that makes machine code, four examples, and room for your own"
+ },
+ {
   "file": "office",
   "name": "Back Office",
   "by": "Albion Micro",

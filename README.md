@@ -166,6 +166,9 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `tapes/blaise.atb`, `.wav` | **Blaise** by Albion Micro: Pascal, with an editor and a compiler that makes machine code; four examples (`HELLO`, `HANOI`, `GARDEN`, `MAZE`). See `PASCAL.md` |
 | `tapes/blaise/*.asm`, `*.pas` | the editor, the compiler and the part a program needs to run, in Z80 assembly; and the examples |
 | `tools/blaise.js`, `tools/test-blaise.js` | build it, with its tape; compile and run programs, mistakes and made-up sums, and drive the editor |
+| `tapes/formby.atb`, `.wav` | **Formby** by Albion Micro: Fortran, a large part of FORTRAN 77, with an editor that knows about punched cards and a compiler that makes machine code; four examples (`HELLO`, `PRIMES`, `TEA`, `RIPPLE`). See `FORTRAN.md` |
+| `tapes/formby/*.asm`, `*.for` | the editor, the compiler and the part a program needs to run, in Z80 assembly; and the examples |
+| `tools/formby.js`, `tools/test-formby.js` | build it, with its tape; compile and run programs, mistakes and made-up sums, and drive the editor |
 | `tapes/wallchart.atb`, `.wav` | **Wallchart** by Albion Micro: charts from the sheets of Ledger. Bars, heaps, lines and pies in 176 x 120 dots and sixteen colours, chosen so that colour-blind people can tell them apart; prints them with patterns. A sheet remembers its chart. Three to try (`CHIPS`, `HOUSE`, `TEA`). `LOAD ""`, then `RUN`; F1 shows the keys. On the disc it is called `CHARTS` |
 | `tapes/wallchart/wallchart.asm` | the program in Z80 assembly |
 | `tools/wallchart.js` | assembles it and builds the tape; the sheets are in `tools/ledger-sheets.js` |
@@ -196,7 +199,7 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `manual/volume1.html` | the manual, Volume 1: *First Light*, complete: seven chapters, 72 pages; it prints as an A5 book |
 | `manual/fd1.html`, `manual/supplements/fd1.html` | the supplement about the FD-1, a leaflet of 12 pages, and its text. `tools/manual-fd1.js` makes it |
 | `manual/<name>.html` | the cassette inlays of the games and the small cards (demonstration, Kaleidoscope, SC-1): `tools/leaflets.js` makes them from the texts in `tools/leaflet-games.js`. With `--pictures` the test robots play first and new photographs of the screen are made, for the booklets too |
-| `manual/forge.html`, `blaise.html`, `backoffice.html`, `dp1.html`, `bandstand.html`, `studio.html` | the booklets of the big programs and the printer, 5 to 8 pages. `tools/booklets.js` makes them from `manual/supplements/`, and runs every listing first |
+| `manual/forge.html`, `blaise.html`, `formby.html`, `backoffice.html`, `dp1.html`, `bandstand.html`, `studio.html` | the booklets of the big programs and the printer, 5 to 8 pages. `tools/booklets.js` makes them from `manual/supplements/`, and runs every listing first |
 | `tools/leaflet-style.js` | what the four houses look like in print: Albion's sky and five lines, the stage of Manchester Magic, the time card of Loose Ends, and the pattern book of Halliwell & Daughter |
 | `manual/volume2.html`, `manual/text2/*.html` | the manual, Volume 2: *Under the Bonnet*, about machine code with Forge, and its text. Complete: the cover, all nine chapters and the coupon, 139 pages |
 | `tools/manual-two.js`, `tools/manual-two-listings.js`, `tools/manual-two-lamp.js`, `tools/manual-two-basic.js`, `tools/manual-two-tables.js` | make Volume 2: every program goes through Forge on an emulated Aurora, runs with F3 or step by step, and its results and times are checked |
@@ -211,6 +214,7 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `emu/js/disc.js` | the drive: a WD1770, a disc that turns, and `.AFD` files |
 | `rom/carts/fd1.asm` | the FD-1's own ROM: the disc system in Z80 assembly |
 | `discs/blaise.afd` | **Blaise**, the Pascal, with its examples and `RUNTIME`, and room for your own |
+| `discs/formby.afd` | **Formby**, the Fortran, with its examples and `RUNTIME`, and room for your own |
 | `discs/office.afd` | **Back Office**, the business disc: Ledger, Copperplate, Pigeonhole and Wallchart with their examples, how to print from BASIC, and room for your own |
 | `discs/studio.afd` | Aurora Studio with its two pictures, and room for forty-nine of your own |
 | `discs/games.afd`, `music.afd`, `forge.afd` | the games on one disc, Bandstand with sixteen tunes and *Low Tide*, and Forge with its examples and the text of the game *Lamplighter* (F4, L, `LAMPS`, then F3); the last two have room for your own. Set the slot to FD-1, take one with **Discs...**, then `CAT` or `LOAD ""` |
@@ -269,6 +273,8 @@ node tools/pigeon.js
 node tools/test-pigeon.js
 node tools/blaise.js
 node tools/test-blaise.js
+node tools/formby.js
+node tools/test-formby.js
 node tools/wallchart.js
 node tools/test-wallchart.js
 node tools/make-tape.js tapes/printer.bas "PRINTER"

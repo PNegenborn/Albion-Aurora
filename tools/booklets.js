@@ -1,11 +1,11 @@
 // Makes the booklets of the programs and the printer, A5 like the manual.
-// Run: node tools/booklets.js   -> manual/forge.html, blaise.html, backoffice.html, dp1.html, bandstand.html, studio.html
+// Run: node tools/booklets.js   -> manual/forge.html, blaise.html, formby.html, backoffice.html, dp1.html, bandstand.html, studio.html
 // Every listing is run on the emulated Aurora first. Each booklet has a colour
 // of its own, and the one of Manchester Magic does not look like Albion's.
 'use strict';
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'manual');
-const BOOKS = { forge: '#c8561b', blaise: '#2f5fa8', backoffice: '#2f7d4a', dp1: '#5a6670', bandstand: '#b3202c', studio: '#c2327e' };
+const BOOKS = { forge: '#c8561b', blaise: '#2f5fa8', formby: '#8d6b1e', backoffice: '#2f7d4a', dp1: '#5a6670', bandstand: '#b3202c', studio: '#c2327e' };
 const which = process.argv[2];
 if (!which) { let bad = 0; for (const b of Object.keys(BOOKS)) { const r = spawnSync(process.execPath, [__filename, b], { stdio: 'inherit', env: { ...process.env, AURORA_SPOT: BOOKS[b] } }); bad += r.status ? 1 : 0; } process.exit(bad); }
 const { build, frames, type, rows } = require('./manual.js');
@@ -24,6 +24,10 @@ const ART = {
 };
 const DOTS = [[60, 44, 13], [92, 26, 16], [130, 22, 12], [166, 32, 15], [44, 82, 15], [196, 60, 11]];
 ART.pots = svg(`<path d="M150 8C70 8 18 44 18 96S76 174 142 174c26 0 24-20 14-32s0-28 24-28h42c34 0 54-14 54-40C276 36 216 8 150 8Z" fill="${P}" stroke="${INK}" stroke-width="4"/>${DOTS.map(([x, y, r], i) => `<circle cx="${x}" cy="${y + 10}" r="${r}" fill="${i % 2 ? INK : SPOT}"/>`).join('')}<ellipse cx="96" cy="130" rx="17" ry="13" fill="${P}" stroke="${INK}" stroke-width="4"/><g transform="rotate(38 224 96)"><rect x="216" y="6" width="17" height="92" rx="4" fill="${SPOT}" stroke="${INK}" stroke-width="3"/><path d="M216 98h17l-8.500 26z" fill="${INK}"/><rect x="221" y="62" width="7" height="20" fill="${P}" stroke="${INK}" stroke-width="2"/><path d="M224 6C224-30 262-22 262 14" fill="none" stroke="${INK}" stroke-width="4"/></g>`);
+ART.card = svg((() => { // a punched card, with a curve through its holes
+  let s = `<path d="M30 12H292V168H8V34Z" fill="${P}" stroke="${INK}" stroke-width="3.500"/><path d="M8 34 30 12H292V40H8Z" fill="${SPOT}"/><path d="M30 12H292V168H8V34Z" fill="none" stroke="${INK}" stroke-width="3.500"/><text x="40" y="33" font-size="16" font-weight="700" letter-spacing="6" font-family="Courier New,monospace" fill="${P}">C  FORMBY</text>`;
+  for (let c = 0; c < 26; c++) { const y = Math.round(4.500 - 4 * Math.cos((c - 12.500) * 0.62) / (1 + Math.abs(c - 12.500) * 0.12)); for (let r = 0; r < 10; r++) { const hole = r === y; s += `<rect x="${20 + c * 10.200}" y="${49 + r * 11.400}" width="4.600" height="8" fill="${hole ? INK : 'none'}" stroke="${hole ? INK : SPOT}" stroke-width=".8" opacity="${hole ? 1 : 0.6}"/>`; } }
+  return s; })());
 const prepare = {
   forge() {
     const { forge, F, last } = require('./manual-two.js');
@@ -40,6 +44,12 @@ const prepare = {
       alone: { text: 'HIMEM &5000:LOAD "RUNTIME" CODE\nLOAD "TEA.BIN" CODE\nCALL &9C3E' } };
     const t = run(L.tea.text, '3\n'); must(/Tea for number 1\nTea for number 2\nTea for number 3\n0\.15 pounds\n$/.test(t.out), 'tea', t.out);
     const s = run(L.stars.text, ' '); must(!s.err && s.c.wrong === undefined, 'stars', s); return L;
+  },
+  formby() {
+    const { run, S, call } = require('./test-formby.js');
+    const L = { yards: { text: "C     Yards into metres\n      PROGRAM YARDS\n      WRITE (*,10)\n   10 FORMAT (' YARDS  METRES')\n      DO 30 I = 20, 100, 20\n         X = I*0.9144\n         WRITE (*,20) I, X\n   20    FORMAT (I6,F8.2)\n   30 CONTINUE\n      END" } };
+    const r = run(L.yards.text); must(/ YARDS  METRES\n    20   18\.29\n[^]*   100   91\.44\n$/.test(r.out), 'yards', r.out);
+    L.alone = { text: `HIMEM &5000:LOAD "RUNTIME" CODE\nLOAD "YARDS.BIN" CODE\nCALL &${r.c.at.toString(16).toUpperCase()}` }; return L;
   },
   backoffice() { return {}; },
   studio() { // the disc test types this listing too (tools/test-studio.js --part disc)
@@ -58,10 +68,10 @@ const prepare = {
     const got = letters(p)[0] || []; must(got[0] === 'HELLO, PAPER' && got[1] === 'BOLD', 'on paper', got.slice(0, 3)); must(p.dots.some((d) => d[3]), 'bold', 0); return L;
   },
 };
-const TITLE = { forge: 'Forge', blaise: 'Blaise', backoffice: 'Back Office', dp1: 'The DP-1 dot printer', bandstand: 'Bandstand', studio: 'Aurora Studio' };
+const TITLE = { forge: 'Forge', blaise: 'Blaise', formby: 'Formby', backoffice: 'Back Office', dp1: 'The DP-1 dot printer', bandstand: 'Bandstand', studio: 'Aurora Studio' };
 const listings = prepare[which]();
 const text = fs.readFileSync(path.join(OUT, 'supplements', which + '.html'), 'utf8').replace(/\{art:(\w+)\}/g, (_, k) => ART[k]);
-build({ text, file: which + '.html', title: TITLE[which], listings, chapter: TITLE[which], prefix: { forge: 'fo-', blaise: 'bl-', backoffice: 'bo-', bandstand: 'bt-', studio: 'st-' }[which] });
+build({ text, file: which + '.html', title: TITLE[which], listings, chapter: TITLE[which], prefix: { forge: 'fo-', blaise: 'bl-', formby: 'fy-', backoffice: 'bo-', bandstand: 'bt-', studio: 'st-' }[which] });
 const file = path.join(OUT, which + '.html'); let h = fs.readFileSync(file, 'utf8');
 // a program on cassette comes in a box, not in the ring binder: no holes
 h = h.replace('</style>', '.page:not(.cover)::before{display:none!important}.keyt td:first-child{width:37mm;font-weight:700}.keyt td{font-size:9.2pt;line-height:1.3;padding:.6mm 2mm .6mm 0}.page p,.page li{overflow-wrap:break-word}.page.left .leaflet,.nomargin{margin:0}</style>');

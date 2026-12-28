@@ -62,5 +62,5 @@ function main() {
   const t = require('./spaceattack.js').writeTape(path.join(DIR, '..', 'blaise'), DIR, 'BLAISE', null, b.program, 0x5000, ex, 'PASCAL');
   console.log(`Blaise: ${b.program.length} bytes, up to &${b.end.toString(16).toUpperCase()} (room to &9200), of which ${b.runtime.length} to run; tape ${t.toFixed(0)} s`);
 }
-module.exports = { build, examples, pack, KEYWORDS, NAMES, TXT, DIR };
+module.exports = { rom, maths, build, examples, pack, KEYWORDS, NAMES, TXT, DIR };
 if (require.main === module) main();

@@ -31,6 +31,7 @@ const PICTURES = [
   ['pigeon', 'use', 'ph-club', 'bo-club', 'photo'], ['wallchart', 'use', 'wc-chips', 'bo-bars', 'photo'], ['wallchart', 'use', 'wc-house', 'bo-pie', 'photo'], 
   ['studio', 'panel', 'as-work', 'st-panel', 'photo'], ['studio', 'tape', 'as-pot', 'st-pot', 'photo'],
   ['forge', 'use', 'fo-editor', 'fo-editor', 'photo'], ['blaise', 'use', 'bl-wrong', 'bl-wrong', 'photo'],
+  ['formby', 'use', 'fy-wrong', 'fy-wrong', 'photo'], ['formby', 'examples', 'fy-ripple', 'fy-ripple', 'photo'],
 ];
 // A PNG of the tests is twice as large as the screen: every second dot of every second line.
 function unpack(file) {

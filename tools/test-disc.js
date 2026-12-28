@@ -164,6 +164,16 @@ guard('blaise', () => {
   press(0x84); write('l'); name('NOTHERE'); r.run(150); r.type('GOTO 170\n'); up(); ok(first() === 'program hello' && r.text().includes('did not work'), 'nothing lost', r.text());
   press(0x84); write('q'); r.run(60); const s = r.do('CAT'); ok(/"PASCAL"/.test(s) && /"MINE.BIN"/.test(s) && /"RUNTIME"/.test(s), 'CAT', s);
 });
+guard('formby', () => {
+  const r = new Rig(shelf('formby')), m = r.m, press = (k) => { m.ram[0x4003 + m.ram[0x4013]] = typeof k === 'number' ? k : k.charCodeAt(0); m.ram[0x4013] = (m.ram[0x4013] + 1) & 15; r.run(8); }, write = (s) => { for (const c of s) press(c); }, name = (n) => { for (let i = 0; i < 8; i++) press(8); write(n); press(13); };
+  const up = () => { let f = 0; r.run(20); while (!r.text().startsWith(' FORMBY ') || m.ram[0x4013] !== m.ram[0x4014]) { r.run(1); if (++f > 2500) throw new Error('no Formby: ' + r.text()); } r.run(20); }, first = () => String.fromCharCode(...m.ram.slice(0xb600, 0xb610));
+  const run = (want, max) => { press(0x83); let f = 0; while (!r.text().includes(want)) { r.run(1); if (++f > max) throw new Error('no ' + want + ': ' + r.text()); } r.run(30); m.keyboard.press('Space'); r.run(8); m.keyboard.release('Space'); up(); };
+  r.do('LOAD "FORMBY"'); r.type('RUN\n'); up(); ok(first() === 'C     The first ', 'Formby starts from disc', r.text()); run('3.16228', 500); ok(/Back in one piece/.test(r.text()), 'HELLO runs', r.text());
+  press(0x84); write('n'); name('MINE'); write('s'); up(); ok(/The text is saved/.test(r.text()), 'S', r.text()); press(0x82); r.run(60); press(0x84); write('m'); up(); ok(/machine code is saved/.test(r.text()), 'M', r.text());
+  press(0x84); write('l'); name('PRIMES'); up(); ok(first() === 'C     How many p', 'PRIMES', r.text()); press(0x84); write('l'); name('TEA'); up(); ok(first() === 'C     A mug of t', 'TEA'); press(0x84); write('l'); name('RIPPLE'); up(); ok(first() === 'C     A drop fal', 'RIPPLE'); press(0x84); write('l'); name('MINE'); up(); ok(first() === 'C     The first ', 'and my own', r.text());
+  press(0x84); write('l'); name('NOTHERE'); r.run(150); r.type('GOTO 170\n'); up(); ok(first() === 'C     The first ' && r.text().includes('did not work'), 'nothing lost', r.text());
+  press(0x84); write('q'); r.run(60); const s = r.do('CAT'); ok(/"FORTRAN"/.test(s) && /"MINE.BIN"/.test(s) && /"RUNTIME"/.test(s), 'CAT', s);
+});
 guard('tunes', () => {
   // --share 2/4: the second quarter of them, to run four side by side
   const [mine, of] = (process.argv[process.argv.indexOf('--share') + 1] || '').match(/^\d+\/\d+$/) ? process.argv[process.argv.indexOf('--share') + 1].split('/').map(Number) : [1, 1];
