@@ -1379,3 +1379,13 @@ Northern lights are not a trick that every program should have. Here it is what 
 *The manual promised it on the first page, and no drawing had it.* "Switch the Aurora on. The green light comes on." It was on the ridge in every picture and in the table of LORE.md, but nobody had connected it to anything. Drawing the case brought it out: there was a hole with nothing behind it.
 
 It went on the supply board, because the main board was finished. That board was full, so two resistors now stand upright. And it tells the truth there: when the cut-off shorts the 5 V, the light goes out.
+
+## Chapter 84: Little steps in the northern lights
+
+*"The Albion has strange little stripes in the colours when it starts."* At the left edge every band began one line too late, for some twenty pixels.
+
+The fault was in the ROM from the first day. The colour of the next band was ready ten T-states after the picture of a line had begun. Nobody could see it, because the emulator drew a line all at once. Since the first demo of Roarrr!! it follows the beam, and then it showed what a real television would have shown.
+
+The routine is too slow for the gap between two lines, and always will be. So it now asks two lines earlier, and waits until the beam has left the picture. That took four bytes in a ROM that has five to spare. They came from two `AND` instructions in the same routine that a third one had made useless, so not one address in the ROM has moved.
+
+`tools/test-startup.js` looks at every line of the three seconds, on both revisions.
