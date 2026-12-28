@@ -1401,11 +1401,11 @@ frame_irq:
         rrca
         and 31                  ; band 0 colour
         call fx_colour
-        ld a,3                  ; next change at the end of line 3
-        ld (FXLINE),a
+        ld a,1                  ; next change just after line 3: ask two
+        ld (FXLINE),a           ; lines earlier, see line_irq
         ld a,R_LINE
         out (VREG),a
-        ld a,3
+        ld a,1
         out (VVAL),a
 .keys:  jp kb_scan
 
@@ -1459,17 +1459,17 @@ line_irq:
         ld a,(FXON)
         or a
         ret z
+        ld b,13                 ; the work takes longer than one line: wait
+.over:  djnz .over              ; past the picture of the next, or it shows
         ld a,(FXLINE)
         add a,4
         ld (FXLINE),a
         rrca
         rrca
-        and &3F                 ; band number
-        ld c,a
+        ld c,a                  ; band number, in the low 5 bits
         ld a,(FXPHASE)
         rrca
         rrca
-        and &3F
         add a,c
         and 31
         call fx_colour

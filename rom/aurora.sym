@@ -346,6 +346,7 @@ FFFE BAND_LINE
 084B irq_rest.put
 084F irq_rest.next
 0859 line_irq
+0867 line_irq.over
 088C line_irq.set
 088F fx_colour
 089E fx_table

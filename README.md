@@ -71,6 +71,7 @@ The button **Manual** shows a list of all manuals: the two volumes, the FD-1, th
 | `tools/make-tape.js` | puts a BASIC program on tape: types it into an emulated Aurora and `SAVE`s it |
 | `tools/test-keys.js` | tests for the PC keyboard layout |
 | `tools/test-edit.js` | tests for `EDIT` and the cursor keys in a line, with a robot |
+| `tools/test-startup.js` | the start-up screen: one colour on every line, and every band four lines high |
 | `tools/test-paste.js` | types whole programs on the keys and compares them byte by byte; takes them out and types them in again |
 | `tools/program.js` | one Z80 source file to a tape with a loader, and a picture of it running |
 | `examples/kite.asm` | the smallest complete program: one sprite, keys and joystick |
