@@ -1389,3 +1389,23 @@ The fault was in the ROM from the first day. The colour of the next band was rea
 The routine is too slow for the gap between two lines, and always will be. So it now asks two lines earlier, and waits until the beam has left the picture. That took four bytes in a ROM that has five to spare. They came from two `AND` instructions in the same routine that a third one had made useless, so not one address in the ROM has moved.
 
 `tools/test-startup.js` looks at every line of the three seconds, on both revisions.
+
+## Chapter 85: It thinks it is a card
+
+*"Could it have a Fortran compiler?"* The user asked to be reminded of the question, and then said: build it. It became **Formby**.
+
+**One pass, nothing recursive.** Fortran of 1977 has a gift for a small machine: no unit calls itself. So every variable has one fixed address, and there is no stack frame at all. A loop variable is a plain `LD HL,(nn)`. The compiler is a sister of Blaise's: the same editor, the same way of patching jumps, the same maths out of the ROM.
+
+**What was hard.**
+- *Nothing has to be announced.* A unit may be called before the compiler has seen it, so the call remembers what it gave, and the unit complains at its own heading if that does not fit.
+- *Everything goes by address.* `CALL S(I)` may change `I`, but `CALL S(I+0)` may not change the number nought. A value gets a cell of its own first.
+- *`DO` counts its rounds before it begins.* That is the rule of 1977, and it saves an old mistake: a loop up to 32767 ends here, and does not in Blaise.
+- *`FORMAT` is a language inside the language.* It is kept as text and read while the program runs, with brackets in brackets, and the rule that it starts again at the last open bracket.
+
+**The size.** The estimate was 17 to 19 KB; it became 23.3. The `FORMAT` and the reading of numbers took most of the difference. What is left for text, code and variables is 18 KB. All four examples fit easily, a thesis does not.
+
+**The columns** are the character of the thing, so the editor takes them seriously. The colours follow the columns: the numbers in front are yellow and a note is dim, and a letter typed in front does not push the statement along.
+
+**What went wrong.** `MAX(3,9,4)` said 5: the comparison left the difference behind instead of the number. A constant with a point in a `PARAMETER` lost its name on the way. A `COMMON` without a name was looked for under the name of its first variable, so that every unit had a block of its own. And the first `RIPPLE` took 55 seconds, because it drew a square root for every dot. Now it makes one table and takes half of that, which is also how it was done on the big machines. The last one only showed now and then: every test run wrote the same helper files again, and two at once could read half a file. Now only what has changed is written.
+
+**Checked** in `tools/test-formby.js`: the language, the `FORMAT`, some forty mistakes with their line, 510 made-up sums and conditions next to JavaScript, the editor by hand, the printer, the tape, and machine code that runs without Formby.

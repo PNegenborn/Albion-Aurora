@@ -230,6 +230,7 @@ Aurora BASIC was not the work of one person. It was written by a small team of t
 |---|---|
 | **January** | Tom begins to draw a successor, code name **Solstice**: more colours, more memory, a faster video chip. He tells Ray and Harold. He does not tell Pennine Ventures. |
 | ***31 March*** | *Greater Manchester abolishes its own county council; the Government has decided it.* The letterhead of Albion Micro is out of date again. |
+| **February** | [**Formby**](#formby), the Fortran of the Aurora, which Harold has promised to a man at a university. It is the last program that Albion Micro makes. |
 | **Easter** | **Nine Tables** by **Golden Mile Software**, written in a boarding house in Blackpool because it rained all winter. For it Trevor Pickup makes **Penny**, a language that had to be cheap. It gets further than the game. |
 | **Spring** | Ray brings the **Dawn** to work in a shopping bag, and takes it home again. |
 | ***7 April*** | *Amstrad buys Sinclair's computers for five million pounds.* Harold reads it out in the kitchen. Nobody says anything. |
@@ -1123,6 +1124,16 @@ The third program is **Pigeonhole**, the card index. It began in a shoe box: Ray
 - Kevin Ostler tried it out with a program that called itself for ever, to see what would happen. That is why Blaise says *"Out of memory"*, and does not fall over.
 - The maze is Kevin's as well. Tom never got out of it before his tea was cold.
 - The name is that of Blaise Pascal. Harold thought it was somebody from the village.
+
+### Formby
+**Formby** (Albion Micro, February 1986) is the Fortran of the Aurora. In the autumn a man from one of the universities in Manchester had come to look at Blaise. He asked Harold Whitlam if the nice machine could do serious sums as well. Harold said that it could, and that it would be ready after Christmas. In the car park he wrote down what it was that he had promised. He wrote *"4 TRAN"*.
+
+- Neil Barraclough read the standard over the Christmas holidays, and came back quiet. *"It thinks it is a card,"* he said. *"It was a card, and nobody has told it."* So the editor counts columns, and TAB goes to the seventh.
+- Mark Doyle thought `FORMAT` the only beautiful thing in it. *"It says what the paper will look like. Every language should have to."* It takes more room than all the arithmetic together.
+- Jude Ansell saw `RIPPLE` appear, row after row, and asked what it was. *"Nothing,"* said Neil. *"A test."* It hung in the shop window in Didsbury for a week.
+- Tom made `TEA` himself, with a thermometer from the chemist's and eight cold mugs. The answer is nine minutes. Kevin still says that it depends on the mug.
+- The name is FORmulas, and a town on the coast above Liverpool with sand hills and red squirrels. Harold had been there with his wife, and it had been dry.
+- The university bought three. They came back to say that it was correct to nine figures and that it took all night. Then they asked if the machine in the corner, with the weather on it, was for sale.
 
 ### Wallchart
 The last program of Back Office is **Wallchart**. For once Jude Ansell did not have to ask for colours.

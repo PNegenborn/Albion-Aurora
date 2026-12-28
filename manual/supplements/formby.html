@@ -1,0 +1,61 @@
+<page class="opener leaflet">
+<p class="lead">Albion Micro</p>
+<h1>Formby</h1>
+<p class="lead">Fortran for the Aurora:<br>for people with sums to do.</p>
+<figure class="card">{art:card}</figure>
+</page>
+
+<page>
+<h2>Why Fortran?</h2>
+<p>Because it is what your sums are written in already. Fortran is the oldest language that is still in daily use, and in every laboratory there is a drawer full of it.</p>
+<p>Formby understands a large part of FORTRAN 77. It makes real machine code, and it is made for numbers: tables of them, on the screen or on paper, with the points underneath each other.</p>
+<h2>Starting</h2>
+<p><b>Cassette.</b> <code>LOAD ""</code>, RETURN, PLAY; then <code>RUN</code>, and let the tape run on.</p>
+<p><b>Disc.</b> <code>LOAD "FORMBY"</code>, and then <code>RUN</code>.</p>
+<h2>Four to try</h2>
+<p>Press F4 and L, rub out the name that is there, type one of these and press RETURN. F3 runs it.</p>
+<table class="keyt"><tr><td>HELLO</td><td>ten numbers and their roots</td></tr><tr><td>PRIMES</td><td>how many there are below 8000, and how long that took</td></tr><tr><td>TEA</td><td>when can you drink it? With least squares</td></tr><tr><td>RIPPLE</td><td>a drop falls in a pond</td></tr></table>
+<p><b>F1</b> is help, <b>F2</b> looks for mistakes, <b>F3</b> runs, <b>F4</b> saves and loads. <b>ESC</b> stops a program.</p>
+</page>
+
+<page>
+<h2>It is still a card</h2>
+<p>Fortran was made for punched cards, and it has never forgotten. Where you type something matters:</p>
+<table class="keyt"><tr><td>Column 1</td><td>a <code>C</code> or a <code>*</code> makes the whole line a note</td></tr><tr><td>Columns 1 to 5</td><td>a number, if something has to jump here</td></tr><tr><td>Column 6</td><td>anything there: the last line goes on</td></tr><tr><td>Column 7 to 72</td><td>what has to be done</td></tr></table>
+<p>TAB brings you to column 7. RETURN keeps you there. A number that you type in front does not push the rest along.</p>
+<h2>A first program</h2>
+<p>Press F4 and X for an empty page, and type this:</p>
+{listing:yards}
+<p>Names that begin with I, J, K, L, M or N are whole numbers, and all others are not, unless you say so. In a <code>FORMAT</code>, <code>I4</code> is a whole number in four places, and <code>F8.2</code> one in eight places with two behind the point.</p>
+</page>
+
+<page>
+<h2>The words</h2>
+<table class="keyt"><tr><td>What you have</td><td><code>INTEGER</code> (up to 32767), <code>REAL</code>, <code>LOGICAL</code>, <code>CHARACTER*n</code>, <code>DIMENSION</code>, <code>PARAMETER</code>, <code>DATA</code>, <code>COMMON</code>, <code>IMPLICIT</code>, <code>EXTERNAL</code>, <code>SAVE</code></td></tr><tr><td>Doing</td><td><code>=</code>, <code>DO</code>, <code>CONTINUE</code>, <code>IF</code> in all its three kinds, <code>GOTO</code>, <code>DO WHILE</code>, <code>END DO</code>, <code>STOP</code></td></tr><tr><td>Pieces</td><td><code>PROGRAM</code>, <code>SUBROUTINE</code>, <code>CALL</code>, <code>FUNCTION</code>, <code>RETURN</code>, <code>END</code></td></tr><tr><td>Sums</td><td><code>+ - * / **</code>, <code>.LT. .LE. .EQ. .NE. .GE. .GT. .AND. .OR. .NOT. .EQV. .NEQV.</code></td></tr><tr><td>Functions</td><td><code>ABS SQRT SIN COS TAN ATAN ATAN2 EXP LOG LOG10 INT NINT REAL MOD MIN MAX CHAR ICHAR</code></td></tr><tr><td>In and out</td><td><code>WRITE</code>, <code>PRINT</code>, <code>READ (*,*)</code></td></tr><tr><td>In a FORMAT</td><td><code>I F E G L A X T / : $</code>, texts, and anything again and again: <code>3(I5,F8.2)</code></td></tr></table>
+<p><code>WRITE (*,10)</code> goes to the screen, and <code>WRITE (7,10)</code> to the printer.</p>
+<h2>What did not fit</h2>
+<p><code>COMPLEX</code>, <code>DOUBLE PRECISION</code>, files, <code>EQUIVALENCE</code>, and cutting texts to pieces. A <code>REAL</code> has nine figures. A <code>SUBROUTINE</code> cannot call itself. That is not our doing: in Fortran it never could.</p>
+</page>
+
+<page>
+<h2>When it is wrong</h2>
+{screen:wrong}
+<p>The cursor is where Formby no longer understood you, and below is what it wants to know. If a program stops on the way, for instance outside an array, the cursor goes to that line too.</p>
+<h2>Only on the Aurora</h2>
+<table class="keyt"><tr><td>With CALL</td><td><code>CLS</code>, <code>MODE(m)</code>, <code>AT(x,y)</code>, <code>COLOUR(ink,paper)</code>, <code>BORDER(c)</code>, <code>PALETTE(pot,c)</code>, <code>PAUSE(frames)</code>, <code>SOUND(channel,pitch,volume,frames)</code></td></tr><tr><td>In MODE 2 and 3</td><td><code>INK(c)</code>, <code>PLOT(x,y)</code>, <code>DRAW(x,y)</code>, <code>CIRCLE(x,y,r)</code></td></tr><tr><td>Functions</td><td><code>KEY()</code>, <code>TIME()</code>, <code>RAN()</code>, <code>RANDOM(n)</code></td></tr></table>
+</page>
+
+<page>
+<h2>RIPPLE</h2>
+{screen:ripple}
+<p>The mainframe did this overnight, on a roll of paper. The Aurora needs half a minute, and you may watch.</p>
+<h2>A program without Formby</h2>
+<p>Press F2, then F4, and M. That saves the machine code, and on the page of F4 you see its address. It needs the file <code>RUNTIME</code>, which is on this cassette and disc. You may give that away with it. Mind that Blaise has a <code>RUNTIME</code> too, and it is another one.</p>
+{listing:alone}
+<p>Put your own address behind <code>CALL</code>.</p>
+<h2>Room</h2>
+<p>Text, machine code and variables have 18 KB together, and the text no more than 10. A whole number takes 2 bytes and a <code>REAL</code> takes 5, so keep your arrays modest. If your sums need more than that, they need a bigger building.</p>
+<p class="sign">Mark Doyle, Neil Barraclough</p>
+<p class="job">Albion Micro, the back office, February 1986</p>
+<div class="low"><p>Formby &copy; 1986 {address}. {phone}. What you write with it is yours.</p></div>
+</page>

@@ -105,6 +105,13 @@
   "text": "Pascal, with an editor and a compiler that makes machine code; four examples"
  },
  {
+  "file": "formby",
+  "name": "Formby",
+  "by": "Albion Micro",
+  "year": 1986,
+  "text": "Fortran, with an editor that knows about punched cards and a compiler that makes machine code; four examples"
+ },
+ {
   "file": "ledger",
   "name": "Ledger",
   "by": "Albion Micro",

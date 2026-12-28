@@ -51,6 +51,8 @@ That gives `examples/kite.atb` (and `.wav`) with a loader in front. The program 
 
 **In Pascal, on the Aurora itself,** with Blaise: **Discs…**, *Blaise*, `LOAD "BLAISE"`, `RUN`. Faster than BASIC, easier than Z80. The language is in `PASCAL.md`.
 
+**In Fortran,** with Formby: **Discs…**, *Formby*, `LOAD "FORMBY"`, `RUN`. For tables, sums and paper. The language is in `FORTRAN.md`.
+
 **3. In Z80, on the Aurora itself,** with Forge: **Discs…**, *Forge*, `LOAD "FORGE"`, `RUN`. F1 is help. On that disc is also the text of a whole game: F4, L, `LAMPS`.
 
 Then play it: open `emu/index.html`, put the `.atb` in with **Insert…**, press **Play**, type `LOAD ""` and then `RUN`. BASIC words are in capitals.

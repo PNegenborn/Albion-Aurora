@@ -63,7 +63,7 @@ h3{font-size:1.3rem;line-height:1.2}.what{font:700 .92rem/1.4 var(--sans);color:
 ''' % (BASE, out))
 
 BOOKS = [('volume1', 'Volume 1: First Light', 'From the plug to your own game'), ('volume2', 'Volume 2: Under the Bonnet', 'Machine code, with a whole game in it'), ('fd1', 'The FD-1', 'The disc drive'), ('dp1', 'The DP-1', 'The dot printer'),
-         ('backoffice', 'Back Office', 'For the work that has to be done'), ('forge', 'Forge', 'Editor, assembler, monitor'), ('blaise', 'Blaise', 'Pascal'), ('bandstand', 'Bandstand', 'Winifred plays along'), ('studio', 'Aurora Studio', 'Sixteen pots of paint')]
+         ('backoffice', 'Back Office', 'For the work that has to be done'), ('forge', 'Forge', 'Editor, assembler, monitor'), ('blaise', 'Blaise', 'Pascal'), ('formby', 'Formby', 'Fortran'), ('bandstand', 'Bandstand', 'Winifred plays along'), ('studio', 'Aurora Studio', 'Sixteen pots of paint')]
 GAMES = [('borealis', 'Borealis'), ('spaceattack', 'Space Attack!'), ('hopit', 'Hop It!'), ('chipshop', 'Chip Shop Panic'), ('albyman', 'Albyman'), ('bluejax', 'Blue Jax'), ('astroman', 'Astroman'), ('xversion', 'X-Version'), ('underglass', 'Under Glass'), ('nightshift', 'Night Shift'), ('shipcanal', 'Ship Canal'), ('ninetables', 'Nine Tables'), ('lockin', 'Lock-In'), ('overdrive', 'Invader Overdrive'), ('lastone', 'The Last One Out'), ('andnow', 'And Now?')]
 
 def index():
@@ -126,7 +126,8 @@ OTHERS = [('Music', 'bandstand', 'BANDSTAND', 'Write tunes on a stave, or listen
           ('Aurora Studio', 'studio', 'STUDIO', 'Draw in sixteen colours. Switch the button <b class="key">Pen</b> to LP-1 and your mouse is a light pen. The button on its side opens the panel.'),
           ('Back Office', 'backoffice', 'LEDGER', 'A spreadsheet. <code>COPPER</code> is the word processor, <code>PIGEON</code> the card index and <code>CHARTS</code> draws the charts.'),
           ('Forge', 'forge', 'FORGE', 'Write machine code on the Aurora itself, and run it one step at a time.'),
-          ('Blaise', 'blaise', 'BLAISE', 'Pascal, with a compiler that makes real machine code.')]
+          ('Blaise', 'blaise', 'BLAISE', 'Pascal, with a compiler that makes real machine code.'),
+          ('Formby', 'formby', 'FORMBY', 'Fortran, for people with sums to do. <code>RIPPLE</code> is worth the wait.')]
 def quickstart():
     picks = ''.join('<li><a href="%s.html">%s</a><div><h3>%s</h3><p>%s.</p><code>LOAD "%s"</code></div></li>\n' % (f, cover(f, 'The inlay of ' + n, ''), esc(n), esc(t), d) for d, f, n, t in PICKS)
     others = ''.join('<div><dt>%s</dt><dd><code>LOAD "%s"</code><p>%s <a href="%s.html">The booklet</a></p></dd></div>\n' % (n, d, t, f) for n, f, d, t in OTHERS)
@@ -173,7 +174,7 @@ footer{margin-top:clamp(3rem,8vw,6rem)}footer>div{max-width:66rem}
 <div><dt>Another game</dt><dd>Click <b class="key">Power</b>, and load the next one. The disc stays in.</dd></div>
 <div><dt>Too much snow?</dt><dd><b class="key">TV (RF)</b> is an aerial lead of 1984. Click it for a monitor.</dd></div>
 <div><dt>No sound?</dt><dd>Look whether the button says <b class="key">Sound off</b>, and click it.</dd></div></dl></div></section>
-<section><div class="w"><h2>It is not only games</h2><p>Four more discs, under <b class="key">Discs&hellip;</b>. Load, then <code>RUN</code>.</p><dl>
+<section><div class="w"><h2>It is not only games</h2><p>Six more discs, under <b class="key">Discs&hellip;</b>. Load, then <code>RUN</code>.</p><dl>
 @OTHERS@</dl></div></section>
 <section><div class="w"><h2>Now you</h2><p>This is where everybody began. Type it in, and press <kbd>Esc</kbd> when you have seen enough.</p><code class="type">10 COLOUR RND(15)<br>20 PRINT "HELLO ";<br>30 GOTO 10<br>RUN</code><p class="aside">You can also copy it here and press <kbd>Ctrl</kbd>+<kbd>V</kbd> in the emulator. <kbd>Ctrl</kbd>+<kbd>C</kbd> there copies your own program, and the button <b>Listing&hellip;</b> shows it.</p><p class="aside">Want to go on? <a href="volume1.html">Volume 1: First Light</a> starts here and ends with a game of your own. <a href="magazine8.html">The Spare Room, No. 8</a> has a hedgehog to type in. Four people have checked it.</p></div></section>
 </main><footer><div><p>There was no Albion Aurora, but it works. Everything else is on <a href="../index.html">the front page</a>: the history, the people, the magazines and all the books.</p></div></footer></body></html>
